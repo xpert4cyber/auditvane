@@ -184,36 +184,40 @@
       <p>Two days later, IT resets the HR Lead’s password after spotting an unfamiliar sign-in, yet confidential resumes continue leaking until the SOC drops Entra Audit JSON into AuditVane, catches `AV-005 Consent to application`, and deletes both the `OAuth2PermissionGrant` and the malicious `ServicePrincipal`.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Consent to application</code></td><td>User or Admin clicked Accept on OAuth prompt</td><td>Inspect IP &amp; targetResources.displayName (AV-005)</td></tr>
-          <tr><td><code>Add OAuth2PermissionGrant</code></td><td>Delegated OAuth grant written to Entra directory</td><td>Check Scope string for Mail.*, Files.*, offline_access</td></tr>
-          <tr><td><code>Add service principal</code></td><td>First time an external multi-tenant AppId enters tenant</td><td>Verify Publisher Verification &amp; AppId reputation</td></tr>
-          <tr><td><code>ConsentContext.IsAdminConsent = True</code></td><td>Privileged admin granted tenant-wide consent</td><td>App can access ALL employees—not just one victim!</td></tr>
-          <tr><td><code>offline_access scope</code></td><td>Issues refresh token for long-lived background access</td><td>Lets rogue app poll mailboxes continuously</td></tr>
-          <tr><td><code>AppAccessContext.ClientAppId</code></td><td>App GUID appearing inside Purview MailItemsAccessed</td><td>Proves exact mailboxes read by the illicit app</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Consent to application</code></td><td>User or Admin clicked Accept on OAuth prompt</td><td>Inspect IP &amp; targetResources.displayName (AV-005)</td></tr>
+            <tr><td><code>Add OAuth2PermissionGrant</code></td><td>Delegated OAuth grant written to Entra directory</td><td>Check Scope string for Mail.*, Files.*, offline_access</td></tr>
+            <tr><td><code>Add service principal</code></td><td>First time an external multi-tenant AppId enters tenant</td><td>Verify Publisher Verification &amp; AppId reputation</td></tr>
+            <tr><td><code>ConsentContext.IsAdminConsent = True</code></td><td>Privileged admin granted tenant-wide consent</td><td>App can access ALL employees—not just one victim!</td></tr>
+            <tr><td><code>offline_access scope</code></td><td>Issues refresh token for long-lived background access</td><td>Lets rogue app poll mailboxes continuously</td></tr>
+            <tr><td><code>AppAccessContext.ClientAppId</code></td><td>App GUID appearing inside Purview MailItemsAccessed</td><td>Proves exact mailboxes read by the illicit app</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="comparison">Standard Password Compromise vs. Illicit OAuth Consent Compromise</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Security Aspect</th><th>Stolen Password / AiTM Cookie</th><th>Illicit OAuth App Consent</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Credential Stolen?</strong></td><td>User password / ESTSAUTH cookie</td><td>None — victim approves official Microsoft consent screen</td></tr>
-          <tr><td><strong>Stopped by Password Reset?</strong></td><td>Partially (with Revoke-MgUserSignInSession)</td><td>NO — OAuth2PermissionGrant stays valid independently</td></tr>
-          <tr><td><strong>Access Channel</strong></td><td>OWA, Outlook, IMAP, Graph interactive</td><td>Silent Microsoft Graph REST API (`Mail.Read`, `Files.Read`)</td></tr>
-          <tr><td><strong>Required Cleanup Command</strong></td><td>Reset Password + Revoke Sessions</td><td>Remove-MgOauth2PermissionGrant + Remove-MgServicePrincipal</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Security Aspect</th><th>Stolen Password / AiTM Cookie</th><th>Illicit OAuth App Consent</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Credential Stolen?</strong></td><td>User password / ESTSAUTH cookie</td><td>None — victim approves official Microsoft consent screen</td></tr>
+            <tr><td><strong>Stopped by Password Reset?</strong></td><td>Partially (with Revoke-MgUserSignInSession)</td><td>NO — OAuth2PermissionGrant stays valid independently</td></tr>
+            <tr><td><strong>Access Channel</strong></td><td>OWA, Outlook, IMAP, Graph interactive</td><td>Silent Microsoft Graph REST API (`Mail.Read`, `Files.Read`)</td></tr>
+            <tr><td><strong>Required Cleanup Command</strong></td><td>Reset Password + Revoke Sessions</td><td>Remove-MgOauth2PermissionGrant + Remove-MgServicePrincipal</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Illicit OAuth Consent Audit Record in Entra JSON</h2>
       <pre><code>{

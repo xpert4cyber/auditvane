@@ -180,23 +180,25 @@
 
       
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>QueryText (Financial BEC)</code></td><td>wire, invoice, bank, ACH, IBAN, routing, payment</td><td>Classic payment-diversion targeting</td></tr>
-          <tr><td><code>QueryText (Credential Recon)</code></td><td>password, VPN, MFA, secret, ssh, recovery</td><td>Lateral movement &amp; cloud key hunting</td></tr>
-          <tr><td><code>QuerySource</code></td><td>OWA, Outlook, REST, SharePoint</td><td>Compare against employee’s daily client</td></tr>
-          <tr><td><code>ScenarioName</code></td><td>MailSearch vs. PeopleSearch vs. FileSearch</td><td>Shows whether attacker searched mail or org chart</td></tr>
-          <tr><td><code>ClientIP / SessionId</code></td><td>Network origin &amp; session of search call</td><td>Correlates search straight to AiTM login</td></tr>
-          <tr><td><code>TimeDelta from Login</code></td><td>Typically 1–5 minutes post-compromise</td><td>Classic automated or hands-on-keyboard BEC pacing</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>QueryText (Financial BEC)</code></td><td>wire, invoice, bank, ACH, IBAN, routing, payment</td><td>Classic payment-diversion targeting</td></tr>
+            <tr><td><code>QueryText (Credential Recon)</code></td><td>password, VPN, MFA, secret, ssh, recovery</td><td>Lateral movement &amp; cloud key hunting</td></tr>
+            <tr><td><code>QuerySource</code></td><td>OWA, Outlook, REST, SharePoint</td><td>Compare against employee’s daily client</td></tr>
+            <tr><td><code>ScenarioName</code></td><td>MailSearch vs. PeopleSearch vs. FileSearch</td><td>Shows whether attacker searched mail or org chart</td></tr>
+            <tr><td><code>ClientIP / SessionId</code></td><td>Network origin &amp; session of search call</td><td>Correlates search straight to AiTM login</td></tr>
+            <tr><td><code>TimeDelta from Login</code></td><td>Typically 1–5 minutes post-compromise</td><td>Classic automated or hands-on-keyboard BEC pacing</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Hunt High-Signal Financial &amp; Credential Searches via PowerShell &amp; KQL</h2>
       <pre><code># PowerShell Purview UAL pull:
@@ -212,17 +214,19 @@ OfficeActivity | where Operation in (&quot;SearchQueryInitiatedExchange&quot;,&q
 2026-12-01T08:14:19Z finance.director@contoso.invalid  185.220.101.45  wire transfer OR invoice OR ACH</code></pre>
 
       <h2 id="comparison">Normal Employee Search Behavior vs. Attacker Reconnaissance</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Characteristic</th><th>Normal Employee Search</th><th>Attacker BEC / Lateral Recon</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Query Terms</strong></td><td>Specific colleague names, project codes, ticket IDs</td><td>Broad Boolean OR queries (&quot;wire OR invoice OR ACH&quot;)</td></tr>
-          <tr><td><strong>Timing Pattern</strong></td><td>Spread across business hours</td><td>Burst within minutes of anomalous login</td></tr>
-          <tr><td><strong>Client Origin</strong></td><td>Usual Outlook Desktop (MSExchangeRPC)</td><td>Unexpected OWA or REST API from foreign IP</td></tr>
-          <tr><td><strong>Follow-Up Action</strong></td><td>Opens 1–2 historical threads</td><td>Immediately followed by New-InboxRule or MailItemsAccessed burst</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Characteristic</th><th>Normal Employee Search</th><th>Attacker BEC / Lateral Recon</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Query Terms</strong></td><td>Specific colleague names, project codes, ticket IDs</td><td>Broad Boolean OR queries (&quot;wire OR invoice OR ACH&quot;)</td></tr>
+            <tr><td><strong>Timing Pattern</strong></td><td>Spread across business hours</td><td>Burst within minutes of anomalous login</td></tr>
+            <tr><td><strong>Client Origin</strong></td><td>Usual Outlook Desktop (MSExchangeRPC)</td><td>Unexpected OWA or REST API from foreign IP</td></tr>
+            <tr><td><strong>Follow-Up Action</strong></td><td>Opens 1–2 historical threads</td><td>Immediately followed by New-InboxRule or MailItemsAccessed burst</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">SearchQueryInitiatedExchange AuditData Payload</h2>
       <pre><code>{

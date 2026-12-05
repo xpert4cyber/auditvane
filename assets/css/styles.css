@@ -603,7 +603,7 @@ img, svg {
 
 .findings-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 12px;
   margin-top: 12px;
 }
@@ -614,6 +614,8 @@ img, svg {
   border-left-width: 4px;
   border-radius: var(--radius-sm);
   padding: 14px;
+  min-width: 0;
+  overflow-wrap: break-word;
   cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
@@ -696,8 +698,35 @@ img, svg {
 
 .table-scroll {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   max-height: 540px;
+}
+
+.article-main .table-scroll,
+.section-block .table-scroll {
+  max-height: none;
+  margin: 18px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.article-main .table-scroll .doc-table,
+.section-block .table-scroll .doc-table {
+  margin: 0;
+  min-width: 580px;
+}
+
+.table-scroll .doc-table th:first-child,
+.table-scroll .doc-table td:first-child {
+  border-left: none;
+}
+
+.table-scroll .doc-table th:last-child,
+.table-scroll .doc-table td:last-child {
+  border-right: none;
 }
 
 .events-table {
@@ -757,6 +786,9 @@ img, svg {
   border-radius: 6px;
   background: var(--surface);
   border: 1px solid var(--border-strong);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* Modal Inspector */
@@ -839,6 +871,27 @@ img, svg {
   gap: 18px;
 }
 
+.hero-grid > *,
+.analytics-grid > *,
+.card-grid-3 > *,
+.card-grid-2 > *,
+.kpi-grid > *,
+.footer-grid > *,
+.article-shell > *,
+.kpi-card,
+.panel-card,
+.cta-box,
+.toc-box,
+.author-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+input, select, textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .info-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -848,6 +901,12 @@ img, svg {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.info-card a {
+  overflow-wrap: anywhere;
 }
 
 .info-card h3 {
@@ -889,6 +948,23 @@ img, svg {
   padding: 34px 38px;
   box-shadow: var(--shadow-sm);
   min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.article-main a {
+  overflow-wrap: anywhere;
+}
+
+.article-main figure {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.article-main figure svg {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 .breadcrumbs {
@@ -956,6 +1032,8 @@ img, svg {
   padding: 16px;
   border-radius: var(--radius-sm);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
   font-family: var(--font-mono);
   font-size: 0.84rem;
   line-height: 1.55;
@@ -968,11 +1046,16 @@ img, svg {
   background: var(--surface-alt);
   padding: 2px 6px;
   border-radius: 5px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .article-main pre code {
   background: transparent;
   padding: 0;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .doc-table {
@@ -988,6 +1071,13 @@ img, svg {
   border: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.doc-table td code {
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .doc-table th {
@@ -1495,7 +1585,7 @@ img, svg {
 }
 
 /* Responsive Breakpoints */
-@media (max-width: 1120px) {
+@media (max-width: 1160px) {
   .zero-pill {
     display: none;
   }
@@ -1530,11 +1620,11 @@ img, svg {
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .main-nav {
     display: none;
     position: absolute;
-    top: 68px;
+    top: 100%;
     left: 0;
     right: 0;
     background: var(--surface);
@@ -1553,7 +1643,16 @@ img, svg {
   .zero-pill {
     display: none;
   }
-  .kpi-grid,
+  .main-nav a.donate-btn-nav {
+    margin: 6px 0 2px;
+    padding: 10px 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
   .card-grid-3,
   .card-grid-2,
   .footer-grid {
@@ -1561,6 +1660,10 @@ img, svg {
   }
   .article-main {
     padding: 22px 18px;
+  }
+  .export-bar {
+    margin-left: 0;
+    width: 100%;
   }
   .scroll-top-btn {
     width: 50px;
@@ -1571,8 +1674,54 @@ img, svg {
   .scroll-top-pct {
     font-size: 0.64rem;
   }
-  .main-nav a.donate-btn-nav {
-    margin: 6px 0 2px;
-    padding: 10px 16px;
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0 14px;
+  }
+  .header-inner {
+    gap: 8px;
+    min-height: 60px;
+  }
+  .header-actions {
+    gap: 6px;
+  }
+  .brand-sub {
+    font-size: 0.58rem;
+    letter-spacing: 0.05em;
+  }
+  #theme-toggle .theme-label {
+    display: none;
+  }
+  .workbench-topbar,
+  .dropzone-wrap,
+  .findings-section,
+  .filter-bar,
+  .ioc-panel,
+  .analytics-grid,
+  .kpi-grid {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .article-main {
+    padding: 18px 14px;
+    border-radius: var(--radius-md);
+  }
+  .info-card {
+    padding: 16px;
+  }
+  .article-main pre {
+    padding: 12px;
+    font-size: 0.78rem;
+  }
+  .scroll-top-btn {
+    width: 46px;
+    height: 46px;
+    right: 12px;
+    bottom: 12px;
+  }
+  .scroll-top-pct {
+    font-size: 0.62rem;
   }
 }

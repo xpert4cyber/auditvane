@@ -180,36 +180,40 @@
 
       
       <h2 id="comparison">Baseline ClientInfoString vs. Suspicious Anomaly Patterns</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>ClientInfoString Pattern</th><th>Typical Legitimate Owner</th><th>When to Treat as Compromise</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Client=OWA</strong></td><td>Browser OWA users on Windows/Mac</td><td>User never uses OWA, or IP/ASN mismatches workstation</td></tr>
-          <tr><td><strong>Client=REST;Client=Microsoft.Exchange.WebServices</strong></td><td>Approved migration/calendar sync tools</td><td>Standard employee mailbox from proxy/VPS IP</td></tr>
-          <tr><td><strong>Client=REST;Client=Microsoft.Graph</strong></td><td>Authorized enterprise Graph integrations</td><td>Tied to illicit OAuth consent (AV-005) or Graph CLI</td></tr>
-          <tr><td><strong>Client=ActiveSync</strong></td><td>Approved corporate iOS/Android mail</td><td>Unrecognized device ID or foreign ISP bypassing CA</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>ClientInfoString Pattern</th><th>Typical Legitimate Owner</th><th>When to Treat as Compromise</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Client=OWA</strong></td><td>Browser OWA users on Windows/Mac</td><td>User never uses OWA, or IP/ASN mismatches workstation</td></tr>
+            <tr><td><strong>Client=REST;Client=Microsoft.Exchange.WebServices</strong></td><td>Approved migration/calendar sync tools</td><td>Standard employee mailbox from proxy/VPS IP</td></tr>
+            <tr><td><strong>Client=REST;Client=Microsoft.Graph</strong></td><td>Authorized enterprise Graph integrations</td><td>Tied to illicit OAuth consent (AV-005) or Graph CLI</td></tr>
+            <tr><td><strong>Client=ActiveSync</strong></td><td>Approved corporate iOS/Android mail</td><td>Unrecognized device ID or foreign ISP bypassing CA</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Client=OWA;Action=...</code></td><td>Outlook on the Web browser/session access</td><td>Common when replaying stolen AiTM ESTSAUTH cookies</td></tr>
-          <tr><td><code>Client=REST;Client=Microsoft.Exchange.WebServices</code></td><td>Exchange Web Services or REST script call</td><td>Frequently seen in automated BEC mail dumpers</td></tr>
-          <tr><td><code>Client=REST;Client=Microsoft.Graph</code></td><td>Microsoft Graph API mailbox request</td><td>Cross-check AppAccessContext.ClientAppId for OAuth abuse</td></tr>
-          <tr><td><code>Client=MSExchangeRPC / MacOutlook</code></td><td>Outlook Desktop Windows or macOS MAPI/RPC</td><td>Normal desktop baseline if matching corporate IP</td></tr>
-          <tr><td><code>Client=ActiveSync</code></td><td>Mobile mail sync (iOS Mail / Samsung / Outlook)</td><td>Verify device against Intune MDM inventory</td></tr>
-          <tr><td><code>Client=Hub / Client=Transport / Substrate</code></td><td>Internal Exchange routing/compliance service</td><td>System baseline—always check LogonType before alerting</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Client=OWA;Action=...</code></td><td>Outlook on the Web browser/session access</td><td>Common when replaying stolen AiTM ESTSAUTH cookies</td></tr>
+            <tr><td><code>Client=REST;Client=Microsoft.Exchange.WebServices</code></td><td>Exchange Web Services or REST script call</td><td>Frequently seen in automated BEC mail dumpers</td></tr>
+            <tr><td><code>Client=REST;Client=Microsoft.Graph</code></td><td>Microsoft Graph API mailbox request</td><td>Cross-check AppAccessContext.ClientAppId for OAuth abuse</td></tr>
+            <tr><td><code>Client=MSExchangeRPC / MacOutlook</code></td><td>Outlook Desktop Windows or macOS MAPI/RPC</td><td>Normal desktop baseline if matching corporate IP</td></tr>
+            <tr><td><code>Client=ActiveSync</code></td><td>Mobile mail sync (iOS Mail / Samsung / Outlook)</td><td>Verify device against Intune MDM inventory</td></tr>
+            <tr><td><code>Client=Hub / Client=Transport / Substrate</code></td><td>Internal Exchange routing/compliance service</td><td>System baseline—always check LogonType before alerting</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">ClientInfoString Inside Exchange UpdateInboxRules AuditData</h2>
       <pre><code>{

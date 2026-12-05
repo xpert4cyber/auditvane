@@ -180,36 +180,40 @@
 
       
       <h2 id="comparison">Entra OAuth Audit Events Breakdown</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Audit Event Name</th><th>Scope Type</th><th>Key Forensic Field Inside ModifiedProperties</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Add service principal</strong></td><td>Directory Object Creation</td><td>AppId, ServicePrincipalNames, AppDisplayName</td></tr>
-          <tr><td><strong>Consent to application</strong></td><td>Consent Context &amp; Actor</td><td>ConsentContext.IsAdminConsent, ConsentContext.IsAppOnly</td></tr>
-          <tr><td><strong>Add OAuth2PermissionGrant</strong></td><td>Delegated Permissions</td><td>DelegatedPermissionGrant.Scope, ConsentType</td></tr>
-          <tr><td><strong>Add app role assignment to service principal</strong></td><td>Application (Daemon) Permissions</td><td>AppRole.Value (e.g., Mail.ReadWrite, RoleManagement.ReadWrite.Directory)</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Audit Event Name</th><th>Scope Type</th><th>Key Forensic Field Inside ModifiedProperties</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Add service principal</strong></td><td>Directory Object Creation</td><td>AppId, ServicePrincipalNames, AppDisplayName</td></tr>
+            <tr><td><strong>Consent to application</strong></td><td>Consent Context &amp; Actor</td><td>ConsentContext.IsAdminConsent, ConsentContext.IsAppOnly</td></tr>
+            <tr><td><strong>Add OAuth2PermissionGrant</strong></td><td>Delegated Permissions</td><td>DelegatedPermissionGrant.Scope, ConsentType</td></tr>
+            <tr><td><strong>Add app role assignment to service principal</strong></td><td>Application (Daemon) Permissions</td><td>AppRole.Value (e.g., Mail.ReadWrite, RoleManagement.ReadWrite.Directory)</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>1. Add service principal</code></td><td>First time an external app enters the tenant</td><td>Provides AppId, ServicePrincipal ObjectId &amp; DisplayName</td></tr>
-          <tr><td><code>2. Consent to application</code></td><td>Captures interactive consent decision</td><td>Provides initiating User, ClientIP &amp; IsAdminConsent</td></tr>
-          <tr><td><code>3. Add OAuth2PermissionGrant</code></td><td>Persists delegated user/all-principal scopes</td><td>Lists exact Scope string (e.g., Mail.ReadWrite)</td></tr>
-          <tr><td><code>4. Add app role assignment to SP</code></td><td>Grants app-only daemon permissions (no user needed)</td><td>Highest risk—tenant-wide read/write without logins</td></tr>
-          <tr><td><code>correlationId</code></td><td>Shared GUID across all 3 consent steps</td><td>Use inside AuditVane Search to view full event group</td></tr>
-          <tr><td><code>ConsentType = AllPrincipals vs. Principal</code></td><td>Tenant-wide vs. single-user scope</td><td>AllPrincipals exposes EVERY mailbox in the company</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>1. Add service principal</code></td><td>First time an external app enters the tenant</td><td>Provides AppId, ServicePrincipal ObjectId &amp; DisplayName</td></tr>
+            <tr><td><code>2. Consent to application</code></td><td>Captures interactive consent decision</td><td>Provides initiating User, ClientIP &amp; IsAdminConsent</td></tr>
+            <tr><td><code>3. Add OAuth2PermissionGrant</code></td><td>Persists delegated user/all-principal scopes</td><td>Lists exact Scope string (e.g., Mail.ReadWrite)</td></tr>
+            <tr><td><code>4. Add app role assignment to SP</code></td><td>Grants app-only daemon permissions (no user needed)</td><td>Highest risk—tenant-wide read/write without logins</td></tr>
+            <tr><td><code>correlationId</code></td><td>Shared GUID across all 3 consent steps</td><td>Use inside AuditVane Search to view full event group</td></tr>
+            <tr><td><code>ConsentType = AllPrincipals vs. Principal</code></td><td>Tenant-wide vs. single-user scope</td><td>AllPrincipals exposes EVERY mailbox in the company</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Paired Add OAuth2PermissionGrant ModifiedProperties Record</h2>
       <pre><code>{

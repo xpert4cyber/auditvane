@@ -180,23 +180,25 @@
 
       
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>autonomousSystemNumber (ASN)</code></td><td>Network operator owning the IP block</td><td>Corporate SASE/ISP ASN vs. hosting/VPS or Tor ASN</td></tr>
-          <tr><td><code>deviceDetail.isCompliant / deviceId</code></td><td>Managed laptop hardware fingerprint</td><td>Consistent managed deviceId favors VPN/roaming</td></tr>
-          <tr><td><code>userAgent / ClientInfoString</code></td><td>HTTP client signature</td><td>Sudden swap from Edg/131 to axios/python proves attack</td></tr>
-          <tr><td><code>location.city / countryOrRegion</code></td><td>MaxMind/Microsoft IP geolocation</td><td>Can lag behind mobile carrier IP reassignments</td></tr>
-          <tr><td><code>Downstream Exchange/Entra Edits</code></td><td>MailItemsAccessed, InboxRule, MFA Add</td><td>Never ignore geo-shift followed by AV-001 or AV-004</td></tr>
-          <tr><td><code>AuditVane AV-009 Dynamic Correlation</code></td><td>Counts unique countries &amp; external IPs/actor</td><td>Works across merged Purview + Entra logs automatically</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>autonomousSystemNumber (ASN)</code></td><td>Network operator owning the IP block</td><td>Corporate SASE/ISP ASN vs. hosting/VPS or Tor ASN</td></tr>
+            <tr><td><code>deviceDetail.isCompliant / deviceId</code></td><td>Managed laptop hardware fingerprint</td><td>Consistent managed deviceId favors VPN/roaming</td></tr>
+            <tr><td><code>userAgent / ClientInfoString</code></td><td>HTTP client signature</td><td>Sudden swap from Edg/131 to axios/python proves attack</td></tr>
+            <tr><td><code>location.city / countryOrRegion</code></td><td>MaxMind/Microsoft IP geolocation</td><td>Can lag behind mobile carrier IP reassignments</td></tr>
+            <tr><td><code>Downstream Exchange/Entra Edits</code></td><td>MailItemsAccessed, InboxRule, MFA Add</td><td>Never ignore geo-shift followed by AV-001 or AV-004</td></tr>
+            <tr><td><code>AuditVane AV-009 Dynamic Correlation</code></td><td>Counts unique countries &amp; external IPs/actor</td><td>Works across merged Purview + Entra logs automatically</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Triage Distinct Countries, ASNs &amp; User-Agents per Actor in KQL</h2>
       <pre><code>SigninLogs
@@ -209,17 +211,19 @@
 hr.lead@contoso.invalid       [&quot;US&quot;,&quot;DE&quot;,&quot;RO&quot;]   [&quot;203.0.113.77&quot;,&quot;194.26.135.210&quot;,...] [&quot;Mozilla/5.0...&quot;,&quot;python-requests&quot;,&quot;curl&quot;]  [true,false]</code></pre>
 
       <h2 id="comparison">Benign VPN/Relay Hop vs. True Impossible Travel Compromise</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Context Signal</th><th>Corporate VPN / iCloud Private Relay</th><th>Malicious Proxy / AiTM Replay</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>ASN / Network Owner</strong></td><td>Known Zscaler, Palo Alto, Cloudflare, Apple Relay, local ISP</td><td>Hosting/VPS datacenter (M247, OVH, Contabo) or foreign residential ISP</td></tr>
-          <tr><td><strong>Device State</strong></td><td>Same Entra deviceId / compliant Windows or iOS device</td><td>Unmanaged / unknown device (`isCompliant: false`)</td></tr>
-          <tr><td><strong>UserAgent Continuity</strong></td><td>Matches baseline Safari/Edge/Outlook</td><td>Switches OS or reveals scripted library (python/axios/curl)</td></tr>
-          <tr><td><strong>Post-Login Behavior</strong></td><td>Ordinary Outlook/Teams work</td><td>Immediate My Sign-Ins, InboxRule, or sensitive keyword search</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Context Signal</th><th>Corporate VPN / iCloud Private Relay</th><th>Malicious Proxy / AiTM Replay</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>ASN / Network Owner</strong></td><td>Known Zscaler, Palo Alto, Cloudflare, Apple Relay, local ISP</td><td>Hosting/VPS datacenter (M247, OVH, Contabo) or foreign residential ISP</td></tr>
+            <tr><td><strong>Device State</strong></td><td>Same Entra deviceId / compliant Windows or iOS device</td><td>Unmanaged / unknown device (`isCompliant: false`)</td></tr>
+            <tr><td><strong>UserAgent Continuity</strong></td><td>Matches baseline Safari/Edge/Outlook</td><td>Switches OS or reveals scripted library (python/axios/curl)</td></tr>
+            <tr><td><strong>Post-Login Behavior</strong></td><td>Ordinary Outlook/Teams work</td><td>Immediate My Sign-Ins, InboxRule, or sensitive keyword search</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Multi-Country ASN &amp; Compliance Divergence in Entra JSON</h2>
       <pre><code>{

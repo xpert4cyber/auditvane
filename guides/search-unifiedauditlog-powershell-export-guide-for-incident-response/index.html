@@ -184,36 +184,40 @@
       <p>A senior responder re-runs the collection scoped directly to -UserIds hr.lead@company.com with ReturnLargeSet and -ResultSize 5000, recovering 3,840 events—followed by a tenant-wide RecordType 1 (ExchangeAdmin) and RecordType 8 (AzureActiveDirectory) sweep split into 12-hour slices. Dropping all resulting CSVs into AuditVane instantly orders every slice chronologically and flags an UpdateInboxRules event hidden in the previously truncated batch.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>-SessionCommand ReturnLargeSet</code></td><td>Enables full paged retrieval up to 50,000 events</td><td>Omitting it caps output to 100–5,000 rows</td></tr>
-          <tr><td><code>-ResultSize 5000</code></td><td>Maximum page size per PowerShell round-trip</td><td>Reduces API calls and throttling risk vs. default 100</td></tr>
-          <tr><td><code>-SessionId &lt;GUID&gt;</code></td><td>Tracks server-side search cursor across loop iterations</td><td>Must be fresh GUID per time window/query</td></tr>
-          <tr><td><code>ResultIndex / ResultCount</code></td><td>Current page offset and estimated total matching events</td><td>If ResultCount == 50000, slice time range smaller</td></tr>
-          <tr><td><code>-Formatted</code></td><td>Applies human formatting (do NOT use for exports)</td><td>Can alter AuditData JSON—omit for raw exports</td></tr>
-          <tr><td><code>-RecordType / -Operations</code></td><td>Server-side filter shrinking massive tenant pulls</td><td>Ideal for targeted ExchangeAdmin or OAuth sweeps</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>-SessionCommand ReturnLargeSet</code></td><td>Enables full paged retrieval up to 50,000 events</td><td>Omitting it caps output to 100–5,000 rows</td></tr>
+            <tr><td><code>-ResultSize 5000</code></td><td>Maximum page size per PowerShell round-trip</td><td>Reduces API calls and throttling risk vs. default 100</td></tr>
+            <tr><td><code>-SessionId &lt;GUID&gt;</code></td><td>Tracks server-side search cursor across loop iterations</td><td>Must be fresh GUID per time window/query</td></tr>
+            <tr><td><code>ResultIndex / ResultCount</code></td><td>Current page offset and estimated total matching events</td><td>If ResultCount == 50000, slice time range smaller</td></tr>
+            <tr><td><code>-Formatted</code></td><td>Applies human formatting (do NOT use for exports)</td><td>Can alter AuditData JSON—omit for raw exports</td></tr>
+            <tr><td><code>-RecordType / -Operations</code></td><td>Server-side filter shrinking massive tenant pulls</td><td>Ideal for targeted ExchangeAdmin or OAuth sweeps</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="comparison">Purview Extraction Methods Compared</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Method</th><th>Max Rows per Job</th><th>Best Use Case in DFIR</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Purview Audit Web UI</strong></td><td>50,000 rows per search job</td><td>Ad-hoc single-user review when UI export suffices</td></tr>
-          <tr><td><strong>Search-UnifiedAuditLog (No Session)</strong></td><td>100 rows default (5,000 max)</td><td>Quick smoke check only—never use for evidence</td></tr>
-          <tr><td><strong>Search-UnifiedAuditLog (ReturnLargeSet)</strong></td><td>50,000 per SessionId (loopable by time slice)</td><td>Fastest scriptable PowerShell export per user/window</td></tr>
-          <tr><td><strong>Microsoft Graph auditLogQuery API</strong></td><td>Millions of rows (async paged job)</td><td>Large multi-week full-tenant forensic acquisitions</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Method</th><th>Max Rows per Job</th><th>Best Use Case in DFIR</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Purview Audit Web UI</strong></td><td>50,000 rows per search job</td><td>Ad-hoc single-user review when UI export suffices</td></tr>
+            <tr><td><strong>Search-UnifiedAuditLog (No Session)</strong></td><td>100 rows default (5,000 max)</td><td>Quick smoke check only—never use for evidence</td></tr>
+            <tr><td><strong>Search-UnifiedAuditLog (ReturnLargeSet)</strong></td><td>50,000 per SessionId (loopable by time slice)</td><td>Fastest scriptable PowerShell export per user/window</td></tr>
+            <tr><td><strong>Microsoft Graph auditLogQuery API</strong></td><td>Millions of rows (async paged job)</td><td>Large multi-week full-tenant forensic acquisitions</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Sample Metadata Columns Returned by Search-UnifiedAuditLog</h2>
       <pre><code>{

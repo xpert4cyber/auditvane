@@ -195,23 +195,25 @@
       <p>Notice `initiatedBy.user.ipAddress` (`194.26.135.210`) alongside `resultReason: &quot;urgent maintenance&quot;`—comparing this IP directly against the admin’s Entra Sign-In JSON exposes the compromised session instantly.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Add member to role completed (PIM activation)</code></td><td>Eligible admin activated directory role</td><td>Cross-check IP, SessionId &amp; ticket number in Justification</td></tr>
-          <tr><td><code>Update role setting in PIM</code></td><td>Modified MFA, approval, or duration rule</td><td>Flagged Critical by AuditVane AV-011</td></tr>
-          <tr><td><code>resultReason / Justification</code></td><td>Free-text justification supplied by user</td><td>Compare against real ITSM change tickets (look for &quot;.&quot;)</td></tr>
-          <tr><td><code>ExpirationDuration</code></td><td>How long elevated privilege lasts</td><td>Look for 8h–24h abnormal max-duration pulls</td></tr>
-          <tr><td><code>TicketNumber</code></td><td>Optional ITSM reference field</td><td>Blank or bogus &quot;1234&quot; warrants verification</td></tr>
-          <tr><td><code>CA Authentication Context</code></td><td>Forces fresh FIDO2/Compliant check on PIM activate</td><td>Best defense against stolen AiTM session elevation</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Add member to role completed (PIM activation)</code></td><td>Eligible admin activated directory role</td><td>Cross-check IP, SessionId &amp; ticket number in Justification</td></tr>
+            <tr><td><code>Update role setting in PIM</code></td><td>Modified MFA, approval, or duration rule</td><td>Flagged Critical by AuditVane AV-011</td></tr>
+            <tr><td><code>resultReason / Justification</code></td><td>Free-text justification supplied by user</td><td>Compare against real ITSM change tickets (look for &quot;.&quot;)</td></tr>
+            <tr><td><code>ExpirationDuration</code></td><td>How long elevated privilege lasts</td><td>Look for 8h–24h abnormal max-duration pulls</td></tr>
+            <tr><td><code>TicketNumber</code></td><td>Optional ITSM reference field</td><td>Blank or bogus &quot;1234&quot; warrants verification</td></tr>
+            <tr><td><code>CA Authentication Context</code></td><td>Forces fresh FIDO2/Compliant check on PIM activate</td><td>Best defense against stolen AiTM session elevation</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Inspect Active PIM Schedules &amp; Audit PIM Activations via Graph</h2>
       <pre><code>Connect-MgGraph -Scopes &quot;RoleManagement.Read.Directory&quot;,&quot;AuditLog.Read.All&quot;
@@ -229,17 +231,19 @@ Get-MgAuditLogDirectoryAudit -Filter &quot;category eq &#39;RoleManagement&#39;&
 2026-12-02T14:04:19Z Add member to role completed (PIM activation) urgent maintenance  sysadmin@contoso.invalid</code></pre>
 
       <h2 id="comparison">Weak PIM Configuration vs. AiTM-Resistant PIM Hardening</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>PIM Setting</th><th>Vulnerable to AiTM Session Theft?</th><th>Recommended Hardened Control</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Require Azure MFA on activation (Legacy)</strong></td><td>YES — satisfied by existing stolen MFA cookie</td><td>Switch to Require Entra Conditional Access Authentication Context</td></tr>
-          <tr><td><strong>Phishing-Resistant MFA Auth Context</strong></td><td>NO — forces fresh FIDO2/Passkey tap at activation</td><td>Bind Tier-0 roles to Phishing-Resistant Auth Strength Context</td></tr>
-          <tr><td><strong>Require Approval on Global Admin</strong></td><td>Mitigates single-admin takeover</td><td>Require peer approval from 2nd verified Tier-0 admin</td></tr>
-          <tr><td><strong>Maximum Activation Duration</strong></td><td>8–24 hours gives attacker wide dwell window</td><td>Cap Global/Priv Role Admin activations to 1–4 hours</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>PIM Setting</th><th>Vulnerable to AiTM Session Theft?</th><th>Recommended Hardened Control</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Require Azure MFA on activation (Legacy)</strong></td><td>YES — satisfied by existing stolen MFA cookie</td><td>Switch to Require Entra Conditional Access Authentication Context</td></tr>
+            <tr><td><strong>Phishing-Resistant MFA Auth Context</strong></td><td>NO — forces fresh FIDO2/Passkey tap at activation</td><td>Bind Tier-0 roles to Phishing-Resistant Auth Strength Context</td></tr>
+            <tr><td><strong>Require Approval on Global Admin</strong></td><td>Mitigates single-admin takeover</td><td>Require peer approval from 2nd verified Tier-0 admin</td></tr>
+            <tr><td><strong>Maximum Activation Duration</strong></td><td>8–24 hours gives attacker wide dwell window</td><td>Cap Global/Priv Role Admin activations to 1–4 hours</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>

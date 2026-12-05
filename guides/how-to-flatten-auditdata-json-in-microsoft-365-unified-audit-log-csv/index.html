@@ -200,23 +200,25 @@
       <p>Once flattened, those four array items become dedicated columns: AuditData.Parameters.Name, AuditData.Parameters.MoveToFolder, AuditData.Parameters.MarkAsRead, and AuditData.Parameters.StopProcessingRules—while AuditData.ClientIP normalizes to 185.220.101.45 for effortless IOC deduplication.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>AuditData.ClientIP / ClientIPAddress</code></td><td>Source IPv4 or IPv6 (often suffixed with :port)</td><td>Unfamiliar VPS, Tor exit, or residential proxy ASN</td></tr>
-          <tr><td><code>AuditData.ExtendedProperties.UserAgent</code></td><td>HTTP user-agent captured during Entra token grant</td><td>python-requests, axios, curl, Go-http-client, Edge/18</td></tr>
-          <tr><td><code>AuditData.Parameters.*</code></td><td>Promoted Exchange cmdlet flags and arguments</td><td>MoveToFolder=RSS Feeds, MarkAsRead=True, ForwardTo</td></tr>
-          <tr><td><code>AuditData.OperationProperties.*</code></td><td>Exchange telemetry metadata (MailAccessType, IsThrottled)</td><td>MailAccessType=Bind or IsThrottled=True spikes</td></tr>
-          <tr><td><code>AuditData.AppAccessContext.ClientAppId</code></td><td>OAuth client application GUID calling Graph/REST</td><td>Unexpected Azure CLI or Graph PowerShell GUIDs</td></tr>
-          <tr><td><code>AuditData.ResultStatus</code></td><td>Execution verdict recorded by M365 microservice</td><td>Succeeded/True from unapproved foreign geography</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>AuditData.ClientIP / ClientIPAddress</code></td><td>Source IPv4 or IPv6 (often suffixed with :port)</td><td>Unfamiliar VPS, Tor exit, or residential proxy ASN</td></tr>
+            <tr><td><code>AuditData.ExtendedProperties.UserAgent</code></td><td>HTTP user-agent captured during Entra token grant</td><td>python-requests, axios, curl, Go-http-client, Edge/18</td></tr>
+            <tr><td><code>AuditData.Parameters.*</code></td><td>Promoted Exchange cmdlet flags and arguments</td><td>MoveToFolder=RSS Feeds, MarkAsRead=True, ForwardTo</td></tr>
+            <tr><td><code>AuditData.OperationProperties.*</code></td><td>Exchange telemetry metadata (MailAccessType, IsThrottled)</td><td>MailAccessType=Bind or IsThrottled=True spikes</td></tr>
+            <tr><td><code>AuditData.AppAccessContext.ClientAppId</code></td><td>OAuth client application GUID calling Graph/REST</td><td>Unexpected Azure CLI or Graph PowerShell GUIDs</td></tr>
+            <tr><td><code>AuditData.ResultStatus</code></td><td>Execution verdict recorded by M365 microservice</td><td>Succeeded/True from unapproved foreign geography</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">PowerShell Recursive Flattening Script (When Scripting Locally)</h2>
       <pre><code>$rows = Import-Csv .\PurviewExport.csv
@@ -233,17 +235,19 @@ $flattened | Export-Csv .\Flattened_UAL.csv -NoTypeInformation</code></pre>
 2026-12-01T08:18:55Z New-InboxRule finance.director@contoso.invalid 185.220.101.45  ..         RSS Feeds          True</code></pre>
 
       <h2 id="comparison">Comparison: Purview AuditData Flattening Methods</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Method</th><th>Speed &amp; Setup</th><th>Handles Name/Value Arrays &amp; Privacy</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Excel Power Query</strong></td><td>Slow; manual JSON steps break across RecordTypes</td><td>Local, but strips timestamps &amp; fails on mixed schemas</td></tr>
-          <tr><td><strong>PowerShell ConvertFrom-Json</strong></td><td>Requires local terminal &amp; custom flattening recursion</td><td>Local; manual scripting required for Name/Value pairs</td></tr>
-          <tr><td><strong>Generic Online CSV/JSON Converters</strong></td><td>Fast, but requires uploading logs to third-party servers</td><td>High NDA/GDPR risk; leaves Parameters[0].Name unmerged</td></tr>
-          <tr><td><strong>AuditVane Client-Side Flattener</strong></td><td>Instant drag-and-drop in browser Web Worker</td><td>0 bytes uploaded; collapses Parameters/ExtendedProperties cleanly</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Method</th><th>Speed &amp; Setup</th><th>Handles Name/Value Arrays &amp; Privacy</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Excel Power Query</strong></td><td>Slow; manual JSON steps break across RecordTypes</td><td>Local, but strips timestamps &amp; fails on mixed schemas</td></tr>
+            <tr><td><strong>PowerShell ConvertFrom-Json</strong></td><td>Requires local terminal &amp; custom flattening recursion</td><td>Local; manual scripting required for Name/Value pairs</td></tr>
+            <tr><td><strong>Generic Online CSV/JSON Converters</strong></td><td>Fast, but requires uploading logs to third-party servers</td><td>High NDA/GDPR risk; leaves Parameters[0].Name unmerged</td></tr>
+            <tr><td><strong>AuditVane Client-Side Flattener</strong></td><td>Instant drag-and-drop in browser Web Worker</td><td>0 bytes uploaded; collapses Parameters/ExtendedProperties cleanly</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>

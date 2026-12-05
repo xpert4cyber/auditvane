@@ -184,36 +184,40 @@
       <p>Even though Sent Items and Trash appear completely empty inside Outlook, loading the Purview CSV into AuditVane surfaces AV-012 HardDelete events showing every purged Subject line, and running Get-RecoverableItems -SourceFolder Purges recovers the full HTML body and phishing URL from Exchange’s backend store.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>MoveToDeletedItems</code></td><td>Standard Delete key moving mail to Trash</td><td>Normal day-to-day user behavior unless on Sent Items</td></tr>
-          <tr><td><code>SoftDelete</code></td><td>Moved out of Deleted Items into Recoverable Items\Deletions</td><td>Check Folder.Path and ClientIPAddress</td></tr>
-          <tr><td><code>HardDelete</code></td><td>Shift+Delete or purged from Recoverable Items</td><td>Flagged High by AuditVane AV-012; check Sent Items</td></tr>
-          <tr><td><code>AffectedItems[].Subject</code></td><td>Subjects of purged emails preserved in UAL</td><td>Reveals phishing lures even after deletion</td></tr>
-          <tr><td><code>SingleItemRecoveryEnabled</code></td><td>Exchange setting preserving Purges 14–30 days</td><td>Verify True across all enterprise mailboxes</td></tr>
-          <tr><td><code>LitigationHoldEnabled</code></td><td>Locks all modified/deleted copies in DiscoveryHolds</td><td>Prevents permanent attacker purging</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>MoveToDeletedItems</code></td><td>Standard Delete key moving mail to Trash</td><td>Normal day-to-day user behavior unless on Sent Items</td></tr>
+            <tr><td><code>SoftDelete</code></td><td>Moved out of Deleted Items into Recoverable Items\Deletions</td><td>Check Folder.Path and ClientIPAddress</td></tr>
+            <tr><td><code>HardDelete</code></td><td>Shift+Delete or purged from Recoverable Items</td><td>Flagged High by AuditVane AV-012; check Sent Items</td></tr>
+            <tr><td><code>AffectedItems[].Subject</code></td><td>Subjects of purged emails preserved in UAL</td><td>Reveals phishing lures even after deletion</td></tr>
+            <tr><td><code>SingleItemRecoveryEnabled</code></td><td>Exchange setting preserving Purges 14–30 days</td><td>Verify True across all enterprise mailboxes</td></tr>
+            <tr><td><code>LitigationHoldEnabled</code></td><td>Locks all modified/deleted copies in DiscoveryHolds</td><td>Prevents permanent attacker purging</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="comparison">Exchange Online Deletion Stages &amp; Recovery Paths</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Audit Operation</th><th>Where Email Moves</th><th>How Admins Recover It</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>MoveToDeletedItems</strong></td><td>Visible Deleted Items folder</td><td>Restore directly in Outlook/OWA or Get-RecoverableItems</td></tr>
-          <tr><td><strong>SoftDelete</strong></td><td>Hidden Recoverable Items\Deletions</td><td>OWA &quot;Recover items deleted from this folder&quot; / Get-RecoverableItems</td></tr>
-          <tr><td><strong>HardDelete (SingleItemRecovery On)</strong></td><td>Hidden Recoverable Items\Purges (14–30d)</td><td>Get-RecoverableItems -SourceFolder Purges / eDiscovery</td></tr>
-          <tr><td><strong>HardDelete (Hold Active)</strong></td><td>Hidden DiscoveryHolds (per hold duration)</td><td>Microsoft Purview eDiscovery Content Search</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Audit Operation</th><th>Where Email Moves</th><th>How Admins Recover It</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>MoveToDeletedItems</strong></td><td>Visible Deleted Items folder</td><td>Restore directly in Outlook/OWA or Get-RecoverableItems</td></tr>
+            <tr><td><strong>SoftDelete</strong></td><td>Hidden Recoverable Items\Deletions</td><td>OWA &quot;Recover items deleted from this folder&quot; / Get-RecoverableItems</td></tr>
+            <tr><td><strong>HardDelete (SingleItemRecovery On)</strong></td><td>Hidden Recoverable Items\Purges (14–30d)</td><td>Get-RecoverableItems -SourceFolder Purges / eDiscovery</td></tr>
+            <tr><td><strong>HardDelete (Hold Active)</strong></td><td>Hidden DiscoveryHolds (per hold duration)</td><td>Microsoft Purview eDiscovery Content Search</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">HardDelete AffectedItems AuditData Sample</h2>
       <pre><code>{

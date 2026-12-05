@@ -180,23 +180,25 @@
 
       
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>14d82eec-204b-4c2f-b7e8-296a70dab67e</code></td><td>Microsoft Graph Command Line Tools (PowerShell)</td><td>Major red flag on non-IT/non-security employees</td></tr>
-          <tr><td><code>04b07795-8ddb-461a-bbee-02f9e1bf7b46</code></td><td>Microsoft Azure CLI (`az login`)</td><td>Heavily abused in Device Code phishing &amp; cloud recon</td></tr>
-          <tr><td><code>1950a258-227b-4e31-a9cf-717495945fc2</code></td><td>Microsoft Azure PowerShell</td><td>Used for Entra &amp; Azure resource enumeration</td></tr>
-          <tr><td><code>00b41c95-dab0-4487-9791-b9d2c32c80f2</code></td><td>Office 365 Management / Exchange REST</td><td>Watch alongside unexpected REST calls</td></tr>
-          <tr><td><code>Client=REST;Client=Microsoft.Graph</code></td><td>Exchange Online access via Graph API</td><td>Reveals programmatic mail access rather than Outlook</td></tr>
-          <tr><td><code>Assignment Required = Yes</code></td><td>Enterprise App setting locking CLI access</td><td>Limits Graph PowerShell solely to vetted IT/SecOps</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>14d82eec-204b-4c2f-b7e8-296a70dab67e</code></td><td>Microsoft Graph Command Line Tools (PowerShell)</td><td>Major red flag on non-IT/non-security employees</td></tr>
+            <tr><td><code>04b07795-8ddb-461a-bbee-02f9e1bf7b46</code></td><td>Microsoft Azure CLI (`az login`)</td><td>Heavily abused in Device Code phishing &amp; cloud recon</td></tr>
+            <tr><td><code>1950a258-227b-4e31-a9cf-717495945fc2</code></td><td>Microsoft Azure PowerShell</td><td>Used for Entra &amp; Azure resource enumeration</td></tr>
+            <tr><td><code>00b41c95-dab0-4487-9791-b9d2c32c80f2</code></td><td>Office 365 Management / Exchange REST</td><td>Watch alongside unexpected REST calls</td></tr>
+            <tr><td><code>Client=REST;Client=Microsoft.Graph</code></td><td>Exchange Online access via Graph API</td><td>Reveals programmatic mail access rather than Outlook</td></tr>
+            <tr><td><code>Assignment Required = Yes</code></td><td>Enterprise App setting locking CLI access</td><td>Limits Graph PowerShell solely to vetted IT/SecOps</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Hunt Non-IT Graph CLI Logins &amp; Lock Down Graph PowerShell Access</h2>
       <pre><code>// Sentinel KQL hunt for CLI/PowerShell cloud app usage:
@@ -212,16 +214,18 @@ Update-MgServicePrincipal -ServicePrincipalId $sp.Id -AppRoleAssignmentRequired:
 marketing.mgr@contoso.invalid      Microsoft Graph Command Line Tools  12   [&quot;185.220.101.45&quot;]</code></pre>
 
       <h2 id="comparison">First-Party Microsoft CLI App IDs Every SOC Should Monitor</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>App Display Name</th><th>Canonical AppId GUID</th><th>Hardening Recommendation</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Microsoft Graph Command Line Tools</strong></td><td>14d82eec-204b-4c2f-b7e8-296a70dab67e</td><td>Set AppRoleAssignmentRequired = True; assign vetted admins only</td></tr>
-          <tr><td><strong>Microsoft Azure CLI</strong></td><td>04b07795-8ddb-461a-bbee-02f9e1bf7b46</td><td>Restrict via Conditional Access or Assignment Required</td></tr>
-          <tr><td><strong>Microsoft Azure PowerShell</strong></td><td>1950a258-227b-4e31-a9cf-717495945fc2</td><td>Require Compliant Device + Phishing-Resistant MFA via CA</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>App Display Name</th><th>Canonical AppId GUID</th><th>Hardening Recommendation</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Microsoft Graph Command Line Tools</strong></td><td>14d82eec-204b-4c2f-b7e8-296a70dab67e</td><td>Set AppRoleAssignmentRequired = True; assign vetted admins only</td></tr>
+            <tr><td><strong>Microsoft Azure CLI</strong></td><td>04b07795-8ddb-461a-bbee-02f9e1bf7b46</td><td>Restrict via Conditional Access or Assignment Required</td></tr>
+            <tr><td><strong>Microsoft Azure PowerShell</strong></td><td>1950a258-227b-4e31-a9cf-717495945fc2</td><td>Require Compliant Device + Phishing-Resistant MFA via CA</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Microsoft Graph Command Line Tools Sign-In JSON Event</h2>
       <pre><code>{

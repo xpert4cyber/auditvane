@@ -180,23 +180,25 @@
 
       
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>FileDownloaded</code></td><td>Raw file downloaded via browser, ZIP, or Graph API</td><td>Flagged by AuditVane AV-010 during bursts</td></tr>
-          <tr><td><code>FileSyncDownloadedFull</code></td><td>Full copy written locally by OneDrive sync client</td><td>Tracks personal-PC sync exfiltration</td></tr>
-          <tr><td><code>FileAccessed</code></td><td>Document rendered in web previewer</td><td>High velocity indicates scripted scraping</td></tr>
-          <tr><td><code>SourceFileName / SourceFileExtension</code></td><td>Exact file name &amp; extension downloaded</td><td>Prioritize .xlsx, .csv, .zip, .pst, .sql, .pdf</td></tr>
-          <tr><td><code>SiteUrl / SourceRelativeUrl</code></td><td>SharePoint site &amp; folder hierarchy</td><td>Separates HR/Finance/Legal leaks from benign templates</td></tr>
-          <tr><td><code>ClientIP / UserAgent</code></td><td>Network origin &amp; client string</td><td>Watch personal ISPs, VPN exits, or curl/python scripts</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>FileDownloaded</code></td><td>Raw file downloaded via browser, ZIP, or Graph API</td><td>Flagged by AuditVane AV-010 during bursts</td></tr>
+            <tr><td><code>FileSyncDownloadedFull</code></td><td>Full copy written locally by OneDrive sync client</td><td>Tracks personal-PC sync exfiltration</td></tr>
+            <tr><td><code>FileAccessed</code></td><td>Document rendered in web previewer</td><td>High velocity indicates scripted scraping</td></tr>
+            <tr><td><code>SourceFileName / SourceFileExtension</code></td><td>Exact file name &amp; extension downloaded</td><td>Prioritize .xlsx, .csv, .zip, .pst, .sql, .pdf</td></tr>
+            <tr><td><code>SiteUrl / SourceRelativeUrl</code></td><td>SharePoint site &amp; folder hierarchy</td><td>Separates HR/Finance/Legal leaks from benign templates</td></tr>
+            <tr><td><code>ClientIP / UserAgent</code></td><td>Network origin &amp; client string</td><td>Watch personal ISPs, VPN exits, or curl/python scripts</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Export FileDownloaded Bursts &amp; Summarize Top Downloaders via PowerShell &amp; KQL</h2>
       <pre><code># PowerShell Purview UAL extraction:
@@ -213,17 +215,19 @@ OfficeActivity | where Operation in (&quot;FileDownloaded&quot;,&quot;FileSyncDo
 it.contractor@contoso.invalid      38        [&quot;Q4-M&amp;A-Valuation-Model.xlsx&quot;,&quot;Executive-Comp...&quot;]  [&quot;104.28.221.14&quot;]</code></pre>
 
       <h2 id="comparison">Normal Office Usage vs. SharePoint Data Exfiltration Bursts</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Behavioral Metric</th><th>Ordinary Daily Work</th><th>Insider / Attacker Exfiltration</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Access Timing &amp; Volume</strong></td><td>5–15 files across user’s own department during work hours</td><td>Dozens/hundreds of files across Finance, HR &amp; Legal after hours</td></tr>
-          <tr><td><strong>File Extensions</strong></td><td>Routine working `.docx` / `.pptx` drafts</td><td>Mass `.xlsx`, `.csv`, `.zip`, `.sql`, `Recovery-Codes.txt`</td></tr>
-          <tr><td><strong>UserAgent / Device</strong></td><td>Corporate Intune Windows/Mac Edge or Office desktop</td><td>Home ISP IP, unmanaged Chrome, or `FileSyncDownloadedFull` on personal PC</td></tr>
-          <tr><td><strong>Paired Sharing Events</strong></td><td>Internal link shares to coworkers</td><td>Paired with `AnonymousLinkCreated` or `AddedToSecureLink`</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Behavioral Metric</th><th>Ordinary Daily Work</th><th>Insider / Attacker Exfiltration</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Access Timing &amp; Volume</strong></td><td>5–15 files across user’s own department during work hours</td><td>Dozens/hundreds of files across Finance, HR &amp; Legal after hours</td></tr>
+            <tr><td><strong>File Extensions</strong></td><td>Routine working `.docx` / `.pptx` drafts</td><td>Mass `.xlsx`, `.csv`, `.zip`, `.sql`, `Recovery-Codes.txt`</td></tr>
+            <tr><td><strong>UserAgent / Device</strong></td><td>Corporate Intune Windows/Mac Edge or Office desktop</td><td>Home ISP IP, unmanaged Chrome, or `FileSyncDownloadedFull` on personal PC</td></tr>
+            <tr><td><strong>Paired Sharing Events</strong></td><td>Internal link shares to coworkers</td><td>Paired with `AnonymousLinkCreated` or `AddedToSecureLink`</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">SharePoint FileDownloaded AuditData Payload</h2>
       <pre><code>{

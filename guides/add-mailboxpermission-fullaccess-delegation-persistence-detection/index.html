@@ -180,23 +180,25 @@
 
       
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Add-MailboxPermission</code></td><td>Grants mailbox read/write ACL rights</td><td>Watch Parameters.AccessRights = FullAccess</td></tr>
-          <tr><td><code>Add-RecipientPermission</code></td><td>Grants SendAs impersonation rights</td><td>Watch Parameters.AccessRights = SendAs</td></tr>
-          <tr><td><code>Add-MailboxFolderPermission</code></td><td>Folder-level delegate (Inbox/Calendar)</td><td>Can expose private executive calendars/folders</td></tr>
-          <tr><td><code>Parameters.AutoMapping = False</code></td><td>Prevents Outlook from auto-mounting mailbox</td><td>Common stealth evasion flag in PowerShell</td></tr>
-          <tr><td><code>LogonType = 2 (Delegate)</code></td><td>Mailbox opened by a delegated account</td><td>MailboxOwnerUPN != UserId in MailItemsAccessed</td></tr>
-          <tr><td><code>Parameters.User / Trustee</code></td><td>Account granted persistent access</td><td>Investigate trustee account for compromise</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Add-MailboxPermission</code></td><td>Grants mailbox read/write ACL rights</td><td>Watch Parameters.AccessRights = FullAccess</td></tr>
+            <tr><td><code>Add-RecipientPermission</code></td><td>Grants SendAs impersonation rights</td><td>Watch Parameters.AccessRights = SendAs</td></tr>
+            <tr><td><code>Add-MailboxFolderPermission</code></td><td>Folder-level delegate (Inbox/Calendar)</td><td>Can expose private executive calendars/folders</td></tr>
+            <tr><td><code>Parameters.AutoMapping = False</code></td><td>Prevents Outlook from auto-mounting mailbox</td><td>Common stealth evasion flag in PowerShell</td></tr>
+            <tr><td><code>LogonType = 2 (Delegate)</code></td><td>Mailbox opened by a delegated account</td><td>MailboxOwnerUPN != UserId in MailItemsAccessed</td></tr>
+            <tr><td><code>Parameters.User / Trustee</code></td><td>Account granted persistent access</td><td>Investigate trustee account for compromise</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Sweep All Non-Inherited FullAccess, SendAs &amp; Folder Delegations</h2>
       <pre><code>Connect-ExchangeOnline
@@ -211,17 +213,19 @@ Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-90) -EndDate (Get-Date) -O
 ceo@contoso-demo.invalid    svc-legacy-sync@contoso.invalid    {FullAccess}</code></pre>
 
       <h2 id="comparison">Password Reset vs. Mailbox Delegation Survival</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Persistence Mechanism</th><th>Stopped by Victim Password Reset?</th><th>Required Removal Command</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Victim Session Cookie</strong></td><td>Only with Revoke-MgUserSignInSession</td><td>Revoke-MgUserSignInSession -UserId victim</td></tr>
-          <tr><td><strong>FullAccess Delegation</strong></td><td>NO — Delegate logs in with own credentials</td><td>Remove-MailboxPermission -Identity victim -User delegate -AccessRights FullAccess</td></tr>
-          <tr><td><strong>SendAs Delegation</strong></td><td>NO — Delegate sends from own account</td><td>Remove-RecipientPermission -Identity victim -Trustee delegate -AccessRights SendAs</td></tr>
-          <tr><td><strong>Inbox Rule</strong></td><td>NO — Executes automatically on Exchange</td><td>Remove-InboxRule -Mailbox victim -Identity &lt;RuleId&gt;</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Persistence Mechanism</th><th>Stopped by Victim Password Reset?</th><th>Required Removal Command</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Victim Session Cookie</strong></td><td>Only with Revoke-MgUserSignInSession</td><td>Revoke-MgUserSignInSession -UserId victim</td></tr>
+            <tr><td><strong>FullAccess Delegation</strong></td><td>NO — Delegate logs in with own credentials</td><td>Remove-MailboxPermission -Identity victim -User delegate -AccessRights FullAccess</td></tr>
+            <tr><td><strong>SendAs Delegation</strong></td><td>NO — Delegate sends from own account</td><td>Remove-RecipientPermission -Identity victim -Trustee delegate -AccessRights SendAs</td></tr>
+            <tr><td><strong>Inbox Rule</strong></td><td>NO — Executes automatically on Exchange</td><td>Remove-InboxRule -Mailbox victim -Identity &lt;RuleId&gt;</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Add-MailboxPermission FullAccess Event in AuditData</h2>
       <pre><code>{

@@ -180,40 +180,44 @@
 
       
       <h2 id="comparison">Complete Entra ID Sign-In Error Code DFIR Reference Table</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Error Code</th><th>Official Meaning</th><th>Password Status &amp; Required SOC Action</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>0</strong></td><td>Success — Token issued</td><td>Password + MFA passed. Verify IP, UserAgent, and session activity immediately.</td></tr>
-          <tr><td><strong>50126</strong></td><td>Invalid username or password</td><td>Password failed. High volume across multiple users indicates password spraying.</td></tr>
-          <tr><td><strong>50074</strong></td><td>Strong Authentication (MFA) required</td><td>PASSWORD VALID! Reset password immediately if originating from unfamiliar IP.</td></tr>
-          <tr><td><strong>50076</strong></td><td>MFA required due to location/risk policy</td><td>PASSWORD VALID! Conditional Access demanded MFA step-up due to risk/location.</td></tr>
-          <tr><td><strong>50079</strong></td><td>User must register security info</td><td>PASSWORD VALID! Urgent risk of attacker completing onboarding &amp; claiming MFA!</td></tr>
-          <tr><td><strong>50053</strong></td><td>Sign-in blocked by Smart Lockout</td><td>Brute force / repeated bad guesses locked account temporarily.</td></tr>
-          <tr><td><strong>53003 / 530032</strong></td><td>Blocked by Conditional Access</td><td>Password or valid cookie hit a CA block (geo/device). Reset password &amp; audit session!</td></tr>
-          <tr><td><strong>70043 / 700082</strong></td><td>Token failed CA sign-in frequency / expired</td><td>Often indicates an attacker replaying an expired or revoked stolen token.</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Error Code</th><th>Official Meaning</th><th>Password Status &amp; Required SOC Action</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>0</strong></td><td>Success — Token issued</td><td>Password + MFA passed. Verify IP, UserAgent, and session activity immediately.</td></tr>
+            <tr><td><strong>50126</strong></td><td>Invalid username or password</td><td>Password failed. High volume across multiple users indicates password spraying.</td></tr>
+            <tr><td><strong>50074</strong></td><td>Strong Authentication (MFA) required</td><td>PASSWORD VALID! Reset password immediately if originating from unfamiliar IP.</td></tr>
+            <tr><td><strong>50076</strong></td><td>MFA required due to location/risk policy</td><td>PASSWORD VALID! Conditional Access demanded MFA step-up due to risk/location.</td></tr>
+            <tr><td><strong>50079</strong></td><td>User must register security info</td><td>PASSWORD VALID! Urgent risk of attacker completing onboarding &amp; claiming MFA!</td></tr>
+            <tr><td><strong>50053</strong></td><td>Sign-in blocked by Smart Lockout</td><td>Brute force / repeated bad guesses locked account temporarily.</td></tr>
+            <tr><td><strong>53003 / 530032</strong></td><td>Blocked by Conditional Access</td><td>Password or valid cookie hit a CA block (geo/device). Reset password &amp; audit session!</td></tr>
+            <tr><td><strong>70043 / 700082</strong></td><td>Token failed CA sign-in frequency / expired</td><td>Often indicates an attacker replaying an expired or revoked stolen token.</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>status.errorCode</code></td><td>Numeric Entra authentication result code</td><td>50074/50076/53003 from foreign IP = valid password!</td></tr>
-          <tr><td><code>status.failureReason</code></td><td>Human-readable Entra error summary</td><td>Explains exact step where auth halted</td></tr>
-          <tr><td><code>status.additionalDetails</code></td><td>Extra diagnostic context (e.g., MFA timeout)</td><td>Reveals MFA denial vs. abandoned prompt</td></tr>
-          <tr><td><code>conditionalAccessStatus</code></td><td>Overall CA verdict (success/failure/notApplied)</td><td>Correlates directly with 53003 blocks</td></tr>
-          <tr><td><code>authenticationDetails[]</code></td><td>Step-by-step auth methods tried</td><td>Shows exact moment Password succeeded before MFA failed</td></tr>
-          <tr><td><code>ipAddress / riskLevel</code></td><td>Network origin and Identity Protection score</td><td>Separates legitimate employee typos from external attacks</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>status.errorCode</code></td><td>Numeric Entra authentication result code</td><td>50074/50076/53003 from foreign IP = valid password!</td></tr>
+            <tr><td><code>status.failureReason</code></td><td>Human-readable Entra error summary</td><td>Explains exact step where auth halted</td></tr>
+            <tr><td><code>status.additionalDetails</code></td><td>Extra diagnostic context (e.g., MFA timeout)</td><td>Reveals MFA denial vs. abandoned prompt</td></tr>
+            <tr><td><code>conditionalAccessStatus</code></td><td>Overall CA verdict (success/failure/notApplied)</td><td>Correlates directly with 53003 blocks</td></tr>
+            <tr><td><code>authenticationDetails[]</code></td><td>Step-by-step auth methods tried</td><td>Shows exact moment Password succeeded before MFA failed</td></tr>
+            <tr><td><code>ipAddress / riskLevel</code></td><td>Network origin and Identity Protection score</td><td>Separates legitimate employee typos from external attacks</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Entra 50074 MFA Challenge Event Proving Valid Password Compromise</h2>
       <pre><code>{

@@ -180,35 +180,39 @@
 
       
       <h2 id="comparison">Browser Download vs. OneDrive Desktop Sync Telemetry</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Action</th><th>Purview UAL Operation</th><th>How to Restrict Unmanaged Endpoints</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Browser File / Folder ZIP Download</strong></td><td>FileDownloaded</td><td>Conditional Access App Enforced Restrictions (web-only view)</td></tr>
-          <tr><td><strong>OneDrive Sync Client Hydration</strong></td><td>FileSyncDownloadedFull</td><td>CA Compliant Device targeting SharePoint + `Set-SPOTenantSyncClientRestriction`</td></tr>
-          <tr><td><strong>Local Ransomware Encrypting Synced Files</strong></td><td>FileSyncUploadedFull + FileRenamed / FileModified</td><td>Enable SharePoint Version History &amp; OneDrive Ransomware Recovery</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Action</th><th>Purview UAL Operation</th><th>How to Restrict Unmanaged Endpoints</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Browser File / Folder ZIP Download</strong></td><td>FileDownloaded</td><td>Conditional Access App Enforced Restrictions (web-only view)</td></tr>
+            <tr><td><strong>OneDrive Sync Client Hydration</strong></td><td>FileSyncDownloadedFull</td><td>CA Compliant Device targeting SharePoint + `Set-SPOTenantSyncClientRestriction`</td></tr>
+            <tr><td><strong>Local Ransomware Encrypting Synced Files</strong></td><td>FileSyncUploadedFull + FileRenamed / FileModified</td><td>Enable SharePoint Version History &amp; OneDrive Ransomware Recovery</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>FileSyncDownloadedFull</code></td><td>Complete file bytes written locally by sync client</td><td>Triggers AuditVane AV-010 during bursts</td></tr>
-          <tr><td><code>FileSyncUploadedFull</code></td><td>Modified local file uploaded back to OneDrive/SPO</td><td>Watch for mass encrypted extensions (ransomware!)</td></tr>
-          <tr><td><code>UserAgent = Microsoft OneDrive / SkyDriveSync</code></td><td>OneDrive desktop sync engine signature</td><td>Inspect version string &amp; correlate IP to home vs. office</td></tr>
-          <tr><td><code>ab9b8c07-8f02-4f72-87fa-80105867a763</code></td><td>OneDrive SyncEngine Entra AppId</td><td>Restrict to Intune-compliant devices via CA!</td></tr>
-          <tr><td><code>SourceFileName / SiteUrl</code></td><td>Exact synced filename &amp; source SharePoint URL</td><td>Quantifies exact intellectual property synced</td></tr>
-          <tr><td><code>Set-SPOTenantSyncClientRestriction</code></td><td>SharePoint Admin PowerShell restriction</td><td>Blocks sync from non-domain-joined Windows/Macs</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>FileSyncDownloadedFull</code></td><td>Complete file bytes written locally by sync client</td><td>Triggers AuditVane AV-010 during bursts</td></tr>
+            <tr><td><code>FileSyncUploadedFull</code></td><td>Modified local file uploaded back to OneDrive/SPO</td><td>Watch for mass encrypted extensions (ransomware!)</td></tr>
+            <tr><td><code>UserAgent = Microsoft OneDrive / SkyDriveSync</code></td><td>OneDrive desktop sync engine signature</td><td>Inspect version string &amp; correlate IP to home vs. office</td></tr>
+            <tr><td><code>ab9b8c07-8f02-4f72-87fa-80105867a763</code></td><td>OneDrive SyncEngine Entra AppId</td><td>Restrict to Intune-compliant devices via CA!</td></tr>
+            <tr><td><code>SourceFileName / SiteUrl</code></td><td>Exact synced filename &amp; source SharePoint URL</td><td>Quantifies exact intellectual property synced</td></tr>
+            <tr><td><code>Set-SPOTenantSyncClientRestriction</code></td><td>SharePoint Admin PowerShell restriction</td><td>Blocks sync from non-domain-joined Windows/Macs</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">FileSyncDownloadedFull AuditData Event</h2>
       <pre><code>{

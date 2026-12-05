@@ -180,42 +180,46 @@
 
       
       <h2 id="comparison">Complete MITRE ATT&amp;CK Cloud Mapping Matrix for M365 &amp; Entra ID</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>MITRE ATT&amp;CK Technique</th><th>M365 / Entra Operations &amp; Artifacts</th><th>AuditVane Rule</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>T1557 · Adversary-in-the-Middle</strong></td><td>Evilginx/Tycoon proxy sign-in + My Sign-Ins + riskEvent anonymizedIPAddress</td><td>AV-003 / AV-006</td></tr>
-          <tr><td><strong>T1078.004 · Valid Accounts: Cloud</strong></td><td>IMAP4/POP3/SMTP legacy logins, multi-country IP hops, break-glass logins</td><td>AV-002 / AV-009</td></tr>
-          <tr><td><strong>T1550.001 / .004 · Use Alternate Auth Material</strong></td><td>Stolen ESTSAUTH cookie / PRT replay across ASNs, Graph CLI tokens</td><td>AV-003 / AV-009</td></tr>
-          <tr><td><strong>T1098.005 · Device Registration / MFA</strong></td><td>User/Admin registered security info, StrongAuthenticationMethod edits</td><td>AV-004 Critical</td></tr>
-          <tr><td><strong>T1098.001 / .003 · App &amp; Cloud Role Manipulation</strong></td><td>Add member to role, PIM activation, Add service principal credentials</td><td>AV-005 / AV-011</td></tr>
-          <tr><td><strong>T1528 · Steal Application Access Token</strong></td><td>Consent to application, Add OAuth2PermissionGrant, Device Code phishing</td><td>AV-005 High</td></tr>
-          <tr><td><strong>T1114.002 · Remote Email Collection</strong></td><td>MailItemsAccessed (Bind/Sync), SearchQueryInitiatedExchange</td><td>AV-007 High</td></tr>
-          <tr><td><strong>T1114.003 / T1564.008 · Email Rules &amp; Hiding</strong></td><td>New-InboxRule, UpdateInboxRules (RSS Feeds/MarkAsRead), Set-Mailbox forwarding</td><td>AV-001 / AV-008</td></tr>
-          <tr><td><strong>T1530 / T1567.002 · Cloud Storage Exfiltration</strong></td><td>FileDownloaded bursts, FileSyncDownloadedFull, AnonymousLinkCreated</td><td>AV-010 High</td></tr>
-          <tr><td><strong>T1562.008 / T1070 · Disable Cloud Logs / Wipe</strong></td><td>Set-AdminAuditLogConfig, AuditBypassAssociation, HardDelete Sent Items</td><td>AV-012 High</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>MITRE ATT&amp;CK Technique</th><th>M365 / Entra Operations &amp; Artifacts</th><th>AuditVane Rule</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>T1557 · Adversary-in-the-Middle</strong></td><td>Evilginx/Tycoon proxy sign-in + My Sign-Ins + riskEvent anonymizedIPAddress</td><td>AV-003 / AV-006</td></tr>
+            <tr><td><strong>T1078.004 · Valid Accounts: Cloud</strong></td><td>IMAP4/POP3/SMTP legacy logins, multi-country IP hops, break-glass logins</td><td>AV-002 / AV-009</td></tr>
+            <tr><td><strong>T1550.001 / .004 · Use Alternate Auth Material</strong></td><td>Stolen ESTSAUTH cookie / PRT replay across ASNs, Graph CLI tokens</td><td>AV-003 / AV-009</td></tr>
+            <tr><td><strong>T1098.005 · Device Registration / MFA</strong></td><td>User/Admin registered security info, StrongAuthenticationMethod edits</td><td>AV-004 Critical</td></tr>
+            <tr><td><strong>T1098.001 / .003 · App &amp; Cloud Role Manipulation</strong></td><td>Add member to role, PIM activation, Add service principal credentials</td><td>AV-005 / AV-011</td></tr>
+            <tr><td><strong>T1528 · Steal Application Access Token</strong></td><td>Consent to application, Add OAuth2PermissionGrant, Device Code phishing</td><td>AV-005 High</td></tr>
+            <tr><td><strong>T1114.002 · Remote Email Collection</strong></td><td>MailItemsAccessed (Bind/Sync), SearchQueryInitiatedExchange</td><td>AV-007 High</td></tr>
+            <tr><td><strong>T1114.003 / T1564.008 · Email Rules &amp; Hiding</strong></td><td>New-InboxRule, UpdateInboxRules (RSS Feeds/MarkAsRead), Set-Mailbox forwarding</td><td>AV-001 / AV-008</td></tr>
+            <tr><td><strong>T1530 / T1567.002 · Cloud Storage Exfiltration</strong></td><td>FileDownloaded bursts, FileSyncDownloadedFull, AnonymousLinkCreated</td><td>AV-010 High</td></tr>
+            <tr><td><strong>T1562.008 / T1070 · Disable Cloud Logs / Wipe</strong></td><td>Set-AdminAuditLogConfig, AuditBypassAssociation, HardDelete Sent Items</td><td>AV-012 High</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Initial Access (TA0001)</code></td><td>T1566 Phishing, T1557 AiTM, T1078.004 Valid Accounts</td><td>Correlate Entra Sign-In JSON (50074/risk/IP)</td></tr>
-          <tr><td><code>Persistence (TA0003)</code></td><td>T1098.001/.002/.003/.005, T1114.003, T1528</td><td>Most critical stage to eradicate completely!</td></tr>
-          <tr><td><code>Defense Evasion (TA0005)</code></td><td>T1564.008 Email Hiding, T1562.008 Disable Logs, T1070</td><td>RSS Feeds rules + HardDelete Sent Items</td></tr>
-          <tr><td><code>Discovery (TA0007)</code></td><td>T1114.002 SearchQueryInitiated, T1087.004 Graph Enum</td><td>Inspect QueryText &amp; Graph CLI 14d82eec</td></tr>
-          <tr><td><code>Collection &amp; Exfil (TA0009/TA0010)</code></td><td>T1114.002 MailItemsAccessed, T1530 FileDownloaded, T1567</td><td>Scope PII/financial exposure for legal team</td></tr>
-          <tr><td><code>AuditVane Markdown Export</code></td><td>Organizes findings automatically by MITRE ID &amp; Severity</td><td>Ready for executive &amp; SIEM reporting</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Initial Access (TA0001)</code></td><td>T1566 Phishing, T1557 AiTM, T1078.004 Valid Accounts</td><td>Correlate Entra Sign-In JSON (50074/risk/IP)</td></tr>
+            <tr><td><code>Persistence (TA0003)</code></td><td>T1098.001/.002/.003/.005, T1114.003, T1528</td><td>Most critical stage to eradicate completely!</td></tr>
+            <tr><td><code>Defense Evasion (TA0005)</code></td><td>T1564.008 Email Hiding, T1562.008 Disable Logs, T1070</td><td>RSS Feeds rules + HardDelete Sent Items</td></tr>
+            <tr><td><code>Discovery (TA0007)</code></td><td>T1114.002 SearchQueryInitiated, T1087.004 Graph Enum</td><td>Inspect QueryText &amp; Graph CLI 14d82eec</td></tr>
+            <tr><td><code>Collection &amp; Exfil (TA0009/TA0010)</code></td><td>T1114.002 MailItemsAccessed, T1530 FileDownloaded, T1567</td><td>Scope PII/financial exposure for legal team</td></tr>
+            <tr><td><code>AuditVane Markdown Export</code></td><td>Organizes findings automatically by MITRE ID &amp; Severity</td><td>Ready for executive &amp; SIEM reporting</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">MITRE ATT&amp;CK Cloud Kill Chain Summary Example</h2>
       <pre><code>{

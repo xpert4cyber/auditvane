@@ -184,37 +184,41 @@
       <p>Dropping the Purview UAL CSV into AuditVane triggers `AV-011` (Critical: `Add member to role -&gt; Exchange Administrator`) and `AV-012` (`New-ComplianceSearchAction`) side by side, linking both steps cleanly to the same IP.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Add member to role</code></td><td>Permanent active Entra directory role assignment</td><td>Critical if target role is Tier-0 (AV-011)</td></tr>
-          <tr><td><code>Add eligible member to role</code></td><td>PIM eligibility backdoor assignment</td><td>Stealthier persistence—can activate later on demand</td></tr>
-          <tr><td><code>Add scoped member to role</code></td><td>Administrative Unit-scoped role grant</td><td>Verify scope boundaries (e.g., AU vs. &quot;/&quot; root)</td></tr>
-          <tr><td><code>ModifiedProperties -&gt; Role.DisplayName</code></td><td>Exact human name of granted Entra role</td><td>Watch Global, Priv Role, Exchange, App, Auth Admin</td></tr>
-          <tr><td><code>Target[].ID / userPrincipalName</code></td><td>Account or Service Principal receiving privilege</td><td>Investigate recipient account immediately</td></tr>
-          <tr><td><code>DirectoryScopeId = &quot;/&quot;</code></td><td>Tenant-wide directory scope</td><td>Indicates unrestricted cross-tenant authority</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Add member to role</code></td><td>Permanent active Entra directory role assignment</td><td>Critical if target role is Tier-0 (AV-011)</td></tr>
+            <tr><td><code>Add eligible member to role</code></td><td>PIM eligibility backdoor assignment</td><td>Stealthier persistence—can activate later on demand</td></tr>
+            <tr><td><code>Add scoped member to role</code></td><td>Administrative Unit-scoped role grant</td><td>Verify scope boundaries (e.g., AU vs. &quot;/&quot; root)</td></tr>
+            <tr><td><code>ModifiedProperties -&gt; Role.DisplayName</code></td><td>Exact human name of granted Entra role</td><td>Watch Global, Priv Role, Exchange, App, Auth Admin</td></tr>
+            <tr><td><code>Target[].ID / userPrincipalName</code></td><td>Account or Service Principal receiving privilege</td><td>Investigate recipient account immediately</td></tr>
+            <tr><td><code>DirectoryScopeId = &quot;/&quot;</code></td><td>Tenant-wide directory scope</td><td>Indicates unrestricted cross-tenant authority</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="comparison">High-Impact Entra Directory Roles &amp; Attack Capabilities</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Entra Role Name</th><th>What an Attacker Gains Immediately</th><th>AuditVane Detection</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Global Administrator</strong></td><td>Complete control over Entra, M365, Azure &amp; eDiscovery</td><td>AV-011 Critical (`Add member to role`)</td></tr>
-          <tr><td><strong>Privileged Role Administrator</strong></td><td>Can promote any user/SP to Global Administrator</td><td>AV-011 Critical + PIM setting alerts</td></tr>
-          <tr><td><strong>Exchange Administrator</strong></td><td>FullAccess to all mailboxes, Transport Rules &amp; Forwarding</td><td>AV-011 Critical + AV-008 forwarding</td></tr>
-          <tr><td><strong>Application / Cloud App Admin</strong></td><td>Inject secrets onto existing apps &amp; grant OAuth consent</td><td>AV-011 Critical + AV-005 app alerts</td></tr>
-          <tr><td><strong>Authentication Administrator</strong></td><td>Reset passwords, clear MFA, issue Temporary Access Passes</td><td>AV-011 Critical + AV-004 MFA alerts</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Entra Role Name</th><th>What an Attacker Gains Immediately</th><th>AuditVane Detection</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Global Administrator</strong></td><td>Complete control over Entra, M365, Azure &amp; eDiscovery</td><td>AV-011 Critical (`Add member to role`)</td></tr>
+            <tr><td><strong>Privileged Role Administrator</strong></td><td>Can promote any user/SP to Global Administrator</td><td>AV-011 Critical + PIM setting alerts</td></tr>
+            <tr><td><strong>Exchange Administrator</strong></td><td>FullAccess to all mailboxes, Transport Rules &amp; Forwarding</td><td>AV-011 Critical + AV-008 forwarding</td></tr>
+            <tr><td><strong>Application / Cloud App Admin</strong></td><td>Inject secrets onto existing apps &amp; grant OAuth consent</td><td>AV-011 Critical + AV-005 app alerts</td></tr>
+            <tr><td><strong>Authentication Administrator</strong></td><td>Reset passwords, clear MFA, issue Temporary Access Passes</td><td>AV-011 Critical + AV-004 MFA alerts</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Privileged Role Grant in Purview UAL AuditData</h2>
       <pre><code>{

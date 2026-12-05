@@ -184,36 +184,40 @@
       <p>No third-party SaaS contract, no SIEM onboarding delay, and zero unvetted data egress.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>UserId / userPrincipalName</code></td><td>Full employee &amp; executive directory</td><td>High-value spear-phishing target intelligence</td></tr>
-          <tr><td><code>QueryText</code></td><td>Internal SearchQueryInitiated keywords</td><td>Exposes confidential M&amp;A, HR, or legal terms</td></tr>
-          <tr><td><code>SourceFileName / SiteUrl</code></td><td>Confidential SharePoint &amp; OneDrive paths</td><td>Trade secret, financial &amp; IP leakage risk</td></tr>
-          <tr><td><code>ClientIP &amp; Location</code></td><td>Employee home IPs and travel patterns</td><td>Regulated PII under GDPR / privacy statutes</td></tr>
-          <tr><td><code>AuditData.Item.Subject</code></td><td>Email subject lines sent or purged</td><td>Reveals active business negotiations &amp; wire fraud</td></tr>
-          <tr><td><code>Browser DevTools Proof</code></td><td>0 outbound XHR/Fetch bytes during parse</td><td>Empirically verifiable zero-upload architecture</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>UserId / userPrincipalName</code></td><td>Full employee &amp; executive directory</td><td>High-value spear-phishing target intelligence</td></tr>
+            <tr><td><code>QueryText</code></td><td>Internal SearchQueryInitiated keywords</td><td>Exposes confidential M&amp;A, HR, or legal terms</td></tr>
+            <tr><td><code>SourceFileName / SiteUrl</code></td><td>Confidential SharePoint &amp; OneDrive paths</td><td>Trade secret, financial &amp; IP leakage risk</td></tr>
+            <tr><td><code>ClientIP &amp; Location</code></td><td>Employee home IPs and travel patterns</td><td>Regulated PII under GDPR / privacy statutes</td></tr>
+            <tr><td><code>AuditData.Item.Subject</code></td><td>Email subject lines sent or purged</td><td>Reveals active business negotiations &amp; wire fraud</td></tr>
+            <tr><td><code>Browser DevTools Proof</code></td><td>0 outbound XHR/Fetch bytes during parse</td><td>Empirically verifiable zero-upload architecture</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="comparison">Server-Side Web Parsers vs. Client-Side Static Workbench</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Security Dimension</th><th>Typical Server-Backed Converter</th><th>AuditVane (Client-Side GitHub Pages)</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Where CSV/JSON Is Parsed</strong></td><td>Uploaded over HTTPS to remote backend</td><td>Parsed 100% locally inside browser Web Worker RAM</td></tr>
-          <tr><td><strong>Server Log / Retention Risk</strong></td><td>Depends on vendor promise &amp; logs</td><td>Impossible—no backend server or database exists</td></tr>
-          <tr><td><strong>Works Offline / Air-Gapped?</strong></td><td>No — breaks without backend API</td><td>Yes — works offline once page finishes loading</td></tr>
-          <tr><td><strong>CSV Formula Injection Defense</strong></td><td>Rarely escapes leading =, +, -, @</td><td>Automatically neutralizes formula prefixes on export</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Security Dimension</th><th>Typical Server-Backed Converter</th><th>AuditVane (Client-Side GitHub Pages)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Where CSV/JSON Is Parsed</strong></td><td>Uploaded over HTTPS to remote backend</td><td>Parsed 100% locally inside browser Web Worker RAM</td></tr>
+            <tr><td><strong>Server Log / Retention Risk</strong></td><td>Depends on vendor promise &amp; logs</td><td>Impossible—no backend server or database exists</td></tr>
+            <tr><td><strong>Works Offline / Air-Gapped?</strong></td><td>No — breaks without backend API</td><td>Yes — works offline once page finishes loading</td></tr>
+            <tr><td><strong>CSV Formula Injection Defense</strong></td><td>Rarely escapes leading =, +, -, @</td><td>Automatically neutralizes formula prefixes on export</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Examples of Confidential Corporate Data Inside Standard UAL Records</h2>
       <pre><code>{

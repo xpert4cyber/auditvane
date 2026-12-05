@@ -199,23 +199,25 @@
       <p>Notice the deceptive rule name (&quot;Archive Sync&quot;) paired with a specific external vendor email address (From) and Conversation History destination—signaling targeted invoice interception rather than generic spam.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>RSS Feeds</code></td><td>Built-in Outlook RSS subscription folder</td><td>Near-zero legitimate use today; #1 BEC hiding spot</td></tr>
-          <tr><td><code>Conversation History</code></td><td>Legacy Skype/Teams chat archive folder</td><td>Blends into folder tree near Inbox/Sent</td></tr>
-          <tr><td><code>Sync Issues / Conflicts</code></td><td>Outlook diagnostic hidden/low-visibility folder</td><td>Occasionally abused by advanced EWS kits</td></tr>
-          <tr><td><code>Deleted Items + MarkAsRead</code></td><td>Trash folder with unread badge suppressed</td><td>Stops employee noticing Trash item count spike</td></tr>
-          <tr><td><code>Archive / Junk Email</code></td><td>Low-attention default Exchange folders</td><td>Common fallback if RSS Feeds already monitored</td></tr>
-          <tr><td><code>CreateFolder event</code></td><td>Custom folder created by attacker</td><td>Watch for odd single-character folders in UAL</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>RSS Feeds</code></td><td>Built-in Outlook RSS subscription folder</td><td>Near-zero legitimate use today; #1 BEC hiding spot</td></tr>
+            <tr><td><code>Conversation History</code></td><td>Legacy Skype/Teams chat archive folder</td><td>Blends into folder tree near Inbox/Sent</td></tr>
+            <tr><td><code>Sync Issues / Conflicts</code></td><td>Outlook diagnostic hidden/low-visibility folder</td><td>Occasionally abused by advanced EWS kits</td></tr>
+            <tr><td><code>Deleted Items + MarkAsRead</code></td><td>Trash folder with unread badge suppressed</td><td>Stops employee noticing Trash item count spike</td></tr>
+            <tr><td><code>Archive / Junk Email</code></td><td>Low-attention default Exchange folders</td><td>Common fallback if RSS Feeds already monitored</td></tr>
+            <tr><td><code>CreateFolder event</code></td><td>Custom folder created by attacker</td><td>Watch for odd single-character folders in UAL</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Audit Unexpected Folder Growth Across Compromised Mailboxes</h2>
       <pre><code>Get-MailboxFolderStatistics -Identity &quot;ar.specialist@domain.com&quot; |
@@ -227,17 +229,19 @@
 /Conversation History             0 0 B</code></pre>
 
       <h2 id="comparison">Folder Hiding Targets &amp; Forensic Check Methods</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Target Folder</th><th>Why Attackers Choose It</th><th>How to Inspect Quickly</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>RSS Feeds</strong></td><td>Present in every mailbox; almost never opened</td><td>Get-MailboxFolderStatistics | match RSS</td></tr>
-          <tr><td><strong>Conversation History</strong></td><td>Looks like normal Microsoft Teams history</td><td>Inspect ItemsInFolder &amp; recent Item creation dates</td></tr>
-          <tr><td><strong>Deleted Items</strong></td><td>Users expect deleted junk there; blends in</td><td>Filter Purview MoveToDeletedItems &amp; SoftDelete</td></tr>
-          <tr><td><strong>Custom Hidden Folder</strong></td><td>Created silently via EWS/MAPI</td><td>Hunt FolderBind / Create events in UAL RecordType 2</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Target Folder</th><th>Why Attackers Choose It</th><th>How to Inspect Quickly</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>RSS Feeds</strong></td><td>Present in every mailbox; almost never opened</td><td>Get-MailboxFolderStatistics | match RSS</td></tr>
+            <tr><td><strong>Conversation History</strong></td><td>Looks like normal Microsoft Teams history</td><td>Inspect ItemsInFolder &amp; recent Item creation dates</td></tr>
+            <tr><td><strong>Deleted Items</strong></td><td>Users expect deleted junk there; blends in</td><td>Filter Purview MoveToDeletedItems &amp; SoftDelete</td></tr>
+            <tr><td><strong>Custom Hidden Folder</strong></td><td>Created silently via EWS/MAPI</td><td>Hunt FolderBind / Create events in UAL RecordType 2</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>

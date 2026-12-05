@@ -180,23 +180,25 @@
 
       
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>authenticationProtocol = deviceCode</code></td><td>Explicit Entra marker for OAuth device code flow</td><td>Extremely rare for normal office/HR/finance staff</td></tr>
-          <tr><td><code>appDisplayName = Microsoft Authentication Broker</code></td><td>Common first-party client spoofed in kits</td><td>Also watch Azure CLI &amp; Microsoft Office IDs</td></tr>
-          <tr><td><code>resourceDisplayName = Microsoft Graph</code></td><td>High-privilege scopes requested</td><td>Grants mail, Teams, SharePoint &amp; directory APIs</td></tr>
-          <tr><td><code>Attacker IP != Victim IP</code></td><td>Attacker VPS polls Microsoft token endpoint</td><td>Triggers AV-009 multi-country/IP correlation</td></tr>
-          <tr><td><code>userAgent = python-requests / curl</code></td><td>Polling script HTTP client</td><td>Triggers AuditVane AV-003 Critical</td></tr>
-          <tr><td><code>CA Authentication Flows Control</code></td><td>Conditional Access policy blocking deviceCode</td><td>Permanent preventive fix in Entra ID</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>authenticationProtocol = deviceCode</code></td><td>Explicit Entra marker for OAuth device code flow</td><td>Extremely rare for normal office/HR/finance staff</td></tr>
+            <tr><td><code>appDisplayName = Microsoft Authentication Broker</code></td><td>Common first-party client spoofed in kits</td><td>Also watch Azure CLI &amp; Microsoft Office IDs</td></tr>
+            <tr><td><code>resourceDisplayName = Microsoft Graph</code></td><td>High-privilege scopes requested</td><td>Grants mail, Teams, SharePoint &amp; directory APIs</td></tr>
+            <tr><td><code>Attacker IP != Victim IP</code></td><td>Attacker VPS polls Microsoft token endpoint</td><td>Triggers AV-009 multi-country/IP correlation</td></tr>
+            <tr><td><code>userAgent = python-requests / curl</code></td><td>Polling script HTTP client</td><td>Triggers AuditVane AV-003 Critical</td></tr>
+            <tr><td><code>CA Authentication Flows Control</code></td><td>Conditional Access policy blocking deviceCode</td><td>Permanent preventive fix in Entra ID</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Hunt Device Code Sign-Ins in Sentinel KQL &amp; Graph PowerShell</h2>
       <pre><code>// Sentinel KQL hunt for Device Code authentications:
@@ -212,17 +214,19 @@ Get-MgAuditLogSignIn -Filter &quot;authenticationProtocol eq &#39;deviceCode&#39
 2026-12-03T11:04:19Z engineer@contoso.invalid   185.220.101.45 Microsoft Authentication Broker 0</code></pre>
 
       <h2 id="comparison">Device Code Phishing vs. Standard Third-Party OAuth Consent Phishing</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Attribute</th><th>Third-Party OAuth Consent Phish</th><th>OAuth Device Code Flow Phish</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Client App Used</strong></td><td>Attacker-registered multi-tenant AppId</td><td>Microsoft first-party Client IDs (Broker, Office, Azure CLI)</td></tr>
-          <tr><td><strong>Blocked by User Consent Lock?</strong></td><td>Yes — &quot;Do not allow user consent&quot; stops it</td><td>NO — First-party Microsoft apps bypass third-party consent locks</td></tr>
-          <tr><td><strong>Key Sign-In Log Field</strong></td><td>Consent to application / OAuth2PermissionGrant</td><td>authenticationProtocol = &quot;deviceCode&quot;</td></tr>
-          <tr><td><strong>Preventive CA Control</strong></td><td>Enterprise App User Consent settings</td><td>Conditional Access -&gt; Authentication flows -&gt; Block Device code</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Attribute</th><th>Third-Party OAuth Consent Phish</th><th>OAuth Device Code Flow Phish</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Client App Used</strong></td><td>Attacker-registered multi-tenant AppId</td><td>Microsoft first-party Client IDs (Broker, Office, Azure CLI)</td></tr>
+            <tr><td><strong>Blocked by User Consent Lock?</strong></td><td>Yes — &quot;Do not allow user consent&quot; stops it</td><td>NO — First-party Microsoft apps bypass third-party consent locks</td></tr>
+            <tr><td><strong>Key Sign-In Log Field</strong></td><td>Consent to application / OAuth2PermissionGrant</td><td>authenticationProtocol = &quot;deviceCode&quot;</td></tr>
+            <tr><td><strong>Preventive CA Control</strong></td><td>Enterprise App User Consent settings</td><td>Conditional Access -&gt; Authentication flows -&gt; Block Device code</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Entra Device Code Flow Sign-In JSON Sample</h2>
       <pre><code>{

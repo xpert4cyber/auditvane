@@ -200,23 +200,25 @@
       <p>Observe the mismatch between MailboxOwnerUPN (ap@contoso-demo.invalid) and UserId (compromised.user@contoso-demo.invalid)—proving compromised.user abused delegated SendAs rights from 185.220.101.45 to spoof Accounts Payable.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Operation = Send</code></td><td>Mailbox owner (or stolen owner token) sent mail</td><td>Verify ClientIPAddress &amp; SessionId against baseline</td></tr>
-          <tr><td><code>Operation = SendAs</code></td><td>Delegate sent identically as another mailbox</td><td>Check prior Add-RecipientPermission -AccessRights SendAs</td></tr>
-          <tr><td><code>Operation = SendOnBehalf</code></td><td>Delegate sent &quot;on behalf of&quot; mailbox owner</td><td>Inspect GrantSendOnBehalfTo mailbox setting</td></tr>
-          <tr><td><code>MailboxOwnerUPN vs. UserId</code></td><td>Target mailbox vs. actual sending identity</td><td>Mismatch proves delegated or admin impersonation</td></tr>
-          <tr><td><code>Item.InternetMessageId</code></td><td>Unique RFC 5322 Message-ID header</td><td>Pass to Get-MessageTrace to recover full recipient list</td></tr>
-          <tr><td><code>Item.Subject</code></td><td>Email subject line even after Sent purge</td><td>Confirms lure topic (wire, invoice, SharePoint link)</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Operation = Send</code></td><td>Mailbox owner (or stolen owner token) sent mail</td><td>Verify ClientIPAddress &amp; SessionId against baseline</td></tr>
+            <tr><td><code>Operation = SendAs</code></td><td>Delegate sent identically as another mailbox</td><td>Check prior Add-RecipientPermission -AccessRights SendAs</td></tr>
+            <tr><td><code>Operation = SendOnBehalf</code></td><td>Delegate sent &quot;on behalf of&quot; mailbox owner</td><td>Inspect GrantSendOnBehalfTo mailbox setting</td></tr>
+            <tr><td><code>MailboxOwnerUPN vs. UserId</code></td><td>Target mailbox vs. actual sending identity</td><td>Mismatch proves delegated or admin impersonation</td></tr>
+            <tr><td><code>Item.InternetMessageId</code></td><td>Unique RFC 5322 Message-ID header</td><td>Pass to Get-MessageTrace to recover full recipient list</td></tr>
+            <tr><td><code>Item.Subject</code></td><td>Email subject line even after Sent purge</td><td>Confirms lure topic (wire, invoice, SharePoint link)</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Recover All Recipients of Attacker-Sent Messages &amp; Audit SendAs Rights</h2>
       <pre><code>Connect-ExchangeOnline
@@ -231,16 +233,18 @@ Get-RecipientPermission -ResultSize Unlimited | Where-Object { $_.Trustee -ne &q
 12/01/2026 08:44:16  ap.lead@vendor-partner.com       Urgent Updated Remittance Instructions Delivered</code></pre>
 
       <h2 id="comparison">Send vs. SendAs vs. SendOnBehalf Forensic Differences</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Audit Operation</th><th>How Recipient Sees From Header</th><th>Permission Enabling It</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Send</strong></td><td>From: Victim &lt;victim@company.com&gt;</td><td>Mailbox Owner session / stolen cookie</td></tr>
-          <tr><td><strong>SendAs</strong></td><td>From: Shared &lt;ap@company.com&gt; (no indication of delegate)</td><td>Add-RecipientPermission -AccessRights SendAs</td></tr>
-          <tr><td><strong>SendOnBehalf</strong></td><td>From: Attacker on behalf of Victim</td><td>Set-Mailbox -GrantSendOnBehalfTo</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Audit Operation</th><th>How Recipient Sees From Header</th><th>Permission Enabling It</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Send</strong></td><td>From: Victim &lt;victim@company.com&gt;</td><td>Mailbox Owner session / stolen cookie</td></tr>
+            <tr><td><strong>SendAs</strong></td><td>From: Shared &lt;ap@company.com&gt; (no indication of delegate)</td><td>Add-RecipientPermission -AccessRights SendAs</td></tr>
+            <tr><td><strong>SendOnBehalf</strong></td><td>From: Attacker on behalf of Victim</td><td>Set-Mailbox -GrantSendOnBehalfTo</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>

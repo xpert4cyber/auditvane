@@ -184,36 +184,40 @@
       <p>At 14:09 UTC, Entra logs an initial MFA challenge (`errorCode 50074`, `riskLevelDuringSignIn = high`) from `python-requests/2.32.3` in Frankfurt, followed at 14:11 UTC by a successful `errorCode 0` sign-in to `My Sign-Ins`, at 14:12 UTC by `User registered security info` (Authenticator App - Pixel 8), and at 14:15 UTC by an illicit OAuth app consent. Loading the Entra JSON into AuditVane lights up rules `AV-003`, `AV-004`, `AV-005`, `AV-006`, and `AV-009` simultaneously.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>ipAddress / ASN</code></td><td>VPS hosting or residential proxy exit node</td><td>Mismatches victim’s corporate egress or home ISP</td></tr>
-          <tr><td><code>userAgent</code></td><td>python-requests, axios, HeadlessChrome, Edge/18</td><td>AiTM cookie-replay automation fingerprint (AV-003)</td></tr>
-          <tr><td><code>appDisplayName = My Sign-Ins</code></td><td>Account security-info portal opened</td><td>Immediately precedes rogue MFA registration (AV-004)</td></tr>
-          <tr><td><code>riskLevelDuringSignIn = high</code></td><td>Identity Protection anomaly score</td><td>Often triggers anonymizedIPAddress / unfamiliarFeatures</td></tr>
-          <tr><td><code>deviceDetail.isCompliant = false</code></td><td>Unmanaged Linux/Windows browser context</td><td>Shows gap where compliant device was not required</td></tr>
-          <tr><td><code>sessionId across 2+ countries</code></td><td>Same Entra sessionId reused on foreign IP</td><td>Smoking-gun proof of cookie/token replay</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>ipAddress / ASN</code></td><td>VPS hosting or residential proxy exit node</td><td>Mismatches victim’s corporate egress or home ISP</td></tr>
+            <tr><td><code>userAgent</code></td><td>python-requests, axios, HeadlessChrome, Edge/18</td><td>AiTM cookie-replay automation fingerprint (AV-003)</td></tr>
+            <tr><td><code>appDisplayName = My Sign-Ins</code></td><td>Account security-info portal opened</td><td>Immediately precedes rogue MFA registration (AV-004)</td></tr>
+            <tr><td><code>riskLevelDuringSignIn = high</code></td><td>Identity Protection anomaly score</td><td>Often triggers anonymizedIPAddress / unfamiliarFeatures</td></tr>
+            <tr><td><code>deviceDetail.isCompliant = false</code></td><td>Unmanaged Linux/Windows browser context</td><td>Shows gap where compliant device was not required</td></tr>
+            <tr><td><code>sessionId across 2+ countries</code></td><td>Same Entra sessionId reused on foreign IP</td><td>Smoking-gun proof of cookie/token replay</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="comparison">Standard MFA Phish Failure vs. Successful AiTM Reverse-Proxy Takeover</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Telemetry Field</th><th>Traditional Credential Phishing (Stopped by MFA)</th><th>Successful AiTM Reverse Proxy (Evilginx / Tycoon)</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>status.errorCode</strong></td><td>50074 / 50076 (stalled at MFA)</td><td>0 (Success) after victim completes MFA on proxy</td></tr>
-          <tr><td><strong>conditionalAccessStatus</strong></td><td>failure (if MFA unsatisfied)</td><td>success (unless FIDO2 or compliant device enforced)</td></tr>
-          <tr><td><strong>Post-Login Target</strong></td><td>None (blocked)</td><td>My Sign-Ins + OAuth consent + Exchange OWA</td></tr>
-          <tr><td><strong>UserAgent / Device</strong></td><td>Attacker script hits MFA wall</td><td>Unmanaged browser or python-requests/axios replay</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Telemetry Field</th><th>Traditional Credential Phishing (Stopped by MFA)</th><th>Successful AiTM Reverse Proxy (Evilginx / Tycoon)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>status.errorCode</strong></td><td>50074 / 50076 (stalled at MFA)</td><td>0 (Success) after victim completes MFA on proxy</td></tr>
+            <tr><td><strong>conditionalAccessStatus</strong></td><td>failure (if MFA unsatisfied)</td><td>success (unless FIDO2 or compliant device enforced)</td></tr>
+            <tr><td><strong>Post-Login Target</strong></td><td>None (blocked)</td><td>My Sign-Ins + OAuth consent + Exchange OWA</td></tr>
+            <tr><td><strong>UserAgent / Device</strong></td><td>Attacker script hits MFA wall</td><td>Unmanaged browser or python-requests/axios replay</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">AiTM Replay Sign-In Record in Entra ID JSON</h2>
       <pre><code>{

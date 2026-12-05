@@ -180,35 +180,39 @@
 
       
       <h2 id="comparison">Cloud-Managed Authentication vs. Federated SAML Trust Risks</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Authentication Model</th><th>Where Password/Auth Happens</th><th>Primary Golden SAML / Federation Defense</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Cloud-Only / Password Hash Sync (Managed)</strong></td><td>Directly in Microsoft Entra ID</td><td>Impossible to forge via ADFS DKM key theft; monitor domain conversion!</td></tr>
-          <tr><td><strong>ADFS / Third-Party SAML Federation (SupportsMfa=True)</strong></td><td>External IdP asserts both Auth &amp; MFA</td><td>Rotate ADFS cert if breached; consider enforcing Cloud MFA (`federatedIdpMfaBehavior`)</td></tr>
-          <tr><td><strong>Hardened Federation (Enforce Cloud MFA)</strong></td><td>Entra evaluates its own FIDO2/Cloud MFA</td><td>Even a forged SAML assertion still hits Entra phishing-resistant MFA!</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Authentication Model</th><th>Where Password/Auth Happens</th><th>Primary Golden SAML / Federation Defense</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Cloud-Only / Password Hash Sync (Managed)</strong></td><td>Directly in Microsoft Entra ID</td><td>Impossible to forge via ADFS DKM key theft; monitor domain conversion!</td></tr>
+            <tr><td><strong>ADFS / Third-Party SAML Federation (SupportsMfa=True)</strong></td><td>External IdP asserts both Auth &amp; MFA</td><td>Rotate ADFS cert if breached; consider enforcing Cloud MFA (`federatedIdpMfaBehavior`)</td></tr>
+            <tr><td><strong>Hardened Federation (Enforce Cloud MFA)</strong></td><td>Entra evaluates its own FIDO2/Cloud MFA</td><td>Even a forged SAML assertion still hits Entra phishing-resistant MFA!</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Set federation settings on domain</code></td><td>Changed SAML IssuerUri or SigningCertificate</td><td>Critical unless planned annual cert rollover</td></tr>
-          <tr><td><code>Set domain authentication</code></td><td>Switched domain between Managed &lt;-&gt; Federated</td><td>Can bypass Entra-native Conditional Access flows</td></tr>
-          <tr><td><code>Update domain / Add verified domain</code></td><td>Modified domain metadata or added new domain</td><td>Check for rogue secondary domains created for backdoors</td></tr>
-          <tr><td><code>ModifiedProperties -&gt; SigningCertificate</code></td><td>New X.509 cert thumbprint trusted for SAML</td><td>Verify thumbprint directly against documented IdP cert</td></tr>
-          <tr><td><code>tokenIssuerType = Federated</code></td><td>Sign-In validated via external SAML assertion</td><td>Correlate timestamp with on-prem ADFS/Okta logs!</td></tr>
-          <tr><td><code>federatedAuth / SupportsMfa</code></td><td>Whether Entra trusts federated MFA claims</td><td>If SupportsMfa=True, forged SAML bypasses cloud MFA!</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Set federation settings on domain</code></td><td>Changed SAML IssuerUri or SigningCertificate</td><td>Critical unless planned annual cert rollover</td></tr>
+            <tr><td><code>Set domain authentication</code></td><td>Switched domain between Managed &lt;-&gt; Federated</td><td>Can bypass Entra-native Conditional Access flows</td></tr>
+            <tr><td><code>Update domain / Add verified domain</code></td><td>Modified domain metadata or added new domain</td><td>Check for rogue secondary domains created for backdoors</td></tr>
+            <tr><td><code>ModifiedProperties -&gt; SigningCertificate</code></td><td>New X.509 cert thumbprint trusted for SAML</td><td>Verify thumbprint directly against documented IdP cert</td></tr>
+            <tr><td><code>tokenIssuerType = Federated</code></td><td>Sign-In validated via external SAML assertion</td><td>Correlate timestamp with on-prem ADFS/Okta logs!</td></tr>
+            <tr><td><code>federatedAuth / SupportsMfa</code></td><td>Whether Entra trusts federated MFA claims</td><td>If SupportsMfa=True, forged SAML bypasses cloud MFA!</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Federation Setting Mutation in Entra Directory Audit Logs</h2>
       <pre><code>{

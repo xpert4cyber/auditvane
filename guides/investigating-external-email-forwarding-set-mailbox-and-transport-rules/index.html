@@ -180,23 +180,25 @@
 
       
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Set-Mailbox / ForwardingSmtpAddress</code></td><td>Mailbox-level SMTP redirect property</td><td>DeliverToMailboxAndForward=True hides theft from victim</td></tr>
-          <tr><td><code>Set-Mailbox / ForwardingAddress</code></td><td>Forwards via internal MailUser/Contact object</td><td>Stealthier if attacker created an external MailContact first</td></tr>
-          <tr><td><code>New-TransportRule / BlindCopyTo</code></td><td>Organization-wide Exchange mail flow rule</td><td>Can silently BCC entire departments externally</td></tr>
-          <tr><td><code>New-TransportRule / RedirectMessageTo</code></td><td>Diverts mail before reaching user inbox</td><td>Invisible to user InboxRule lists</td></tr>
-          <tr><td><code>Set-HostedOutboundSpamFilterPolicy</code></td><td>Tenant outbound auto-forward guardrail</td><td>AutoForwardingMode = On unlocks external exfiltration</td></tr>
-          <tr><td><code>New-MailContact / New-MailUser</code></td><td>External contact created in Exchange directory</td><td>Often paired with ForwardingAddress redirection</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Set-Mailbox / ForwardingSmtpAddress</code></td><td>Mailbox-level SMTP redirect property</td><td>DeliverToMailboxAndForward=True hides theft from victim</td></tr>
+            <tr><td><code>Set-Mailbox / ForwardingAddress</code></td><td>Forwards via internal MailUser/Contact object</td><td>Stealthier if attacker created an external MailContact first</td></tr>
+            <tr><td><code>New-TransportRule / BlindCopyTo</code></td><td>Organization-wide Exchange mail flow rule</td><td>Can silently BCC entire departments externally</td></tr>
+            <tr><td><code>New-TransportRule / RedirectMessageTo</code></td><td>Diverts mail before reaching user inbox</td><td>Invisible to user InboxRule lists</td></tr>
+            <tr><td><code>Set-HostedOutboundSpamFilterPolicy</code></td><td>Tenant outbound auto-forward guardrail</td><td>AutoForwardingMode = On unlocks external exfiltration</td></tr>
+            <tr><td><code>New-MailContact / New-MailUser</code></td><td>External contact created in Exchange directory</td><td>Often paired with ForwardingAddress redirection</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Audit Every Active Mailbox, Contact &amp; Transport Forwarding Path</h2>
       <pre><code>Connect-ExchangeOnline
@@ -208,17 +210,19 @@ Get-HostedOutboundSpamFilterPolicy | Format-Table Name, AutoForwardingMode</code
 finance.director@contoso.invalid   smtp:accounting-audit@external-drop.invalid True</code></pre>
 
       <h2 id="comparison">Inbox Rule Forwarding vs. Mailbox &amp; Transport Forwarding</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Forwarding Layer</th><th>Who Can Configure?</th><th>PowerShell Audit Cmdlet</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Inbox Rule (ForwardTo / RedirectTo)</strong></td><td>Mailbox Owner (OWA / Outlook)</td><td>Get-InboxRule -Mailbox &lt;UPN&gt; -IncludeHidden</td></tr>
-          <tr><td><strong>Mailbox ForwardingSmtpAddress</strong></td><td>Exchange Admin / Helpdesk</td><td>Get-Mailbox | Where ForwardingSmtpAddress -ne $null</td></tr>
-          <tr><td><strong>Exchange Transport Rule (ETR)</strong></td><td>Exchange / Org Management Admin</td><td>Get-TransportRule</td></tr>
-          <tr><td><strong>Outbound Spam Policy</strong></td><td>Exchange / Security Admin</td><td>Get-HostedOutboundSpamFilterPolicy</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Forwarding Layer</th><th>Who Can Configure?</th><th>PowerShell Audit Cmdlet</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Inbox Rule (ForwardTo / RedirectTo)</strong></td><td>Mailbox Owner (OWA / Outlook)</td><td>Get-InboxRule -Mailbox &lt;UPN&gt; -IncludeHidden</td></tr>
+            <tr><td><strong>Mailbox ForwardingSmtpAddress</strong></td><td>Exchange Admin / Helpdesk</td><td>Get-Mailbox | Where ForwardingSmtpAddress -ne $null</td></tr>
+            <tr><td><strong>Exchange Transport Rule (ETR)</strong></td><td>Exchange / Org Management Admin</td><td>Get-TransportRule</td></tr>
+            <tr><td><strong>Outbound Spam Policy</strong></td><td>Exchange / Security Admin</td><td>Get-HostedOutboundSpamFilterPolicy</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Set-Mailbox External Forwarding AuditData Sample</h2>
       <pre><code>{

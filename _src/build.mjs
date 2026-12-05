@@ -765,18 +765,20 @@ function buildPostPage(post) {
     toc: 'Forensic Telemetry Field Reference',
     html: `
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${post.fieldTable.map((row) => `<tr><td><code>${esc(row[0])}</code></td><td>${esc(row[1])}</td><td>${esc(row[2])}</td></tr>`).join('\n          ')}
-        </tbody>
-      </table>`
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${post.fieldTable.map((row) => `<tr><td><code>${esc(row[0])}</code></td><td>${esc(row[1])}</td><td>${esc(row[2])}</td></tr>`).join('\n            ')}
+          </tbody>
+        </table>
+      </div>`
   };
 
   const blockComparison = post.comparisonRows ? {
@@ -784,14 +786,16 @@ function buildPostPage(post) {
     toc: post.comparisonTitle || 'Forensic Comparison Matrix',
     html: `
       <h2 id="comparison">${esc(post.comparisonTitle || 'Forensic Comparison Matrix')}</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>${(post.comparisonHeaders || ['Dimension', 'Normal / Baseline', 'Compromised / Malicious']).map((h) => `<th>${esc(h)}</th>`).join('')}</tr>
-        </thead>
-        <tbody>
-          ${post.comparisonRows.map((row) => `<tr>${row.map((cell, idx) => idx === 0 ? `<td><strong>${esc(cell)}</strong></td>` : `<td>${esc(cell)}</td>`).join('')}</tr>`).join('\n          ')}
-        </tbody>
-      </table>`
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>${(post.comparisonHeaders || ['Dimension', 'Normal / Baseline', 'Compromised / Malicious']).map((h) => `<th>${esc(h)}</th>`).join('')}</tr>
+          </thead>
+          <tbody>
+            ${post.comparisonRows.map((row) => `<tr>${row.map((cell, idx) => idx === 0 ? `<td><strong>${esc(cell)}</strong></td>` : `<td>${esc(cell)}</td>`).join('')}</tr>`).join('\n            ')}
+          </tbody>
+        </table>
+      </div>`
   } : null;
 
   const blockPayload = {
@@ -942,7 +946,7 @@ function buildStaticPages() {
       <p style="color:var(--text-muted);max-width:74ch;margin-bottom:24px;">
         Every rule runs deterministically inside a local browser Web Worker across both Microsoft Purview UAL CSV/JSON exports and Microsoft Entra ID Sign-In/Audit JSON files. Zero cloud models, zero telemetry transmission.
       </p>
-      <div style="overflow-x:auto;">
+      <div class="table-scroll">
         <table class="doc-table">
           <thead>
             <tr>

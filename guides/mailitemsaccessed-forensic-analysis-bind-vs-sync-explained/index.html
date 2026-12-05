@@ -180,35 +180,39 @@
 
       
       <h2 id="comparison">Bind vs. Sync vs. Throttled Telemetry Behavior</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Access State</th><th>Granularity Logged</th><th>Forensic Breach-Notification Impact</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Bind (IsThrottled = False)</strong></td><td>Lists exact InternetMessageIds &amp; Folder Path</td><td>Proves precisely which individual messages were accessed</td></tr>
-          <tr><td><strong>Sync</strong></td><td>Logs folder-level synchronization &amp; ClientIP</td><td>Assume every message inside the synced folder was exposed</td></tr>
-          <tr><td><strong>Bind (IsThrottled = True)</strong></td><td>Item logging paused after 1,000 Binds / 24h</td><td>Assume full-mailbox exposure after throttle timestamp</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Access State</th><th>Granularity Logged</th><th>Forensic Breach-Notification Impact</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Bind (IsThrottled = False)</strong></td><td>Lists exact InternetMessageIds &amp; Folder Path</td><td>Proves precisely which individual messages were accessed</td></tr>
+            <tr><td><strong>Sync</strong></td><td>Logs folder-level synchronization &amp; ClientIP</td><td>Assume every message inside the synced folder was exposed</td></tr>
+            <tr><td><strong>Bind (IsThrottled = True)</strong></td><td>Item logging paused after 1,000 Binds / 24h</td><td>Assume full-mailbox exposure after throttle timestamp</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>OperationProperties.MailAccessType = Bind</code></td><td>Single item opened/fetched by browser, REST, or EWS</td><td>Includes Folders[].FolderItems[].InternetMessageId</td></tr>
-          <tr><td><code>OperationProperties.MailAccessType = Sync</code></td><td>Client synchronized folder state (OST/IMAP)</td><td>Proves folder sync occurred at ClientIP without item list</td></tr>
-          <tr><td><code>OperationProperties.IsThrottled = True</code></td><td>Mailbox exceeded 1,000 Bind accesses in 24h</td><td>Warning: subsequent reads hidden until 24h reset</td></tr>
-          <tr><td><code>ClientInfoString</code></td><td>Protocol/API string accessing Exchange</td><td>Look for REST, EWS, Microsoft.Graph vs. MacOutlook</td></tr>
-          <tr><td><code>AppAccessContext.ClientAppId</code></td><td>OAuth App GUID making Graph/REST call</td><td>Identifies illicit third-party OAuth apps scraping mail</td></tr>
-          <tr><td><code>SessionId / CorrelationId</code></td><td>Links mailbox reads back to Entra login</td><td>Proves stolen token replay even across IP hops</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>OperationProperties.MailAccessType = Bind</code></td><td>Single item opened/fetched by browser, REST, or EWS</td><td>Includes Folders[].FolderItems[].InternetMessageId</td></tr>
+            <tr><td><code>OperationProperties.MailAccessType = Sync</code></td><td>Client synchronized folder state (OST/IMAP)</td><td>Proves folder sync occurred at ClientIP without item list</td></tr>
+            <tr><td><code>OperationProperties.IsThrottled = True</code></td><td>Mailbox exceeded 1,000 Bind accesses in 24h</td><td>Warning: subsequent reads hidden until 24h reset</td></tr>
+            <tr><td><code>ClientInfoString</code></td><td>Protocol/API string accessing Exchange</td><td>Look for REST, EWS, Microsoft.Graph vs. MacOutlook</td></tr>
+            <tr><td><code>AppAccessContext.ClientAppId</code></td><td>OAuth App GUID making Graph/REST call</td><td>Identifies illicit third-party OAuth apps scraping mail</td></tr>
+            <tr><td><code>SessionId / CorrelationId</code></td><td>Links mailbox reads back to Entra login</td><td>Proves stolen token replay even across IP hops</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">MailItemsAccessed AuditData Payload with Bind &amp; FolderItems</h2>
       <pre><code>{

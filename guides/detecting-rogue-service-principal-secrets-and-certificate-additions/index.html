@@ -180,23 +180,25 @@
 
       
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Add service principal credentials</code></td><td>Client secret or cert added onto Service Principal</td><td>Flagged High by AuditVane AV-005; check KeyId</td></tr>
-          <tr><td><code>Update application - Certificates and secrets</code></td><td>Secret/cert added onto App Registration</td><td>Very rare outside scheduled CI secret rotation</td></tr>
-          <tr><td><code>KeyType = AsymmetricX509Cert</code></td><td>Public key certificate uploaded for app-only auth</td><td>Allows silent certificate-signed JWT assertion logins</td></tr>
-          <tr><td><code>KeyType = Password</code></td><td>New client secret generated</td><td>Verify change ticket with listed Application Owner</td></tr>
-          <tr><td><code>Add owner to application / service principal</code></td><td>Attacker added themselves as app owner</td><td>Precursor enabling future secret injection</td></tr>
-          <tr><td><code>Service Principal Sign-Ins</code></td><td>Daemon client_credentials token acquisitions</td><td>Spot anomalous external IPs using the AppId</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Add service principal credentials</code></td><td>Client secret or cert added onto Service Principal</td><td>Flagged High by AuditVane AV-005; check KeyId</td></tr>
+            <tr><td><code>Update application - Certificates and secrets</code></td><td>Secret/cert added onto App Registration</td><td>Very rare outside scheduled CI secret rotation</td></tr>
+            <tr><td><code>KeyType = AsymmetricX509Cert</code></td><td>Public key certificate uploaded for app-only auth</td><td>Allows silent certificate-signed JWT assertion logins</td></tr>
+            <tr><td><code>KeyType = Password</code></td><td>New client secret generated</td><td>Verify change ticket with listed Application Owner</td></tr>
+            <tr><td><code>Add owner to application / service principal</code></td><td>Attacker added themselves as app owner</td><td>Precursor enabling future secret injection</td></tr>
+            <tr><td><code>Service Principal Sign-Ins</code></td><td>Daemon client_credentials token acquisitions</td><td>Spot anomalous external IPs using the AppId</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Sweep Multi-Secret Apps &amp; Audit Credential Additions via Graph</h2>
       <pre><code>Connect-MgGraph -Scopes &quot;Application.Read.All&quot;,&quot;AuditLog.Read.All&quot;
@@ -212,15 +214,17 @@ Prod-Workday-Key     2026-01-10T00:00:00Z 2027-01-10T00:00:00Z 1111aaaa-2222-bbb
 ci-temp-key          2026-12-02T14:22:00Z 2028-12-02T14:22:00Z 9999ffff-8888-eeee-7777-dddd6666cccc  &lt;-- ROGUE</code></pre>
 
       <h2 id="comparison">New Rogue App vs. Secret Injection on Existing Trusted App</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Technique</th><th>Visibility in Enterprise Apps List</th><th>Key Detection Signal</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Create Brand-New Malicious App</strong></td><td>High — new unverified displayName stands out</td><td>Add application + Consent to application</td></tr>
-          <tr><td><strong>Inject Secret/Cert on Existing App</strong></td><td>Stealthy — existing trusted vendor/internal name unchanged</td><td>Add service principal credentials / Update application - Certificates and secrets</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Technique</th><th>Visibility in Enterprise Apps List</th><th>Key Detection Signal</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Create Brand-New Malicious App</strong></td><td>High — new unverified displayName stands out</td><td>Add application + Consent to application</td></tr>
+            <tr><td><strong>Inject Secret/Cert on Existing App</strong></td><td>Stealthy — existing trusted vendor/internal name unchanged</td><td>Add service principal credentials / Update application - Certificates and secrets</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Service Principal Credential Backdoor Event in Entra Audit JSON</h2>
       <pre><code>{

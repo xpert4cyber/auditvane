@@ -200,23 +200,25 @@
       <p>Even if the attacker swaps proxy IPs for their next API call, SessionId stays constant until the session is revoked or expires.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Entra sessionId</code></td><td>Persistent authentication session GUID</td><td>Links interactive login -&gt; non-interactive refreshes -&gt; mail reads</td></tr>
-          <tr><td><code>Entra correlationId</code></td><td>Tracks single login transaction / ceremony</td><td>Groups MFA prompt + Conditional Access results for 1 login</td></tr>
-          <tr><td><code>Purview AuditData.SessionId</code></td><td>Session GUID forwarded to Exchange/SharePoint</td><td>Proves two different IPs used the exact same stolen cookie</td></tr>
-          <tr><td><code>AppAccessContext.CorrelationId</code></td><td>Workload correlation token inside Purview</td><td>Trace Graph/REST calls back to Entra tokens</td></tr>
-          <tr><td><code>AppAccessContext.UniqueTokenId</code></td><td>Unique identifier of issued OAuth access token</td><td>Detects replay of one exact access token across endpoints</td></tr>
-          <tr><td><code>RequestId</code></td><td>Exchange/Graph per-API request ID</td><td>Used primarily when escalating tickets to Microsoft Support</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Entra sessionId</code></td><td>Persistent authentication session GUID</td><td>Links interactive login -&gt; non-interactive refreshes -&gt; mail reads</td></tr>
+            <tr><td><code>Entra correlationId</code></td><td>Tracks single login transaction / ceremony</td><td>Groups MFA prompt + Conditional Access results for 1 login</td></tr>
+            <tr><td><code>Purview AuditData.SessionId</code></td><td>Session GUID forwarded to Exchange/SharePoint</td><td>Proves two different IPs used the exact same stolen cookie</td></tr>
+            <tr><td><code>AppAccessContext.CorrelationId</code></td><td>Workload correlation token inside Purview</td><td>Trace Graph/REST calls back to Entra tokens</td></tr>
+            <tr><td><code>AppAccessContext.UniqueTokenId</code></td><td>Unique identifier of issued OAuth access token</td><td>Detects replay of one exact access token across endpoints</td></tr>
+            <tr><td><code>RequestId</code></td><td>Exchange/Graph per-API request ID</td><td>Used primarily when escalating tickets to Microsoft Support</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Cross-Table Sentinel KQL &amp; Graph Pivot by SessionId</h2>
       <pre><code>let TargetSession = &quot;d91c4e12-8b30-4f88-a2b1-901234abcdef&quot;;
@@ -231,16 +233,18 @@ SigninLogs | where SessionId == TargetSession
 2026-12-02T14:18:33Z AADNonInteractiveUserSignInLogs 45.155.205.19   Exchange Online (Token Refresh)</code></pre>
 
       <h2 id="comparison">CorrelationId vs. SessionId vs. UniqueTokenId in DFIR</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Identifier</th><th>Lifespan Scope</th><th>Primary DFIR Pivot Use</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>correlationId (Entra)</strong></td><td>Single login attempt (~seconds)</td><td>Pair Entra Interactive login with Directory Audit consent</td></tr>
-          <tr><td><strong>sessionId (Entra &amp; Purview)</strong></td><td>Entire authenticated session (hours/days)</td><td>Trace stolen AiTM cookie across IP hops &amp; workloads</td></tr>
-          <tr><td><strong>UniqueTokenId</strong></td><td>Single access token (~60 minutes)</td><td>Prove exact access-token replay across REST/Graph calls</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Identifier</th><th>Lifespan Scope</th><th>Primary DFIR Pivot Use</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>correlationId (Entra)</strong></td><td>Single login attempt (~seconds)</td><td>Pair Entra Interactive login with Directory Audit consent</td></tr>
+            <tr><td><strong>sessionId (Entra &amp; Purview)</strong></td><td>Entire authenticated session (hours/days)</td><td>Trace stolen AiTM cookie across IP hops &amp; workloads</td></tr>
+            <tr><td><strong>UniqueTokenId</strong></td><td>Single access token (~60 minutes)</td><td>Prove exact access-token replay across REST/Graph calls</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>

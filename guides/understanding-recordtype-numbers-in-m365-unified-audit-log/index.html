@@ -180,40 +180,44 @@
 
       
       <h2 id="comparison">High-Priority Purview RecordType Reference Table</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>RecordType Integer &amp; Name</th><th>Primary Operations Covered</th><th>DFIR Investigation Priority</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>1 · ExchangeAdmin</strong></td><td>New-InboxRule, Set-Mailbox, New-TransportRule, Set-AdminAuditLogConfig</td><td>Critical — BEC rules, forwarding &amp; audit tampering</td></tr>
-          <tr><td><strong>2 / 3 · ExchangeItem / Group</strong></td><td>Send, SendAs, SoftDelete, HardDelete, SearchQueryInitiatedExchange</td><td>High — Phishing sent items &amp; anti-forensic purges</td></tr>
-          <tr><td><strong>6 · SharePointFileOperation</strong></td><td>FileDownloaded, FileSyncDownloadedFull, FileAccessed, FileUploaded</td><td>High — Data exfiltration &amp; OneDrive syncing</td></tr>
-          <tr><td><strong>8 / 9 · AzureActiveDirectory</strong></td><td>Consent to application, Add member to role, Security Info, UserLoginFailed</td><td>Critical — OAuth apps, MFA, roles &amp; logins</td></tr>
-          <tr><td><strong>14 · SharePointSharingOperation</strong></td><td>AnonymousLinkCreated, AnonymousLinkUsed, AddedToSecureLink</td><td>High — Public/external link exfiltration</td></tr>
-          <tr><td><strong>15 · ExchangeItemAggregated</strong></td><td>MailItemsAccessed (Bind/Sync), UserLoggedIn</td><td>Critical — Proof of email reads &amp; 180d fallback logins</td></tr>
-          <tr><td><strong>25 · MicrosoftTeams</strong></td><td>ChatCreated, MemberAdded, AppInstalled, TeamsSessionStarted</td><td>Medium/High — External Teams vishing &amp; bots</td></tr>
-          <tr><td><strong>50 · ComplianceSearch</strong></td><td>New-ComplianceSearch, New-ComplianceSearchAction, Remove-MailboxSearch</td><td>High — Tenant-wide eDiscovery PST exports</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>RecordType Integer &amp; Name</th><th>Primary Operations Covered</th><th>DFIR Investigation Priority</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1 · ExchangeAdmin</strong></td><td>New-InboxRule, Set-Mailbox, New-TransportRule, Set-AdminAuditLogConfig</td><td>Critical — BEC rules, forwarding &amp; audit tampering</td></tr>
+            <tr><td><strong>2 / 3 · ExchangeItem / Group</strong></td><td>Send, SendAs, SoftDelete, HardDelete, SearchQueryInitiatedExchange</td><td>High — Phishing sent items &amp; anti-forensic purges</td></tr>
+            <tr><td><strong>6 · SharePointFileOperation</strong></td><td>FileDownloaded, FileSyncDownloadedFull, FileAccessed, FileUploaded</td><td>High — Data exfiltration &amp; OneDrive syncing</td></tr>
+            <tr><td><strong>8 / 9 · AzureActiveDirectory</strong></td><td>Consent to application, Add member to role, Security Info, UserLoginFailed</td><td>Critical — OAuth apps, MFA, roles &amp; logins</td></tr>
+            <tr><td><strong>14 · SharePointSharingOperation</strong></td><td>AnonymousLinkCreated, AnonymousLinkUsed, AddedToSecureLink</td><td>High — Public/external link exfiltration</td></tr>
+            <tr><td><strong>15 · ExchangeItemAggregated</strong></td><td>MailItemsAccessed (Bind/Sync), UserLoggedIn</td><td>Critical — Proof of email reads &amp; 180d fallback logins</td></tr>
+            <tr><td><strong>25 · MicrosoftTeams</strong></td><td>ChatCreated, MemberAdded, AppInstalled, TeamsSessionStarted</td><td>Medium/High — External Teams vishing &amp; bots</td></tr>
+            <tr><td><strong>50 · ComplianceSearch</strong></td><td>New-ComplianceSearch, New-ComplianceSearchAction, Remove-MailboxSearch</td><td>High — Tenant-wide eDiscovery PST exports</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>RecordType = 1</code></td><td>ExchangeAdmin PowerShell/cmdlet log</td><td>Watch Parameters array for rules &amp; forwarding</td></tr>
-          <tr><td><code>RecordType = 6</code></td><td>SharePoint/OneDrive file operations</td><td>Inspect SourceFileName, SiteUrl, UserAgent</td></tr>
-          <tr><td><code>RecordType = 8</code></td><td>Entra ID Directory &amp; App changes</td><td>Watch ModifiedProperties for Role/Scope</td></tr>
-          <tr><td><code>RecordType = 14</code></td><td>SharePoint/OneDrive external sharing</td><td>Inspect TargetUserOrGroupName &amp; ObjectId</td></tr>
-          <tr><td><code>RecordType = 15</code></td><td>Aggregated Exchange/Login events</td><td>Watch MailAccessType=Bind &amp; IsThrottled</td></tr>
-          <tr><td><code>RecordType = 50</code></td><td>Purview eDiscovery compliance actions</td><td>Verify who exported SearchName archives</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>RecordType = 1</code></td><td>ExchangeAdmin PowerShell/cmdlet log</td><td>Watch Parameters array for rules &amp; forwarding</td></tr>
+            <tr><td><code>RecordType = 6</code></td><td>SharePoint/OneDrive file operations</td><td>Inspect SourceFileName, SiteUrl, UserAgent</td></tr>
+            <tr><td><code>RecordType = 8</code></td><td>Entra ID Directory &amp; App changes</td><td>Watch ModifiedProperties for Role/Scope</td></tr>
+            <tr><td><code>RecordType = 14</code></td><td>SharePoint/OneDrive external sharing</td><td>Inspect TargetUserOrGroupName &amp; ObjectId</td></tr>
+            <tr><td><code>RecordType = 15</code></td><td>Aggregated Exchange/Login events</td><td>Watch MailAccessType=Bind &amp; IsThrottled</td></tr>
+            <tr><td><code>RecordType = 50</code></td><td>Purview eDiscovery compliance actions</td><td>Verify who exported SearchName archives</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">RecordType 8 (AzureActiveDirectory) Inside AuditData JSON</h2>
       <pre><code>{

@@ -180,23 +180,25 @@
 
       
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Set-AdminAuditLogConfig</code></td><td>Modified tenant-wide UAL ingestion setting</td><td>UnifiedAuditLogIngestionEnabled = False</td></tr>
-          <tr><td><code>Set-MailboxAuditBypassAssociation</code></td><td>Exempted specific user/admin from mailbox auditing</td><td>AuditBypassEnabled = True</td></tr>
-          <tr><td><code>Set-Mailbox (AuditEnabled)</code></td><td>Disabled auditing on one specific mailbox</td><td>AuditEnabled = False or AuditLogAgeLimit = 0</td></tr>
-          <tr><td><code>Remove-MailboxSearch</code></td><td>Deleted existing compliance/eDiscovery search</td><td>Hiding investigation or prior exports</td></tr>
-          <tr><td><code>Set-OrganizationConfig</code></td><td>Tenant-level Exchange setting modified</td><td>Inspect Parameters for audit overrides</td></tr>
-          <tr><td><code>HardDelete bursts</code></td><td>Purged emails past Deleted Items</td><td>Anti-forensic cleanup of Sent Items lures</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Set-AdminAuditLogConfig</code></td><td>Modified tenant-wide UAL ingestion setting</td><td>UnifiedAuditLogIngestionEnabled = False</td></tr>
+            <tr><td><code>Set-MailboxAuditBypassAssociation</code></td><td>Exempted specific user/admin from mailbox auditing</td><td>AuditBypassEnabled = True</td></tr>
+            <tr><td><code>Set-Mailbox (AuditEnabled)</code></td><td>Disabled auditing on one specific mailbox</td><td>AuditEnabled = False or AuditLogAgeLimit = 0</td></tr>
+            <tr><td><code>Remove-MailboxSearch</code></td><td>Deleted existing compliance/eDiscovery search</td><td>Hiding investigation or prior exports</td></tr>
+            <tr><td><code>Set-OrganizationConfig</code></td><td>Tenant-level Exchange setting modified</td><td>Inspect Parameters for audit overrides</td></tr>
+            <tr><td><code>HardDelete bursts</code></td><td>Purged emails past Deleted Items</td><td>Anti-forensic cleanup of Sent Items lures</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Audit Tenant Ingestion State, Mailbox Bypasses &amp; Tampering in PowerShell</h2>
       <pre><code>Connect-ExchangeOnline
@@ -210,17 +212,19 @@ Identity               AuditBypassEnabled
 svc-legacylinker       True  &lt;-- VERIFY IMMEDIATELY</code></pre>
 
       <h2 id="comparison">What Remains Logged Even If Purview UAL Is Disabled</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Telemetry Pipeline</th><th>Affected by Set-AdminAuditLogConfig?</th><th>Forensic Fallback Value</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Purview Exchange/SharePoint UAL</strong></td><td>Yes — halts after propagation delay (~60m)</td><td>Blind window until re-enabled</td></tr>
-          <tr><td><strong>Entra ID Sign-In Logs</strong></td><td>No — completely independent identity plane</td><td>Preserves all logins, IPs, UserAgents, MFA/CA verdicts</td></tr>
-          <tr><td><strong>Entra Directory Audit Logs (Blade)</strong></td><td>No — Entra portal logs survive 30 days</td><td>Preserves role grants, OAuth consents, password resets</td></tr>
-          <tr><td><strong>Exchange Message Trace</strong></td><td>No — transport pipeline logs independently</td><td>Proves external senders, subjects, and recipients (90d)</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Telemetry Pipeline</th><th>Affected by Set-AdminAuditLogConfig?</th><th>Forensic Fallback Value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Purview Exchange/SharePoint UAL</strong></td><td>Yes — halts after propagation delay (~60m)</td><td>Blind window until re-enabled</td></tr>
+            <tr><td><strong>Entra ID Sign-In Logs</strong></td><td>No — completely independent identity plane</td><td>Preserves all logins, IPs, UserAgents, MFA/CA verdicts</td></tr>
+            <tr><td><strong>Entra Directory Audit Logs (Blade)</strong></td><td>No — Entra portal logs survive 30 days</td><td>Preserves role grants, OAuth consents, password resets</td></tr>
+            <tr><td><strong>Exchange Message Trace</strong></td><td>No — transport pipeline logs independently</td><td>Proves external senders, subjects, and recipients (90d)</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Set-AdminAuditLogConfig Tampering Event in Purview UAL</h2>
       <pre><code>{

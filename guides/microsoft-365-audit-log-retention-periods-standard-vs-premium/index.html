@@ -180,36 +180,40 @@
 
       
       <h2 id="comparison">Microsoft 365 Forensic Log Retention Comparison Matrix</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Log Source</th><th>Default Window</th><th>Extended Option &amp; Fallback Source</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Entra Interactive &amp; Non-Interactive Sign-Ins</strong></td><td>30 days (P1/P2) / 7 days (Free)</td><td>Sentinel / Log Analytics / Blob Archive; fallback: UAL UserLoggedIn (180d)</td></tr>
-          <tr><td><strong>Purview Unified Audit Log (UAL)</strong></td><td>180 days (Standard)</td><td>1 year (E5/Audit Premium) or 10 years (Add-on)</td></tr>
-          <tr><td><strong>Exchange Message Trace</strong></td><td>10 days instant / 90 days Extended</td><td>Export CSV before day 90; archive SMTP logs to SIEM</td></tr>
-          <tr><td><strong>Deleted Mailbox Items (Single Item Recovery)</strong></td><td>14 days default</td><td>Raise RetainDeletedItemsFor to 30 days or enable Litigation Hold</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Log Source</th><th>Default Window</th><th>Extended Option &amp; Fallback Source</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Entra Interactive &amp; Non-Interactive Sign-Ins</strong></td><td>30 days (P1/P2) / 7 days (Free)</td><td>Sentinel / Log Analytics / Blob Archive; fallback: UAL UserLoggedIn (180d)</td></tr>
+            <tr><td><strong>Purview Unified Audit Log (UAL)</strong></td><td>180 days (Standard)</td><td>1 year (E5/Audit Premium) or 10 years (Add-on)</td></tr>
+            <tr><td><strong>Exchange Message Trace</strong></td><td>10 days instant / 90 days Extended</td><td>Export CSV before day 90; archive SMTP logs to SIEM</td></tr>
+            <tr><td><strong>Deleted Mailbox Items (Single Item Recovery)</strong></td><td>14 days default</td><td>Raise RetainDeletedItemsFor to 30 days or enable Litigation Hold</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Purview Audit (Standard)</code></td><td>180 days rolling retention</td><td>E3 / Business Standard / Business Premium</td></tr>
-          <tr><td><code>Purview Audit (Premium)</code></td><td>1 year default (10 years w/ add-on)</td><td>Microsoft 365 E5 or Audit Premium add-on</td></tr>
-          <tr><td><code>Entra ID Sign-In Logs</code></td><td>30 days (7 days on Entra Free)</td><td>Stream Diagnostic Settings to Log Analytics/Storage</td></tr>
-          <tr><td><code>Entra Directory Audit Logs</code></td><td>30 days in Entra blade (180d in Purview UAL)</td><td>Always check Purview UAL RecordType 8 beyond 30d</td></tr>
-          <tr><td><code>Exchange Message Trace</code></td><td>10 days live / 90 days historical downloadable CSV</td><td>Historical trace queued async via Exchange Admin</td></tr>
-          <tr><td><code>Exchange Recoverable Items</code></td><td>14 days default (configurable up to 30 days)</td><td>Preserves Soft/HardDeleted emails unless Litigation Hold set</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Purview Audit (Standard)</code></td><td>180 days rolling retention</td><td>E3 / Business Standard / Business Premium</td></tr>
+            <tr><td><code>Purview Audit (Premium)</code></td><td>1 year default (10 years w/ add-on)</td><td>Microsoft 365 E5 or Audit Premium add-on</td></tr>
+            <tr><td><code>Entra ID Sign-In Logs</code></td><td>30 days (7 days on Entra Free)</td><td>Stream Diagnostic Settings to Log Analytics/Storage</td></tr>
+            <tr><td><code>Entra Directory Audit Logs</code></td><td>30 days in Entra blade (180d in Purview UAL)</td><td>Always check Purview UAL RecordType 8 beyond 30d</td></tr>
+            <tr><td><code>Exchange Message Trace</code></td><td>10 days live / 90 days historical downloadable CSV</td><td>Historical trace queued async via Exchange Admin</td></tr>
+            <tr><td><code>Exchange Recoverable Items</code></td><td>14 days default (configurable up to 30 days)</td><td>Preserves Soft/HardDeleted emails unless Litigation Hold set</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Purview UserLoggedIn Event Surviving Beyond Entra 30-Day Cutoff</h2>
       <pre><code>{

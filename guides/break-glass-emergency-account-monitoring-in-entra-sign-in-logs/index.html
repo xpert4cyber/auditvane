@@ -180,36 +180,40 @@
 
       
       <h2 id="comparison">Hardened Break-Glass Configuration vs. High-Risk Mistakes</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Design Dimension</th><th>Dangerous Break-Glass Mistake</th><th>Hardened Enterprise Practice</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Account Naming</strong></td><td>Predictable (`breakglass@domain.com`, `emergencyadmin@`)</td><td>High-entropy `.onmicrosoft.com` UPN excluded from GAL</td></tr>
-          <tr><td><strong>Authentication Method</strong></td><td>Password-only (no MFA) excluded from CA</td><td>FIDO2 Hardware Security Keys (stored offline in physical safe)</td></tr>
-          <tr><td><strong>Monitoring Coverage</strong></td><td>Zero alerts on emergency UPNs</td><td>Alert on EVERY Interactive, Non-Interactive &amp; Audit event (including 50126)</td></tr>
-          <tr><td><strong>Password / Key Testing</strong></td><td>Never tested or forgotten password expired</td><td>Quarterly documented verification drill triggering alert test</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Design Dimension</th><th>Dangerous Break-Glass Mistake</th><th>Hardened Enterprise Practice</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Account Naming</strong></td><td>Predictable (`breakglass@domain.com`, `emergencyadmin@`)</td><td>High-entropy `.onmicrosoft.com` UPN excluded from GAL</td></tr>
+            <tr><td><strong>Authentication Method</strong></td><td>Password-only (no MFA) excluded from CA</td><td>FIDO2 Hardware Security Keys (stored offline in physical safe)</td></tr>
+            <tr><td><strong>Monitoring Coverage</strong></td><td>Zero alerts on emergency UPNs</td><td>Alert on EVERY Interactive, Non-Interactive &amp; Audit event (including 50126)</td></tr>
+            <tr><td><strong>Password / Key Testing</strong></td><td>Never tested or forgotten password expired</td><td>Quarterly documented verification drill triggering alert test</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Break-Glass Sign-In (errorCode 0)</code></td><td>Emergency Global Admin authenticated successfully</td><td>Trigger immediate P1 phone verification with CISO/Ops</td></tr>
-          <tr><td><code>Break-Glass Failed Sign-In (50126)</code></td><td>Someone knows &amp; is spraying the emergency UPN</td><td>Rotate break-glass UPN &amp; check directory enumeration</td></tr>
-          <tr><td><code>conditionalAccessStatus = notApplied</code></td><td>Expected because break-glass skips CA rules</td><td>Why FIDO2 hardware MFA is strictly mandatory!</td></tr>
-          <tr><td><code>Reset user password / Register security info</code></td><td>Credentials or MFA changed on emergency account</td><td>Immediate Critical alert (AuditVane AV-004 / AV-011)</td></tr>
-          <tr><td><code>Non-Interactive / Legacy Auth Hits</code></td><td>Break-glass account refreshing tokens or using IMAP</td><td>Never expected—revocation + full investigation</td></tr>
-          <tr><td><code>.onmicrosoft.com Cloud-Only UPN</code></td><td>Independent of on-prem AD/ADFS/Okta federation</td><td>Required so on-prem outages never lock out break-glass</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Break-Glass Sign-In (errorCode 0)</code></td><td>Emergency Global Admin authenticated successfully</td><td>Trigger immediate P1 phone verification with CISO/Ops</td></tr>
+            <tr><td><code>Break-Glass Failed Sign-In (50126)</code></td><td>Someone knows &amp; is spraying the emergency UPN</td><td>Rotate break-glass UPN &amp; check directory enumeration</td></tr>
+            <tr><td><code>conditionalAccessStatus = notApplied</code></td><td>Expected because break-glass skips CA rules</td><td>Why FIDO2 hardware MFA is strictly mandatory!</td></tr>
+            <tr><td><code>Reset user password / Register security info</code></td><td>Credentials or MFA changed on emergency account</td><td>Immediate Critical alert (AuditVane AV-004 / AV-011)</td></tr>
+            <tr><td><code>Non-Interactive / Legacy Auth Hits</code></td><td>Break-glass account refreshing tokens or using IMAP</td><td>Never expected—revocation + full investigation</td></tr>
+            <tr><td><code>.onmicrosoft.com Cloud-Only UPN</code></td><td>Independent of on-prem AD/ADFS/Okta federation</td><td>Required so on-prem outages never lock out break-glass</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Break-Glass Login Telemetry Check in Entra JSON</h2>
       <pre><code>{

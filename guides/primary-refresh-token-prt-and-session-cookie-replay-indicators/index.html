@@ -201,23 +201,25 @@
       <p>Look at `deviceDetail.isCompliant: false` alongside `sessionId` matching an earlier Austin session—showing a stolen browser session cookie replayed outside the managed corporate workstation.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>sessionId</code></td><td>Shared across initial auth &amp; stolen token refreshes</td><td>Same sessionId appearing across 2 ASNs/countries</td></tr>
-          <tr><td><code>deviceDetail.deviceId</code></td><td>Entra ID device GUID</td><td>Check if device IP/OS matches corporate EDR telemetry</td></tr>
-          <tr><td><code>deviceDetail.isCompliant / isManaged</code></td><td>Intune compliance &amp; Entra Join status</td><td>Replay from attacker browser often flips to false</td></tr>
-          <tr><td><code>authenticationProcessingDetails</code></td><td>Contains &quot;Is PRT Present&quot; &amp; token metadata</td><td>Cross-check PRT usage against non-corporate IP</td></tr>
-          <tr><td><code>tokenIssuerType</code></td><td>AzureAD vs. ADFS federated issuer</td><td>Anomalies expose SAML or token minting abuse</td></tr>
-          <tr><td><code>userAgent mismatch</code></td><td>Sudden shift from Edge/Outlook to script/Linux</td><td>Strong sign of cookie export into attacker tooling</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>sessionId</code></td><td>Shared across initial auth &amp; stolen token refreshes</td><td>Same sessionId appearing across 2 ASNs/countries</td></tr>
+            <tr><td><code>deviceDetail.deviceId</code></td><td>Entra ID device GUID</td><td>Check if device IP/OS matches corporate EDR telemetry</td></tr>
+            <tr><td><code>deviceDetail.isCompliant / isManaged</code></td><td>Intune compliance &amp; Entra Join status</td><td>Replay from attacker browser often flips to false</td></tr>
+            <tr><td><code>authenticationProcessingDetails</code></td><td>Contains &quot;Is PRT Present&quot; &amp; token metadata</td><td>Cross-check PRT usage against non-corporate IP</td></tr>
+            <tr><td><code>tokenIssuerType</code></td><td>AzureAD vs. ADFS federated issuer</td><td>Anomalies expose SAML or token minting abuse</td></tr>
+            <tr><td><code>userAgent mismatch</code></td><td>Sudden shift from Edge/Outlook to script/Linux</td><td>Strong sign of cookie export into attacker tooling</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Revoke Stolen Cloud Tokens &amp; Inspect Registered Entra Devices</h2>
       <pre><code>Connect-MgGraph -Scopes &quot;User.ReadWrite.All&quot;,&quot;Device.ReadWrite.All&quot;
@@ -230,17 +232,19 @@ Get-MgUserRegisteredDevice -UserId $upn | Format-Table Id, DisplayName, Operatin
 dev-0091-windows                     DEVOPS-LAPTOP01 Windows         AzureAd</code></pre>
 
       <h2 id="comparison">Normal Endpoint PRT Refresh vs. Stolen Cookie / PRT Replay</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Signal</th><th>Legitimate Managed Laptop</th><th>Stolen Cookie / PRT Replay</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Source IP &amp; ASN</strong></td><td>Consistent corporate VPN or employee home ISP</td><td>Sudden jump to hosting provider or foreign residential proxy</td></tr>
-          <tr><td><strong>sessionId Continuity</strong></td><td>Single IP/device lineage</td><td>Identical sessionId used simultaneously from 2 continents</td></tr>
-          <tr><td><strong>Device Compliance</strong></td><td>isCompliant = true, isManaged = true</td><td>Often false on browser cookie replay without TPM binding</td></tr>
-          <tr><td><strong>Remediation Needed</strong></td><td>None</td><td>BOTH cloud Revoke-MgUserSignInSession AND endpoint EDR wipe!</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Signal</th><th>Legitimate Managed Laptop</th><th>Stolen Cookie / PRT Replay</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Source IP &amp; ASN</strong></td><td>Consistent corporate VPN or employee home ISP</td><td>Sudden jump to hosting provider or foreign residential proxy</td></tr>
+            <tr><td><strong>sessionId Continuity</strong></td><td>Single IP/device lineage</td><td>Identical sessionId used simultaneously from 2 continents</td></tr>
+            <tr><td><strong>Device Compliance</strong></td><td>isCompliant = true, isManaged = true</td><td>Often false on browser cookie replay without TPM binding</td></tr>
+            <tr><td><strong>Remediation Needed</strong></td><td>None</td><td>BOTH cloud Revoke-MgUserSignInSession AND endpoint EDR wipe!</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>

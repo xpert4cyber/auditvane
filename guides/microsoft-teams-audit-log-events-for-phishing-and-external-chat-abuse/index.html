@@ -200,23 +200,25 @@
       <p>Notice `ParticipantInfo.HasForeignTenantUsers: true` and `ParticipatingTenantIds`—AuditVane flattens nested `ParticipantInfo` keys automatically so searching `HasForeignTenantUsers` or `true` filters external chats immediately.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>ChatCreated</code></td><td>New 1:1 or group Teams chat started</td><td>Inspect ParticipantInfo.HasForeignTenantUsers = true</td></tr>
-          <tr><td><code>MemberAdded</code></td><td>User or external guest added to chat/team</td><td>Spot unexpected external users added to channels</td></tr>
-          <tr><td><code>ParticipantInfo.ParticipatingTenantIds</code></td><td>External M365 tenant GUIDs in conversation</td><td>Extract rogue external tenant IDs for federation block</td></tr>
-          <tr><td><code>AppInstalled / BotAddedToTeam</code></td><td>Third-party Teams app or webhook added</td><td>Verify authorized Teams integrations &amp; bots</td></tr>
-          <tr><td><code>TeamsSessionStarted</code></td><td>Desktop/Web/Mobile Teams auth session</td><td>Logs client IP, OS &amp; version</td></tr>
-          <tr><td><code>FileUploaded / FileDownloaded (RecordType 6)</code></td><td>File transferred inside Teams chat</td><td>Correlate alongside ChatCreated timestamps</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>ChatCreated</code></td><td>New 1:1 or group Teams chat started</td><td>Inspect ParticipantInfo.HasForeignTenantUsers = true</td></tr>
+            <tr><td><code>MemberAdded</code></td><td>User or external guest added to chat/team</td><td>Spot unexpected external users added to channels</td></tr>
+            <tr><td><code>ParticipantInfo.ParticipatingTenantIds</code></td><td>External M365 tenant GUIDs in conversation</td><td>Extract rogue external tenant IDs for federation block</td></tr>
+            <tr><td><code>AppInstalled / BotAddedToTeam</code></td><td>Third-party Teams app or webhook added</td><td>Verify authorized Teams integrations &amp; bots</td></tr>
+            <tr><td><code>TeamsSessionStarted</code></td><td>Desktop/Web/Mobile Teams auth session</td><td>Logs client IP, OS &amp; version</td></tr>
+            <tr><td><code>FileUploaded / FileDownloaded (RecordType 6)</code></td><td>File transferred inside Teams chat</td><td>Correlate alongside ChatCreated timestamps</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Hunt External Teams Chats &amp; Lock Down Open Federation in PowerShell</h2>
       <pre><code># 1. Pull external Teams chat creations from Purview UAL:
@@ -232,17 +234,19 @@ AllowPublicUsers    : True   &lt;-- Allows personal Teams/consumer accounts!
 AllowedDomains      : AllowAllKnownDomains  &lt;-- OPEN FEDERATION RISK</code></pre>
 
       <h2 id="comparison">Teams Federation Modes &amp; Social Engineering Exposure</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Teams External Access Setting</th><th>Who Can Message Your Staff?</th><th>Recommended Security Posture</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Allow all external domains (Default!)</strong></td><td>ANY Microsoft 365 tenant worldwide including attacker trial tenants</td><td>High Risk — Replace immediately unless public sales/support mandates it</td></tr>
-          <tr><td><strong>Allow only specific domains</strong></td><td>Explicitly allowlisted partner/vendor domains only</td><td>Best Enterprise Default — eliminates random Teams phishing</td></tr>
-          <tr><td><strong>Block only specific domains</strong></td><td>Everyone except known blocked tenants</td><td>Reactive — attackers spin up fresh trial domains in minutes</td></tr>
-          <tr><td><strong>Allow external unmanaged Teams users</strong></td><td>Consumer free Teams accounts (Gmail/Outlook.com)</td><td>Disable (`AllowPublicUsers = False`) unless explicitly required</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Teams External Access Setting</th><th>Who Can Message Your Staff?</th><th>Recommended Security Posture</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Allow all external domains (Default!)</strong></td><td>ANY Microsoft 365 tenant worldwide including attacker trial tenants</td><td>High Risk — Replace immediately unless public sales/support mandates it</td></tr>
+            <tr><td><strong>Allow only specific domains</strong></td><td>Explicitly allowlisted partner/vendor domains only</td><td>Best Enterprise Default — eliminates random Teams phishing</td></tr>
+            <tr><td><strong>Block only specific domains</strong></td><td>Everyone except known blocked tenants</td><td>Reactive — attackers spin up fresh trial domains in minutes</td></tr>
+            <tr><td><strong>Allow external unmanaged Teams users</strong></td><td>Consumer free Teams accounts (Gmail/Outlook.com)</td><td>Disable (`AllowPublicUsers = False`) unless explicitly required</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>

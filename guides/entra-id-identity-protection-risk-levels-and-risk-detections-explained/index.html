@@ -180,36 +180,40 @@
 
       
       <h2 id="comparison">Real-Time vs. Offline Entra Risk Detections</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Risk Field / Timing</th><th>When It Updates</th><th>Key Forensic Consideration</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>riskLevelDuringSignIn</strong></td><td>Synchronously at login time</td><td>Can read &quot;none&quot; on brand-new proxy before offline models score it</td></tr>
-          <tr><td><strong>riskLevelAggregated</strong></td><td>Real-time + offline (minutes to hours later)</td><td>Always re-export logs slightly later if initial risk was &quot;none&quot;</td></tr>
-          <tr><td><strong>riskState = confirmedCompromised</strong></td><td>Admin or automated Identity Protection verdict</td><td>Password + token revocation mandatory</td></tr>
-          <tr><td><strong>Entra P1 vs. Entra P2</strong></td><td>P1 logs basic detections; P2 adds full offline + Risk CA</td><td>P1 tenants MUST actively monitor logs since CA cannot auto-block by Risk</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Risk Field / Timing</th><th>When It Updates</th><th>Key Forensic Consideration</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>riskLevelDuringSignIn</strong></td><td>Synchronously at login time</td><td>Can read &quot;none&quot; on brand-new proxy before offline models score it</td></tr>
+            <tr><td><strong>riskLevelAggregated</strong></td><td>Real-time + offline (minutes to hours later)</td><td>Always re-export logs slightly later if initial risk was &quot;none&quot;</td></tr>
+            <tr><td><strong>riskState = confirmedCompromised</strong></td><td>Admin or automated Identity Protection verdict</td><td>Password + token revocation mandatory</td></tr>
+            <tr><td><strong>Entra P1 vs. Entra P2</strong></td><td>P1 logs basic detections; P2 adds full offline + Risk CA</td><td>P1 tenants MUST actively monitor logs since CA cannot auto-block by Risk</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>riskLevelDuringSignIn</code></td><td>Real-time risk score evaluated at login</td><td>Flagged High by AuditVane AV-006 if medium/high</td></tr>
-          <tr><td><code>riskLevelAggregated</code></td><td>Combined real-time + offline delayed score</td><td>Often rises to high after offline AiTM correlation</td></tr>
-          <tr><td><code>riskState</code></td><td>atRisk, confirmedCompromised, dismissed, remediated</td><td>atRisk requires immediate analyst review</td></tr>
-          <tr><td><code>riskEventTypes_v2: anonymizedIPAddress</code></td><td>Tor, anonymous VPN, or proxy exit IP</td><td>Strong AiTM &amp; credential-stuffing indicator</td></tr>
-          <tr><td><code>riskEventTypes_v2: unfamiliarFeatures</code></td><td>Anomalous IP, ASN, browser, &amp; device mix</td><td>Classic post-phish session replay signature</td></tr>
-          <tr><td><code>riskEventTypes_v2: mcasImpossibleTravel</code></td><td>Defender for Cloud Apps rapid geo-velocity</td><td>Cross-check ASN &amp; UserAgent (AV-003/AV-009)</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>riskLevelDuringSignIn</code></td><td>Real-time risk score evaluated at login</td><td>Flagged High by AuditVane AV-006 if medium/high</td></tr>
+            <tr><td><code>riskLevelAggregated</code></td><td>Combined real-time + offline delayed score</td><td>Often rises to high after offline AiTM correlation</td></tr>
+            <tr><td><code>riskState</code></td><td>atRisk, confirmedCompromised, dismissed, remediated</td><td>atRisk requires immediate analyst review</td></tr>
+            <tr><td><code>riskEventTypes_v2: anonymizedIPAddress</code></td><td>Tor, anonymous VPN, or proxy exit IP</td><td>Strong AiTM &amp; credential-stuffing indicator</td></tr>
+            <tr><td><code>riskEventTypes_v2: unfamiliarFeatures</code></td><td>Anomalous IP, ASN, browser, &amp; device mix</td><td>Classic post-phish session replay signature</td></tr>
+            <tr><td><code>riskEventTypes_v2: mcasImpossibleTravel</code></td><td>Defender for Cloud Apps rapid geo-velocity</td><td>Cross-check ASN &amp; UserAgent (AV-003/AV-009)</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Entra Sign-In Risk Detections Array</h2>
       <pre><code>{

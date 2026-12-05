@@ -184,37 +184,41 @@
       <p>Sweeping `Add application` and `Add app role assignment to service principal` inside AuditVane (`AV-005`) exposes `TenantBackupSyncTool`, and inspecting `Get-MgServicePrincipalAppRoleAssignment` allows instant removal.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Add application</code></td><td>New App Registration created inside tenant</td><td>Check owner, home tenant &amp; credentials</td></tr>
-          <tr><td><code>Add service principal</code></td><td>External multi-tenant app instantiated locally</td><td>Audit AppOwnerOrganizationId (external tenant!)</td></tr>
-          <tr><td><code>Add app role assignment to SP</code></td><td>Daemon app-only permissions granted</td><td>Highest impact: Mail.Read, Files.Read.All, RoleManagement</td></tr>
-          <tr><td><code>Add service principal credentials</code></td><td>Secret or cert injected onto existing app</td><td>Can backdoor legitimate vendor/IT integrations</td></tr>
-          <tr><td><code>Add owner to application/SP</code></td><td>User granted control over app secrets</td><td>Enables self-service secret generation later</td></tr>
-          <tr><td><code>Service Principal Sign-Ins</code></td><td>Actual daemon app token requests</td><td>Check source IPs against corporate servers/SaaS</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Add application</code></td><td>New App Registration created inside tenant</td><td>Check owner, home tenant &amp; credentials</td></tr>
+            <tr><td><code>Add service principal</code></td><td>External multi-tenant app instantiated locally</td><td>Audit AppOwnerOrganizationId (external tenant!)</td></tr>
+            <tr><td><code>Add app role assignment to SP</code></td><td>Daemon app-only permissions granted</td><td>Highest impact: Mail.Read, Files.Read.All, RoleManagement</td></tr>
+            <tr><td><code>Add service principal credentials</code></td><td>Secret or cert injected onto existing app</td><td>Can backdoor legitimate vendor/IT integrations</td></tr>
+            <tr><td><code>Add owner to application/SP</code></td><td>User granted control over app secrets</td><td>Enables self-service secret generation later</td></tr>
+            <tr><td><code>Service Principal Sign-Ins</code></td><td>Actual daemon app token requests</td><td>Check source IPs against corporate servers/SaaS</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="comparison">5-Point Enterprise App Persistence Audit Checklist</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Artifact to Check</th><th>PowerShell / Portal Location</th><th>What Signals a Backdoor</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Recent Apps Created</strong></td><td>Entra -&gt; App Registrations &amp; Enterprise Apps</td><td>Unverified publishers or suspicious names (&quot;Sync&quot;, &quot;PDF&quot;)</td></tr>
-          <tr><td><strong>High-Risk App Role Assignments</strong></td><td>Get-MgServicePrincipalAppRoleAssignment</td><td>Mail.Read, Mail.Send, Files.ReadWrite.All, RoleManagement.*</td></tr>
-          <tr><td><strong>Delegated OAuth Grants</strong></td><td>Get-MgOauth2PermissionGrant</td><td>AllPrincipals or single-user Mail/Files + offline_access</td></tr>
-          <tr><td><strong>Multiple/Recent Secrets &amp; Certs</strong></td><td>Get-MgApplication &amp; Get-MgServicePrincipal</td><td>&gt;1 active secret or newly added 2-year key</td></tr>
-          <tr><td><strong>Service Principal Sign-In IPs</strong></td><td>Entra -&gt; Monitoring -&gt; Service principal sign-ins</td><td>App authenticating from Tor, VPS, or residential proxy</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Artifact to Check</th><th>PowerShell / Portal Location</th><th>What Signals a Backdoor</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Recent Apps Created</strong></td><td>Entra -&gt; App Registrations &amp; Enterprise Apps</td><td>Unverified publishers or suspicious names (&quot;Sync&quot;, &quot;PDF&quot;)</td></tr>
+            <tr><td><strong>High-Risk App Role Assignments</strong></td><td>Get-MgServicePrincipalAppRoleAssignment</td><td>Mail.Read, Mail.Send, Files.ReadWrite.All, RoleManagement.*</td></tr>
+            <tr><td><strong>Delegated OAuth Grants</strong></td><td>Get-MgOauth2PermissionGrant</td><td>AllPrincipals or single-user Mail/Files + offline_access</td></tr>
+            <tr><td><strong>Multiple/Recent Secrets &amp; Certs</strong></td><td>Get-MgApplication &amp; Get-MgServicePrincipal</td><td>&gt;1 active secret or newly added 2-year key</td></tr>
+            <tr><td><strong>Service Principal Sign-In IPs</strong></td><td>Entra -&gt; Monitoring -&gt; Service principal sign-ins</td><td>App authenticating from Tor, VPS, or residential proxy</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Application Role Assignment Backdoor in Entra Audit JSON</h2>
       <pre><code>{

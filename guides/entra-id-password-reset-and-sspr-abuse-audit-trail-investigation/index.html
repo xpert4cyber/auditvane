@@ -184,35 +184,39 @@
       <p>Simultaneously, the attacker calls `Admin registered security info` to add a new Authenticator app for the CFO. Loading Entra Audit JSON into AuditVane fires `AV-011` (`Reset user password`) and `AV-004` (`Admin registered security info`) together, pointing directly at the compromised helpdesk technician.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Reset user password</code></td><td>Admin/Helpdesk forced password change</td><td>Flagged Critical by AuditVane AV-011</td></tr>
-          <tr><td><code>Change user password</code></td><td>User changed own password inside session</td><td>Watch after AiTM session theft (locks out real user!)</td></tr>
-          <tr><td><code>Self-service password reset flow activity</code></td><td>SSPR recovery flow triggered/completed</td><td>Verify recovery email/phone &amp; initiator IP</td></tr>
-          <tr><td><code>Admin registered security info / TAP</code></td><td>Admin enrolled MFA or issued Temporary Access Pass</td><td>TAP bypasses MFA—verify ticket immediately!</td></tr>
-          <tr><td><code>initiatedBy.user.userPrincipalName</code></td><td>Helpdesk/Admin who performed the reset</td><td>Audit initiator’s Sign-In logs for compromise</td></tr>
-          <tr><td><code>targetResources[0].userPrincipalName</code></td><td>Account whose password was changed</td><td>Check target mailbox &amp; sessions immediately</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Reset user password</code></td><td>Admin/Helpdesk forced password change</td><td>Flagged Critical by AuditVane AV-011</td></tr>
+            <tr><td><code>Change user password</code></td><td>User changed own password inside session</td><td>Watch after AiTM session theft (locks out real user!)</td></tr>
+            <tr><td><code>Self-service password reset flow activity</code></td><td>SSPR recovery flow triggered/completed</td><td>Verify recovery email/phone &amp; initiator IP</td></tr>
+            <tr><td><code>Admin registered security info / TAP</code></td><td>Admin enrolled MFA or issued Temporary Access Pass</td><td>TAP bypasses MFA—verify ticket immediately!</td></tr>
+            <tr><td><code>initiatedBy.user.userPrincipalName</code></td><td>Helpdesk/Admin who performed the reset</td><td>Audit initiator’s Sign-In logs for compromise</td></tr>
+            <tr><td><code>targetResources[0].userPrincipalName</code></td><td>Account whose password was changed</td><td>Check target mailbox &amp; sessions immediately</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="comparison">Admin Password Reset vs. SSPR vs. Temporary Access Pass (TAP)</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Reset Method</th><th>Who Initiates?</th><th>Key Risk &amp; Required Safeguard</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Reset user password</strong></td><td>Helpdesk / User Admin / Global Admin</td><td>Compromised helpdesk resets non-admin targets; enforce PIM + CA</td></tr>
-          <tr><td><strong>Self-Service Password Reset (SSPR)</strong></td><td>Anyone with access to recovery SMS/Email</td><td>Weak SMS/personal email recovery; enforce Authenticator/2-method SSPR</td></tr>
-          <tr><td><strong>Temporary Access Pass (TAP)</strong></td><td>Authentication Admin / Privileged Auth Admin</td><td>Bypasses normal MFA for 10m–8h; alert on every TAP creation!</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Reset Method</th><th>Who Initiates?</th><th>Key Risk &amp; Required Safeguard</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Reset user password</strong></td><td>Helpdesk / User Admin / Global Admin</td><td>Compromised helpdesk resets non-admin targets; enforce PIM + CA</td></tr>
+            <tr><td><strong>Self-Service Password Reset (SSPR)</strong></td><td>Anyone with access to recovery SMS/Email</td><td>Weak SMS/personal email recovery; enforce Authenticator/2-method SSPR</td></tr>
+            <tr><td><strong>Temporary Access Pass (TAP)</strong></td><td>Authentication Admin / Privileged Auth Admin</td><td>Bypasses normal MFA for 10m–8h; alert on every TAP creation!</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Admin Password Reset Event in Entra Audit JSON</h2>
       <pre><code>{

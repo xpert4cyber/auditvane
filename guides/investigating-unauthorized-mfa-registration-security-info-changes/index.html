@@ -184,35 +184,39 @@
       <p>Four hours later, Helpdesk resets the employee’s password—only for the attacker to re-enter cleanly using a leaked backup credential or password-reset loop because they still approve MFA via Pixel 8. Running the Entra Audit JSON through AuditVane fires `AV-004` immediately, pinpointing the exact rogue device for removal.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>User registered security info</code></td><td>Self-service MFA device or phone enrolled</td><td>Critical if IP mismatches corporate/home baseline</td></tr>
-          <tr><td><code>Admin registered security info</code></td><td>Admin/Helpdesk registered MFA for user</td><td>Verify ticket or suspect admin account compromise</td></tr>
-          <tr><td><code>User deleted security info</code></td><td>Existing MFA method removed</td><td>Attackers sometimes wipe victim devices to lock them out</td></tr>
-          <tr><td><code>StrongAuthenticationMethod</code></td><td>Legacy/directory MFA array updated</td><td>Inspect ModifiedProperties NewValue/OldValue</td></tr>
-          <tr><td><code>targetResources[].displayName</code></td><td>Name/type of MFA device added</td><td>Identifies exact phone or Authenticator to purge</td></tr>
-          <tr><td><code>initiatedBy.user.ipAddress</code></td><td>IP address executing security info edit</td><td>Compare against known employee workstation IP</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>User registered security info</code></td><td>Self-service MFA device or phone enrolled</td><td>Critical if IP mismatches corporate/home baseline</td></tr>
+            <tr><td><code>Admin registered security info</code></td><td>Admin/Helpdesk registered MFA for user</td><td>Verify ticket or suspect admin account compromise</td></tr>
+            <tr><td><code>User deleted security info</code></td><td>Existing MFA method removed</td><td>Attackers sometimes wipe victim devices to lock them out</td></tr>
+            <tr><td><code>StrongAuthenticationMethod</code></td><td>Legacy/directory MFA array updated</td><td>Inspect ModifiedProperties NewValue/OldValue</td></tr>
+            <tr><td><code>targetResources[].displayName</code></td><td>Name/type of MFA device added</td><td>Identifies exact phone or Authenticator to purge</td></tr>
+            <tr><td><code>initiatedBy.user.ipAddress</code></td><td>IP address executing security info edit</td><td>Compare against known employee workstation IP</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="comparison">Self-Service vs. Admin Security Info Registration Risks</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Audit Event</th><th>Who Executed It</th><th>Containment &amp; Hardening Check</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>User registered security info</strong></td><td>Compromised user session at My Sign-Ins</td><td>Protect &quot;Register security info&quot; User Action with CA Compliant Device/TAP</td></tr>
-          <tr><td><strong>Admin registered security info</strong></td><td>Authentication Admin / Helpdesk / Global Admin</td><td>Verify helpdesk verification protocol &amp; check admin account for takeover</td></tr>
-          <tr><td><strong>User deleted security info</strong></td><td>User session or admin removing old device</td><td>Check if attacker locked out victim or replaced phone number</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Audit Event</th><th>Who Executed It</th><th>Containment &amp; Hardening Check</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>User registered security info</strong></td><td>Compromised user session at My Sign-Ins</td><td>Protect &quot;Register security info&quot; User Action with CA Compliant Device/TAP</td></tr>
+            <tr><td><strong>Admin registered security info</strong></td><td>Authentication Admin / Helpdesk / Global Admin</td><td>Verify helpdesk verification protocol &amp; check admin account for takeover</td></tr>
+            <tr><td><strong>User deleted security info</strong></td><td>User session or admin removing old device</td><td>Check if attacker locked out victim or replaced phone number</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Rogue MFA Registration in Entra Directory Audit Logs</h2>
       <pre><code>{

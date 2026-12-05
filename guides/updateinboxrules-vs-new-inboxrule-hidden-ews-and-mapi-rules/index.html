@@ -180,36 +180,40 @@
 
       
       <h2 id="comparison">New-InboxRule vs. UpdateInboxRules Forensic Telemetry</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Feature</th><th>New-InboxRule / Set-InboxRule</th><th>UpdateInboxRules</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Typical Client Origin</strong></td><td>PowerShell, Exchange Admin Center, REST APIs</td><td>OWA webmail, Outlook Desktop, EWS, MAPI tools</td></tr>
-          <tr><td><strong>Purview RecordType</strong></td><td>1 (ExchangeAdmin)</td><td>2 (ExchangeItem) or 1 depending on path</td></tr>
-          <tr><td><strong>Where Actions Are Stored</strong></td><td>AuditData.Parameters array</td><td>AuditData.OperationProperties (RuleActions JSON)</td></tr>
-          <tr><td><strong>Hidden MAPI Risk</strong></td><td>Standard visible Exchange rule</td><td>Can hide from UI/standard Get-InboxRule</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Feature</th><th>New-InboxRule / Set-InboxRule</th><th>UpdateInboxRules</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Typical Client Origin</strong></td><td>PowerShell, Exchange Admin Center, REST APIs</td><td>OWA webmail, Outlook Desktop, EWS, MAPI tools</td></tr>
+            <tr><td><strong>Purview RecordType</strong></td><td>1 (ExchangeAdmin)</td><td>2 (ExchangeItem) or 1 depending on path</td></tr>
+            <tr><td><strong>Where Actions Are Stored</strong></td><td>AuditData.Parameters array</td><td>AuditData.OperationProperties (RuleActions JSON)</td></tr>
+            <tr><td><strong>Hidden MAPI Risk</strong></td><td>Standard visible Exchange rule</td><td>Can hide from UI/standard Get-InboxRule</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>New-InboxRule / Set-InboxRule</code></td><td>Exchange Admin / REST / PowerShell path</td><td>Explicit Parameters.* dictionary in AuditData</td></tr>
-          <tr><td><code>UpdateInboxRules</code></td><td>OWA, Outlook MAPI/RPC, and EWS clients</td><td>Inspect OperationProperties.RuleActions &amp; RuleOperation</td></tr>
-          <tr><td><code>OperationProperties.RuleOperation</code></td><td>Add, Modify, or Delete action flag</td><td>Verify unexpected Add/Modify from foreign IP</td></tr>
-          <tr><td><code>ClientInfoString</code></td><td>Client protocol origin</td><td>Distinguishes OWA browser vs. EWS/MAPI scripts</td></tr>
-          <tr><td><code>-IncludeHidden switch</code></td><td>Reveals hidden MAPI rules in PowerShell</td><td>Mandatory during every BEC mailbox check</td></tr>
-          <tr><td><code>MFCMAPI Associated Contents</code></td><td>Low-level MAPI property table editor</td><td>Removes corrupted rules missing PR_RULE_MSG_NAME</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>New-InboxRule / Set-InboxRule</code></td><td>Exchange Admin / REST / PowerShell path</td><td>Explicit Parameters.* dictionary in AuditData</td></tr>
+            <tr><td><code>UpdateInboxRules</code></td><td>OWA, Outlook MAPI/RPC, and EWS clients</td><td>Inspect OperationProperties.RuleActions &amp; RuleOperation</td></tr>
+            <tr><td><code>OperationProperties.RuleOperation</code></td><td>Add, Modify, or Delete action flag</td><td>Verify unexpected Add/Modify from foreign IP</td></tr>
+            <tr><td><code>ClientInfoString</code></td><td>Client protocol origin</td><td>Distinguishes OWA browser vs. EWS/MAPI scripts</td></tr>
+            <tr><td><code>-IncludeHidden switch</code></td><td>Reveals hidden MAPI rules in PowerShell</td><td>Mandatory during every BEC mailbox check</td></tr>
+            <tr><td><code>MFCMAPI Associated Contents</code></td><td>Low-level MAPI property table editor</td><td>Removes corrupted rules missing PR_RULE_MSG_NAME</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">UpdateInboxRules AuditData Structure with RuleActions</h2>
       <pre><code>{

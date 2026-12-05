@@ -193,23 +193,25 @@
       <p>Any time ResultCount equals 50,000, treat that window as incomplete and automatically bisect it until every sub-slice returns strictly fewer than 50,000 rows.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>50,001 lines in CSV</code></td><td>50,000 data rows + 1 header row</td><td>Guaranteed silent truncation—must re-slice narrower!</td></tr>
-          <tr><td><code>Purview Portal Search Job</code></td><td>UI async job capped at 50k rows per export</td><td>Split date ranges into 2h–6h slices or filter Users</td></tr>
-          <tr><td><code>Search-UnifiedAuditLog ReturnLargeSet</code></td><td>50k limit per SessionId GUID</td><td>Use fresh GUID per time-window slice</td></tr>
-          <tr><td><code>Microsoft Graph auditLogQuery API</code></td><td>Async server query paging beyond 50k</td><td>Ideal for full-tenant multi-week forensic pulls</td></tr>
-          <tr><td><code>-RecordType / -Operations filter</code></td><td>Shrinks volume server-side before 50k cap</td><td>Exclude noisy FileAccessed during initial BEC hunts</td></tr>
-          <tr><td><code>AuditVane Multi-File Merge</code></td><td>Ingests multiple CSV slices simultaneously</td><td>Sorts merged chunks cleanly by UTC CreationTime</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>50,001 lines in CSV</code></td><td>50,000 data rows + 1 header row</td><td>Guaranteed silent truncation—must re-slice narrower!</td></tr>
+            <tr><td><code>Purview Portal Search Job</code></td><td>UI async job capped at 50k rows per export</td><td>Split date ranges into 2h–6h slices or filter Users</td></tr>
+            <tr><td><code>Search-UnifiedAuditLog ReturnLargeSet</code></td><td>50k limit per SessionId GUID</td><td>Use fresh GUID per time-window slice</td></tr>
+            <tr><td><code>Microsoft Graph auditLogQuery API</code></td><td>Async server query paging beyond 50k</td><td>Ideal for full-tenant multi-week forensic pulls</td></tr>
+            <tr><td><code>-RecordType / -Operations filter</code></td><td>Shrinks volume server-side before 50k cap</td><td>Exclude noisy FileAccessed during initial BEC hunts</td></tr>
+            <tr><td><code>AuditVane Multi-File Merge</code></td><td>Ingests multiple CSV slices simultaneously</td><td>Sorts merged chunks cleanly by UTC CreationTime</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Adaptive Recursive Time-Slicer Script (Zero Truncation Guarantee)</h2>
       <pre><code>Connect-ExchangeOnline -ShowBanner:$false
@@ -239,16 +241,18 @@ UAL_20261203_0000.csv (22,900 rows)
 -&gt; Drop all slice CSVs into AuditVane together.</code></pre>
 
       <h2 id="comparison">Methods to Bypass Microsoft’s 50,000-Row Purview Cap</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Approach</th><th>Max Rows Retrieved</th><th>Best Situation to Use</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Scoped -UserIds / -RecordType Filter</strong></td><td>Up to 50k per focused query</td><td>Single-user BEC or tenant ExchangeAdmin/Entra sweeps</td></tr>
-          <tr><td><strong>Adaptive PowerShell Time Slicer</strong></td><td>Unlimited across sliced CSV chunks</td><td>Fast multi-day exports using ExchangeOnlineManagement</td></tr>
-          <tr><td><strong>Microsoft Graph auditLogQuery API</strong></td><td>Millions of records in paginated Graph response</td><td>Automated full-tenant forensic archiving</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Approach</th><th>Max Rows Retrieved</th><th>Best Situation to Use</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Scoped -UserIds / -RecordType Filter</strong></td><td>Up to 50k per focused query</td><td>Single-user BEC or tenant ExchangeAdmin/Entra sweeps</td></tr>
+            <tr><td><strong>Adaptive PowerShell Time Slicer</strong></td><td>Unlimited across sliced CSV chunks</td><td>Fast multi-day exports using ExchangeOnlineManagement</td></tr>
+            <tr><td><strong>Microsoft Graph auditLogQuery API</strong></td><td>Millions of records in paginated Graph response</td><td>Automated full-tenant forensic archiving</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>

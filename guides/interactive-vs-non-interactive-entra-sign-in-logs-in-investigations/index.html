@@ -199,23 +199,25 @@
       <p>Notice `&quot;isInteractive&quot;: false` and the 03:40 AM timestamp days after the original login—showing silent refresh-token renewal by `axios/1.7.7` reusing the same `sessionId`.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>isInteractive = true (SigninLogs)</code></td><td>User actively typed password, FIDO2, or MFA prompt</td><td>Captures initial breach, AiTM lure &amp; password sprays</td></tr>
-          <tr><td><code>isInteractive = false (Non-Interactive)</code></td><td>Silent refresh token exchanged for access token</td><td>Reveals multi-day/week dwell time &amp; cookie replay</td></tr>
-          <tr><td><code>Service Principal Sign-Ins</code></td><td>Daemon app-only secret/certificate auth</td><td>Tracks compromised Enterprise Apps &amp; Automation</td></tr>
-          <tr><td><code>Managed Identity Sign-Ins</code></td><td>Azure VM/Function identity token fetches</td><td>Detects cloud VM pivot &amp; lateral movement</td></tr>
-          <tr><td><code>sessionId across both tabs</code></td><td>Shared session GUID linking Interactive -&gt; Non-Interactive</td><td>Traces silent refreshes back to exact origin login</td></tr>
-          <tr><td><code>status.errorCode = 70043 / 700082</code></td><td>Token rejected due to CA frequency or revocation</td><td>Shows attacker retrying a killed stolen token</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>isInteractive = true (SigninLogs)</code></td><td>User actively typed password, FIDO2, or MFA prompt</td><td>Captures initial breach, AiTM lure &amp; password sprays</td></tr>
+            <tr><td><code>isInteractive = false (Non-Interactive)</code></td><td>Silent refresh token exchanged for access token</td><td>Reveals multi-day/week dwell time &amp; cookie replay</td></tr>
+            <tr><td><code>Service Principal Sign-Ins</code></td><td>Daemon app-only secret/certificate auth</td><td>Tracks compromised Enterprise Apps &amp; Automation</td></tr>
+            <tr><td><code>Managed Identity Sign-Ins</code></td><td>Azure VM/Function identity token fetches</td><td>Detects cloud VM pivot &amp; lateral movement</td></tr>
+            <tr><td><code>sessionId across both tabs</code></td><td>Shared session GUID linking Interactive -&gt; Non-Interactive</td><td>Traces silent refreshes back to exact origin login</td></tr>
+            <tr><td><code>status.errorCode = 70043 / 700082</code></td><td>Token rejected due to CA frequency or revocation</td><td>Shows attacker retrying a killed stolen token</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Export Both Interactive &amp; Non-Interactive Entra Sign-Ins via Microsoft Graph</h2>
       <pre><code>Connect-MgGraph -Scopes &quot;AuditLog.Read.All&quot;
@@ -227,17 +229,19 @@ Non-Interactive records exported: 618
 Combined Entra JSON ready for AuditVane multi-rule triage.</code></pre>
 
       <h2 id="comparison">Entra ID Sign-In Log Streams Compared</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Entra Sign-In Stream</th><th>Portal Tab / Sentinel Table</th><th>Why You Must Export It</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Interactive User Sign-Ins</strong></td><td>User sign-ins (interactive) / SigninLogs</td><td>Shows initial login, MFA prompt &amp; phishing capture</td></tr>
-          <tr><td><strong>Non-Interactive User Sign-Ins</strong></td><td>User sign-ins (non-interactive) / AADNonInteractiveUserSignInLogs</td><td>Proves ongoing stolen cookie / refresh token reuse</td></tr>
-          <tr><td><strong>Service Principal Sign-Ins</strong></td><td>Service principal sign-ins / AADServicePrincipalSignInLogs</td><td>Catches rogue OAuth app secret usage (AV-005)</td></tr>
-          <tr><td><strong>Managed Identity Sign-Ins</strong></td><td>Managed identities / AADManagedIdentitySignInLogs</td><td>Catches Azure compute resource token abuse</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Entra Sign-In Stream</th><th>Portal Tab / Sentinel Table</th><th>Why You Must Export It</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Interactive User Sign-Ins</strong></td><td>User sign-ins (interactive) / SigninLogs</td><td>Shows initial login, MFA prompt &amp; phishing capture</td></tr>
+            <tr><td><strong>Non-Interactive User Sign-Ins</strong></td><td>User sign-ins (non-interactive) / AADNonInteractiveUserSignInLogs</td><td>Proves ongoing stolen cookie / refresh token reuse</td></tr>
+            <tr><td><strong>Service Principal Sign-Ins</strong></td><td>Service principal sign-ins / AADServicePrincipalSignInLogs</td><td>Catches rogue OAuth app secret usage (AV-005)</td></tr>
+            <tr><td><strong>Managed Identity Sign-Ins</strong></td><td>Managed identities / AADManagedIdentitySignInLogs</td><td>Catches Azure compute resource token abuse</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>

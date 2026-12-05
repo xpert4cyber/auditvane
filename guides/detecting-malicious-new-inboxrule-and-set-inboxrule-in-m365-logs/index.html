@@ -184,36 +184,40 @@
       <p>Over the next 48 hours, three vendor confirmation emails land silently inside RSS Feeds marked as read while the finance director sees an ordinary empty Inbox—until AuditVane flags AV-001 on the Purview UAL export and reveals both the exact rule criteria and the attacker IP.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Parameters.Name</code></td><td>Display label assigned to the inbox rule</td><td>Single characters (., .., -) or fake &quot;Sync&quot; names</td></tr>
-          <tr><td><code>Parameters.MoveToFolder</code></td><td>Destination folder where intercepted mail moves</td><td>RSS Feeds, Conversation History, Deleted Items, Junk</td></tr>
-          <tr><td><code>Parameters.MarkAsRead = True</code></td><td>Clears bold unread notification badge</td><td>Nearly universal in stealth BEC hiding rules</td></tr>
-          <tr><td><code>Parameters.DeleteMessage = True</code></td><td>Deletes matching messages immediately</td><td>Silences phishing replies and security alerts</td></tr>
-          <tr><td><code>Parameters.ForwardTo / RedirectTo</code></td><td>Forwards/redirects copies externally</td><td>Exposes attacker external drop mailbox</td></tr>
-          <tr><td><code>Parameters.SubjectOrBodyContainsWords</code></td><td>Keywords targeted by the attacker</td><td>invoice, wire, bank, ACH, payment, phishing, hacked</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Parameters.Name</code></td><td>Display label assigned to the inbox rule</td><td>Single characters (., .., -) or fake &quot;Sync&quot; names</td></tr>
+            <tr><td><code>Parameters.MoveToFolder</code></td><td>Destination folder where intercepted mail moves</td><td>RSS Feeds, Conversation History, Deleted Items, Junk</td></tr>
+            <tr><td><code>Parameters.MarkAsRead = True</code></td><td>Clears bold unread notification badge</td><td>Nearly universal in stealth BEC hiding rules</td></tr>
+            <tr><td><code>Parameters.DeleteMessage = True</code></td><td>Deletes matching messages immediately</td><td>Silences phishing replies and security alerts</td></tr>
+            <tr><td><code>Parameters.ForwardTo / RedirectTo</code></td><td>Forwards/redirects copies externally</td><td>Exposes attacker external drop mailbox</td></tr>
+            <tr><td><code>Parameters.SubjectOrBodyContainsWords</code></td><td>Keywords targeted by the attacker</td><td>invoice, wire, bank, ACH, payment, phishing, hacked</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="comparison">Benign Employee Inbox Rules vs. Malicious BEC Rule Signatures</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Rule Attribute</th><th>Typical Employee Productivity Rule</th><th>BEC Attacker Stealth Rule</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Rule Name</strong></td><td>Descriptive (&quot;Newsletters&quot;, &quot;Jira Alerts&quot;)</td><td>Punctuation (&quot;.&quot;, &quot;..&quot;, &quot;1&quot;) or random characters</td></tr>
-          <tr><td><strong>Target Folder</strong></td><td>Custom named project folders</td><td>Built-in neglected folders (RSS Feeds, Conversation History, Trash)</td></tr>
-          <tr><td><strong>MarkAsRead + DeleteMessage</strong></td><td>Rarely combined with keyword traps</td><td>Almost always MarkAsRead=True or DeleteMessage=True</td></tr>
-          <tr><td><strong>Originating ClientIP</strong></td><td>Corporate office or home ISP</td><td>Foreign VPS, Tor exit, or residential proxy IP</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Rule Attribute</th><th>Typical Employee Productivity Rule</th><th>BEC Attacker Stealth Rule</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Rule Name</strong></td><td>Descriptive (&quot;Newsletters&quot;, &quot;Jira Alerts&quot;)</td><td>Punctuation (&quot;.&quot;, &quot;..&quot;, &quot;1&quot;) or random characters</td></tr>
+            <tr><td><strong>Target Folder</strong></td><td>Custom named project folders</td><td>Built-in neglected folders (RSS Feeds, Conversation History, Trash)</td></tr>
+            <tr><td><strong>MarkAsRead + DeleteMessage</strong></td><td>Rarely combined with keyword traps</td><td>Almost always MarkAsRead=True or DeleteMessage=True</td></tr>
+            <tr><td><strong>Originating ClientIP</strong></td><td>Corporate office or home ISP</td><td>Foreign VPS, Tor exit, or residential proxy IP</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Stealth BEC New-InboxRule AuditData Payload</h2>
       <pre><code>{

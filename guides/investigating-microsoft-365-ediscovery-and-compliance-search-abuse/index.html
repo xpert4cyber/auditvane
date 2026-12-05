@@ -180,23 +180,25 @@
 
       
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>New-ComplianceSearch</code></td><td>Created tenant-wide content search query</td><td>Inspect ExchangeLocation &amp; ContentMatchQuery</td></tr>
-          <tr><td><code>New-ComplianceSearchAction</code></td><td>Executed Export or HardDelete Purge on results</td><td>Flagged High by AuditVane AV-012</td></tr>
-          <tr><td><code>SearchExportDownloaded</code></td><td>Downloaded exported PST / ZIP archive locally</td><td>Critical proof of mass tenant-wide data theft</td></tr>
-          <tr><td><code>Remove-MailboxSearch</code></td><td>Deleted compliance search to erase evidence</td><td>Anti-forensic defense evasion (AV-012)</td></tr>
-          <tr><td><code>Add-RoleGroupMember (eDiscovery)</code></td><td>Added attacker into eDiscovery Manager/Admin</td><td>Watch alongside RecordType 1/18 admin logs</td></tr>
-          <tr><td><code>PurgeType = HardDelete</code></td><td>Tenant-wide silent mailbox purge executed</td><td>Used to destroy phishing evidence across all users</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>New-ComplianceSearch</code></td><td>Created tenant-wide content search query</td><td>Inspect ExchangeLocation &amp; ContentMatchQuery</td></tr>
+            <tr><td><code>New-ComplianceSearchAction</code></td><td>Executed Export or HardDelete Purge on results</td><td>Flagged High by AuditVane AV-012</td></tr>
+            <tr><td><code>SearchExportDownloaded</code></td><td>Downloaded exported PST / ZIP archive locally</td><td>Critical proof of mass tenant-wide data theft</td></tr>
+            <tr><td><code>Remove-MailboxSearch</code></td><td>Deleted compliance search to erase evidence</td><td>Anti-forensic defense evasion (AV-012)</td></tr>
+            <tr><td><code>Add-RoleGroupMember (eDiscovery)</code></td><td>Added attacker into eDiscovery Manager/Admin</td><td>Watch alongside RecordType 1/18 admin logs</td></tr>
+            <tr><td><code>PurgeType = HardDelete</code></td><td>Tenant-wide silent mailbox purge executed</td><td>Used to destroy phishing evidence across all users</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Audit Active Compliance Searches, Exports &amp; eDiscovery Role Holders</h2>
       <pre><code>Connect-IPPSSession
@@ -211,17 +213,19 @@ Get-RoleGroupMember -Identity &quot;eDiscovery Manager&quot; | Select-Object Nam
 Board_Emails_Dump_Export Board_Emails_Dump  Export it.contractor@contoso.invalid      Completed</code></pre>
 
       <h2 id="comparison">Standard User Mailbox Read vs. Purview eDiscovery Abuse</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Dimension</th><th>Single Compromised Mailbox</th><th>eDiscovery / ComplianceSearch Abuse</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Blast Radius</strong></td><td>One mailbox + delegated folders</td><td>ALL tenant mailboxes, Teams chats &amp; SharePoint sites</td></tr>
-          <tr><td><strong>Purview RecordType</strong></td><td>2 / 15 (`MailItemsAccessed`)</td><td>50 (`ComplianceSearch`) + 18 (`SecurityComplianceCenter`)</td></tr>
-          <tr><td><strong>Default Global Admin Access</strong></td><td>Must grant self FullAccess</td><td>Global Admin MUST add self to eDiscovery Manager first (leaves trace!)</td></tr>
-          <tr><td><strong>Silent Bulk Purge Capability</strong></td><td>Single mailbox only</td><td>`New-ComplianceSearchAction -Purge` wipes across ALL mailboxes</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Dimension</th><th>Single Compromised Mailbox</th><th>eDiscovery / ComplianceSearch Abuse</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Blast Radius</strong></td><td>One mailbox + delegated folders</td><td>ALL tenant mailboxes, Teams chats &amp; SharePoint sites</td></tr>
+            <tr><td><strong>Purview RecordType</strong></td><td>2 / 15 (`MailItemsAccessed`)</td><td>50 (`ComplianceSearch`) + 18 (`SecurityComplianceCenter`)</td></tr>
+            <tr><td><strong>Default Global Admin Access</strong></td><td>Must grant self FullAccess</td><td>Global Admin MUST add self to eDiscovery Manager first (leaves trace!)</td></tr>
+            <tr><td><strong>Silent Bulk Purge Capability</strong></td><td>Single mailbox only</td><td>`New-ComplianceSearchAction -Purge` wipes across ALL mailboxes</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">New-ComplianceSearchAction Export Event in Purview AuditData</h2>
       <pre><code>{

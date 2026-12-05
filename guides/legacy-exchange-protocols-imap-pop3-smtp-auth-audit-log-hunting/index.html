@@ -180,23 +180,25 @@
 
       
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>clientAppUsed = IMAP4 / POP3</code></td><td>Legacy non-MFA mailbox retrieval</td><td>High risk of silent bulk email harvesting</td></tr>
-          <tr><td><code>clientAppUsed = Authenticated SMTP / SMTP</code></td><td>Legacy outbound SMTP mail relay auth</td><td>Abused for mass spam &amp; phishing campaigns</td></tr>
-          <tr><td><code>clientAppUsed = Exchange ActiveSync</code></td><td>Older mobile mail sync protocols</td><td>Verify MDM enrollment &amp; modern auth support</td></tr>
-          <tr><td><code>clientAppUsed = Other clients</code></td><td>Unclassified legacy ADAL / autodiscover / EWS</td><td>Frequently missed by narrow CA policies</td></tr>
-          <tr><td><code>status.errorCode = 0 on legacy auth</code></td><td>Successful legacy login without MFA!</td><td>Treat as immediate Critical account compromise</td></tr>
-          <tr><td><code>status.errorCode = 50126 on IMAP4</code></td><td>Active credential spray hitting legacy endpoint</td><td>Block protocol at Exchange AuthenticationPolicy layer</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>clientAppUsed = IMAP4 / POP3</code></td><td>Legacy non-MFA mailbox retrieval</td><td>High risk of silent bulk email harvesting</td></tr>
+            <tr><td><code>clientAppUsed = Authenticated SMTP / SMTP</code></td><td>Legacy outbound SMTP mail relay auth</td><td>Abused for mass spam &amp; phishing campaigns</td></tr>
+            <tr><td><code>clientAppUsed = Exchange ActiveSync</code></td><td>Older mobile mail sync protocols</td><td>Verify MDM enrollment &amp; modern auth support</td></tr>
+            <tr><td><code>clientAppUsed = Other clients</code></td><td>Unclassified legacy ADAL / autodiscover / EWS</td><td>Frequently missed by narrow CA policies</td></tr>
+            <tr><td><code>status.errorCode = 0 on legacy auth</code></td><td>Successful legacy login without MFA!</td><td>Treat as immediate Critical account compromise</td></tr>
+            <tr><td><code>status.errorCode = 50126 on IMAP4</code></td><td>Active credential spray hitting legacy endpoint</td><td>Block protocol at Exchange AuthenticationPolicy layer</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Hunt Legacy Auth in Sentinel KQL &amp; Block at Exchange Front Door</h2>
       <pre><code>// Sentinel KQL hunt:
@@ -212,16 +214,18 @@ Get-CASMailbox -Identity &quot;sales.rep@domain.com&quot; | Set-CASMailbox -Imap
 hr.lead@contoso-demo.invalid       IMAP4         4        1         [&quot;45.155.205.19&quot;]</code></pre>
 
       <h2 id="comparison">Blocking Legacy Auth: Conditional Access vs. Exchange Auth Policy</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Control Layer</th><th>Where It Evaluates</th><th>Why Both Layers Matter</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Entra Conditional Access (Legacy Auth Block)</strong></td><td>After primary username/password validation</td><td>Blocks token issuance (53003), but attackers can still validate passwords!</td></tr>
-          <tr><td><strong>Exchange Set-AuthenticationPolicy</strong></td><td>At the Exchange protocol front door</td><td>Rejects Basic Auth before password check—stops Smart Lockout &amp; spray validation</td></tr>
-          <tr><td><strong>Set-CASMailbox per-mailbox disable</strong></td><td>Per individual user mailbox</td><td>Disables IMAP/POP/SMTP Auth completely unless explicitly required</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Control Layer</th><th>Where It Evaluates</th><th>Why Both Layers Matter</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Entra Conditional Access (Legacy Auth Block)</strong></td><td>After primary username/password validation</td><td>Blocks token issuance (53003), but attackers can still validate passwords!</td></tr>
+            <tr><td><strong>Exchange Set-AuthenticationPolicy</strong></td><td>At the Exchange protocol front door</td><td>Rejects Basic Auth before password check—stops Smart Lockout &amp; spray validation</td></tr>
+            <tr><td><strong>Set-CASMailbox per-mailbox disable</strong></td><td>Per individual user mailbox</td><td>Disables IMAP/POP/SMTP Auth completely unless explicitly required</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Legacy IMAP4 Sign-In JSON Record Bypassing Conditional Access</h2>
       <pre><code>{

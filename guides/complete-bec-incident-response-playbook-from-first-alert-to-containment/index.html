@@ -184,36 +184,40 @@
       <p>AuditVane immediately uncovers the full chain: Evilginx cookie replay from Frankfurt (`AV-003`/`AV-006`), a newly registered Pixel 8 Authenticator (`AV-004`), an illicit PDF Viewer OAuth consent (`AV-005`), a mailbox keyword search for &quot;wire&quot; (`AV-007`), and a stealth `..` rule moving replies to RSS Feeds (`AV-001`). All five persistence doors are purged in 25 minutes.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Phase 1: Preserve Evidence</code></td><td>Export Entra Sign-In/Audit JSON + Purview UAL CSV</td><td>Must run before cleanup overwrites/expires logs</td></tr>
-          <tr><td><code>Phase 2: Session Kill</code></td><td>Set AccountEnabled=$false or Reset + Revoke-MgUserSignInSession</td><td>Terminates AiTM &amp; refresh-token access</td></tr>
-          <tr><td><code>Phase 3: MFA Hygiene</code></td><td>Get-MgUserAuthenticationMethod</td><td>Deletes attacker phone/TOTP/Authenticator devices</td></tr>
-          <tr><td><code>Phase 4: OAuth &amp; App Purge</code></td><td>Get-MgOauth2PermissionGrant / Enterprise Apps</td><td>Kills passwordless Mail.Read API persistence</td></tr>
-          <tr><td><code>Phase 5: Exchange Cleanup</code></td><td>Get-InboxRule -IncludeHidden + ForwardingSmtpAddress</td><td>Removes stealth hiding &amp; forwarding rules</td></tr>
-          <tr><td><code>Phase 6: Impact Scoping</code></td><td>MailItemsAccessed + Send + FileDownloaded + Message Trace</td><td>Determines breached emails, phishing targets &amp; PII</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Phase 1: Preserve Evidence</code></td><td>Export Entra Sign-In/Audit JSON + Purview UAL CSV</td><td>Must run before cleanup overwrites/expires logs</td></tr>
+            <tr><td><code>Phase 2: Session Kill</code></td><td>Set AccountEnabled=$false or Reset + Revoke-MgUserSignInSession</td><td>Terminates AiTM &amp; refresh-token access</td></tr>
+            <tr><td><code>Phase 3: MFA Hygiene</code></td><td>Get-MgUserAuthenticationMethod</td><td>Deletes attacker phone/TOTP/Authenticator devices</td></tr>
+            <tr><td><code>Phase 4: OAuth &amp; App Purge</code></td><td>Get-MgOauth2PermissionGrant / Enterprise Apps</td><td>Kills passwordless Mail.Read API persistence</td></tr>
+            <tr><td><code>Phase 5: Exchange Cleanup</code></td><td>Get-InboxRule -IncludeHidden + ForwardingSmtpAddress</td><td>Removes stealth hiding &amp; forwarding rules</td></tr>
+            <tr><td><code>Phase 6: Impact Scoping</code></td><td>MailItemsAccessed + Send + FileDownloaded + Message Trace</td><td>Determines breached emails, phishing targets &amp; PII</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="comparison">Incomplete Password Reset vs. Full Cloud BEC Containment</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Attacker Foothold</th><th>Survived Password Reset Alone?</th><th>Required Containment Action</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Stolen AiTM Session Cookie / PRT</strong></td><td>Yes — stays valid until refresh expiry</td><td>Revoke-MgUserSignInSession + CAE enforcement</td></tr>
-          <tr><td><strong>Attacker Registered Authenticator App</strong></td><td>Yes — passes new MFA challenges</td><td>Remove unrecognized method via Graph / Entra</td></tr>
-          <tr><td><strong>Approved Third-Party OAuth App</strong></td><td>Yes — app holds independent refresh token</td><td>Remove OAuth2PermissionGrant &amp; ServicePrincipal</td></tr>
-          <tr><td><strong>Stealth Inbox Rule / Forwarding</strong></td><td>Yes — executes server-side on Exchange</td><td>Remove-InboxRule -IncludeHidden &amp; clear ForwardingSmtpAddress</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Attacker Foothold</th><th>Survived Password Reset Alone?</th><th>Required Containment Action</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Stolen AiTM Session Cookie / PRT</strong></td><td>Yes — stays valid until refresh expiry</td><td>Revoke-MgUserSignInSession + CAE enforcement</td></tr>
+            <tr><td><strong>Attacker Registered Authenticator App</strong></td><td>Yes — passes new MFA challenges</td><td>Remove unrecognized method via Graph / Entra</td></tr>
+            <tr><td><strong>Approved Third-Party OAuth App</strong></td><td>Yes — app holds independent refresh token</td><td>Remove OAuth2PermissionGrant &amp; ServicePrincipal</td></tr>
+            <tr><td><strong>Stealth Inbox Rule / Forwarding</strong></td><td>Yes — executes server-side on Exchange</td><td>Remove-InboxRule -IncludeHidden &amp; clear ForwardingSmtpAddress</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">End-to-End Multi-Stage BEC Telemetry Sequence</h2>
       <pre><code>{

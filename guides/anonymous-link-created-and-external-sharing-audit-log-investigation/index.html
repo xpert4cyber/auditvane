@@ -197,23 +197,25 @@
       <p>Observe `UniqueSharingId` and `ObjectId`—searching either string in Purview UAL uncovers every `AnonymousLinkUsed` event generated whenever anyone hits that link.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>AnonymousLinkCreated</code></td><td>Public &quot;Anyone with the link&quot; URL created</td><td>High risk unless intentionally public marketing asset</td></tr>
-          <tr><td><code>AnonymousLinkUsed</code></td><td>Unauthenticated external user opened/downloaded link</td><td>Captures exact external downloader ClientIP &amp; UserAgent!</td></tr>
-          <tr><td><code>CompanyLinkCreated</code></td><td>Shareable link granting access to ALL employees</td><td>Risk of exposing HR/M&amp;A/Salary data internally</td></tr>
-          <tr><td><code>AddedToSecureLink</code></td><td>&quot;Specific people&quot; external invite added</td><td>Inspect TargetUserOrGroupName for personal Gmail/Proton</td></tr>
-          <tr><td><code>SharingSet / SharingInheritanceBroken</code></td><td>Direct permissions altered on folder/site</td><td>Tracks manual external guest grants</td></tr>
-          <tr><td><code>ObjectId / UniqueSharingId</code></td><td>Exact SharePoint item path &amp; link GUID</td><td>Pivot across Creation -&gt; Used -&gt; Revoked events</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>AnonymousLinkCreated</code></td><td>Public &quot;Anyone with the link&quot; URL created</td><td>High risk unless intentionally public marketing asset</td></tr>
+            <tr><td><code>AnonymousLinkUsed</code></td><td>Unauthenticated external user opened/downloaded link</td><td>Captures exact external downloader ClientIP &amp; UserAgent!</td></tr>
+            <tr><td><code>CompanyLinkCreated</code></td><td>Shareable link granting access to ALL employees</td><td>Risk of exposing HR/M&amp;A/Salary data internally</td></tr>
+            <tr><td><code>AddedToSecureLink</code></td><td>&quot;Specific people&quot; external invite added</td><td>Inspect TargetUserOrGroupName for personal Gmail/Proton</td></tr>
+            <tr><td><code>SharingSet / SharingInheritanceBroken</code></td><td>Direct permissions altered on folder/site</td><td>Tracks manual external guest grants</td></tr>
+            <tr><td><code>ObjectId / UniqueSharingId</code></td><td>Exact SharePoint item path &amp; link GUID</td><td>Pivot across Creation -&gt; Used -&gt; Revoked events</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Hunt External Shares &amp; Anonymous Link Usage in PowerShell &amp; KQL</h2>
       <pre><code># PowerShell Purview sweep for external &amp; anonymous sharing:
@@ -231,17 +233,19 @@ OfficeActivity | where Operation in (&quot;AnonymousLinkCreated&quot;,&quot;Anon
 2026-12-03T21:14:02Z AnonymousLinkUsed    Anonymous                73.162.40.19   .../Customer-DB-Export</code></pre>
 
       <h2 id="comparison">SharePoint Sharing Link Types &amp; Security Risk Profiles</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Sharing Link Type</th><th>Purview Audit Operation</th><th>Risk Level &amp; Recommended Tenant Policy</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Anyone with the link</strong></td><td>AnonymousLinkCreated / AnonymousLinkUsed</td><td>Critical — Disable Anyone links tenant-wide or enforce 7-day expiry + Read-Only</td></tr>
-          <tr><td><strong>Specific external people</strong></td><td>AddedToSecureLink</td><td>High — Restrict external sharing strictly to allowlisted partner domains</td></tr>
-          <tr><td><strong>People in your organization</strong></td><td>CompanyLinkCreated</td><td>Medium — Never make Company-wide links the default sharing option!</td></tr>
-          <tr><td><strong>People with existing access</strong></td><td>SharingSet (minimal)</td><td>Safe default — set as default link type in SharePoint Admin Center</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Sharing Link Type</th><th>Purview Audit Operation</th><th>Risk Level &amp; Recommended Tenant Policy</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Anyone with the link</strong></td><td>AnonymousLinkCreated / AnonymousLinkUsed</td><td>Critical — Disable Anyone links tenant-wide or enforce 7-day expiry + Read-Only</td></tr>
+            <tr><td><strong>Specific external people</strong></td><td>AddedToSecureLink</td><td>High — Restrict external sharing strictly to allowlisted partner domains</td></tr>
+            <tr><td><strong>People in your organization</strong></td><td>CompanyLinkCreated</td><td>Medium — Never make Company-wide links the default sharing option!</td></tr>
+            <tr><td><strong>People with existing access</strong></td><td>SharingSet (minimal)</td><td>Safe default — set as default link type in SharePoint Admin Center</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>

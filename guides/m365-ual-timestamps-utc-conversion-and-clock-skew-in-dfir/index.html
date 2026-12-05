@@ -180,23 +180,25 @@
 
       
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>AuditData.CreationTime</code></td><td>Strict ISO-8601 UTC inside JSON payload</td><td>Authoritative primary DFIR timestamp</td></tr>
-          <tr><td><code>CSV CreationDate (Purview UI)</code></td><td>May reflect analyst browser timezone without offset</td><td>Never rely on it when merging multi-region exports</td></tr>
-          <tr><td><code>CSV CreationDate (PowerShell)</code></td><td>Returned in UTC by Search-UnifiedAuditLog</td><td>Still cross-check against AuditData.CreationTime</td></tr>
-          <tr><td><code>Entra createdDateTime</code></td><td>Strict ISO-8601 UTC from Entra ID</td><td>Correlates 1:1 with AuditData.CreationTime</td></tr>
-          <tr><td><code>Ingestion Delay</code></td><td>5 min – 90 min cloud shard batching lag</td><td>Wait 60–90 min post-containment for final log sweep</td></tr>
-          <tr><td><code>Excel Auto-Reformat Risk</code></td><td>Strips seconds / Z suffix on Save</td><td>Keep unmodified raw CSV as read-only evidence</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>AuditData.CreationTime</code></td><td>Strict ISO-8601 UTC inside JSON payload</td><td>Authoritative primary DFIR timestamp</td></tr>
+            <tr><td><code>CSV CreationDate (Purview UI)</code></td><td>May reflect analyst browser timezone without offset</td><td>Never rely on it when merging multi-region exports</td></tr>
+            <tr><td><code>CSV CreationDate (PowerShell)</code></td><td>Returned in UTC by Search-UnifiedAuditLog</td><td>Still cross-check against AuditData.CreationTime</td></tr>
+            <tr><td><code>Entra createdDateTime</code></td><td>Strict ISO-8601 UTC from Entra ID</td><td>Correlates 1:1 with AuditData.CreationTime</td></tr>
+            <tr><td><code>Ingestion Delay</code></td><td>5 min – 90 min cloud shard batching lag</td><td>Wait 60–90 min post-containment for final log sweep</td></tr>
+            <tr><td><code>Excel Auto-Reformat Risk</code></td><td>Strips seconds / Z suffix on Save</td><td>Keep unmodified raw CSV as read-only evidence</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Force Clean UTC Extraction &amp; Sorting in PowerShell</h2>
       <pre><code>$ual = Import-Csv .\Purview_UI_Export.csv
@@ -214,17 +216,19 @@ $ual | ForEach-Object {
 2026-12-01T08:18:55Z 12/01/2026 03:18:55 AM  New-InboxRule finance.director@contoso.invalid</code></pre>
 
       <h2 id="comparison">Timestamp Reliability Across Microsoft 365 Export Paths</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Export Source &amp; Column</th><th>Timezone Format</th><th>Safe for Multi-Source Correlation?</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>AuditData.CreationTime (Any CSV/JSON)</strong></td><td>Strict UTC (Z)</td><td>Yes — Authoritative event time</td></tr>
-          <tr><td><strong>Entra Sign-In createdDateTime</strong></td><td>Strict UTC (Z)</td><td>Yes — Correlates cleanly with CreationTime</td></tr>
-          <tr><td><strong>Purview Portal CSV CreationDate</strong></td><td>Browser local time (often no offset)</td><td>No — Causes timezone shift errors</td></tr>
-          <tr><td><strong>Modified CSV re-saved in Excel</strong></td><td>Local Excel date string (seconds lost)</td><td>No — Corrupts forensic precision</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Export Source &amp; Column</th><th>Timezone Format</th><th>Safe for Multi-Source Correlation?</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>AuditData.CreationTime (Any CSV/JSON)</strong></td><td>Strict UTC (Z)</td><td>Yes — Authoritative event time</td></tr>
+            <tr><td><strong>Entra Sign-In createdDateTime</strong></td><td>Strict UTC (Z)</td><td>Yes — Correlates cleanly with CreationTime</td></tr>
+            <tr><td><strong>Purview Portal CSV CreationDate</strong></td><td>Browser local time (often no offset)</td><td>No — Causes timezone shift errors</td></tr>
+            <tr><td><strong>Modified CSV re-saved in Excel</strong></td><td>Local Excel date string (seconds lost)</td><td>No — Corrupts forensic precision</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Side-by-Side Timestamp Mismatch Example</h2>
       <pre><code>{

@@ -183,37 +183,41 @@
       <p>After containing a three-mailbox AiTM BEC breach, a 450-seat healthcare firm executes this hardening roadmap over two weeks: rolling out YubiKey FIDO2 keys to Finance and Admins, blocking Device Code flow and IMAP4, locking down OAuth user consent, switching SharePoint default links off &quot;Anyone&quot;, and verifying zero lingering findings in AuditVane across a 14-day post-remediation log sweep.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>1. Phishing-Resistant MFA (FIDO2 / WHfB)</code></td><td>Stops Evilginx/Tycoon AiTM proxies cryptographically</td><td>Closes AV-003 / AV-006 bypass vectors</td></tr>
-          <tr><td><code>2. Block Legacy Auth &amp; Device Code Flow</code></td><td>Stops non-MFA IMAP4/SMTP &amp; devicelogin phishing</td><td>Closes AV-002 &amp; Device Code abuse</td></tr>
-          <tr><td><code>3. Lock Down User OAuth Consent</code></td><td>Admin Consent Workflow required for Mail/Files</td><td>Closes AV-005 illicit app persistence</td></tr>
-          <tr><td><code>4. Disable External Auto-Forwarding</code></td><td>Outbound Spam Policy AutoForwardingMode = Off</td><td>Closes AV-008 silent SMTP diversion</td></tr>
-          <tr><td><code>5. Guard Security-Info Registration</code></td><td>CA User Action requiring Compliant Device or TAP</td><td>Closes AV-004 rogue MFA enrollment</td></tr>
-          <tr><td><code>6. Teams &amp; SharePoint Lockdown</code></td><td>Allowlist Teams domains + block Anyone links</td><td>Closes Teams vishing &amp; AV-010 anonymous leaks</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>1. Phishing-Resistant MFA (FIDO2 / WHfB)</code></td><td>Stops Evilginx/Tycoon AiTM proxies cryptographically</td><td>Closes AV-003 / AV-006 bypass vectors</td></tr>
+            <tr><td><code>2. Block Legacy Auth &amp; Device Code Flow</code></td><td>Stops non-MFA IMAP4/SMTP &amp; devicelogin phishing</td><td>Closes AV-002 &amp; Device Code abuse</td></tr>
+            <tr><td><code>3. Lock Down User OAuth Consent</code></td><td>Admin Consent Workflow required for Mail/Files</td><td>Closes AV-005 illicit app persistence</td></tr>
+            <tr><td><code>4. Disable External Auto-Forwarding</code></td><td>Outbound Spam Policy AutoForwardingMode = Off</td><td>Closes AV-008 silent SMTP diversion</td></tr>
+            <tr><td><code>5. Guard Security-Info Registration</code></td><td>CA User Action requiring Compliant Device or TAP</td><td>Closes AV-004 rogue MFA enrollment</td></tr>
+            <tr><td><code>6. Teams &amp; SharePoint Lockdown</code></td><td>Allowlist Teams domains + block Anyone links</td><td>Closes Teams vishing &amp; AV-010 anonymous leaks</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="comparison">Before vs. After Post-Incident Tenant Hardening</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Security Control</th><th>Default / Vulnerable Tenant State</th><th>Hardened Enterprise State</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Admin &amp; Finance MFA</strong></td><td>SMS, Voice, or Standard Push MFA (AiTM-vulnerable)</td><td>FIDO2 Hardware Key / Windows Hello for Business + Token Protection</td></tr>
-          <tr><td><strong>Device Code &amp; Legacy Auth</strong></td><td>Permitted or excluded for legacy groups</td><td>Blocked globally via Conditional Access + Exchange Auth Policy</td></tr>
-          <tr><td><strong>OAuth App User Consent</strong></td><td>Users can self-approve third-party Mail.Read apps</td><td>Restricted to Verified Publishers (low-risk) or Admin Consent Only</td></tr>
-          <tr><td><strong>Teams External Federation</strong></td><td>AllowAllKnownDomains + AllowPublicUsers = True</td><td>Domain Allowlist only + Consumer Teams accounts blocked</td></tr>
-          <tr><td><strong>Executive Account Resets</strong></td><td>Any Tier-1 helpdesk tech can reset CEO password</td><td>Executives &amp; Admins isolated inside Restricted Management AUs (RMAUs)</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Security Control</th><th>Default / Vulnerable Tenant State</th><th>Hardened Enterprise State</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Admin &amp; Finance MFA</strong></td><td>SMS, Voice, or Standard Push MFA (AiTM-vulnerable)</td><td>FIDO2 Hardware Key / Windows Hello for Business + Token Protection</td></tr>
+            <tr><td><strong>Device Code &amp; Legacy Auth</strong></td><td>Permitted or excluded for legacy groups</td><td>Blocked globally via Conditional Access + Exchange Auth Policy</td></tr>
+            <tr><td><strong>OAuth App User Consent</strong></td><td>Users can self-approve third-party Mail.Read apps</td><td>Restricted to Verified Publishers (low-risk) or Admin Consent Only</td></tr>
+            <tr><td><strong>Teams External Federation</strong></td><td>AllowAllKnownDomains + AllowPublicUsers = True</td><td>Domain Allowlist only + Consumer Teams accounts blocked</td></tr>
+            <tr><td><strong>Executive Account Resets</strong></td><td>Any Tier-1 helpdesk tech can reset CEO password</td><td>Executives &amp; Admins isolated inside Restricted Management AUs (RMAUs)</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Target Hardened Tenant Security Baseline Summary</h2>
       <pre><code>{

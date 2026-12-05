@@ -180,36 +180,40 @@
 
       
       <h2 id="comparison">Interpreting Conditional Access Verdicts in DFIR</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>CA Status</th><th>Token Issued?</th><th>Forensic Meaning &amp; Next Step</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>success (errorCode 0)</strong></td><td>Yes</td><td>Policy passed—check whether AiTM MFA satisfaction or unmanaged device slipped through</td></tr>
-          <tr><td><strong>failure (errorCode 53003)</strong></td><td>No</td><td>CA blocked the login! Check IP—if malicious, reset the user password immediately</td></tr>
-          <tr><td><strong>notApplied (errorCode 0)</strong></td><td>Yes</td><td>Policy gap! Check excluded groups, excluded apps, legacy clientApps, or Security Defaults</td></tr>
-          <tr><td><strong>reportOnlyFailure</strong></td><td>Depends on enforced policies</td><td>Policy in Audit/Report-Only caught an anomaly without blocking it</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>CA Status</th><th>Token Issued?</th><th>Forensic Meaning &amp; Next Step</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>success (errorCode 0)</strong></td><td>Yes</td><td>Policy passed—check whether AiTM MFA satisfaction or unmanaged device slipped through</td></tr>
+            <tr><td><strong>failure (errorCode 53003)</strong></td><td>No</td><td>CA blocked the login! Check IP—if malicious, reset the user password immediately</td></tr>
+            <tr><td><strong>notApplied (errorCode 0)</strong></td><td>Yes</td><td>Policy gap! Check excluded groups, excluded apps, legacy clientApps, or Security Defaults</td></tr>
+            <tr><td><strong>reportOnlyFailure</strong></td><td>Depends on enforced policies</td><td>Policy in Audit/Report-Only caught an anomaly without blocking it</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>conditionalAccessStatus = success</code></td><td>All enforced CA rules targeting this login passed</td><td>Still verify WHICH grant passed (MFA vs. Compliant Device)</td></tr>
-          <tr><td><code>conditionalAccessStatus = failure</code></td><td>At least one active CA policy blocked login</td><td>Triggers AuditVane AV-006; password likely valid!</td></tr>
-          <tr><td><code>conditionalAccessStatus = notApplied</code></td><td>Zero CA policies matched this authentication</td><td>Audit user exclusions, app exclusions, or legacy clientApps</td></tr>
-          <tr><td><code>result = reportOnlyFailure</code></td><td>Policy in Report-Only would have blocked login</td><td>Strong signal to enable policy immediately</td></tr>
-          <tr><td><code>conditionsNotSatisfied</code></td><td>Lists exact condition that failed to trigger CA</td><td>Look for users, applications, clientApps, or locations</td></tr>
-          <tr><td><code>enforcedGrantControls</code></td><td>Exact control satisfied (Mfa, CompliantDevice)</td><td>Proves whether device compliance or only MFA applied</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>conditionalAccessStatus = success</code></td><td>All enforced CA rules targeting this login passed</td><td>Still verify WHICH grant passed (MFA vs. Compliant Device)</td></tr>
+            <tr><td><code>conditionalAccessStatus = failure</code></td><td>At least one active CA policy blocked login</td><td>Triggers AuditVane AV-006; password likely valid!</td></tr>
+            <tr><td><code>conditionalAccessStatus = notApplied</code></td><td>Zero CA policies matched this authentication</td><td>Audit user exclusions, app exclusions, or legacy clientApps</td></tr>
+            <tr><td><code>result = reportOnlyFailure</code></td><td>Policy in Report-Only would have blocked login</td><td>Strong signal to enable policy immediately</td></tr>
+            <tr><td><code>conditionsNotSatisfied</code></td><td>Lists exact condition that failed to trigger CA</td><td>Look for users, applications, clientApps, or locations</td></tr>
+            <tr><td><code>enforcedGrantControls</code></td><td>Exact control satisfied (Mfa, CompliantDevice)</td><td>Proves whether device compliance or only MFA applied</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Applied Conditional Access Policy Gap Inside Entra Sign-In JSON</h2>
       <pre><code>{

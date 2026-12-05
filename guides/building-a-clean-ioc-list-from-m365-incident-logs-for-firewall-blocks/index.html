@@ -182,36 +182,40 @@
       <p>After triaging a merged BEC + AiTM incident across 3 Purview CSVs and 2 Entra Sign-In JSON exports, an analyst clicks **Export IOCs JSON** in AuditVane. They inspect the deduplicated list—confirming `194.26.135.210` (hosting ASN, tied to `python-requests`) and `45.155.205.19` (tied to `IMAP4` `curl`) are pure attacker infrastructure, while excluding `203.0.113.77` (the employee’s verified Austin home ISP)—and push those two IPs cleanly into an Entra Named Location Block.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Confirmed Proxy / VPS IPs</code></td><td>IPs tied directly to AV-001/003/004 detections</td><td>Safe for Entra Named Location Block + SIEM Watchlist</td></tr>
-          <tr><td><code>External Forwarding Targets</code></td><td>ForwardingSmtpAddress / ForwardTo / RedirectTo</td><td>Block outbound SMTP &amp; alert email gateway</td></tr>
-          <tr><td><code>Rogue OAuth AppIds</code></td><td>ClientId from AV-005 Consent / AppRole grants</td><td>Disable &amp; delete Enterprise App tenant-wide</td></tr>
-          <tr><td><code>Malicious Inbox Rule Names</code></td><td>Rule names &amp; targeted keywords (&quot;.&quot;, &quot;wire&quot;)</td><td>Feed into tenant-wide InboxRule sweep</td></tr>
-          <tr><td><code>External Teams TenantIds</code></td><td>ParticipatingTenantIds from vishing chats</td><td>Block federated tenant GUID in Teams Admin</td></tr>
-          <tr><td><code>Corporate SASE / Mobile CG-NAT</code></td><td>Shared carrier, Zscaler, Cloudflare or office IPs</td><td>NEVER block globally without ASN verification!</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Confirmed Proxy / VPS IPs</code></td><td>IPs tied directly to AV-001/003/004 detections</td><td>Safe for Entra Named Location Block + SIEM Watchlist</td></tr>
+            <tr><td><code>External Forwarding Targets</code></td><td>ForwardingSmtpAddress / ForwardTo / RedirectTo</td><td>Block outbound SMTP &amp; alert email gateway</td></tr>
+            <tr><td><code>Rogue OAuth AppIds</code></td><td>ClientId from AV-005 Consent / AppRole grants</td><td>Disable &amp; delete Enterprise App tenant-wide</td></tr>
+            <tr><td><code>Malicious Inbox Rule Names</code></td><td>Rule names &amp; targeted keywords (&quot;.&quot;, &quot;wire&quot;)</td><td>Feed into tenant-wide InboxRule sweep</td></tr>
+            <tr><td><code>External Teams TenantIds</code></td><td>ParticipatingTenantIds from vishing chats</td><td>Block federated tenant GUID in Teams Admin</td></tr>
+            <tr><td><code>Corporate SASE / Mobile CG-NAT</code></td><td>Shared carrier, Zscaler, Cloudflare or office IPs</td><td>NEVER block globally without ASN verification!</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="comparison">Safe IOCs to Block Globally vs. High-Collateral-Risk IPs</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Indicator Type</th><th>Safe for Tenant-Wide Block?</th><th>Verification Check First</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Dedicated VPS / Tor Exit tied to AV-003</strong></td><td>Yes (Named Location Block + Firewall)</td><td>Confirm ASN is hosting/Tor and zero benign employees use it</td></tr>
-          <tr><td><strong>Rogue External OAuth AppId</strong></td><td>Yes (Disable/Delete ServicePrincipal)</td><td>Verify AppId is not used by another department</td></tr>
-          <tr><td><strong>External Attacker Drop Email Domain</strong></td><td>Yes (Exchange Transport Rule / Defender Block)</td><td>Verify not a shared consumer domain like gmail.com globally</td></tr>
-          <tr><td><strong>Domestic Mobile Carrier / Cloudflare IP</strong></td><td>NO — High risk of blocking legitimate staff!</td><td>Revoke sessions &amp; require FIDO2 instead of IP banning</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Indicator Type</th><th>Safe for Tenant-Wide Block?</th><th>Verification Check First</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Dedicated VPS / Tor Exit tied to AV-003</strong></td><td>Yes (Named Location Block + Firewall)</td><td>Confirm ASN is hosting/Tor and zero benign employees use it</td></tr>
+            <tr><td><strong>Rogue External OAuth AppId</strong></td><td>Yes (Disable/Delete ServicePrincipal)</td><td>Verify AppId is not used by another department</td></tr>
+            <tr><td><strong>External Attacker Drop Email Domain</strong></td><td>Yes (Exchange Transport Rule / Defender Block)</td><td>Verify not a shared consumer domain like gmail.com globally</td></tr>
+            <tr><td><strong>Domestic Mobile Carrier / Cloudflare IP</strong></td><td>NO — High risk of blocking legitimate staff!</td><td>Revoke sessions &amp; require FIDO2 instead of IP banning</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">AuditVane Exported IOC Summary JSON Structure</h2>
       <pre><code>{

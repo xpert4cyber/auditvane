@@ -180,23 +180,25 @@
 
       
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>python-requests / aiohttp / Python/</code></td><td>Python HTTP automation libraries</td><td>Seen in credential sprays &amp; Graph mail scrapers</td></tr>
-          <tr><td><code>axios / node-fetch</code></td><td>Node.js HTTP clients</td><td>Common in modern JS AiTM &amp; BEC validation bots</td></tr>
-          <tr><td><code>Go-http-client</code></td><td>Compiled Go offensive binaries</td><td>Frequent in distributed password-spray tooling</td></tr>
-          <tr><td><code>curl/ / PostmanRuntime</code></td><td>CLI &amp; API test clients</td><td>Suspicious on regular employee mailboxes</td></tr>
-          <tr><td><code>Boto3 / PowerShell</code></td><td>Cloud SDK / scripted PowerShell calls</td><td>Check whether authorized IT automation or abuse</td></tr>
-          <tr><td><code>Edge/18. or MSIE 11</code></td><td>Deprecated legacy browser signatures</td><td>Hardcoded static UA defaults in older kits</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>python-requests / aiohttp / Python/</code></td><td>Python HTTP automation libraries</td><td>Seen in credential sprays &amp; Graph mail scrapers</td></tr>
+            <tr><td><code>axios / node-fetch</code></td><td>Node.js HTTP clients</td><td>Common in modern JS AiTM &amp; BEC validation bots</td></tr>
+            <tr><td><code>Go-http-client</code></td><td>Compiled Go offensive binaries</td><td>Frequent in distributed password-spray tooling</td></tr>
+            <tr><td><code>curl/ / PostmanRuntime</code></td><td>CLI &amp; API test clients</td><td>Suspicious on regular employee mailboxes</td></tr>
+            <tr><td><code>Boto3 / PowerShell</code></td><td>Cloud SDK / scripted PowerShell calls</td><td>Check whether authorized IT automation or abuse</td></tr>
+            <tr><td><code>Edge/18. or MSIE 11</code></td><td>Deprecated legacy browser signatures</td><td>Hardcoded static UA defaults in older kits</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Hunt Programmatic User-Agents in Sentinel KQL &amp; Purview PowerShell</h2>
       <pre><code>// Sentinel KQL across Interactive &amp; Non-Interactive logs:
@@ -213,16 +215,18 @@ hr.lead@contoso-demo.invalid       python-requests/2.32.3 [&quot;194.26.135.210&
 hr.lead@contoso-demo.invalid       curl/8.7.1             [&quot;45.155.205.19&quot;]</code></pre>
 
       <h2 id="comparison">Expected Corporate User-Agents vs. High-Signal Script Signatures</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Actor Profile</th><th>Normal Expected UserAgent</th><th>Suspicious Compromise Signature</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Finance / HR / Executive</strong></td><td>Mozilla/5.0 ... Edg/131, Chrome/131, MacOutlook</td><td>axios/*, python-requests/*, curl/*, Go-http-client</td></tr>
-          <tr><td><strong>DevOps / Cloud Engineer</strong></td><td>Azure CLI, Edge/Chrome, vetted MSGraph scripts</td><td>Foreign residential proxy IP + python-requests</td></tr>
-          <tr><td><strong>Automated CI / Backup App</strong></td><td>Service Principal / Managed Identity (no interactive UPN)</td><td>Interactive user UPN running Boto3 or PostmanRuntime</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Actor Profile</th><th>Normal Expected UserAgent</th><th>Suspicious Compromise Signature</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Finance / HR / Executive</strong></td><td>Mozilla/5.0 ... Edg/131, Chrome/131, MacOutlook</td><td>axios/*, python-requests/*, curl/*, Go-http-client</td></tr>
+            <tr><td><strong>DevOps / Cloud Engineer</strong></td><td>Azure CLI, Edge/Chrome, vetted MSGraph scripts</td><td>Foreign residential proxy IP + python-requests</td></tr>
+            <tr><td><strong>Automated CI / Backup App</strong></td><td>Service Principal / Managed Identity (no interactive UPN)</td><td>Interactive user UPN running Boto3 or PostmanRuntime</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Scripted UserAgent Hidden Inside Purview ExtendedProperties</h2>
       <pre><code>{

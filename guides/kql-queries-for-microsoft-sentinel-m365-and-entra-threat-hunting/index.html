@@ -180,23 +180,25 @@
 
       
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>OfficeActivity</code></td><td>Purview Unified Audit Log ingested into Sentinel</td><td>Covers InboxRules, MailItemsAccessed, SharePoint, Teams</td></tr>
-          <tr><td><code>SigninLogs</code></td><td>Entra ID Interactive Sign-Ins</td><td>Covers IP, CA status, Risk, ResultType (50074/53003), UA</td></tr>
-          <tr><td><code>AADNonInteractiveUserSignInLogs</code></td><td>Silent OAuth refresh token exchanges</td><td>Catches long-dwell AiTM cookie replay persistence</td></tr>
-          <tr><td><code>AuditLogs</code></td><td>Entra Directory &amp; Application Audit changes</td><td>Covers MFA registration, OAuth consent, PIM &amp; role adds</td></tr>
-          <tr><td><code>AADServicePrincipalSignInLogs</code></td><td>Daemon Service Principal authentications</td><td>Catches rogue client secret / certificate backdoors</td></tr>
-          <tr><td><code>Case-Insensitive Joins (`in~`)</code></td><td>Essential when joining SigninLogs &lt;-&gt; OfficeActivity</td><td>Prevents missed joins due to UPN capitalization</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>OfficeActivity</code></td><td>Purview Unified Audit Log ingested into Sentinel</td><td>Covers InboxRules, MailItemsAccessed, SharePoint, Teams</td></tr>
+            <tr><td><code>SigninLogs</code></td><td>Entra ID Interactive Sign-Ins</td><td>Covers IP, CA status, Risk, ResultType (50074/53003), UA</td></tr>
+            <tr><td><code>AADNonInteractiveUserSignInLogs</code></td><td>Silent OAuth refresh token exchanges</td><td>Catches long-dwell AiTM cookie replay persistence</td></tr>
+            <tr><td><code>AuditLogs</code></td><td>Entra Directory &amp; Application Audit changes</td><td>Covers MFA registration, OAuth consent, PIM &amp; role adds</td></tr>
+            <tr><td><code>AADServicePrincipalSignInLogs</code></td><td>Daemon Service Principal authentications</td><td>Catches rogue client secret / certificate backdoors</td></tr>
+            <tr><td><code>Case-Insensitive Joins (`in~`)</code></td><td>Essential when joining SigninLogs &lt;-&gt; OfficeActivity</td><td>Prevents missed joins due to UPN capitalization</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="hunting">Production Sentinel KQL Hunting Pack (AiTM, BEC, OAuth &amp; Exfil)</h2>
       <pre><code>// 1. AiTM -&gt; MFA Change -&gt; Inbox Rule Cross-Table Chain:
@@ -225,17 +227,19 @@ OfficeActivity | where TimeGenerated &gt; ago(7d)
 2026-12-01T08:18:55Z finance.director@contoso.invalid  New-InboxRule 185.220.101.45  [{&quot;Name&quot;:&quot;MoveToFolder&quot;,&quot;Value&quot;:&quot;RSS Feeds&quot;}]</code></pre>
 
       <h2 id="comparison">Microsoft Sentinel KQL vs. AuditVane Offline Workbench</h2>
-      <table class="doc-table">
-        <thead>
-          <tr><th>Workflow Dimension</th><th>Microsoft Sentinel / Log Analytics</th><th>AuditVane Browser Workbench</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Best For</strong></td><td>Continuous multi-month SIEM alerting across all users</td><td>Fast ad-hoc incident response on exported CSV/JSON files</td></tr>
-          <tr><td><strong>Setup &amp; Cost</strong></td><td>Requires Azure subscription, ingestion connectors &amp; E5/ingest fees</td><td>Free static GitHub Pages site; zero tenant setup</td></tr>
-          <tr><td><strong>AuditData JSON Parsing</strong></td><td>Requires `parse_json()` / `mv-expand` KQL expressions</td><td>Automatic recursive flattening + Name/Value expansion</td></tr>
-          <tr><td><strong>Data Locality</strong></td><td>Stored in Azure Log Analytics workspace</td><td>100% browser RAM (0 bytes transmitted)</td></tr>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Workflow Dimension</th><th>Microsoft Sentinel / Log Analytics</th><th>AuditVane Browser Workbench</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Best For</strong></td><td>Continuous multi-month SIEM alerting across all users</td><td>Fast ad-hoc incident response on exported CSV/JSON files</td></tr>
+            <tr><td><strong>Setup &amp; Cost</strong></td><td>Requires Azure subscription, ingestion connectors &amp; E5/ingest fees</td><td>Free static GitHub Pages site; zero tenant setup</td></tr>
+            <tr><td><strong>AuditData JSON Parsing</strong></td><td>Requires `parse_json()` / `mv-expand` KQL expressions</td><td>Automatic recursive flattening + Name/Value expansion</td></tr>
+            <tr><td><strong>Data Locality</strong></td><td>Stored in Azure Log Analytics workspace</td><td>100% browser RAM (0 bytes transmitted)</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="payload">Rule Equivalence Map: Sentinel KQL -&gt; AuditVane Engine</h2>
       <pre><code>{
