@@ -88,24 +88,15 @@
       }
     }
 
-    // Contact form safe static mailto fallback
+    // FormSubmit contact form feedback & ?sent=true return banner
     const contactForm = document.getElementById('static-contact-form');
-    if (contactForm) {
-      contactForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-        const name = (document.getElementById('contact-name') || {}).value || '';
-        const email = (document.getElementById('contact-email') || {}).value || '';
-        const topic = (document.getElementById('contact-topic') || {}).value || 'AuditVane Feedback';
-        const message = (document.getElementById('contact-message') || {}).value || '';
-        const statusEl = document.getElementById('contact-status');
-        const mailto = 'mailto:security@xpert4cyber.github.io?subject=' +
-          encodeURIComponent('[AuditVane] ' + topic) +
-          '&body=' +
-          encodeURIComponent('From: ' + name + ' (' + email + ')\n\n' + message);
-        if (statusEl) {
-          statusEl.textContent = 'Opening your email client to send directly to security@xpert4cyber.github.io (no third-party form tracking).';
-        }
-        window.location.href = mailto;
+    const statusEl = document.getElementById('contact-status');
+    if (statusEl && window.location.search.indexOf('sent=true') !== -1) {
+      statusEl.textContent = 'Thank you — your message has been submitted to xpert4cyber@gmail.com.';
+    }
+    if (contactForm && statusEl) {
+      contactForm.addEventListener('submit', function () {
+        statusEl.textContent = 'Submitting message to xpert4cyber@gmail.com via FormSubmit...';
       });
     }
   });

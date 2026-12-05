@@ -921,8 +921,8 @@ function buildStaticPages() {
       <p>This website is hosted via GitHub Pages. When your browser requests static HTML, CSS, SVG, or JavaScript assets, GitHub’s infrastructure may process standard HTTP connection metadata (such as IP address and User-Agent) in accordance with the GitHub Privacy Statement.</p>
       <h2>4. Advertising &amp; Third-Party Cookies (Google AdSense Notice)</h2>
       <p>To support free educational guides and tooling, AuditVane may display advertisements served by Google AdSense or similar compliant ad networks. When enabled, third-party vendors including Google may use cookies or device identifiers to serve ads based on prior visits. Users may opt out of personalized advertising by visiting Google Ads Settings or <a href="https://optout.aboutads.info/" target="_blank" rel="noopener noreferrer">aboutads.info</a>. Where required by law (EEA/UK/California), appropriate consent choices are presented prior to non-essential ad personalization cookies.</p>
-      <h2>5. Contact</h2>
-      <p>For privacy questions, email <a href="mailto:${esc(config.contactEmail)}">${esc(config.contactEmail)}</a> or visit our <a href="../contact/">Contact page</a>.</p>
+      <h2>5. Contact Form &amp; Support Email</h2>
+      <p>Voluntarily submitting the optional form on our <a href="../contact/">Contact page</a> posts the name, email, topic, and message you enter via <a href="https://formsubmit.co/" target="_blank" rel="noopener noreferrer">FormSubmit</a> solely to deliver your inquiry to <a href="mailto:${esc(config.contactEmail)}">${esc(config.contactEmail)}</a>. For privacy questions, email <a href="mailto:${esc(config.contactEmail)}">${esc(config.contactEmail)}</a> directly.</p>
     </div>
   </section>`;
 
@@ -1000,17 +1000,22 @@ function buildStaticPages() {
       </div>
 
       <div class="info-card">
-        <h3>Send a Message (Zero-Tracking Mailto Compose)</h3>
-        <form id="static-contact-form" style="display:flex;flex-direction:column;gap:12px;margin-top:8px;">
+        <h3>Send a Message</h3>
+        <p style="font-size:0.86rem;color:var(--text-soft);margin:0;">Messages submit directly to <strong>${esc(config.contactEmail)}</strong> via FormSubmit.</p>
+        <form id="static-contact-form" action="https://formsubmit.co/${esc(config.contactEmail)}" method="POST" style="display:flex;flex-direction:column;gap:12px;margin-top:8px;">
+          <input type="hidden" name="_subject" value="AuditVane Contact Message">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_next" value="${esc(BASE_URL)}/contact/?sent=true">
+          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
           <label for="contact-name" style="font-weight:600;font-size:0.9rem;">Your Name</label>
-          <input id="contact-name" type="text" required placeholder="Alex Rivera, SOC Analyst" style="padding:10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--bg);color:var(--text);">
+          <input id="contact-name" name="name" type="text" required placeholder="Alex Rivera, SOC Analyst" style="padding:10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--bg);color:var(--text);">
           <label for="contact-email" style="font-weight:600;font-size:0.9rem;">Reply Email</label>
-          <input id="contact-email" type="email" required placeholder="analyst@example.com" style="padding:10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--bg);color:var(--text);">
+          <input id="contact-email" name="email" type="email" required placeholder="analyst@example.com" style="padding:10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--bg);color:var(--text);">
           <label for="contact-topic" style="font-weight:600;font-size:0.9rem;">Topic</label>
-          <input id="contact-topic" type="text" required placeholder="New Detection Rule Suggestion / Parser Edge Case" style="padding:10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--bg);color:var(--text);">
+          <input id="contact-topic" name="topic" type="text" required placeholder="New Detection Rule Suggestion / Parser Edge Case" style="padding:10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--bg);color:var(--text);">
           <label for="contact-message" style="font-weight:600;font-size:0.9rem;">Message (Sanitized Sample Only)</label>
-          <textarea id="contact-message" rows="4" required placeholder="Describe your feedback..." style="padding:10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--bg);color:var(--text);"></textarea>
-          <button class="btn-primary" type="submit" style="align-self:flex-start;">Compose Email</button>
+          <textarea id="contact-message" name="message" rows="4" required placeholder="Describe your feedback..." style="padding:10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--bg);color:var(--text);"></textarea>
+          <button class="btn-primary" type="submit" style="align-self:flex-start;">Send Message</button>
           <p id="contact-status" style="font-size:0.86rem;color:var(--clean);margin:0;"></p>
         </form>
       </div>

@@ -124,8 +124,9 @@ for (const file of htmlFiles) {
     assert.ok(!serialized.includes('TO CONFIRM'), `Placeholder token found in JSON-LD in ${rel}`);
   }
 
-  // Validate canonical and verify no stale auditvane.github.io URLs exist
+  // Validate canonical and verify no stale domain or old email URLs exist
   assert.ok(!content.includes('auditvane.github.io'), `Stale auditvane.github.io URL found in ${rel}`);
+  assert.ok(!content.includes('security@xpert4cyber.github.io'), `Stale email found in ${rel}`);
 
   // Validate internal links & assets (for non-404 pages using relative paths)
   if (rel !== '404.html') {
@@ -157,5 +158,9 @@ assert.ok(!sitemap.includes('<priority>') && !sitemap.includes('<changefreq>'), 
 
 const robots = fs.readFileSync(path.join(ROOT_DIR, 'robots.txt'), 'utf8');
 assert.ok(robots.includes('OAI-SearchBot') && robots.includes('Claude-SearchBot') && robots.includes('PerplexityBot'), 'AI search crawlers missing from robots.txt');
+
+const contactHtml = fs.readFileSync(path.join(ROOT_DIR, 'contact', 'index.html'), 'utf8');
+assert.ok(contactHtml.includes('action="https://formsubmit.co/xpert4cyber@gmail.com"'), 'FormSubmit action missing in contact/index.html');
+assert.ok(contactHtml.includes('name="name"') && contactHtml.includes('name="email"') && contactHtml.includes('name="topic"') && contactHtml.includes('name="message"'), 'Required FormSubmit input name attributes missing');
 
 console.log(`Site validation passed: ${htmlFiles.length} HTML files, 50 unique guides, ${urlCount} sitemap URLs, 0 broken links, 0 invalid JSON-LD blocks.`);
