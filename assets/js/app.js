@@ -32,6 +32,14 @@
       };
       w.onerror = function () {
         workerInstance = null;
+        pendingJobs.forEach(function (cb, id) {
+          pendingJobs.delete(id);
+          try {
+            cb.resolve(window.AuditVaneEngine.analyzeLogs(cb.rawInput));
+          } catch (err) {
+            cb.reject(err);
+          }
+        });
       };
       return w;
     } catch (_) {
@@ -44,9 +52,14 @@
       if (!workerInstance) workerInstance = initWorker();
       if (workerInstance) {
         const id = ++workerJobId;
-        pendingJobs.set(id, { resolve: resolve, reject: reject });
-        workerInstance.postMessage({ id: id, inputs: rawInput });
-        return;
+        pendingJobs.set(id, { resolve: resolve, reject: reject, rawInput: rawInput });
+        try {
+          workerInstance.postMessage({ id: id, inputs: rawInput });
+          return;
+        } catch (_) {
+          pendingJobs.delete(id);
+          workerInstance = null;
+        }
       }
       try {
         resolve(window.AuditVaneEngine.analyzeLogs(rawInput));
@@ -399,13 +412,32 @@
       });
     }
 
+    function setActiveSampleButton(key) {
+      document.querySelectorAll('.sample-bar [data-sample-key]').forEach(function (b) {
+        if (b.getAttribute('data-sample-key') === key) {
+          b.classList.add('is-active');
+        } else {
+          b.classList.remove('is-active');
+        }
+      });
+    }
+
     document.querySelectorAll('[data-sample-key]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const key = btn.getAttribute('data-sample-key');
         const sample = window.AuditVaneSamples && window.AuditVaneSamples[key];
         if (!sample) return;
         if (pasteBox) pasteBox.value = sample.content;
+        setActiveSampleButton(key);
         loadAndAnalyze(sample.content, sample.label);
+
+        if (btn.closest('.hero-section')) {
+          const wb = document.getElementById('workbench');
+          if (wb) {
+            const y = wb.getBoundingClientRect().top + window.pageYOffset - 76;
+            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+          }
+        }
       });
     });
 
@@ -452,6 +484,7 @@
 
     // Auto-load Sample 1 so first-time visitors immediately see live flattened telemetry & charts!
     if (window.AuditVaneSamples && window.AuditVaneSamples.bec) {
+      setActiveSampleButton('bec');
       loadAndAnalyze(window.AuditVaneSamples.bec.content, window.AuditVaneSamples.bec.label);
     }
   });

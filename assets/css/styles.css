@@ -299,6 +299,12 @@ img, svg {
   text-decoration: none;
 }
 
+.sample-bar .btn-ghost.is-active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 .mobile-menu-btn {
   display: none;
 }
