@@ -163,4 +163,11 @@ const contactHtml = fs.readFileSync(path.join(ROOT_DIR, 'contact', 'index.html')
 assert.ok(contactHtml.includes('action="https://formsubmit.co/xpert4cyber@gmail.com"'), 'FormSubmit action missing in contact/index.html');
 assert.ok(contactHtml.includes('name="name"') && contactHtml.includes('name="email"') && contactHtml.includes('name="topic"') && contactHtml.includes('name="message"'), 'Required FormSubmit input name attributes missing');
 
+const guidesHtml = fs.readFileSync(path.join(ROOT_DIR, 'guides', 'index.html'), 'utf8');
+for (const pid of ['purview-ual', 'bec-exchange', 'entra-aitm', 'oauth-identity', 'sharepoint-soc']) {
+  assert.ok(guidesHtml.includes(`data-pillar="${pid}"`) && guidesHtml.includes(`id="${pid}"`), `Missing pillar tab ${pid} in guides/index.html`);
+}
+const siteJs = fs.readFileSync(path.join(ROOT_DIR, 'assets', 'js', 'site.js'), 'utf8');
+assert.ok(siteJs.includes('hashchange') && siteJs.includes('syncFromHash'), 'Hash-based pillar filtering missing in site.js');
+
 console.log(`Site validation passed: ${htmlFiles.length} HTML files, 50 unique guides, ${urlCount} sitemap URLs, 0 broken links, 0 invalid JSON-LD blocks.`);

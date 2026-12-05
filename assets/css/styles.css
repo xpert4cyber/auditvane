@@ -1112,6 +1112,7 @@ img, svg {
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 20px;
+  scroll-margin-top: 92px;
 }
 
 .pillar-tab {
@@ -1123,6 +1124,7 @@ img, svg {
   font-weight: 600;
   font-size: 0.86rem;
   cursor: pointer;
+  scroll-margin-top: 92px;
 }
 
 .pillar-tab.is-active {

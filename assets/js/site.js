@@ -57,6 +57,7 @@
 
     if (guideGrid) {
       let activePillar = 'all';
+      const tabsContainer = document.querySelector('.pillar-tabs');
 
       function filterGuides() {
         const query = guideSearch ? guideSearch.value.trim().toLowerCase() : '';
@@ -74,18 +75,70 @@
         if (guideCountEl) guideCountEl.textContent = String(visible);
       }
 
+      function activatePillar(pillarId, shouldScroll) {
+        let matchedTab = null;
+        pillarTabs.forEach(function (t) {
+          if (t.getAttribute('data-pillar') === pillarId) matchedTab = t;
+        });
+        if (!matchedTab) return false;
+
+        pillarTabs.forEach((t) => t.classList.remove('is-active'));
+        matchedTab.classList.add('is-active');
+        activePillar = pillarId;
+        filterGuides();
+
+        if (shouldScroll && tabsContainer) {
+          setTimeout(function () {
+            const y = tabsContainer.getBoundingClientRect().top + window.pageYOffset - 92;
+            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+          }, 15);
+        }
+        return true;
+      }
+
+      function syncFromHash(shouldScroll) {
+        const rawHash = (window.location.hash || '').replace(/^#/, '').trim();
+        if (rawHash && activatePillar(rawHash, shouldScroll)) {
+          return true;
+        }
+        return false;
+      }
+
       pillarTabs.forEach(function (tab) {
         tab.addEventListener('click', function () {
-          pillarTabs.forEach((t) => t.classList.remove('is-active'));
-          tab.classList.add('is-active');
-          activePillar = tab.getAttribute('data-pillar') || 'all';
-          filterGuides();
+          const pid = tab.getAttribute('data-pillar') || 'all';
+          activatePillar(pid, false);
+          try {
+            const nextUrl = pid === 'all' ? (window.location.pathname + window.location.search) : ('#' + pid);
+            history.replaceState(null, '', nextUrl);
+          } catch (_) {}
         });
       });
 
       if (guideSearch) {
         guideSearch.addEventListener('input', filterGuides);
       }
+
+      // Apply pillar filter on initial load when arriving via /guides/#pillar-id
+      syncFromHash(true);
+
+      // Apply pillar filter when clicking footer/in-page links while already on /guides/
+      window.addEventListener('hashchange', function () {
+        syncFromHash(true);
+      });
+
+      // Handle clicking footer #pillar links smoothly when already on /guides/
+      document.querySelectorAll('.site-footer a[href*="#"]').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+          const hashPart = (link.getAttribute('href') || '').split('#')[1] || '';
+          if (hashPart && activatePillar(hashPart, true)) {
+            e.preventDefault();
+            try {
+              history.replaceState(null, '', '#' + hashPart);
+            } catch (_) {}
+          }
+        });
+      });
     }
 
     // FormSubmit contact form feedback & ?sent=true return banner
