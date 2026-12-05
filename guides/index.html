@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>50 Microsoft 365 &amp; Entra ID Incident Forensics Guides | AuditVane</title>
+  <meta name="description" content="Browse 50 technical guides for M365 Purview Unified Audit Logs, Entra ID Sign-In logs, BEC inbox rule hunting, AiTM detection, and KQL queries.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://auditvane.github.io/guides/">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:title" content="50 Microsoft 365 &amp; Entra ID Incident Forensics Guides | AuditVane">
+  <meta property="og:description" content="Browse 50 technical guides for M365 Purview Unified Audit Logs, Entra ID Sign-In logs, BEC inbox rule hunting, AiTM detection, and KQL queries.">
+  <meta property="og:url" content="https://auditvane.github.io/guides/">
+  <meta property="og:image" content="https://auditvane.github.io/assets/images/og-cover.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="50 Microsoft 365 &amp; Entra ID Incident Forensics Guides | AuditVane">
+  <meta name="twitter:description" content="Browse 50 technical guides for M365 Purview Unified Audit Logs, Entra ID Sign-In logs, BEC inbox rule hunting, AiTM detection, and KQL queries.">
+  <meta name="twitter:image" content="https://auditvane.github.io/assets/images/og-cover.svg">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Microsoft 365 & Entra ID Incident Forensics Guides (50 Playbooks)",
+  "url": "https://auditvane.github.io/guides/",
+  "description": "Complete 50-guide knowledge base for Microsoft Purview Unified Audit Logs, Entra ID Sign-In threat hunting, BEC triage, and AiTM response."
+}
+</script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../index.html" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../index.html">Workbench</a>
+          <a href="../guides/" aria-current="page">50 Guides</a>
+          <a href="../methodology/">Detection Rules</a>
+          <a href="../about/">About</a>
+          <a href="../contact/">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <section class="section-block">
+    <div class="container">
+      <div class="breadcrumbs">
+        <a href="../index.html">Workbench</a> / <span>50 DFIR Guides</span>
+      </div>
+      <h1 style="margin:0 0 10px;font-size:clamp(1.8rem,3vw,2.4rem);">Microsoft 365 &amp; Entra ID Forensics Knowledge Hub (50 Guides)</h1>
+      <p style="color:var(--text-muted);max-width:70ch;margin:0 0 24px;">
+        Searchable technical references organized across five Microsoft 365 DFIR pillars—covering Purview <code>AuditData</code> flattening, Exchange BEC rules, Entra Sign-In error codes, AiTM cookie replay, OAuth persistence, and Sentinel KQL.
+      </p>
+
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px;">
+        <input id="guides-search-input" type="search" placeholder="Filter 50 guides by keyword, cmdlet, MITRE ID, or error code (e.g. 50074, InboxRule, MailItemsAccessed)..." aria-label="Search guides" style="flex:1 1 320px;min-height:42px;padding:8px 14px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:0.95rem;">
+        <span style="font-family:var(--font-mono);font-size:0.86rem;color:var(--text-soft);">Showing <strong id="guides-visible-count">50</strong> of 50 guides</span>
+      </div>
+
+      <div class="pillar-tabs" role="tablist" aria-label="Filter guides by pillar">
+        <button id="all" class="pillar-tab is-active" type="button" data-pillar="all">All Guides (50)</button>
+        <button id="purview-ual" class="pillar-tab" type="button" data-pillar="purview-ual">Purview UAL &amp; Parsing (10)</button>
+        <button id="bec-exchange" class="pillar-tab" type="button" data-pillar="bec-exchange">BEC &amp; Exchange Forensics (10)</button>
+        <button id="entra-aitm" class="pillar-tab" type="button" data-pillar="entra-aitm">Entra ID &amp; AiTM Detection (10)</button>
+        <button id="oauth-identity" class="pillar-tab" type="button" data-pillar="oauth-identity">OAuth &amp; Identity Persistence (10)</button>
+        <button id="sharepoint-soc" class="pillar-tab" type="button" data-pillar="sharepoint-soc">SharePoint, Teams &amp; SOC (10)</button>
+      </div>
+
+      <div id="guides-hub-grid" class="card-grid-3">
+        
+        <article class="info-card guide-card" data-pillar="purview-ual" data-search="How to Flatten AuditData JSON in Microsoft 365 Unified Audit Log CSV Exports Learn how to unpack nested AuditData JSON inside Microsoft Purview Unified Audit Log CSV exports locally in your browser without PowerShell timeouts or server uploads. flatten AuditData JSON T1530 / T1078 Purview UAL &amp; Parsing">
+          <span class="pillar-tag">Purview UAL &amp; Parsing</span>
+          <h3><a href="how-to-flatten-auditdata-json-in-microsoft-365-unified-audit-log-csv/">How to Flatten AuditData JSON in Microsoft 365 Unified Audit Log CSV Exports</a></h3>
+          <p>Learn how to unpack nested AuditData JSON inside Microsoft Purview Unified Audit Log CSV exports locally in your browser without PowerShell timeouts or server uploads.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1530 / T1078</span>
+            <span>7 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="purview-ual" data-search="Search-UnifiedAuditLog PowerShell Export Guide for Incident Response Export complete, non-truncated Microsoft 365 Unified Audit Logs using Search-UnifiedAuditLog with SessionId pagination and large-tenant slicing. Search-UnifiedAuditLog export T1530 / Collection Purview UAL &amp; Parsing">
+          <span class="pillar-tag">Purview UAL &amp; Parsing</span>
+          <h3><a href="search-unifiedauditlog-powershell-export-guide-for-incident-response/">Search-UnifiedAuditLog PowerShell Export Guide for Incident Response</a></h3>
+          <p>Export complete, non-truncated Microsoft 365 Unified Audit Logs using Search-UnifiedAuditLog with SessionId pagination and large-tenant slicing.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1530 / Collection</span>
+            <span>8 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="purview-ual" data-search="MailItemsAccessed Forensic Analysis: Bind vs. Sync Access Types Explained Understand Microsoft Purview MailItemsAccessed telemetry, Bind vs Sync operations, throttling thresholds, and how to prove whether an attacker read emails. MailItemsAccessed forensic analysis T1114.002 Purview UAL &amp; Parsing">
+          <span class="pillar-tag">Purview UAL &amp; Parsing</span>
+          <h3><a href="mailitemsaccessed-forensic-analysis-bind-vs-sync-explained/">MailItemsAccessed Forensic Analysis: Bind vs. Sync Access Types Explained</a></h3>
+          <p>Understand Microsoft Purview MailItemsAccessed telemetry, Bind vs Sync operations, throttling thresholds, and how to prove whether an attacker read emails.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1114.002</span>
+            <span>8 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="purview-ual" data-search="Microsoft 365 Audit Log Retention Periods: Standard (180 Days) vs. Purview Premium Reference guide for Microsoft Purview Audit Standard 180-day retention vs Audit Premium 1-year and 10-year retention across Exchange, Entra, and SharePoint. Microsoft 365 audit log retention T1562.008 Purview UAL &amp; Parsing">
+          <span class="pillar-tag">Purview UAL &amp; Parsing</span>
+          <h3><a href="microsoft-365-audit-log-retention-periods-standard-vs-premium/">Microsoft 365 Audit Log Retention Periods: Standard (180 Days) vs. Purview Premium</a></h3>
+          <p>Reference guide for Microsoft Purview Audit Standard 180-day retention vs Audit Premium 1-year and 10-year retention across Exchange, Entra, and SharePoint.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1562.008</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="purview-ual" data-search="How to Check If Unified Audit Logging Was Disabled or Tampered With in M365 Detect adversary defense evasion in Microsoft 365 by hunting Set-AdminAuditLogConfig, mailbox AuditBypassAssociation, and missing audit gaps. check if unified audit logging disabled T1562.008 Purview UAL &amp; Parsing">
+          <span class="pillar-tag">Purview UAL &amp; Parsing</span>
+          <h3><a href="how-to-check-if-unified-audit-logging-was-disabled-or-tampered/">How to Check If Unified Audit Logging Was Disabled or Tampered With in M365</a></h3>
+          <p>Detect adversary defense evasion in Microsoft 365 by hunting Set-AdminAuditLogConfig, mailbox AuditBypassAssociation, and missing audit gaps.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1562.008</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="purview-ual" data-search="Understanding RecordType Numbers in Microsoft 365 Unified Audit Logs Complete cheat sheet mapping Microsoft Purview RecordType integers (1, 2, 4, 6, 8, 9, 14, 15, 25, 50) to workloads for faster DFIR triage. RecordType numbers M365 unified audit log All Cloud Tactics Purview UAL &amp; Parsing">
+          <span class="pillar-tag">Purview UAL &amp; Parsing</span>
+          <h3><a href="understanding-recordtype-numbers-in-m365-unified-audit-log/">Understanding RecordType Numbers in Microsoft 365 Unified Audit Logs</a></h3>
+          <p>Complete cheat sheet mapping Microsoft Purview RecordType integers (1, 2, 4, 6, 8, 9, 14, 15, 25, 50) to workloads for faster DFIR triage.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>All Cloud Tactics</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="purview-ual" data-search="ClientInfoString Values in Exchange Online Audit Logs Explained Decode Exchange Online ClientInfoString tags (Client=OWA, REST, EWS, ActiveSync, MSExchangeRPC) to distinguish normal Outlook users from attacker tooling. ClientInfoString Exchange Online T1114 / T1078 Purview UAL &amp; Parsing">
+          <span class="pillar-tag">Purview UAL &amp; Parsing</span>
+          <h3><a href="clientinfostring-values-in-exchange-online-audit-logs-explained/">ClientInfoString Values in Exchange Online Audit Logs Explained</a></h3>
+          <p>Decode Exchange Online ClientInfoString tags (Client=OWA, REST, EWS, ActiveSync, MSExchangeRPC) to distinguish normal Outlook users from attacker tooling.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1114 / T1078</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="purview-ual" data-search="Decoding SessionId and CorrelationId Across Purview UAL and Entra ID Logs Correlate stolen session cookies and AiTM token replays across Entra Sign-In logs and Microsoft Purview Exchange/SharePoint activity using SessionId. SessionId CorrelationId M365 logs T1550.001 / T1550.004 Purview UAL &amp; Parsing">
+          <span class="pillar-tag">Purview UAL &amp; Parsing</span>
+          <h3><a href="decoding-sessionid-and-correlationid-across-purview-and-entra-logs/">Decoding SessionId and CorrelationId Across Purview UAL and Entra ID Logs</a></h3>
+          <p>Correlate stolen session cookies and AiTM token replays across Entra Sign-In logs and Microsoft Purview Exchange/SharePoint activity using SessionId.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1550.001 / T1550.004</span>
+            <span>7 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="purview-ual" data-search="M365 UAL Timestamps: UTC Conversion, Local Excel Traps, and Clock Skew in DFIR Avoid critical incident timeline mistakes caused by Purview Portal local timezone exports vs. UTC CreationTime inside AuditData JSON. M365 audit log timestamps UTC Timeline Analysis Purview UAL &amp; Parsing">
+          <span class="pillar-tag">Purview UAL &amp; Parsing</span>
+          <h3><a href="m365-ual-timestamps-utc-conversion-and-clock-skew-in-dfir/">M365 UAL Timestamps: UTC Conversion, Local Excel Traps, and Clock Skew in DFIR</a></h3>
+          <p>Avoid critical incident timeline mistakes caused by Purview Portal local timezone exports vs. UTC CreationTime inside AuditData JSON.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>Timeline Analysis</span>
+            <span>5 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="purview-ual" data-search="Why Client-Side M365 Log Analysis Matters for SOC Privacy &amp; Zero-Upload DFIR Learn why uploading Microsoft 365 Unified Audit Logs and Entra sign-ins to third-party servers violates client confidentiality and how browser-local tools solve it. offline client-side M365 log analyzer DFIR Governance Purview UAL &amp; Parsing">
+          <span class="pillar-tag">Purview UAL &amp; Parsing</span>
+          <h3><a href="offline-client-side-m365-log-analysis-privacy-and-zero-upload-dfir/">Why Client-Side M365 Log Analysis Matters for SOC Privacy &amp; Zero-Upload DFIR</a></h3>
+          <p>Learn why uploading Microsoft 365 Unified Audit Logs and Entra sign-ins to third-party servers violates client confidentiality and how browser-local tools solve it.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>DFIR Governance</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="bec-exchange" data-search="Detecting Malicious New-InboxRule and Set-InboxRule in Microsoft 365 Audit Logs Spot BEC attackers hiding invoice replies and phishing evidence using New-InboxRule and Set-InboxRule parameters in Purview Unified Audit Logs. New-InboxRule audit log detection T1114.003 BEC &amp; Exchange Forensics">
+          <span class="pillar-tag">BEC &amp; Exchange Forensics</span>
+          <h3><a href="detecting-malicious-new-inboxrule-and-set-inboxrule-in-m365-logs/">Detecting Malicious New-InboxRule and Set-InboxRule in Microsoft 365 Audit Logs</a></h3>
+          <p>Spot BEC attackers hiding invoice replies and phishing evidence using New-InboxRule and Set-InboxRule parameters in Purview Unified Audit Logs.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1114.003</span>
+            <span>7 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="bec-exchange" data-search="UpdateInboxRules vs. New-InboxRule: Hunting Hidden EWS &amp; MAPI Rules Understand the forensic difference between UpdateInboxRules and New-InboxRule in Exchange Online audit logs and how to uncover hidden MAPI rules. UpdateInboxRules vs New-InboxRule T1114.003 / T1564.008 BEC &amp; Exchange Forensics">
+          <span class="pillar-tag">BEC &amp; Exchange Forensics</span>
+          <h3><a href="updateinboxrules-vs-new-inboxrule-hidden-ews-and-mapi-rules/">UpdateInboxRules vs. New-InboxRule: Hunting Hidden EWS &amp; MAPI Rules</a></h3>
+          <p>Understand the forensic difference between UpdateInboxRules and New-InboxRule in Exchange Online audit logs and how to uncover hidden MAPI rules.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1114.003 / T1564.008</span>
+            <span>7 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="bec-exchange" data-search="How BEC Attackers Hide Emails in RSS Feeds, Conversation History &amp; Archive Folders Why Microsoft 365 threat actors divert replies to RSS Feeds and Conversation History, and how to hunt folder manipulation in Purview logs. BEC hide emails RSS Feeds Conversation History T1564.008 BEC &amp; Exchange Forensics">
+          <span class="pillar-tag">BEC &amp; Exchange Forensics</span>
+          <h3><a href="how-attackers-hide-phishing-emails-in-rss-feeds-and-conversation-history/">How BEC Attackers Hide Emails in RSS Feeds, Conversation History &amp; Archive Folders</a></h3>
+          <p>Why Microsoft 365 threat actors divert replies to RSS Feeds and Conversation History, and how to hunt folder manipulation in Purview logs.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1564.008</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="bec-exchange" data-search="Investigating External Email Forwarding: Set-Mailbox and Transport Rules in UAL Hunt unauthorized ForwardingSmtpAddress mailbox edits, New-TransportRule redirections, and outbound spam filter overrides in Microsoft 365 logs. Set-Mailbox ForwardingSmtpAddress audit log T1114.003 BEC &amp; Exchange Forensics">
+          <span class="pillar-tag">BEC &amp; Exchange Forensics</span>
+          <h3><a href="investigating-external-email-forwarding-set-mailbox-and-transport-rules/">Investigating External Email Forwarding: Set-Mailbox and Transport Rules in UAL</a></h3>
+          <p>Hunt unauthorized ForwardingSmtpAddress mailbox edits, New-TransportRule redirections, and outbound spam filter overrides in Microsoft 365 logs.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1114.003</span>
+            <span>7 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="bec-exchange" data-search="Exchange Online Send, SendAs, and SendOnBehalf Abuse in Audit Logs Track unauthorized phishing emails sent from compromised M365 accounts using Send, SendAs, and SendOnBehalf events inside Purview Unified Audit Logs. Exchange Online SendAs SendOnBehalf audit log T1534 / T1566 BEC &amp; Exchange Forensics">
+          <span class="pillar-tag">BEC &amp; Exchange Forensics</span>
+          <h3><a href="exchange-online-sendas-and-sendonbehalf-abuse-in-audit-logs/">Exchange Online Send, SendAs, and SendOnBehalf Abuse in Audit Logs</a></h3>
+          <p>Track unauthorized phishing emails sent from compromised M365 accounts using Send, SendAs, and SendOnBehalf events inside Purview Unified Audit Logs.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1534 / T1566</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="bec-exchange" data-search="SearchQueryInitiatedExchange: Spotting Attacker Mailbox Keyword Searches Catch BEC reconnaissance in Microsoft 365 by auditing SearchQueryInitiatedExchange and SearchQueryInitiatedSharePoint QueryText terms. SearchQueryInitiatedExchange QueryText T1114.002 / Discovery BEC &amp; Exchange Forensics">
+          <span class="pillar-tag">BEC &amp; Exchange Forensics</span>
+          <h3><a href="searchqueryinitiatedexchange-spotting-attacker-mailbox-keyword-searches/">SearchQueryInitiatedExchange: Spotting Attacker Mailbox Keyword Searches</a></h3>
+          <p>Catch BEC reconnaissance in Microsoft 365 by auditing SearchQueryInitiatedExchange and SearchQueryInitiatedSharePoint QueryText terms.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1114.002 / Discovery</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="bec-exchange" data-search="Investigating SoftDelete and HardDelete Mailbox Tampering Events in M365 Differentiate SoftDelete vs. HardDelete in Exchange Online audit logs, detect anti-forensic Sent Items purging, and recover deleted attacker messages. SoftDelete HardDelete M365 audit log T1070 / Indicator Removal BEC &amp; Exchange Forensics">
+          <span class="pillar-tag">BEC &amp; Exchange Forensics</span>
+          <h3><a href="investigating-softdelete-and-harddelete-mailbox-tampering-events/">Investigating SoftDelete and HardDelete Mailbox Tampering Events in M365</a></h3>
+          <p>Differentiate SoftDelete vs. HardDelete in Exchange Online audit logs, detect anti-forensic Sent Items purging, and recover deleted attacker messages.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1070 / Indicator Removal</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="bec-exchange" data-search="Add-MailboxPermission FullAccess Delegation Persistence Detection in M365 Hunt silent Exchange Online persistence where attackers grant FullAccess mailbox delegation to secondary accounts via Add-MailboxPermission. Add-MailboxPermission audit log T1098.002 BEC &amp; Exchange Forensics">
+          <span class="pillar-tag">BEC &amp; Exchange Forensics</span>
+          <h3><a href="add-mailboxpermission-fullaccess-delegation-persistence-detection/">Add-MailboxPermission FullAccess Delegation Persistence Detection in M365</a></h3>
+          <p>Hunt silent Exchange Online persistence where attackers grant FullAccess mailbox delegation to secondary accounts via Add-MailboxPermission.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1098.002</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="bec-exchange" data-search="Complete BEC Incident Response Playbook: First Alert to Verified Containment Step-by-step Microsoft 365 Business Email Compromise triage playbook covering token revocation, inbox rules, OAuth apps, MFA cleanup, and UAL forensics. BEC incident response playbook M365 T1566 / T1114 / T1098 BEC &amp; Exchange Forensics">
+          <span class="pillar-tag">BEC &amp; Exchange Forensics</span>
+          <h3><a href="complete-bec-incident-response-playbook-from-first-alert-to-containment/">Complete BEC Incident Response Playbook: First Alert to Verified Containment</a></h3>
+          <p>Step-by-step Microsoft 365 Business Email Compromise triage playbook covering token revocation, inbox rules, OAuth apps, MFA cleanup, and UAL forensics.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1566 / T1114 / T1098</span>
+            <span>9 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="bec-exchange" data-search="Legacy Exchange Protocols (IMAP, POP3, SMTP Auth) Audit Log Hunting Detect MFA-bypassing legacy protocol sign-ins (IMAP4, POP3, Authenticated SMTP, Exchange ActiveSync) across Entra Sign-In and Purview logs. IMAP4 POP3 SMTP Auth Entra sign-in hunting T1078.004 / T1110 BEC &amp; Exchange Forensics">
+          <span class="pillar-tag">BEC &amp; Exchange Forensics</span>
+          <h3><a href="legacy-exchange-protocols-imap-pop3-smtp-auth-audit-log-hunting/">Legacy Exchange Protocols (IMAP, POP3, SMTP Auth) Audit Log Hunting</a></h3>
+          <p>Detect MFA-bypassing legacy protocol sign-ins (IMAP4, POP3, Authenticated SMTP, Exchange ActiveSync) across Entra Sign-In and Purview logs.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1078.004 / T1110</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="entra-aitm" data-search="How to Detect AiTM &amp; Evilginx Phishing in Microsoft Entra ID Sign-In Logs Spot Adversary-in-the-Middle (AiTM) reverse-proxy phishing and stolen MFA session cookie replay in Entra ID Sign-In JSON exports and Purview logs. detect AiTM Evilginx Entra ID logs T1557 / T1550.004 Entra ID &amp; AiTM Detection">
+          <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+          <h3><a href="how-to-detect-aitm-evilginx-phishing-in-entra-id-sign-in-logs/">How to Detect AiTM &amp; Evilginx Phishing in Microsoft Entra ID Sign-In Logs</a></h3>
+          <p>Spot Adversary-in-the-Middle (AiTM) reverse-proxy phishing and stolen MFA session cookie replay in Entra ID Sign-In JSON exports and Purview logs.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1557 / T1550.004</span>
+            <span>9 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="entra-aitm" data-search="Entra ID Sign-In Error Codes Cheat Sheet: 50126, 50074, 50076, 53003 &amp; More Decode common Microsoft Entra ID sign-in status.errorCode numbers in DFIR investigations to separate failed password sprays from MFA stalls and CA blocks. Entra ID sign-in error codes 50074 50076 53003 T1110 / T1078 Entra ID &amp; AiTM Detection">
+          <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+          <h3><a href="entra-id-sign-in-error-codes-50126-50074-50076-53003-cheat-sheet/">Entra ID Sign-In Error Codes Cheat Sheet: 50126, 50074, 50076, 53003 &amp; More</a></h3>
+          <p>Decode common Microsoft Entra ID sign-in status.errorCode numbers in DFIR investigations to separate failed password sprays from MFA stalls and CA blocks.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1110 / T1078</span>
+            <span>7 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="entra-aitm" data-search="Interactive vs. Non-Interactive Entra ID Sign-In Logs in Breach Investigations Understand why attackers vanish from standard Entra Interactive Sign-In views and how Non-Interactive token refreshes reveal ongoing cookie replay. interactive vs non-interactive Entra sign-in logs T1550.001 / T1528 Entra ID &amp; AiTM Detection">
+          <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+          <h3><a href="interactive-vs-non-interactive-entra-sign-in-logs-in-investigations/">Interactive vs. Non-Interactive Entra ID Sign-In Logs in Breach Investigations</a></h3>
+          <p>Understand why attackers vanish from standard Entra Interactive Sign-In views and how Non-Interactive token refreshes reveal ongoing cookie replay.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1550.001 / T1528</span>
+            <span>7 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="entra-aitm" data-search="Spotting Suspicious User-Agents (python-requests, axios, curl) in Entra ID Logs Identify AiTM cookie replay and automated BEC scripts by hunting scripted UserAgent strings inside Entra Sign-In JSON and Purview AuditData. suspicious user agents Entra ID logs T1550.001 / T1071.001 Entra ID &amp; AiTM Detection">
+          <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+          <h3><a href="spotting-suspicious-user-agents-python-axios-curl-in-entra-logs/">Spotting Suspicious User-Agents (python-requests, axios, curl) in Entra ID Logs</a></h3>
+          <p>Identify AiTM cookie replay and automated BEC scripts by hunting scripted UserAgent strings inside Entra Sign-In JSON and Purview AuditData.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1550.001 / T1071.001</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="entra-aitm" data-search="Investigating Unauthorized MFA Registration &amp; Security Info Changes in Entra Logs Catch attacker persistence via My Sign-Ins, Authenticator app additions, and phone/FIDO2 changes in Microsoft Entra Audit and Purview UAL logs. unauthorized MFA registration Entra audit log T1098.005 Entra ID &amp; AiTM Detection">
+          <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+          <h3><a href="investigating-unauthorized-mfa-registration-security-info-changes/">Investigating Unauthorized MFA Registration &amp; Security Info Changes in Entra Logs</a></h3>
+          <p>Catch attacker persistence via My Sign-Ins, Authenticator app additions, and phone/FIDO2 changes in Microsoft Entra Audit and Purview UAL logs.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1098.005</span>
+            <span>7 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="entra-aitm" data-search="Primary Refresh Token (PRT) &amp; Session Cookie Replay Indicators in Entra Logs Recognize stolen PRT and browser cookie replay attacks across deviceDetail, tokenIssuerType, sessionId, and cross-location Entra Sign-In events. PRT replay indicators Entra sign-in logs T1550.004 Entra ID &amp; AiTM Detection">
+          <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+          <h3><a href="primary-refresh-token-prt-and-session-cookie-replay-indicators/">Primary Refresh Token (PRT) &amp; Session Cookie Replay Indicators in Entra Logs</a></h3>
+          <p>Recognize stolen PRT and browser cookie replay attacks across deviceDetail, tokenIssuerType, sessionId, and cross-location Entra Sign-In events.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1550.004</span>
+            <span>7 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="entra-aitm" data-search="Device Code Flow Phishing Detection in Microsoft Entra ID Sign-In Logs Hunt OAuth Device Code Authentication phishing attacks in Entra Sign-In JSON exports via authenticationProtocol = deviceCode and cross-IP issuance. device code phishing Entra ID logs T1528 / T1566 Entra ID &amp; AiTM Detection">
+          <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+          <h3><a href="device-code-phishing-detection-in-entra-id-sign-in-logs/">Device Code Flow Phishing Detection in Microsoft Entra ID Sign-In Logs</a></h3>
+          <p>Hunt OAuth Device Code Authentication phishing attacks in Entra Sign-In JSON exports via authenticationProtocol = deviceCode and cross-IP issuance.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1528 / T1566</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="entra-aitm" data-search="Conditional Access Status Explained: Success, Failure &amp; NotApplied in Forensics Interpret conditionalAccessStatus and appliedConditionalAccessPolicies in Entra ID Sign-In logs to catch policy gaps and bypasses during breaches. conditionalAccessStatus notApplied failure Entra T1556 / T1078 Entra ID &amp; AiTM Detection">
+          <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+          <h3><a href="conditional-access-status-failure-success-notapplied-forensic-guide/">Conditional Access Status Explained: Success, Failure &amp; NotApplied in Forensics</a></h3>
+          <p>Interpret conditionalAccessStatus and appliedConditionalAccessPolicies in Entra ID Sign-In logs to catch policy gaps and bypasses during breaches.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1556 / T1078</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="entra-aitm" data-search="Entra ID Identity Protection Risk Levels &amp; Risk Detections in Sign-In Logs Understand riskLevelDuringSignIn, riskLevelAggregated, and riskEventTypes_v2 in Entra Sign-In JSON exports to prioritize real account takeovers. riskLevelDuringSignIn riskEventTypes_v2 Entra T1078 / Identity Risk Entra ID &amp; AiTM Detection">
+          <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+          <h3><a href="entra-id-identity-protection-risk-levels-and-risk-detections-explained/">Entra ID Identity Protection Risk Levels &amp; Risk Detections in Sign-In Logs</a></h3>
+          <p>Understand riskLevelDuringSignIn, riskLevelAggregated, and riskEventTypes_v2 in Entra Sign-In JSON exports to prioritize real account takeovers.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1078 / Identity Risk</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="entra-aitm" data-search="Impossible Travel vs. VPN False Positives: ASN &amp; IP Triage in Entra Sign-In Logs Distinguish genuine multi-country BEC/AiTM account takeovers from corporate VPNs, iCloud Private Relay, and mobile carrier hopping in Entra logs. impossible travel false positive ASN Entra ID T1078 Entra ID &amp; AiTM Detection">
+          <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+          <h3><a href="impossible-travel-vs-vpn-false-positives-asn-and-ip-triage-in-entra/">Impossible Travel vs. VPN False Positives: ASN &amp; IP Triage in Entra Sign-In Logs</a></h3>
+          <p>Distinguish genuine multi-country BEC/AiTM account takeovers from corporate VPNs, iCloud Private Relay, and mobile carrier hopping in Entra logs.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1078</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="oauth-identity" data-search="Investigating Illicit OAuth Consent Grants in Microsoft 365 &amp; Entra Logs Detect rogue third-party OAuth app phishing (Mail.Read, Files.Read.All) in Purview and Entra Audit logs and revoke attacker permissions. illicit OAuth consent grant M365 logs T1528 / T1550.001 OAuth &amp; Identity Persistence">
+          <span class="pillar-tag">OAuth &amp; Identity Persistence</span>
+          <h3><a href="investigating-illicit-oauth-consent-grants-in-m365-and-entra-logs/">Investigating Illicit OAuth Consent Grants in Microsoft 365 &amp; Entra Logs</a></h3>
+          <p>Detect rogue third-party OAuth app phishing (Mail.Read, Files.Read.All) in Purview and Entra Audit logs and revoke attacker permissions.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1528 / T1550.001</span>
+            <span>8 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="oauth-identity" data-search="Consent to Application vs. Add OAuth2PermissionGrant: Log Correlation Guide Understand how Entra ID pairs Consent to application, Add service principal, and Add OAuth2PermissionGrant events during OAuth abuse. Consent to application Add OAuth2PermissionGrant T1528 / T1098.001 OAuth &amp; Identity Persistence">
+          <span class="pillar-tag">OAuth &amp; Identity Persistence</span>
+          <h3><a href="consent-to-application-vs-add-oauth2permissiongrant-log-analysis/">Consent to Application vs. Add OAuth2PermissionGrant: Log Correlation Guide</a></h3>
+          <p>Understand how Entra ID pairs Consent to application, Add service principal, and Add OAuth2PermissionGrant events during OAuth abuse.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1528 / T1098.001</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="oauth-identity" data-search="Detecting Rogue Service Principal Secrets &amp; Certificate Additions in Entra Logs Catch stealth cloud backdoors where attackers add new client secrets or certificates to existing Entra apps via Add service principal credentials. Add service principal credentials audit log T1098.001 OAuth &amp; Identity Persistence">
+          <span class="pillar-tag">OAuth &amp; Identity Persistence</span>
+          <h3><a href="detecting-rogue-service-principal-secrets-and-certificate-additions/">Detecting Rogue Service Principal Secrets &amp; Certificate Additions in Entra Logs</a></h3>
+          <p>Catch stealth cloud backdoors where attackers add new client secrets or certificates to existing Entra apps via Add service principal credentials.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1098.001</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="oauth-identity" data-search="Hunting Privileged Role Escalations (Global Admin &amp; Exchange Admin) in Entra Logs Detect unauthorized privilege escalation via Add member to role and Add eligible member to role in Entra ID and Purview Audit Logs. Add member to role Global Admin Entra audit log T1098.003 OAuth &amp; Identity Persistence">
+          <span class="pillar-tag">OAuth &amp; Identity Persistence</span>
+          <h3><a href="hunting-privileged-role-escalations-global-admin-in-entra-audit-logs/">Hunting Privileged Role Escalations (Global Admin &amp; Exchange Admin) in Entra Logs</a></h3>
+          <p>Detect unauthorized privilege escalation via Add member to role and Add eligible member to role in Entra ID and Purview Audit Logs.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1098.003</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="oauth-identity" data-search="PIM (Privileged Identity Management) Activation Forensics &amp; Anomaly Hunting Investigate suspicious Entra ID PIM role activations, justification text spoofing, and skipped MFA prompts in Entra Audit and Sign-In logs. Entra PIM activation audit log forensics T1078 / T1098.003 OAuth &amp; Identity Persistence">
+          <span class="pillar-tag">OAuth &amp; Identity Persistence</span>
+          <h3><a href="pim-privileged-identity-management-activation-forensics-and-anomalies/">PIM (Privileged Identity Management) Activation Forensics &amp; Anomaly Hunting</a></h3>
+          <p>Investigate suspicious Entra ID PIM role activations, justification text spoofing, and skipped MFA prompts in Entra Audit and Sign-In logs.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1078 / T1098.003</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="oauth-identity" data-search="Break-Glass Emergency Account Monitoring in Entra ID Sign-In Logs Audit and monitor Microsoft 365 emergency break-glass accounts in Entra Sign-In and Audit logs so any credential probe or login triggers instant response. break-glass account monitoring Entra ID logs T1078.004 OAuth &amp; Identity Persistence">
+          <span class="pillar-tag">OAuth &amp; Identity Persistence</span>
+          <h3><a href="break-glass-emergency-account-monitoring-in-entra-sign-in-logs/">Break-Glass Emergency Account Monitoring in Entra ID Sign-In Logs</a></h3>
+          <p>Audit and monitor Microsoft 365 emergency break-glass accounts in Entra Sign-In and Audit logs so any credential probe or login triggers instant response.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1078.004</span>
+            <span>5 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="oauth-identity" data-search="Enterprise Application Backdoor Persistence Checklist for Microsoft 365 Audit malicious Azure AD / Entra ID Enterprise Applications, Graph API permissions, and hidden tenant backdoors during M365 breach containment. Entra Enterprise Application backdoor checklist T1098.001 / T1136.003 OAuth &amp; Identity Persistence">
+          <span class="pillar-tag">OAuth &amp; Identity Persistence</span>
+          <h3><a href="enterprise-application-enterprise-app-backdoor-persistence-checklist/">Enterprise Application Backdoor Persistence Checklist for Microsoft 365</a></h3>
+          <p>Audit malicious Azure AD / Entra ID Enterprise Applications, Graph API permissions, and hidden tenant backdoors during M365 breach containment.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1098.001 / T1136.003</span>
+            <span>7 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="oauth-identity" data-search="Microsoft Graph PowerShell &amp; App-Only Token Abuse Detection in Audit Logs Spot adversaries abusing Microsoft Graph PowerShell (14d82eec), Azure CLI, and app-only Graph tokens in Entra Sign-In and Purview logs. Microsoft Graph PowerShell token abuse Entra logs T1059.009 / T1087.004 OAuth &amp; Identity Persistence">
+          <span class="pillar-tag">OAuth &amp; Identity Persistence</span>
+          <h3><a href="microsoft-graph-powershell-and-app-only-token-abuse-detection/">Microsoft Graph PowerShell &amp; App-Only Token Abuse Detection in Audit Logs</a></h3>
+          <p>Spot adversaries abusing Microsoft Graph PowerShell (14d82eec), Azure CLI, and app-only Graph tokens in Entra Sign-In and Purview logs.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1059.009 / T1087.004</span>
+            <span>7 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="oauth-identity" data-search="Federated Identity &amp; SAML / Golden SAML Indicators in Entra Audit Logs Detect rogue ADFS trust modifications, federation domain updates, and anomalous SAML token issuers in Microsoft 365 and Entra logs. Golden SAML Set-MsolDomainAuthentication Entra logs T1606.002 / T1484.002 OAuth &amp; Identity Persistence">
+          <span class="pillar-tag">OAuth &amp; Identity Persistence</span>
+          <h3><a href="federated-identity-and-saml-golden-ticket-indicators-in-entra-logs/">Federated Identity &amp; SAML / Golden SAML Indicators in Entra Audit Logs</a></h3>
+          <p>Detect rogue ADFS trust modifications, federation domain updates, and anomalous SAML token issuers in Microsoft 365 and Entra logs.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1606.002 / T1484.002</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="oauth-identity" data-search="Entra ID Password Reset &amp; SSPR Abuse Audit Trail Investigation Investigate unauthorized Reset user password and Self-Service Password Reset (SSPR) events in Microsoft Entra Audit and Purview logs. Reset user password SSPR Entra audit log T1098 OAuth &amp; Identity Persistence">
+          <span class="pillar-tag">OAuth &amp; Identity Persistence</span>
+          <h3><a href="entra-id-password-reset-and-sspr-abuse-audit-trail-investigation/">Entra ID Password Reset &amp; SSPR Abuse Audit Trail Investigation</a></h3>
+          <p>Investigate unauthorized Reset user password and Self-Service Password Reset (SSPR) events in Microsoft Entra Audit and Purview logs.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1098</span>
+            <span>5 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="sharepoint-soc" data-search="Detecting Mass SharePoint &amp; OneDrive FileDownloaded Exfiltration in UAL Spot insider data theft and automated SharePoint/OneDrive downloads using FileDownloaded, SourceFileName, and burst thresholds in Purview logs. FileDownloaded SharePoint audit log exfiltration T1530 / T1567 SharePoint, Teams &amp; SOC Playbooks">
+          <span class="pillar-tag">SharePoint, Teams &amp; SOC Playbooks</span>
+          <h3><a href="detecting-mass-sharepoint-and-onedrive-filedownloaded-exfiltration/">Detecting Mass SharePoint &amp; OneDrive FileDownloaded Exfiltration in UAL</a></h3>
+          <p>Spot insider data theft and automated SharePoint/OneDrive downloads using FileDownloaded, SourceFileName, and burst thresholds in Purview logs.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1530 / T1567</span>
+            <span>7 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="sharepoint-soc" data-search="AnonymousLinkCreated &amp; External Sharing Audit Log Investigation in M365 Hunt unauthorized &quot;Anyone with the link&quot; SharePoint/OneDrive shares via AnonymousLinkCreated, CompanyLinkCreated, and SharingSet events. AnonymousLinkCreated SharePoint audit log T1567.002 SharePoint, Teams &amp; SOC Playbooks">
+          <span class="pillar-tag">SharePoint, Teams &amp; SOC Playbooks</span>
+          <h3><a href="anonymous-link-created-and-external-sharing-audit-log-investigation/">AnonymousLinkCreated &amp; External Sharing Audit Log Investigation in M365</a></h3>
+          <p>Hunt unauthorized &quot;Anyone with the link&quot; SharePoint/OneDrive shares via AnonymousLinkCreated, CompanyLinkCreated, and SharingSet events.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1567.002</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="sharepoint-soc" data-search="Microsoft Teams Audit Log Events for Phishing, External Chat &amp; Malware Delivery Investigate external Microsoft Teams social engineering (Black Basta / IT helpdesk impersonation) in Purview UAL RecordType 25 logs. Microsoft Teams audit log phishing events T1566 / T1204 SharePoint, Teams &amp; SOC Playbooks">
+          <span class="pillar-tag">SharePoint, Teams &amp; SOC Playbooks</span>
+          <h3><a href="microsoft-teams-audit-log-events-for-phishing-and-external-chat-abuse/">Microsoft Teams Audit Log Events for Phishing, External Chat &amp; Malware Delivery</a></h3>
+          <p>Investigate external Microsoft Teams social engineering (Black Basta / IT helpdesk impersonation) in Purview UAL RecordType 25 logs.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1566 / T1204</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="sharepoint-soc" data-search="OneDrive Sync Client FileSyncDownloadedFull: Forensic Interpretation Guide Interpret FileSyncDownloadedFull vs FileSyncUploadedFull in Purview UAL to track unmanaged endpoint OneDrive syncing during insider or breach cases. FileSyncDownloadedFull OneDrive audit log T1530 SharePoint, Teams &amp; SOC Playbooks">
+          <span class="pillar-tag">SharePoint, Teams &amp; SOC Playbooks</span>
+          <h3><a href="onedrive-sync-client-filesyncdownloadedfull-forensic-interpretation/">OneDrive Sync Client FileSyncDownloadedFull: Forensic Interpretation Guide</a></h3>
+          <p>Interpret FileSyncDownloadedFull vs FileSyncUploadedFull in Purview UAL to track unmanaged endpoint OneDrive syncing during insider or breach cases.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1530</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="sharepoint-soc" data-search="Investigating Microsoft 365 eDiscovery &amp; ComplianceSearch Abuse in Audit Logs Catch adversaries or malicious insiders using New-ComplianceSearch and eDiscovery exports to dump tenant mailboxes and Teams chats. New-ComplianceSearchAction audit log abuse T1114 / T1530 SharePoint, Teams &amp; SOC Playbooks">
+          <span class="pillar-tag">SharePoint, Teams &amp; SOC Playbooks</span>
+          <h3><a href="investigating-microsoft-365-ediscovery-and-compliance-search-abuse/">Investigating Microsoft 365 eDiscovery &amp; ComplianceSearch Abuse in Audit Logs</a></h3>
+          <p>Catch adversaries or malicious insiders using New-ComplianceSearch and eDiscovery exports to dump tenant mailboxes and Teams chats.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>T1114 / T1530</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="sharepoint-soc" data-search="10 Essential KQL Queries for Microsoft Sentinel M365 &amp; Entra Threat Hunting Production-ready KQL hunting queries for SigninLogs, AuditLogs, and OfficeActivity covering AiTM, BEC inbox rules, OAuth grants, and exfiltration. KQL queries Microsoft Sentinel OfficeActivity SigninLogs Multiple MITRE Tactics SharePoint, Teams &amp; SOC Playbooks">
+          <span class="pillar-tag">SharePoint, Teams &amp; SOC Playbooks</span>
+          <h3><a href="kql-queries-for-microsoft-sentinel-m365-and-entra-threat-hunting/">10 Essential KQL Queries for Microsoft Sentinel M365 &amp; Entra Threat Hunting</a></h3>
+          <p>Production-ready KQL hunting queries for SigninLogs, AuditLogs, and OfficeActivity covering AiTM, BEC inbox rules, OAuth grants, and exfiltration.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>Multiple MITRE Tactics</span>
+            <span>8 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="sharepoint-soc" data-search="MITRE ATT&amp;CK Mapping for Microsoft 365 &amp; Entra ID Audit Events Reference matrix mapping M365 Purview UAL operations and Entra ID events to MITRE ATT&amp;CK Cloud Matrix techniques (T1078, T1114, T1098, T1528, T1550). MITRE ATT&amp;CK Microsoft 365 Entra ID mapping Cloud Matrix Reference SharePoint, Teams &amp; SOC Playbooks">
+          <span class="pillar-tag">SharePoint, Teams &amp; SOC Playbooks</span>
+          <h3><a href="mitre-attck-mapping-for-microsoft-365-and-entra-id-audit-events/">MITRE ATT&amp;CK Mapping for Microsoft 365 &amp; Entra ID Audit Events</a></h3>
+          <p>Reference matrix mapping M365 Purview UAL operations and Entra ID events to MITRE ATT&amp;CK Cloud Matrix techniques (T1078, T1114, T1098, T1528, T1550).</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>Cloud Matrix Reference</span>
+            <span>7 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="sharepoint-soc" data-search="Exporting M365 Unified Audit Logs When Purview UI Hits the 50,000-Row Limit Work around the Microsoft Purview Audit Search 50,000-row export ceiling using PowerShell time-chunking and Microsoft Graph auditLogQuery. Purview 50000 row limit export audit log DFIR Collection SharePoint, Teams &amp; SOC Playbooks">
+          <span class="pillar-tag">SharePoint, Teams &amp; SOC Playbooks</span>
+          <h3><a href="exporting-m365-unified-audit-logs-when-purview-ui-hits-50000-row-limit/">Exporting M365 Unified Audit Logs When Purview UI Hits the 50,000-Row Limit</a></h3>
+          <p>Work around the Microsoft Purview Audit Search 50,000-row export ceiling using PowerShell time-chunking and Microsoft Graph auditLogQuery.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>DFIR Collection</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="sharepoint-soc" data-search="Building a Clean IOC List from M365 Incident Logs for Firewall &amp; CA Blocks Extract deduplicated attacker IPs, User-Agents, AppIDs, and external forwarding targets from Microsoft 365 logs without leaking corporate IPs. extract IOCs from M365 audit logs Threat Intelligence / Containment SharePoint, Teams &amp; SOC Playbooks">
+          <span class="pillar-tag">SharePoint, Teams &amp; SOC Playbooks</span>
+          <h3><a href="building-a-clean-ioc-list-from-m365-incident-logs-for-firewall-blocks/">Building a Clean IOC List from M365 Incident Logs for Firewall &amp; CA Blocks</a></h3>
+          <p>Extract deduplicated attacker IPs, User-Agents, AppIDs, and external forwarding targets from Microsoft 365 logs without leaking corporate IPs.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>Threat Intelligence / Containment</span>
+            <span>6 min read</span>
+          </div>
+        </article>
+        <article class="info-card guide-card" data-pillar="sharepoint-soc" data-search="Post-Incident Microsoft 365 Tenant Hardening Checklist After Account Takeover Actionable post-breach M365 &amp; Entra ID hardening checklist: phishing-resistant FIDO2 MFA, Device Code block, OAuth consent lockdown, and audit verification. Microsoft 365 hardening checklist after breach Hardening &amp; Recovery SharePoint, Teams &amp; SOC Playbooks">
+          <span class="pillar-tag">SharePoint, Teams &amp; SOC Playbooks</span>
+          <h3><a href="post-incident-m365-tenant-hardening-checklist-after-account-takeover/">Post-Incident Microsoft 365 Tenant Hardening Checklist After Account Takeover</a></h3>
+          <p>Actionable post-breach M365 &amp; Entra ID hardening checklist: phishing-resistant FIDO2 MFA, Device Code block, OAuth consent lockdown, and audit verification.</p>
+          <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-soft);font-family:var(--font-mono);">
+            <span>Hardening &amp; Recovery</span>
+            <span>8 min read</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../index.html" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM incident workbench built for SOC teams and DFIR practitioners.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../index.html">Live Log Workbench</a></li>
+            <li><a href="../guides/">50 DFIR Guides Hub</a></li>
+            <li><a href="../methodology/">12 Detection Rules</a></li>
+            <li><a href="../author/">Research Team</a></li>
+            <li><a href="../sitemap.xml">XML Sitemap</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../guides/#purview-ual">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../guides/#bec-exchange">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../guides/#entra-aitm">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../guides/#oauth-identity">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../guides/#sharepoint-soc">SharePoint, Teams &amp; SOC</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../about/">About AuditVane</a></li>
+            <li><a href="../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/js/site.js" defer></script>
+  
+</body>
+</html>

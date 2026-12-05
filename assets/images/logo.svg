@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 44" width="220" height="44" role="img" aria-label="AuditVane Logo">
+  <defs>
+    <linearGradient id="logo-shield" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="logo-vane" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="40" height="40" rx="10" fill="#0f172a"/>
+  <path d="M22 7L35 12.5V22.5C35 30.2 29.6 35.4 22 37.5C14.4 35.4 9 30.2 9 22.5V12.5L22 7Z" fill="url(#logo-shield)" fill-opacity="0.28" stroke="url(#logo-shield)" stroke-width="1.8"/>
+  <path d="M15.5 29L22 14L28.5 29L22 25.5L15.5 29Z" fill="url(#logo-vane)"/>
+  <circle cx="22" cy="23.5" r="2" fill="#0f172a"/>
+  <text x="52" y="24" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="800" letter-spacing="-0.4" fill="#0f172a">Audit<tspan fill="#0284c7">Vane</tspan></text>
+  <text x="53" y="37" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="9.5" font-weight="600" letter-spacing="1.2" fill="#64748b">M365 · ENTRA FORENSICS</text>
+</svg>

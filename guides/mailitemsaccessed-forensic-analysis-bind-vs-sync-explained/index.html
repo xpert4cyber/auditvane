@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MailItemsAccessed Forensic Analysis: Bind vs. Sync Access Types Explained | AuditVane</title>
+  <meta name="description" content="Understand Microsoft Purview MailItemsAccessed telemetry, Bind vs Sync operations, throttling thresholds, and how to prove whether an attacker read emails.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://auditvane.github.io/guides/mailitemsaccessed-forensic-analysis-bind-vs-sync-explained/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:title" content="MailItemsAccessed Forensic Analysis: Bind vs. Sync Access Types Explained | AuditVane">
+  <meta property="og:description" content="Understand Microsoft Purview MailItemsAccessed telemetry, Bind vs Sync operations, throttling thresholds, and how to prove whether an attacker read emails.">
+  <meta property="og:url" content="https://auditvane.github.io/guides/mailitemsaccessed-forensic-analysis-bind-vs-sync-explained/">
+  <meta property="og:image" content="https://auditvane.github.io/assets/images/og-cover.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MailItemsAccessed Forensic Analysis: Bind vs. Sync Access Types Explained | AuditVane">
+  <meta name="twitter:description" content="Understand Microsoft Purview MailItemsAccessed telemetry, Bind vs Sync operations, throttling thresholds, and how to prove whether an attacker read emails.">
+  <meta name="twitter:image" content="https://auditvane.github.io/assets/images/og-cover.svg">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "MailItemsAccessed Forensic Analysis: Bind vs. Sync Access Types Explained",
+  "description": "Understand Microsoft Purview MailItemsAccessed telemetry, Bind vs Sync operations, throttling thresholds, and how to prove whether an attacker read emails.",
+  "url": "https://auditvane.github.io/guides/mailitemsaccessed-forensic-analysis-bind-vs-sync-explained/",
+  "datePublished": "2026-11-20",
+  "dateModified": "2026-12-05",
+  "image": "https://auditvane.github.io/assets/images/og-cover.svg",
+  "author": {
+    "@type": "Person",
+    "name": "AuditVane Threat Research Team",
+    "url": "https://auditvane.github.io/author/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "AuditVane Security Research",
+    "url": "https://auditvane.github.io/about/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://auditvane.github.io/assets/images/favicon.svg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://auditvane.github.io/guides/mailitemsaccessed-forensic-analysis-bind-vs-sync-explained/"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Workbench",
+      "item": "https://auditvane.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guides",
+      "item": "https://auditvane.github.io/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "MailItemsAccessed Forensic Analysis: Bind vs. Sync Access Types Explained",
+      "item": "https://auditvane.github.io/guides/mailitemsaccessed-forensic-analysis-bind-vs-sync-explained/"
+    }
+  ]
+}
+</script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../../index.html" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../../index.html">Workbench</a>
+          <a href="../../guides/" aria-current="page">50 Guides</a>
+          <a href="../../methodology/">Detection Rules</a>
+          <a href="../../about/">About</a>
+          <a href="../../contact/">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <div class="container article-shell">
+    <article class="article-main">
+      <div class="breadcrumbs">
+        <a href="../../index.html">Workbench</a> / <a href="../index.html">Guides</a> / <span>Purview UAL &amp; Parsing</span>
+      </div>
+      <span class="pillar-tag" style="margin-bottom:12px;">Purview UAL &amp; Parsing · T1114.002</span>
+      <h1>MailItemsAccessed Forensic Analysis: Bind vs. Sync Access Types Explained</h1>
+      <div class="article-meta">
+        <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
+        <span>Published: <time datetime="2026-11-20">2026-11-20</time></span>
+        <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
+        <span>8 min read</span>
+      </div>
+
+      <section class="answer-box" aria-label="Quick Answer">
+        <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
+        <p style="margin:0;">MailItemsAccessed is Microsoft 365’s primary telemetry event proving which specific email messages or folders were read (Bind) or synchronized (Sync) during an intrusion. A Bind event records individual message InternetMessageIds viewed in OWA, Graph, or EWS, whereas Sync captures folder-level bulk synchronization by desktop or IMAP/Exchange clients.</p>
+      </section>
+
+      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
+      <p>When an attacker compromises an account, legal and compliance teams immediately ask a high-stakes question: did the intruder actually open or download customer PII, invoices, or HR spreadsheets? MailItemsAccessed (available in Purview Audit Standard and E5/Audit Premium) is the definitive forensic artifact to answer that question.</p>
+      <p>Inspecting OperationProperties inside AuditData reveals MailAccessType (Bind or Sync), IsThrottled, and Folders containing InternetMessageId lists. Note Microsoft’s throttling behavior: if a mailbox experiences more than 1,000 MailItemsAccessed Bind events within 24 hours, Exchange stops logging additional Bind events for that mailbox for the remainder of the 24-hour period—marking IsThrottled=True.</p>
+
+      <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
+        <span>AdSense-Ready In-Article Placement</span>
+      </div>
+
+      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      <table class="doc-table">
+        <thead>
+          <tr>
+            <th>Telemetry Field / Pattern</th>
+            <th>Meaning in M365 / Entra</th>
+            <th>High-Signal Threat Indicator</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>OperationProperties.MailAccessType = Bind</code></td><td>Single message opened or fetched via Graph/REST/OWA</td><td>Lists specific InternetMessageId entries accessed</td></tr>
+          <tr><td><code>OperationProperties.MailAccessType = Sync</code></td><td>Client synchronized folder contents</td><td>Often correlates with Outlook OST or third-party sync</td></tr>
+          <tr><td><code>OperationProperties.IsThrottled = True</code></td><td>Exceeded 1,000 Bind events in 24h</td><td>Indicates automated scraping or missing visibility after limit</td></tr>
+          <tr><td><code>ClientInfoString</code></td><td>Client protocol &amp; app identifier</td><td>Look for EWS, Microsoft Graph, or unfamiliar REST clients</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">3. MailItemsAccessed AuditData Payload Example</h2>
+      <pre><code>{
+  &quot;Operation&quot;: &quot;MailItemsAccessed&quot;,
+  &quot;UserId&quot;: &quot;cfo@contoso-demo.invalid&quot;,
+  &quot;ClientIPAddress&quot;: &quot;185.220.101.45&quot;,
+  &quot;ClientInfoString&quot;: &quot;Client=REST;Client=Microsoft.Exchange.WebServices&quot;,
+  &quot;OperationProperties&quot;: [
+    { &quot;Name&quot;: &quot;MailAccessType&quot;, &quot;Value&quot;: &quot;Bind&quot; },
+    { &quot;Name&quot;: &quot;IsThrottled&quot;, &quot;Value&quot;: &quot;False&quot; }
+  ],
+  &quot;Folders&quot;: [{ &quot;Path&quot;: &quot;\\Inbox&quot;, &quot;FolderItems&quot;: [{ &quot;InternetMessageId&quot;: &quot;&lt;wire-req-882@bank.invalid&gt;&quot; }] }]
+}</code></pre>
+
+      <h2 id="hunting">4. Filter MailItemsAccessed by Attacker IP in PowerShell</h2>
+      <pre><code>Search-UnifiedAuditLog -StartDate 2026-11-25 -EndDate 2026-12-05 -UserIds &quot;cfo@domain.com&quot; -Operations &quot;MailItemsAccessed&quot; -ResultSize 5000 |
+  Where-Object { $_.AuditData -match &quot;185\.220\.101\.45&quot; } |
+  Export-Csv .\Attacker_MailAccess.csv -NoTypeInformation</code></pre>
+
+      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <ol>
+        <li style="margin-bottom:8px;">Filter UAL records for MailItemsAccessed tied to the suspicious ClientIP or SessionId identified in Entra Sign-In logs.</li>
+        <li style="margin-bottom:8px;">Check OperationProperties.IsThrottled; if True, treat the entire mailbox as potentially exposed after the throttle timestamp.</li>
+        <li style="margin-bottom:8px;">Extract InternetMessageId values from Bind events and resolve message subjects in eDiscovery or Get-MessageTrace.</li>
+        <li style="margin-bottom:8px;">Audit AppId in AppAccessContext to detect OAuth applications pulling messages over Graph API without interactive browser login.</li>
+      </ol>
+
+      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
+      <p>Sync events do not list every individual email InternetMessageId in the folder; instead they prove folder synchronization occurred at that ClientIP. Combine Sync hits with Entra IP logs to establish whether an attacker synced the Inbox via IMAP or a rogue mail client.</p>
+
+      <h2 id="faq">7. Frequently Asked Questions</h2>
+      
+      <details class="faq-item">
+        <summary>Is MailItemsAccessed enabled by default in Microsoft 365?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, Microsoft enables mailbox auditing by default for E3/E5/Business tenants, including MailItemsAccessed on modern tenants, though historical tenants should verify AuditEnabled is True via Get-Mailbox.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What does IsThrottled mean in MailItemsAccessed?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">When more than 1,000 Bind operations happen in 24 hours on one mailbox, Exchange logs IsThrottled=True and pauses granular Bind logging for 24 hours—a common indicator of scripted email harvesting.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How can I tell legitimate Outlook reads from attacker Graph scraping?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Pivot on ClientIP, ClientInfoString, AppAccessContext.ClientAppId, and SessionId rather than Operation alone.</p>
+      </details>
+
+      <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
+        <h3 style="margin-top:0;">Related Forensics Guides</h3>
+        <div class="card-grid-3">
+          
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Purview UAL &amp; Parsing</span>
+            <h4 style="margin:4px 0;"><a href="../clientinfostring-values-in-exchange-online-audit-logs-explained/">ClientInfoString Values in Exchange Online Audit Logs Explained</a></h4>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Purview UAL &amp; Parsing</span>
+            <h4 style="margin:4px 0;"><a href="../decoding-sessionid-and-correlationid-across-purview-and-entra-logs/">Decoding SessionId and CorrelationId Across Purview UAL and Entra ID Logs</a></h4>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">BEC &amp; Exchange Forensics</span>
+            <h4 style="margin:4px 0;"><a href="../searchqueryinitiatedexchange-spotting-attacker-mailbox-keyword-searches/">SearchQueryInitiatedExchange: Spotting Attacker Mailbox Keyword Searches</a></h4>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <aside class="sidebar-stack" aria-label="Article Sidebar">
+      <div class="cta-box">
+        <h3>Analyze Logs Locally Now</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 12px;">
+          Drop your Purview UAL CSV or Entra ID Sign-In JSON into AuditVane to flatten <code>AuditData</code> and run all 12 rules in browser memory.
+        </p>
+        <a class="btn-primary" href="../../index.html#workbench" style="width:100%;">Open AuditVane Workbench</a>
+      </div>
+
+      <nav class="toc-box" aria-label="Table of Contents">
+        <h3>On This Page</h3>
+        <ul>
+          <li><a href="#overview">1. Operational Context</a></li>
+          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
+          <li><a href="#payload">3. Sample Log Payload</a></li>
+          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
+          <li><a href="#triage">5. Triage Checklist</a></li>
+          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
+          <li><a href="#faq">7. Technical FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="author-card">
+        <div style="font-size:0.74rem;font-family:var(--font-mono);color:var(--primary);font-weight:700;margin-bottom:4px;">AUTHOR &amp; REVIEWER</div>
+        <strong><a href="../../author/">AuditVane Threat Research Team</a></strong>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 0;">
+          Verified against Microsoft Purview UAL &amp; Entra ID JSON schemas. Read our <a href="../../editorial-policy/">Editorial Policy</a>.
+        </p>
+      </div>
+    </aside>
+  </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../../index.html" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM incident workbench built for SOC teams and DFIR practitioners.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../../index.html">Live Log Workbench</a></li>
+            <li><a href="../../guides/">50 DFIR Guides Hub</a></li>
+            <li><a href="../../methodology/">12 Detection Rules</a></li>
+            <li><a href="../../author/">Research Team</a></li>
+            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../../guides/#purview-ual">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/#bec-exchange">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/#entra-aitm">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/#oauth-identity">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/#sharepoint-soc">SharePoint, Teams &amp; SOC</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../../about/">About AuditVane</a></li>
+            <li><a href="../../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../../assets/js/site.js" defer></script>
+  
+</body>
+</html>

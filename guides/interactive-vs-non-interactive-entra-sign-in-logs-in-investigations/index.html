@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive vs. Non-Interactive Entra ID Sign-In Logs in Breach Investigations | AuditVane</title>
+  <meta name="description" content="Understand why attackers vanish from standard Entra Interactive Sign-In views and how Non-Interactive token refreshes reveal ongoing cookie replay.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://auditvane.github.io/guides/interactive-vs-non-interactive-entra-sign-in-logs-in-investigations/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:title" content="Interactive vs. Non-Interactive Entra ID Sign-In Logs in Breach Investigations | AuditVane">
+  <meta property="og:description" content="Understand why attackers vanish from standard Entra Interactive Sign-In views and how Non-Interactive token refreshes reveal ongoing cookie replay.">
+  <meta property="og:url" content="https://auditvane.github.io/guides/interactive-vs-non-interactive-entra-sign-in-logs-in-investigations/">
+  <meta property="og:image" content="https://auditvane.github.io/assets/images/og-cover.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Interactive vs. Non-Interactive Entra ID Sign-In Logs in Breach Investigations | AuditVane">
+  <meta name="twitter:description" content="Understand why attackers vanish from standard Entra Interactive Sign-In views and how Non-Interactive token refreshes reveal ongoing cookie replay.">
+  <meta name="twitter:image" content="https://auditvane.github.io/assets/images/og-cover.svg">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Interactive vs. Non-Interactive Entra ID Sign-In Logs in Breach Investigations",
+  "description": "Understand why attackers vanish from standard Entra Interactive Sign-In views and how Non-Interactive token refreshes reveal ongoing cookie replay.",
+  "url": "https://auditvane.github.io/guides/interactive-vs-non-interactive-entra-sign-in-logs-in-investigations/",
+  "datePublished": "2026-11-20",
+  "dateModified": "2026-12-05",
+  "image": "https://auditvane.github.io/assets/images/og-cover.svg",
+  "author": {
+    "@type": "Person",
+    "name": "AuditVane Threat Research Team",
+    "url": "https://auditvane.github.io/author/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "AuditVane Security Research",
+    "url": "https://auditvane.github.io/about/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://auditvane.github.io/assets/images/favicon.svg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://auditvane.github.io/guides/interactive-vs-non-interactive-entra-sign-in-logs-in-investigations/"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Workbench",
+      "item": "https://auditvane.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guides",
+      "item": "https://auditvane.github.io/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Interactive vs. Non-Interactive Entra ID Sign-In Logs in Breach Investigations",
+      "item": "https://auditvane.github.io/guides/interactive-vs-non-interactive-entra-sign-in-logs-in-investigations/"
+    }
+  ]
+}
+</script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../../index.html" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../../index.html">Workbench</a>
+          <a href="../../guides/" aria-current="page">50 Guides</a>
+          <a href="../../methodology/">Detection Rules</a>
+          <a href="../../about/">About</a>
+          <a href="../../contact/">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <div class="container article-shell">
+    <article class="article-main">
+      <div class="breadcrumbs">
+        <a href="../../index.html">Workbench</a> / <a href="../index.html">Guides</a> / <span>Entra ID &amp; AiTM Detection</span>
+      </div>
+      <span class="pillar-tag" style="margin-bottom:12px;">Entra ID &amp; AiTM Detection · T1550.001 / T1528</span>
+      <h1>Interactive vs. Non-Interactive Entra ID Sign-In Logs in Breach Investigations</h1>
+      <div class="article-meta">
+        <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
+        <span>Published: <time datetime="2026-11-20">2026-11-20</time></span>
+        <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
+        <span>7 min read</span>
+      </div>
+
+      <section class="answer-box" aria-label="Quick Answer">
+        <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
+        <p style="margin:0;">Entra Interactive Sign-In logs record moments when a user actively enters credentials or approves MFA, whereas Non-Interactive Sign-In logs capture silent OAuth refresh-token renewals by desktop apps, scripts, and stolen AiTM sessions. Checking only Interactive logs often hides weeks of silent attacker mailbox access.</p>
+      </section>
+
+      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
+      <p>A recurring blind spot during cloud triage is opening the default Entra Sign-in logs blade, seeing only one clean interactive login from the corporate office, and closing the ticket—while the attacker silently mints new Exchange and Graph access tokens every hour inside the Non-Interactive tab.</p>
+      <p>When you export Non-Interactive sign-in logs via Microsoft Graph (signInEventTypes eq &#39;nonInteractiveUser&#39;) or Sentinel AADNonInteractiveUserSignInLogs, you catch silent token replays, desktop app token theft, and automated script renewals.</p>
+
+      <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
+        <span>AdSense-Ready In-Article Placement</span>
+      </div>
+
+      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      <table class="doc-table">
+        <thead>
+          <tr>
+            <th>Telemetry Field / Pattern</th>
+            <th>Meaning in M365 / Entra</th>
+            <th>High-Signal Threat Indicator</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Interactive Sign-Ins</code></td><td>Password, FIDO2, or MFA UI prompt</td><td>Initial compromise or AiTM lure capture</td></tr>
+          <tr><td><code>Non-Interactive User Sign-Ins</code></td><td>Silent refresh token -&gt; new access token</td><td>Shows post-compromise dwell time &amp; replays</td></tr>
+          <tr><td><code>Service Principal Sign-Ins</code></td><td>App-only client secret / cert auth</td><td>Tracks daemon &amp; compromised app usage</td></tr>
+          <tr><td><code>Managed Identity Sign-Ins</code></td><td>Azure VM/Function token requests</td><td>Cloud lateral movement hunting</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">3. Non-Interactive Token Refresh JSON Record</h2>
+      <pre><code>{
+  &quot;isInteractive&quot;: false,
+  &quot;createdDateTime&quot;: &quot;2026-12-02T16:40:12Z&quot;,
+  &quot;userPrincipalName&quot;: &quot;hr.lead@contoso-demo.invalid&quot;,
+  &quot;appDisplayName&quot;: &quot;Office 365 Exchange Online&quot;,
+  &quot;ipAddress&quot;: &quot;194.26.135.210&quot;,
+  &quot;userAgent&quot;: &quot;axios/1.7.7&quot;,
+  &quot;status&quot;: { &quot;errorCode&quot;: 0 }
+}</code></pre>
+
+      <h2 id="hunting">4. Export Both Interactive &amp; Non-Interactive Sign-Ins via Graph</h2>
+      <pre><code>Get-MgAuditLogSignIn -Filter &quot;userPrincipalName eq &#39;victim@domain.com&#39; and (signInEventTypes/any(t: t eq &#39;interactiveUser&#39;) or signInEventTypes/any(t: t eq &#39;nonInteractiveUser&#39;))&quot; -Top 500</code></pre>
+
+      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <ol>
+        <li style="margin-bottom:8px;">Always export both Interactive and Non-Interactive Entra sign-in logs during account compromise checks.</li>
+        <li style="margin-bottom:8px;">Merge both JSON exports into AuditVane to reveal silent hourly token refreshes from suspicious IPs.</li>
+        <li style="margin-bottom:8px;">Pivot on sessionId from any suspicious Non-Interactive record back to the original Interactive authentication.</li>
+      </ol>
+
+      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
+      <p>Entra Portal hides Non-Interactive sign-ins behind a separate tab (&quot;User sign-ins (non-interactive)&quot;), causing analysts who only click Download on the first tab to miss half the evidence.</p>
+
+      <h2 id="faq">7. Frequently Asked Questions</h2>
+      
+      <details class="faq-item">
+        <summary>Does AuditVane parse Non-Interactive Entra Sign-In JSON exports?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! AuditVane parses Interactive, Non-Interactive, and Service Principal Entra sign-in JSON arrays identically.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why do Non-Interactive logs have huge volume?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Outlook, Teams, OneDrive, and Office silently refresh tokens in the background dozens of times per day per employee.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can Conditional Access block Non-Interactive refresh tokens?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—Continuous Access Evaluation (CAE) and sign-in frequency policies force re-evaluation when risk or IP/location policies trigger.</p>
+      </details>
+
+      <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
+        <h3 style="margin-top:0;">Related Forensics Guides</h3>
+        <div class="card-grid-3">
+          
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+            <h4 style="margin:4px 0;"><a href="../how-to-detect-aitm-evilginx-phishing-in-entra-id-sign-in-logs/">How to Detect AiTM &amp; Evilginx Phishing in Microsoft Entra ID Sign-In Logs</a></h4>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Purview UAL &amp; Parsing</span>
+            <h4 style="margin:4px 0;"><a href="../decoding-sessionid-and-correlationid-across-purview-and-entra-logs/">Decoding SessionId and CorrelationId Across Purview UAL and Entra ID Logs</a></h4>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+            <h4 style="margin:4px 0;"><a href="../primary-refresh-token-prt-and-session-cookie-replay-indicators/">Primary Refresh Token (PRT) &amp; Session Cookie Replay Indicators in Entra Logs</a></h4>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <aside class="sidebar-stack" aria-label="Article Sidebar">
+      <div class="cta-box">
+        <h3>Analyze Logs Locally Now</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 12px;">
+          Drop your Purview UAL CSV or Entra ID Sign-In JSON into AuditVane to flatten <code>AuditData</code> and run all 12 rules in browser memory.
+        </p>
+        <a class="btn-primary" href="../../index.html#workbench" style="width:100%;">Open AuditVane Workbench</a>
+      </div>
+
+      <nav class="toc-box" aria-label="Table of Contents">
+        <h3>On This Page</h3>
+        <ul>
+          <li><a href="#overview">1. Operational Context</a></li>
+          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
+          <li><a href="#payload">3. Sample Log Payload</a></li>
+          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
+          <li><a href="#triage">5. Triage Checklist</a></li>
+          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
+          <li><a href="#faq">7. Technical FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="author-card">
+        <div style="font-size:0.74rem;font-family:var(--font-mono);color:var(--primary);font-weight:700;margin-bottom:4px;">AUTHOR &amp; REVIEWER</div>
+        <strong><a href="../../author/">AuditVane Threat Research Team</a></strong>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 0;">
+          Verified against Microsoft Purview UAL &amp; Entra ID JSON schemas. Read our <a href="../../editorial-policy/">Editorial Policy</a>.
+        </p>
+      </div>
+    </aside>
+  </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../../index.html" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM incident workbench built for SOC teams and DFIR practitioners.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../../index.html">Live Log Workbench</a></li>
+            <li><a href="../../guides/">50 DFIR Guides Hub</a></li>
+            <li><a href="../../methodology/">12 Detection Rules</a></li>
+            <li><a href="../../author/">Research Team</a></li>
+            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../../guides/#purview-ual">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/#bec-exchange">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/#entra-aitm">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/#oauth-identity">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/#sharepoint-soc">SharePoint, Teams &amp; SOC</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../../about/">About AuditVane</a></li>
+            <li><a href="../../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../../assets/js/site.js" defer></script>
+  
+</body>
+</html>

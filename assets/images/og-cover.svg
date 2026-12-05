@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="AuditVane M365 Unified Audit Log and Entra Sign-In Forensics Workbench">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="60%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#082f49"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <g stroke="#1e293b" stroke-width="1">
+    <line x1="0" y1="120" x2="1200" y2="120"/>
+    <line x1="0" y1="240" x2="1200" y2="240"/>
+    <line x1="0" y1="360" x2="1200" y2="360"/>
+    <line x1="0" y1="480" x2="1200" y2="480"/>
+    <line x1="200" y1="0" x2="200" y2="630"/>
+    <line x1="400" y1="0" x2="400" y2="630"/>
+    <line x1="600" y1="0" x2="600" y2="630"/>
+    <line x1="800" y1="0" x2="800" y2="630"/>
+    <line x1="1000" y1="0" x2="1000" y2="630"/>
+  </g>
+  <rect x="72" y="72" width="270" height="40" rx="20" fill="#0f766e" fill-opacity="0.25" stroke="#14b8a6" stroke-width="1.5"/>
+  <circle cx="98" cy="92" r="6" fill="#2dd4bf"/>
+  <text x="116" y="98" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700" fill="#99f6e4">100% CLIENT-SIDE · 0 BYTES UPLOADED</text>
+  <text x="72" y="210" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="64" font-weight="800" fill="#f8fafc">Audit<tspan fill="#38bdf8">Vane</tspan></text>
+  <text x="72" y="276" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="34" font-weight="600" fill="#cbd5e1">M365 Unified Audit Log &amp; Entra Sign-In</text>
+  <text x="72" y="324" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="34" font-weight="600" fill="#cbd5e1">BEC / AiTM Incident Forensics Workbench</text>
+  <rect x="72" y="370" width="280" height="6" rx="3" fill="url(#accent)"/>
+  <g transform="translate(72, 420)" font-family="ui-monospace, Consolas, monospace" font-size="18" fill="#e2e8f0">
+    <rect x="0" y="0" width="235" height="58" rx="10" fill="#1e293b" stroke="#334155"/>
+    <text x="20" y="35">Flatten AuditData JSON</text>
+    <rect x="255" y="0" width="245" height="58" rx="10" fill="#1e293b" stroke="#334155"/>
+    <text x="275" y="35">Detect BEC &amp; AiTM Rules</text>
+    <rect x="520" y="0" width="250" height="58" rx="10" fill="#1e293b" stroke="#334155"/>
+    <text x="540" y="35">Export IOCs &amp; CSV/MD</text>
+  </g>
+  <g transform="translate(860, 140)">
+    <path d="M130 10L240 58V148C240 218 193 265 130 286C67 265 20 218 20 148V58L130 10Z" fill="#0284c7" fill-opacity="0.16" stroke="#38bdf8" stroke-width="4"/>
+    <circle cx="130" cy="145" r="68" fill="none" stroke="#14b8a6" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="6 6"/>
+    <path d="M78 202L130 82L182 202L130 172L78 202Z" fill="#f8fafc"/>
+    <circle cx="130" cy="150" r="11" fill="#0b1120" stroke="#38bdf8" stroke-width="3"/>
+  </g>
+</svg>

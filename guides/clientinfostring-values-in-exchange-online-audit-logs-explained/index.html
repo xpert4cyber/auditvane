@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClientInfoString Values in Exchange Online Audit Logs Explained | AuditVane</title>
+  <meta name="description" content="Decode Exchange Online ClientInfoString tags (Client=OWA, REST, EWS, ActiveSync, MSExchangeRPC) to distinguish normal Outlook users from attacker tooling.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://auditvane.github.io/guides/clientinfostring-values-in-exchange-online-audit-logs-explained/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:title" content="ClientInfoString Values in Exchange Online Audit Logs Explained | AuditVane">
+  <meta property="og:description" content="Decode Exchange Online ClientInfoString tags (Client=OWA, REST, EWS, ActiveSync, MSExchangeRPC) to distinguish normal Outlook users from attacker tooling.">
+  <meta property="og:url" content="https://auditvane.github.io/guides/clientinfostring-values-in-exchange-online-audit-logs-explained/">
+  <meta property="og:image" content="https://auditvane.github.io/assets/images/og-cover.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ClientInfoString Values in Exchange Online Audit Logs Explained | AuditVane">
+  <meta name="twitter:description" content="Decode Exchange Online ClientInfoString tags (Client=OWA, REST, EWS, ActiveSync, MSExchangeRPC) to distinguish normal Outlook users from attacker tooling.">
+  <meta name="twitter:image" content="https://auditvane.github.io/assets/images/og-cover.svg">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "ClientInfoString Values in Exchange Online Audit Logs Explained",
+  "description": "Decode Exchange Online ClientInfoString tags (Client=OWA, REST, EWS, ActiveSync, MSExchangeRPC) to distinguish normal Outlook users from attacker tooling.",
+  "url": "https://auditvane.github.io/guides/clientinfostring-values-in-exchange-online-audit-logs-explained/",
+  "datePublished": "2026-11-24",
+  "dateModified": "2026-12-05",
+  "image": "https://auditvane.github.io/assets/images/og-cover.svg",
+  "author": {
+    "@type": "Person",
+    "name": "AuditVane Threat Research Team",
+    "url": "https://auditvane.github.io/author/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "AuditVane Security Research",
+    "url": "https://auditvane.github.io/about/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://auditvane.github.io/assets/images/favicon.svg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://auditvane.github.io/guides/clientinfostring-values-in-exchange-online-audit-logs-explained/"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Workbench",
+      "item": "https://auditvane.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guides",
+      "item": "https://auditvane.github.io/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "ClientInfoString Values in Exchange Online Audit Logs Explained",
+      "item": "https://auditvane.github.io/guides/clientinfostring-values-in-exchange-online-audit-logs-explained/"
+    }
+  ]
+}
+</script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../../index.html" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../../index.html">Workbench</a>
+          <a href="../../guides/" aria-current="page">50 Guides</a>
+          <a href="../../methodology/">Detection Rules</a>
+          <a href="../../about/">About</a>
+          <a href="../../contact/">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <div class="container article-shell">
+    <article class="article-main">
+      <div class="breadcrumbs">
+        <a href="../../index.html">Workbench</a> / <a href="../index.html">Guides</a> / <span>Purview UAL &amp; Parsing</span>
+      </div>
+      <span class="pillar-tag" style="margin-bottom:12px;">Purview UAL &amp; Parsing · T1114 / T1078</span>
+      <h1>ClientInfoString Values in Exchange Online Audit Logs Explained</h1>
+      <div class="article-meta">
+        <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
+        <span>Published: <time datetime="2026-11-24">2026-11-24</time></span>
+        <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
+        <span>6 min read</span>
+      </div>
+
+      <section class="answer-box" aria-label="Quick Answer">
+        <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
+        <p style="margin:0;">ClientInfoString in Exchange Online AuditData identifies the exact client interface or API used to interact with a mailbox—such as Client=OWA for webmail, Client=REST;Client=Microsoft.Exchange.WebServices for EWS/REST access, or Client=MSExchangeRPC for Outlook desktop. Unexpected EWS or REST strings from residential proxy IPs strongly indicate automated BEC scraping.</p>
+      </section>
+
+      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
+      <p>Exchange Online audit records often omit standard browser UserAgent strings and instead populate ClientInfoString inside AuditData. Analysts who misread these strings miss crucial clues distinguishing an employee’s Outlook mobile client from an attacker’s Python EWS script or Graph-based exfiltration app.</p>
+      <p>When investigating UpdateInboxRules or MailItemsAccessed, comparing ClientInfoString across baseline days vs. the compromise window instantly highlights anomalies. For instance, an executive who strictly uses macOS Outlook (Client=MacOutlook) suddenly showing Client=OWA or Client=REST from a Dutch VPS IP is high-confidence evidence of session hijacking.</p>
+
+      <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
+        <span>AdSense-Ready In-Article Placement</span>
+      </div>
+
+      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      <table class="doc-table">
+        <thead>
+          <tr>
+            <th>Telemetry Field / Pattern</th>
+            <th>Meaning in M365 / Entra</th>
+            <th>High-Signal Threat Indicator</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Client=OWA;Action=...</code></td><td>Outlook on the Web (Browser / AiTM)</td><td>Common in Evilginx session replay &amp; BEC</td></tr>
+          <tr><td><code>Client=REST;Client=Microsoft.Exchange.WebServices</code></td><td>EWS / legacy REST script</td><td>Used by automated mailbox dumpers</td></tr>
+          <tr><td><code>Client=REST;Client=Microsoft.Graph</code></td><td>Microsoft Graph API token call</td><td>Check AppAccessContext.ClientAppId</td></tr>
+          <tr><td><code>Client=ActiveSync</code></td><td>Mobile mail client sync</td><td>Verify against approved MDM devices</td></tr>
+          <tr><td><code>Client=Hub / Client=Transport</code></td><td>Internal Exchange routing/service</td><td>Normal system action—do not blame user</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">3. ClientInfoString Inside Exchange AuditData</h2>
+      <pre><code>{
+  &quot;Operation&quot;: &quot;UpdateInboxRules&quot;,
+  &quot;ClientIPAddress&quot;: &quot;185.220.101.45&quot;,
+  &quot;ClientInfoString&quot;: &quot;Client=OWA;Action=ViaScript&quot;,
+  &quot;InternalLogonType&quot;: 0
+}</code></pre>
+
+      <h2 id="hunting">4. Group Mailbox Operations by ClientInfoString</h2>
+      <pre><code>$ual = Import-Csv .\Victim_UAL.csv
+$ual | ForEach-Object { ($_.AuditData | ConvertFrom-Json).ClientInfoString } | Group-Object | Sort-Object Count -Descending</code></pre>
+
+      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <ol>
+        <li style="margin-bottom:8px;">Inspect AuditData.ClientInfoString inside the AuditVane Flattened Inspector modal for flagged Exchange events.</li>
+        <li style="margin-bottom:8px;">Establish the user’s 30-day baseline clients (e.g., NewOutlook, MacOutlook, ActiveSync).</li>
+        <li style="margin-bottom:8px;">Flag rare Client=REST, Client=EWS, or Client=OWA events tied to anomalous external ClientIPs.</li>
+      </ol>
+
+      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
+      <p>Automated Microsoft backend services (like Substrate/Compliance or retention workers) emit Client=Hub or system UserIds. Always check LogonType alongside ClientInfoString before escalating.</p>
+
+      <h2 id="faq">7. Frequently Asked Questions</h2>
+      
+      <details class="faq-item">
+        <summary>Does Client=OWA mean the attacker did not use an automated script?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Not necessarily. Attackers using stolen OWA session cookies or headless Playwright/Puppeteer scripts still generate Client=OWA telemetry.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Where does AuditVane show ClientInfoString?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">AuditVane normalizes ClientInfoString into the UserAgent/Client column when no HTTP UserAgent is present, and displays the full key in the Inspector.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What LogonType indicates an interactive mailbox owner vs. delegate?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">LogonType 0 indicates Owner, while LogonType 1 (Admin) or 2 (Delegate) indicates someone else accessed the mailbox.</p>
+      </details>
+
+      <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
+        <h3 style="margin-top:0;">Related Forensics Guides</h3>
+        <div class="card-grid-3">
+          
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Purview UAL &amp; Parsing</span>
+            <h4 style="margin:4px 0;"><a href="../mailitemsaccessed-forensic-analysis-bind-vs-sync-explained/">MailItemsAccessed Forensic Analysis: Bind vs. Sync Access Types Explained</a></h4>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">BEC &amp; Exchange Forensics</span>
+            <h4 style="margin:4px 0;"><a href="../updateinboxrules-vs-new-inboxrule-hidden-ews-and-mapi-rules/">UpdateInboxRules vs. New-InboxRule: Hunting Hidden EWS &amp; MAPI Rules</a></h4>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+            <h4 style="margin:4px 0;"><a href="../spotting-suspicious-user-agents-python-axios-curl-in-entra-logs/">Spotting Suspicious User-Agents (python-requests, axios, curl) in Entra ID Logs</a></h4>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <aside class="sidebar-stack" aria-label="Article Sidebar">
+      <div class="cta-box">
+        <h3>Analyze Logs Locally Now</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 12px;">
+          Drop your Purview UAL CSV or Entra ID Sign-In JSON into AuditVane to flatten <code>AuditData</code> and run all 12 rules in browser memory.
+        </p>
+        <a class="btn-primary" href="../../index.html#workbench" style="width:100%;">Open AuditVane Workbench</a>
+      </div>
+
+      <nav class="toc-box" aria-label="Table of Contents">
+        <h3>On This Page</h3>
+        <ul>
+          <li><a href="#overview">1. Operational Context</a></li>
+          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
+          <li><a href="#payload">3. Sample Log Payload</a></li>
+          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
+          <li><a href="#triage">5. Triage Checklist</a></li>
+          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
+          <li><a href="#faq">7. Technical FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="author-card">
+        <div style="font-size:0.74rem;font-family:var(--font-mono);color:var(--primary);font-weight:700;margin-bottom:4px;">AUTHOR &amp; REVIEWER</div>
+        <strong><a href="../../author/">AuditVane Threat Research Team</a></strong>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 0;">
+          Verified against Microsoft Purview UAL &amp; Entra ID JSON schemas. Read our <a href="../../editorial-policy/">Editorial Policy</a>.
+        </p>
+      </div>
+    </aside>
+  </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../../index.html" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM incident workbench built for SOC teams and DFIR practitioners.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../../index.html">Live Log Workbench</a></li>
+            <li><a href="../../guides/">50 DFIR Guides Hub</a></li>
+            <li><a href="../../methodology/">12 Detection Rules</a></li>
+            <li><a href="../../author/">Research Team</a></li>
+            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../../guides/#purview-ual">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/#bec-exchange">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/#entra-aitm">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/#oauth-identity">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/#sharepoint-soc">SharePoint, Teams &amp; SOC</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../../about/">About AuditVane</a></li>
+            <li><a href="../../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../../assets/js/site.js" defer></script>
+  
+</body>
+</html>

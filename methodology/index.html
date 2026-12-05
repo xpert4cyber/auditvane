@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detection Rules &amp; MITRE Mapping (AV-001 to AV-012) | AuditVane</title>
+  <meta name="description" content="Complete reference of AuditVane client-side M365 BEC, AiTM phishing, rogue MFA, OAuth consent, and SharePoint exfiltration detection rules.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://auditvane.github.io/methodology/">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:title" content="Detection Rules &amp; MITRE Mapping (AV-001 to AV-012) | AuditVane">
+  <meta property="og:description" content="Complete reference of AuditVane client-side M365 BEC, AiTM phishing, rogue MFA, OAuth consent, and SharePoint exfiltration detection rules.">
+  <meta property="og:url" content="https://auditvane.github.io/methodology/">
+  <meta property="og:image" content="https://auditvane.github.io/assets/images/og-cover.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Detection Rules &amp; MITRE Mapping (AV-001 to AV-012) | AuditVane">
+  <meta name="twitter:description" content="Complete reference of AuditVane client-side M365 BEC, AiTM phishing, rogue MFA, OAuth consent, and SharePoint exfiltration detection rules.">
+  <meta name="twitter:image" content="https://auditvane.github.io/assets/images/og-cover.svg">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../index.html" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../index.html">Workbench</a>
+          <a href="../guides/">50 Guides</a>
+          <a href="../methodology/" aria-current="page">Detection Rules</a>
+          <a href="../about/">About</a>
+          <a href="../contact/">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <section class="section-block">
+    <div class="container">
+      <div class="breadcrumbs"><a href="../index.html">Workbench</a> / <span>Detection Rules</span></div>
+      <h1 style="margin:0 0 10px;">AuditVane Detection Engine &amp; MITRE ATT&amp;CK Methodology</h1>
+      <p style="color:var(--text-muted);max-width:74ch;margin-bottom:24px;">
+        Every rule runs deterministically inside a local browser Web Worker across both Microsoft Purview UAL CSV/JSON exports and Microsoft Entra ID Sign-In/Audit JSON files. Zero cloud models, zero telemetry transmission.
+      </p>
+      <div style="overflow-x:auto;">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Rule ID</th>
+              <th>Severity</th>
+              <th>MITRE</th>
+              <th>Detection Name &amp; Trigger Logic</th>
+              <th>Sentinel KQL Equivalent</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td><code>AV-001</code></td>
+              <td><span class="sev-badge critical">Critical</span></td>
+              <td><code>T1114.003</code></td>
+              <td><strong>Stealth or Forwarding Inbox Rule</strong><br><span style="color:var(--text-muted);font-size:0.85rem;">New-InboxRule, Set-InboxRule, UpdateInboxRules with DeleteMessage, MarkAsRead, MoveToFolder (RSS Feeds / Conversation History / Deleted Items), ForwardTo, or RedirectTo.</span></td>
+              <td><code style="font-size:0.78rem;">OfficeActivity | where Operation in (&quot;New-InboxRule&quot;,&quot;Set-InboxRule&quot;,&quot;UpdateInboxRules&quot;) | project TimeGenerated, UserId, ClientIP, Parameters</code></td>
+            </tr>
+            <tr>
+              <td><code>AV-002</code></td>
+              <td><span class="sev-badge critical">Critical</span></td>
+              <td><code>T1078.004</code></td>
+              <td><strong>Legacy Auth Protocol Sign-In</strong><br><span style="color:var(--text-muted);font-size:0.85rem;">clientAppUsed matching IMAP4, POP3, SMTP, Authenticated SMTP, Exchange ActiveSync, or Other clients.</span></td>
+              <td><code style="font-size:0.78rem;">SigninLogs | where ClientAppUsed in (&quot;IMAP4&quot;,&quot;POP3&quot;,&quot;SMTP&quot;,&quot;Authenticated SMTP&quot;,&quot;Exchange ActiveSync&quot;,&quot;Other clients&quot;)</code></td>
+            </tr>
+            <tr>
+              <td><code>AV-003</code></td>
+              <td><span class="sev-badge critical">Critical</span></td>
+              <td><code>T1550.001</code></td>
+              <td><strong>Programmatic or Phishing-Kit User-Agent</strong><br><span style="color:var(--text-muted);font-size:0.85rem;">python-requests, axios, node-fetch, Go-http-client, curl, Boto3, PostmanRuntime, PowerShell, or legacy Edge/18 spoofs.</span></td>
+              <td><code style="font-size:0.78rem;">SigninLogs | where UserAgent has_any (&quot;python&quot;,&quot;axios&quot;,&quot;curl&quot;,&quot;go-http&quot;,&quot;node-fetch&quot;,&quot;postman&quot;,&quot;powershell&quot;)</code></td>
+            </tr>
+            <tr>
+              <td><code>AV-004</code></td>
+              <td><span class="sev-badge critical">Critical</span></td>
+              <td><code>T1098.005</code></td>
+              <td><strong>Unauthorized MFA or Security Info Change</strong><br><span style="color:var(--text-muted);font-size:0.85rem;">User registered security info, Admin registered security info, User deleted security info, or StrongAuthenticationMethod mutations.</span></td>
+              <td><code style="font-size:0.78rem;">AuditLogs | where OperationName has_any (&quot;security info&quot;,&quot;StrongAuthentication&quot;)</code></td>
+            </tr>
+            <tr>
+              <td><code>AV-005</code></td>
+              <td><span class="sev-badge high">High</span></td>
+              <td><code>T1528</code></td>
+              <td><strong>Illicit OAuth Consent or Service Principal Credential</strong><br><span style="color:var(--text-muted);font-size:0.85rem;">Consent to application, Add OAuth2PermissionGrant, Add app role assignment to service principal, Add service principal credentials, Add application.</span></td>
+              <td><code style="font-size:0.78rem;">AuditLogs | where OperationName in (&quot;Consent to application&quot;,&quot;Add OAuth2PermissionGrant&quot;,&quot;Add app role assignment to service principal&quot;,&quot;Add service principal credentials&quot;)</code></td>
+            </tr>
+            <tr>
+              <td><code>AV-006</code></td>
+              <td><span class="sev-badge high">High</span></td>
+              <td><code>T1110 / T1556</code></td>
+              <td><strong>High-Risk or Conditional Access Anomaly Sign-In</strong><br><span style="color:var(--text-muted);font-size:0.85rem;">riskLevelDuringSignIn/Aggregated = medium/high, conditionalAccessStatus = failure, or errorCodes 50126, 50074, 50076, 53003.</span></td>
+              <td><code style="font-size:0.78rem;">SigninLogs | where RiskLevelDuringSignIn in (&quot;high&quot;,&quot;medium&quot;) or ConditionalAccessStatus == &quot;failure&quot;</code></td>
+            </tr>
+            <tr>
+              <td><code>AV-007</code></td>
+              <td><span class="sev-badge high">High</span></td>
+              <td><code>T1114.002</code></td>
+              <td><strong>Mailbox Search &amp; MailItemsAccessed Recon</strong><br><span style="color:var(--text-muted);font-size:0.85rem;">MailItemsAccessed telemetry or SearchQueryInitiated queries matching wire, invoice, bank, ACH, IBAN, password, MFA, payroll.</span></td>
+              <td><code style="font-size:0.78rem;">OfficeActivity | where Operation in (&quot;MailItemsAccessed&quot;,&quot;SearchQueryInitiatedExchange&quot;,&quot;SearchQueryInitiatedSharePoint&quot;)</code></td>
+            </tr>
+            <tr>
+              <td><code>AV-008</code></td>
+              <td><span class="sev-badge high">High</span></td>
+              <td><code>T1114.003</code></td>
+              <td><strong>Transport Rule &amp; Mailbox Auto-Forwarding</strong><br><span style="color:var(--text-muted);font-size:0.85rem;">New-TransportRule, Set-TransportRule, Set-HostedOutboundSpamFilterPolicy, or Set-Mailbox with ForwardingSmtpAddress.</span></td>
+              <td><code style="font-size:0.78rem;">OfficeActivity | where Operation in (&quot;New-TransportRule&quot;,&quot;Set-TransportRule&quot;,&quot;Set-Mailbox&quot;,&quot;Set-HostedOutboundSpamFilterPolicy&quot;)</code></td>
+            </tr>
+            <tr>
+              <td><code>AV-009</code></td>
+              <td><span class="sev-badge high">High</span></td>
+              <td><code>T1078</code></td>
+              <td><strong>Multi-Country / Rapid IP Hopping Geo-Velocity</strong><br><span style="color:var(--text-muted);font-size:0.85rem;">Cross-event correlation flagging single actors operating across &gt;=2 countries or &gt;=3 distinct external IPs.</span></td>
+              <td><code style="font-size:0.78rem;">SigninLogs | summarize Countries=make_set(LocationDetails.countryOrRegion), IPs=dcount(IPAddress) by UserPrincipalName | where IPs &gt;= 3</code></td>
+            </tr>
+            <tr>
+              <td><code>AV-010</code></td>
+              <td><span class="sev-badge high">High</span></td>
+              <td><code>T1530 / T1567</code></td>
+              <td><strong>SharePoint / OneDrive Exfil &amp; Anonymous Sharing</strong><br><span style="color:var(--text-muted);font-size:0.85rem;">AnonymousLinkCreated, CompanyLinkCreated, AddedToSecureLink, SharingSet, or &gt;=3 FileDownloaded/FileSyncDownloadedFull bursts per actor.</span></td>
+              <td><code style="font-size:0.78rem;">OfficeActivity | where Operation in (&quot;AnonymousLinkCreated&quot;,&quot;SharingSet&quot;,&quot;FileDownloaded&quot;,&quot;FileSyncDownloadedFull&quot;)</code></td>
+            </tr>
+            <tr>
+              <td><code>AV-011</code></td>
+              <td><span class="sev-badge critical">Critical</span></td>
+              <td><code>T1098.003</code></td>
+              <td><strong>Privileged Role Escalation or Password Reset</strong><br><span style="color:var(--text-muted);font-size:0.85rem;">Add member to role, Add eligible member to role, Update role setting, or Reset user password.</span></td>
+              <td><code style="font-size:0.78rem;">AuditLogs | where OperationName has_any (&quot;Add member to role&quot;,&quot;Add eligible member to role&quot;,&quot;Reset user password&quot;)</code></td>
+            </tr>
+            <tr>
+              <td><code>AV-012</code></td>
+              <td><span class="sev-badge high">High</span></td>
+              <td><code>T1562.008</code></td>
+              <td><strong>Audit Log or eDiscovery Tampering</strong><br><span style="color:var(--text-muted);font-size:0.85rem;">Set-AdminAuditLogConfig, Remove-MailboxSearch, New-ComplianceSearchAction, or HardDelete purge events.</span></td>
+              <td><code style="font-size:0.78rem;">OfficeActivity | where Operation in (&quot;Set-AdminAuditLogConfig&quot;,&quot;Remove-MailboxSearch&quot;,&quot;New-ComplianceSearchAction&quot;,&quot;HardDelete&quot;)</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../index.html" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM incident workbench built for SOC teams and DFIR practitioners.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../index.html">Live Log Workbench</a></li>
+            <li><a href="../guides/">50 DFIR Guides Hub</a></li>
+            <li><a href="../methodology/">12 Detection Rules</a></li>
+            <li><a href="../author/">Research Team</a></li>
+            <li><a href="../sitemap.xml">XML Sitemap</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../guides/#purview-ual">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../guides/#bec-exchange">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../guides/#entra-aitm">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../guides/#oauth-identity">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../guides/#sharepoint-soc">SharePoint, Teams &amp; SOC</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../about/">About AuditVane</a></li>
+            <li><a href="../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/js/site.js" defer></script>
+  
+</body>
+</html>
