@@ -132,23 +132,69 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-24">2026-11-24</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>7 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Mapping Microsoft 365 and Entra ID audit events to MITRE ATT&amp;CK organizes cloud incident timelines into six core techniques: T1078.004 (Valid Cloud Accounts / Legacy Auth), T1550.004 (Session Cookie / AiTM Replay), T1098.005 (Rogue MFA / Device Registration), T1528 (Illicit OAuth Consent), T1114.003 (Email Forwarding &amp; Stealth Rules), and T1530 (Cloud Storage Exfiltration).</p>
+        <p style="margin:0;">Mapping Microsoft 365 and Entra ID audit events to MITRE ATT&amp;CK organizes cloud incident investigations across six core techniques: T1078.004 (Valid Cloud Accounts / Legacy Auth), T1550.004 (Session Cookie / AiTM Replay), T1098.005 / .003 (Rogue MFA &amp; Admin Role Escalation), T1528 (Illicit OAuth Consent), T1114.002 / .003 (MailItemsAccessed &amp; Stealth Inbox Rules), and T1530 / T1567 (SharePoint Exfiltration).</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Executive incident reports and purple-team gap assessments require translating raw Microsoft cmdlet names (`UpdateInboxRules`, `Add OAuth2PermissionGrant`) into standardized MITRE ATT&amp;CK techniques so leadership and detection engineering share a common language.</p>
-      <p>AuditVane tags every one of its 12 detection engines (`AV-001` through `AV-012`) with explicit MITRE ATT&amp;CK sub-technique IDs, automatically organizing your exported Markdown incident report around the Cloud Kill Chain.</p>
+      
+      <h2 id="overview">Architecture &amp; Telemetry Context</h2>
+      <p>Raw Microsoft Purview cmdlet names (`UpdateInboxRules`, `Set-HostedOutboundSpamFilterPolicy`, `Add OAuth2PermissionGrant`) mean plenty to Exchange and Entra engineers—yet CISO briefings, purple-team scorecards, and SIEM coverage gap audits require a shared taxonomy.</p>
+      <p>Mapping every M365 and Entra audit signal cleanly to **MITRE ATT&amp;CK Enterprise (Cloud / Office 365 / Identity Provider)** turns raw event dumps into structured attack-chain reporting and reveals blind spots across Initial Access, Persistence, Collection, and Defense Evasion.</p>
+      <p>AuditVane maps every one of its 12 detection engines (`AV-001` through `AV-012`) explicitly to MITRE ATT&amp;CK sub-technique IDs. When you click **Export Markdown Report**, triggered findings automatically document the exact MITRE tactic/technique alongside affected actors, IPs, and remediation steps.</p>
+      <p>Mapping logs to ATT&amp;CK also exposes collection gaps during an incident: if your current dataset only proves Collection (`T1114.002 MailItemsAccessed`) and Defense Evasion (`T1564.008 RSS Feeds rule`), the ATT&amp;CK kill chain reminds you to pull Entra Audit logs to check Persistence (`T1098.005` / `T1528`) before closing containment!</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="MITRE ATT&amp;CK Mapping for Microsoft 365 &amp; Entra ID Audit Events forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">SharePoint, Teams &amp; SOC Playbooks</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">Cloud Matrix Reference</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0f766e" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">MITRE ATT&amp;CK Microsoft 365 Entra I</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for MITRE ATT&amp;CK Microsoft 365 Entra ID mapping (Cloud Matrix Reference)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="comparison">Complete MITRE ATT&amp;CK Cloud Mapping Matrix for M365 &amp; Entra ID</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>MITRE ATT&amp;CK Technique</th><th>M365 / Entra Operations &amp; Artifacts</th><th>AuditVane Rule</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>T1557 · Adversary-in-the-Middle</strong></td><td>Evilginx/Tycoon proxy sign-in + My Sign-Ins + riskEvent anonymizedIPAddress</td><td>AV-003 / AV-006</td></tr>
+          <tr><td><strong>T1078.004 · Valid Accounts: Cloud</strong></td><td>IMAP4/POP3/SMTP legacy logins, multi-country IP hops, break-glass logins</td><td>AV-002 / AV-009</td></tr>
+          <tr><td><strong>T1550.001 / .004 · Use Alternate Auth Material</strong></td><td>Stolen ESTSAUTH cookie / PRT replay across ASNs, Graph CLI tokens</td><td>AV-003 / AV-009</td></tr>
+          <tr><td><strong>T1098.005 · Device Registration / MFA</strong></td><td>User/Admin registered security info, StrongAuthenticationMethod edits</td><td>AV-004 Critical</td></tr>
+          <tr><td><strong>T1098.001 / .003 · App &amp; Cloud Role Manipulation</strong></td><td>Add member to role, PIM activation, Add service principal credentials</td><td>AV-005 / AV-011</td></tr>
+          <tr><td><strong>T1528 · Steal Application Access Token</strong></td><td>Consent to application, Add OAuth2PermissionGrant, Device Code phishing</td><td>AV-005 High</td></tr>
+          <tr><td><strong>T1114.002 · Remote Email Collection</strong></td><td>MailItemsAccessed (Bind/Sync), SearchQueryInitiatedExchange</td><td>AV-007 High</td></tr>
+          <tr><td><strong>T1114.003 / T1564.008 · Email Rules &amp; Hiding</strong></td><td>New-InboxRule, UpdateInboxRules (RSS Feeds/MarkAsRead), Set-Mailbox forwarding</td><td>AV-001 / AV-008</td></tr>
+          <tr><td><strong>T1530 / T1567.002 · Cloud Storage Exfiltration</strong></td><td>FileDownloaded bursts, FileSyncDownloadedFull, AnonymousLinkCreated</td><td>AV-010 High</td></tr>
+          <tr><td><strong>T1562.008 / T1070 · Disable Cloud Logs / Wipe</strong></td><td>Set-AdminAuditLogConfig, AuditBypassAssociation, HardDelete Sent Items</td><td>AV-012 High</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,51 +204,67 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>T1078.004 · Valid Accounts: Cloud</code></td><td>IMAP4/POP3, Geo-Velocity, Break-Glass</td><td>AV-002, AV-009</td></tr>
-          <tr><td><code>T1550.001 / .004 · Use Alternate Auth</code></td><td>AiTM UserAgent, PRT/Cookie Replay</td><td>AV-003, AV-006</td></tr>
-          <tr><td><code>T1098.001 / .003 / .005 · Account Manipulation</code></td><td>Rogue MFA, Global Admin, SP Secrets</td><td>AV-004, AV-005, AV-011</td></tr>
-          <tr><td><code>T1528 · Steal Application Access Token</code></td><td>OAuth Consent, AppRoleAssignment</td><td>AV-005</td></tr>
-          <tr><td><code>T1114.002 / .003 · Email Collection &amp; Rules</code></td><td>MailItemsAccessed, Search, InboxRule</td><td>AV-001, AV-007, AV-008</td></tr>
-          <tr><td><code>T1562.008 · Disable Cloud Logs</code></td><td>AdminAuditLogConfig, HardDelete, eDiscovery</td><td>AV-012</td></tr>
+          <tr><td><code>Initial Access (TA0001)</code></td><td>T1566 Phishing, T1557 AiTM, T1078.004 Valid Accounts</td><td>Correlate Entra Sign-In JSON (50074/risk/IP)</td></tr>
+          <tr><td><code>Persistence (TA0003)</code></td><td>T1098.001/.002/.003/.005, T1114.003, T1528</td><td>Most critical stage to eradicate completely!</td></tr>
+          <tr><td><code>Defense Evasion (TA0005)</code></td><td>T1564.008 Email Hiding, T1562.008 Disable Logs, T1070</td><td>RSS Feeds rules + HardDelete Sent Items</td></tr>
+          <tr><td><code>Discovery (TA0007)</code></td><td>T1114.002 SearchQueryInitiated, T1087.004 Graph Enum</td><td>Inspect QueryText &amp; Graph CLI 14d82eec</td></tr>
+          <tr><td><code>Collection &amp; Exfil (TA0009/TA0010)</code></td><td>T1114.002 MailItemsAccessed, T1530 FileDownloaded, T1567</td><td>Scope PII/financial exposure for legal team</td></tr>
+          <tr><td><code>AuditVane Markdown Export</code></td><td>Organizes findings automatically by MITRE ID &amp; Severity</td><td>Ready for executive &amp; SIEM reporting</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. MITRE Cloud Kill Chain Correlation Example</h2>
+      <h2 id="payload">MITRE ATT&amp;CK Cloud Kill Chain Summary Example</h2>
       <pre><code>{
-  &quot;InitialAccess&quot;: &quot;T1557/T1550.004 (AiTM Cookie Capture)&quot;,
-  &quot;Persistence&quot;: &quot;T1098.005 (MFA Info) + T1528 (OAuth App)&quot;,
-  &quot;Collection&quot;: &quot;T1114.002 (MailItemsAccessed) + T1530 (FileDownloaded)&quot;,
-  &quot;DefenseEvasion&quot;: &quot;T1114.003 (RSS Feeds InboxRule)&quot;
+  &quot;InitialAccess&quot;: &quot;T1557 / T1550.004 (Evilginx Proxy Replay)&quot;,
+  &quot;Persistence&quot;: &quot;T1098.005 (Rogue Authenticator) + T1528 (OAuth Consent) + T1114.003 (Forwarding)&quot;,
+  &quot;Discovery&quot;: &quot;T1114.002 (SearchQueryInitiatedExchange: wire OR invoice)&quot;,
+  &quot;DefenseEvasion&quot;: &quot;T1564.008 (MoveToFolder: RSS Feeds) + T1070 (HardDelete Sent Items)&quot;,
+  &quot;Collection&quot;: &quot;T1530 (SharePoint FileDownloaded Burst)&quot;
 }</code></pre>
+      <p>Mapping every log artifact across this 5-stage JSON model prevents responders from stopping after fixing only the visible symptom (like deleting an Inbox Rule while an OAuth app remains live).</p>
 
-      <h2 id="hunting">4. Export MITRE-Tagged Incident Report Directly from AuditVane</h2>
-      <pre><code># 1. Load Purview UAL CSV + Entra JSON in AuditVane
-# 2. Click &quot;Export Markdown Report&quot;
-# Result: Structured findings grouped by Severity + MITRE ATT&amp;CK ID + IOC list.</code></pre>
+      <h2 id="hunting">Generate a MITRE-Tagged Incident Report Locally in AuditVane</h2>
+      <pre><code># 1. Load your Entra Sign-In JSON + Entra Audit JSON + Purview UAL CSV into AuditVane
+# 2. Review triggered AV-001 through AV-012 findings (each displays its MITRE ID)
+# 3. Click &quot;Export Markdown Report&quot;
+# Output includes MITRE sub-technique tags, remediation steps, IOCs, and UTC timeline.</code></pre>
+      <h3>Sample Exported Markdown MITRE Finding Block</h3><pre><code>### [CRITICAL] AV-001: Stealth or Forwarding Inbox Rule (1 events)
+- **MITRE ATT&amp;CK:** T1114.003 · Email Forwarding Rule
+- **Why it fired:** Inbox rule created or modified with stealth hiding...
+- **Remediation:** Run Get-InboxRule -Mailbox &lt;UPN&gt; -IncludeHidden...</code></pre>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>During a post-incident tabletop review, leadership asks which stage of the compromise went undetected longest. Grouping AuditVane findings by MITRE ATT&amp;CK immediately shows that Initial Access (`T1557 / T1550.004` AiTM) and Persistence (`T1098.005` Pixel 8 MFA add) succeeded silently 6 hours before Collection (`T1114.002`) triggered an alert—justifying immediate budget for FIDO2 keys and CA Security-Info protection.</p>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Load available M365 logs into AuditVane to view triggered rules alongside MITRE sub-techniques.</li>
-        <li style="margin-bottom:8px;">Use MITRE coverage gaps to verify you did not skip Entra Audit or SharePoint logs during collection.</li>
-        <li style="margin-bottom:8px;">Document every stage—from Initial Access through Persistence and Collection—before closing containment.</li>
+        <li style="margin-bottom:10px;">Use the MITRE Cloud Matrix above as a forensic completeness checklist on every M365 incident.</li>
+        <li style="margin-bottom:10px;">Confirm you collected log sources covering EVERY tactic: Entra Sign-In JSON (Initial Access), Entra Audit JSON (Persistence), and Purview UAL CSV (Defense Evasion, Discovery, Collection).</li>
+        <li style="margin-bottom:10px;">Drop all logs together into AuditVane and click Export Markdown Report to produce a structured ATT&amp;CK-tagged summary.</li>
+        <li style="margin-bottom:10px;">Score your SIEM/Conditional Access posture against all 10 techniques quarterly during purple-team exercises.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Initial Access, Persistence, Defense Evasion, Discovery, and Collection stages all investigated.</li><li style="margin-bottom:6px;">MITRE ATT&amp;CK technique IDs included cleanly in final incident documentation.</li><li style="margin-bottom:6px;">Preventive controls mapped to highest-impact gaps (e.g., FIDO2 for T1557, User Consent lock for T1528).</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Stopping investigation at Collection (`T1114`) without checking Persistence (`T1098` / `T1528`) causes recurring re-compromises days later.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Treating MITRE mapping purely as an executive slide checkbox misses its real operational value: checking which tactics have ZERO coverage in your tenant telemetry (for instance, failing to ingest Non-Interactive logs blinds you to `T1550.004` dwell time!).</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Which MITRE ATT&amp;CK matrix covers Microsoft 365?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">MITRE ATT&amp;CK Enterprise -&gt; Cloud (Office 365 / SaaS / Identity Provider) covers Entra ID, Exchange, and SharePoint.</p>
+        <summary>Which MITRE ATT&amp;CK matrix covers Microsoft 365 and Entra ID?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">MITRE ATT&amp;CK Enterprise -&gt; Cloud (Office 365, SaaS, and Identity Provider) covers Entra ID, Exchange Online, SharePoint, OneDrive, and Teams.</p>
       </details>
       <details class="faq-item">
-        <summary>Does AuditVane include MITRE ATT&amp;CK IDs in exports?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, both the on-screen Detection Cards and exported Markdown Incident Report list exact MITRE ATT&amp;CK technique IDs.</p>
+        <summary>Does AuditVane tag detections with MITRE ATT&amp;CK IDs?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Every rule card (AV-001 to AV-012) and exported Markdown report lists its corresponding MITRE ATT&amp;CK technique ID.</p>
       </details>
       <details class="faq-item">
-        <summary>What is the most common BEC MITRE technique?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">T1114.003 (Email Forwarding Rule) paired with T1564.008 (Email Hiding Rules).</p>
+        <summary>What is the most frequently observed M365 BEC technique?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">T1114.003 (Email Forwarding/Inbox Rule) paired with T1564.008 (Hiding Emails in RSS Feeds/Conversation History) and T1557 (AiTM Phishing).</p>
+      </details>
+      <details class="faq-item">
+        <summary>Which MITRE technique covers rogue OAuth apps?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">T1528 (Steal Application Access Token) and T1098.001 (Additional Cloud Credentials).</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -237,13 +299,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Architecture &amp; Telemetry Context</a></li>
+          <li><a href="#comparison">Complete MITRE ATT&amp;CK Cloud Mapping Matrix for M365 &amp; Entra ID</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

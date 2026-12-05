@@ -132,23 +132,70 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-18">2026-11-18</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>7 min read</span>
+        <span>11 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Microsoft Purview Unified Audit Log CSV exports store crucial forensic fields—such as ClientIP, UserAgent, Parameters, and Target objects—inside a single escaped JSON string column named AuditData. Flattening AuditData recursively turns every nested key and Name/Value pair into filterable columns so SOC analysts can spot attacker IPs and inbox rules in seconds.</p>
+        <p style="margin:0;">Microsoft Purview Unified Audit Log CSV exports store crucial forensic fields—such as ClientIP, UserAgent, Parameters, and Target objects—inside a single escaped JSON string column named AuditData. Flattening AuditData recursively promotes every nested key and {Name, Value} array into clean tabular columns so SOC analysts can sort, filter, and pivot on attacker infrastructure in seconds without risking confidential uploads.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Anyone who has opened a Microsoft Purview Audit Search export in Excel knows the immediate friction: five narrow metadata columns followed by an unreadable wall of escaped JSON inside the AuditData cell. Crucial evidence like the attacker IP address, OAuth application ID, or hidden MoveToFolder parameter sits buried inside nested objects and Name/Value arrays.</p>
-      <p>Unlike standard flat CSV logs, Exchange and Entra events embed dynamic schemas inside AuditData depending on RecordType. For example, Parameters and ExtendedProperties are serialized as arrays of {Name, Value} objects rather than plain dictionaries. Naive JSON flatteners leave you with Parameters[0].Name instead of readable Parameters.MoveToFolder columns.</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>Anyone who has opened a Microsoft Purview Audit Search export inside Excel hits an immediate wall of friction: five narrow top-level columns (RecordId, CreationDate, RecordType, Operation, UserId) followed by a massive, multi-kilobyte blob of escaped JSON inside the AuditData column. The actual evidence needed to prove or disprove an intrusion—the source IP address, port number, HTTP User-Agent, client application ID, target folder path, and cmdlet arguments—sits locked inside that single cell.</p>
+      <p>During high-pressure Business Email Compromise (BEC) or Adversary-in-the-Middle (AiTM) triage, analysts rarely have time to debug multi-line PowerShell loops on a locked-down jump box or fight Excel Power Query parsing errors when double-double quotes break row boundaries. Worse, pasting corporate audit exports containing employee emails, search terms, and internal document names into random cloud CSV tools creates a secondary confidentiality leak.</p>
+      <p>Unlike flat syslog files, Exchange Online, SharePoint, Teams, and Entra ID emit completely different JSON sub-schemas inside AuditData depending on RecordType. Exchange Admin cmdlets (RecordType 1) pack command arguments into a Parameters array of {&quot;Name&quot;:&quot;...&quot;,&quot;Value&quot;:&quot;...&quot;} objects. Entra logins (RecordType 8, 9, and 15) bury UserAgent inside ExtendedProperties arrays, while MailItemsAccessed telemetry nests message IDs inside Folders and OperationProperties arrays.</p>
+      <p>Generic JSON flatteners treat those Name/Value lists as opaque array indices like Parameters[0].Name=&quot;MoveToFolder&quot; and Parameters[0].Value=&quot;RSS Feeds&quot;—forcing you to still write complex pivot rules just to read what changed. An M365-aware flattener detects Name/Value pair arrays automatically and collapses them directly into semantic keys like AuditData.Parameters.MoveToFolder and AuditData.ExtendedProperties.UserAgent, transforming messy telemetry into an instant SOC investigation grid.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="How to Flatten AuditData JSON in Microsoft 365 Unified Audit Log CSV Exports forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Purview UAL &amp; Parsing</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1530 / T1078</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">flatten AuditData JSON</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for flatten AuditData JSON (T1530 / T1078)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Step-by-Step Attack Reconstruction Timeline</h2>
+      <p>Consider a real-world Friday afternoon BEC alert: a helpdesk engineer exports 4,200 Purview UAL rows covering seven days of an executive’s mailbox into Purview_Exec_7d.csv and opens it in Excel. Searching Excel for &quot;RSS Feeds&quot; matches 14 lines, yet Excel renders the entire AuditData cell as one unreadable paragraph and truncates display past 32,767 characters if an affected folder list is huge.</p>
+      <p>By dropping that unmodified Purview_Exec_7d.csv straight into AuditVane’s client-side browser worker, RFC 4180 quote unescaping runs locally in under 150 milliseconds, unfolding 48 distinct AuditData keys across every row. Immediately, AuditData.Parameters.MoveToFolder reveals a stealth rule named &quot;..&quot; created from 185.220.101.45 using axios/1.7.7—and exporting the Flattened CSV strips Excel formula risks while handing management a clean spreadsheet ready for legal review.</p>
+
+      <h2 id="payload">Raw Escaped AuditData Cell vs. Flattened Key Structure</h2>
+      <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-01T08:18:55Z&quot;,
+  &quot;Operation&quot;: &quot;New-InboxRule&quot;,
+  &quot;ClientIP&quot;: &quot;185.220.101.45:51422&quot;,
+  &quot;Workload&quot;: &quot;Exchange&quot;,
+  &quot;Parameters&quot;: [
+    { &quot;Name&quot;: &quot;Name&quot;, &quot;Value&quot;: &quot;..&quot; },
+    { &quot;Name&quot;: &quot;MoveToFolder&quot;, &quot;Value&quot;: &quot;RSS Feeds&quot; },
+    { &quot;Name&quot;: &quot;MarkAsRead&quot;, &quot;Value&quot;: &quot;True&quot; },
+    { &quot;Name&quot;: &quot;StopProcessingRules&quot;, &quot;Value&quot;: &quot;True&quot; }
+  ]
+}</code></pre>
+      <p>Notice how Microsoft Purview encodes ClientIP with an appended ephemeral source port (:51422), which prevents straightforward IP pivot matching against Entra Sign-In logs unless stripped cleanly. Inside Parameters, each rule attribute sits inside its own object rather than a flat JSON property—meaning recursive flattening must inspect array elements before building column headers.</p>
+      <p>Once flattened, those four array items become dedicated columns: AuditData.Parameters.Name, AuditData.Parameters.MoveToFolder, AuditData.Parameters.MarkAsRead, and AuditData.Parameters.StopProcessingRules—while AuditData.ClientIP normalizes to 185.220.101.45 for effortless IOC deduplication.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,58 +205,74 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>AuditData.ClientIP</code></td><td>Source IP (often includes :port)</td><td>Non-corporate ASN or Tor/proxy exit node</td></tr>
-          <tr><td><code>AuditData.ExtendedProperties.UserAgent</code></td><td>HTTP user-agent captured by Entra/OWA</td><td>python-requests, axios, curl, or legacy Edge/18</td></tr>
-          <tr><td><code>AuditData.Parameters.*</code></td><td>Cmdlet arguments passed to Exchange</td><td>MoveToFolder=RSS Feeds, MarkAsRead=True</td></tr>
-          <tr><td><code>AuditData.ResultStatus</code></td><td>Execution outcome of operation</td><td>Succeeded/True from unexpected geo</td></tr>
+          <tr><td><code>AuditData.ClientIP / ClientIPAddress</code></td><td>Source IPv4 or IPv6 (often suffixed with :port)</td><td>Unfamiliar VPS, Tor exit, or residential proxy ASN</td></tr>
+          <tr><td><code>AuditData.ExtendedProperties.UserAgent</code></td><td>HTTP user-agent captured during Entra token grant</td><td>python-requests, axios, curl, Go-http-client, Edge/18</td></tr>
+          <tr><td><code>AuditData.Parameters.*</code></td><td>Promoted Exchange cmdlet flags and arguments</td><td>MoveToFolder=RSS Feeds, MarkAsRead=True, ForwardTo</td></tr>
+          <tr><td><code>AuditData.OperationProperties.*</code></td><td>Exchange telemetry metadata (MailAccessType, IsThrottled)</td><td>MailAccessType=Bind or IsThrottled=True spikes</td></tr>
+          <tr><td><code>AuditData.AppAccessContext.ClientAppId</code></td><td>OAuth client application GUID calling Graph/REST</td><td>Unexpected Azure CLI or Graph PowerShell GUIDs</td></tr>
+          <tr><td><code>AuditData.ResultStatus</code></td><td>Execution verdict recorded by M365 microservice</td><td>Succeeded/True from unapproved foreign geography</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Raw AuditData Cell vs. Flattened Key Structure</h2>
-      <pre><code>{
-  &quot;CreationTime&quot;: &quot;2026-12-01T08:18:55Z&quot;,
-  &quot;Operation&quot;: &quot;New-InboxRule&quot;,
-  &quot;ClientIP&quot;: &quot;185.220.101.45:51422&quot;,
-  &quot;Parameters&quot;: [
-    { &quot;Name&quot;: &quot;Name&quot;, &quot;Value&quot;: &quot;..&quot; },
-    { &quot;Name&quot;: &quot;MoveToFolder&quot;, &quot;Value&quot;: &quot;RSS Feeds&quot; },
-    { &quot;Name&quot;: &quot;MarkAsRead&quot;, &quot;Value&quot;: &quot;True&quot; }
-  ]
-}</code></pre>
-
-      <h2 id="hunting">4. PowerShell Quick-Flatten Alternative (When Running Locally)</h2>
+      <h2 id="hunting">PowerShell Recursive Flattening Script (When Scripting Locally)</h2>
       <pre><code>$rows = Import-Csv .\PurviewExport.csv
-$rows | ForEach-Object {
-  $ad = $_.AuditData | ConvertFrom-Json
-  [PSCustomObject]@{
-    Time = $ad.CreationTime; User = $ad.UserId; Op = $ad.Operation; IP = $ad.ClientIP
-  }
-} | Export-Csv .\Flattened.csv -NoTypeInformation</code></pre>
+$flattened = foreach ($r in $rows) {
+  $ad = $r.AuditData | ConvertFrom-Json
+  $h = [ordered]@{ TimeUtc = $ad.CreationTime; Operation = $ad.Operation; User = $ad.UserId; ClientIP = ($ad.ClientIP -replace &quot;:\d+$&quot;,&quot;&quot;) }
+  if ($ad.Parameters) { foreach ($p in $ad.Parameters) { $h[&quot;Param_&quot; + $p.Name] = $p.Value } }
+  if ($ad.ExtendedProperties) { foreach ($e in $ad.ExtendedProperties) { $h[&quot;Ext_&quot; + $e.Name] = $e.Value } }
+  [PSCustomObject]$h
+}
+$flattened | Export-Csv .\Flattened_UAL.csv -NoTypeInformation</code></pre>
+      <h3>Sample Flattened Output Table</h3><pre><code>TimeUtc              Operation     User                            ClientIP        Param_Name Param_MoveToFolder Param_MarkAsRead
+-------              ---------     ----                            --------        ---------- ------------------ ----------------
+2026-12-01T08:18:55Z New-InboxRule finance.director@contoso.invalid 185.220.101.45  ..         RSS Feeds          True</code></pre>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="comparison">Comparison: Purview AuditData Flattening Methods</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Method</th><th>Speed &amp; Setup</th><th>Handles Name/Value Arrays &amp; Privacy</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Excel Power Query</strong></td><td>Slow; manual JSON steps break across RecordTypes</td><td>Local, but strips timestamps &amp; fails on mixed schemas</td></tr>
+          <tr><td><strong>PowerShell ConvertFrom-Json</strong></td><td>Requires local terminal &amp; custom flattening recursion</td><td>Local; manual scripting required for Name/Value pairs</td></tr>
+          <tr><td><strong>Generic Online CSV/JSON Converters</strong></td><td>Fast, but requires uploading logs to third-party servers</td><td>High NDA/GDPR risk; leaves Parameters[0].Name unmerged</td></tr>
+          <tr><td><strong>AuditVane Client-Side Flattener</strong></td><td>Instant drag-and-drop in browser Web Worker</td><td>0 bytes uploaded; collapses Parameters/ExtendedProperties cleanly</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Export the target user and timeframe from Microsoft Purview Audit or Search-UnifiedAuditLog as CSV or JSON.</li>
-        <li style="margin-bottom:8px;">Drop the raw CSV file directly into AuditVane so AuditData JSON and Name/Value arrays unpack automatically in browser RAM.</li>
-        <li style="margin-bottom:8px;">Sort by Timestamp and filter for critical detections or export the sanitized Flattened CSV for Excel/SIEM pivot tables.</li>
-        <li style="margin-bottom:8px;">Cross-check extracted ClientIP and UserAgent values against Entra ID Sign-In logs for correlation.</li>
+        <li style="margin-bottom:10px;">Export the target mailbox or tenant activity window from Microsoft Purview Audit Search or Search-UnifiedAuditLog using Export-Csv -NoTypeInformation so quotes remain RFC 4180 compliant.</li>
+        <li style="margin-bottom:10px;">Open AuditVane and drag one or multiple CSV files directly onto the browser dropzone; verify the green 0 Bytes Uploaded indicator in the header.</li>
+        <li style="margin-bottom:10px;">Inspect the KPI strip to confirm total events and total unique flattened AuditData keys discovered across your dataset.</li>
+        <li style="margin-bottom:10px;">Click any triggered finding card (such as AV-001 or AV-003) or type a specific operation into the search box to isolate suspect records.</li>
+        <li style="margin-bottom:10px;">Click any event row to open the Flattened AuditData Inspector modal showing every nested key/value alongside the raw JSON payload.</li>
+        <li style="margin-bottom:10px;">Click Export Flattened CSV to save an Excel-safe spreadsheet where formula injection prefixes (=, +, -, @) are automatically neutralized.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Confirm row count in AuditVane matches the raw CSV line count (verifying no truncated rows or 50,000-row Purview ceiling cutoffs).</li><li style="margin-bottom:6px;">Verify timestamps are sorted chronologically by AuditData.CreationTime (UTC) rather than browser-localized CreationDate strings.</li><li style="margin-bottom:6px;">Confirm exported Flattened CSV opens cleanly in Excel without column misalignment or formula warnings.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Be careful when opening raw third-party flattened CSVs in Excel: unescaped values starting with =, +, -, or @ (for instance in crafted subject lines or rule names) can trigger Excel formula injection. AuditVane automatically neutralizes leading formula characters on CSV export.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>A dangerous and frequently overlooked risk when opening raw or third-party flattened CSV files in Microsoft Excel is CSV Formula Injection (CWE-1236). Attackers routinely craft malicious inbox rule names, email subjects, or search queries starting with =, +, -, or @—if opened unescaped in Excel, spreadsheet formulas can execute unexpectedly.</p>
+      <p>Additionally, never open a raw Purview CSV in Excel, edit a column, and hit Ctrl+S before running forensic scripts: Excel silently converts ISO-8601 UTC timestamps into regional MM/DD/YYYY strings and drops sub-second precision, breaking correlation against Entra ID logs.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
         <summary>Why does AuditData use double-double quotes in Purview CSV exports?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">RFC 4180 CSV encoding escapes literal double quotes inside quoted JSON fields by doubling them (&quot;&quot;), which breaks naive comma-splitters and text editors.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Under RFC 4180 CSV rules, literal double quotes inside a quoted string field must be escaped as &quot;&quot;. Naive split-on-comma scripts break immediately on embedded commas and doubled quotes inside JSON.</p>
       </details>
       <details class="faq-item">
         <summary>Is it safe to upload M365 Unified Audit Logs to an online flattener?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Never upload corporate audit logs to server-backed websites because they expose user UPNs, file paths, IP addresses, and email search terms. Use a 100% client-side browser tool like AuditVane or run PowerShell locally.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Never upload corporate audit logs to server-backed websites because they expose employee UPNs, sensitive SharePoint file names, home IP addresses, and search terms. Use a 100% client-side browser tool like AuditVane or local PowerShell.</p>
       </details>
       <details class="faq-item">
-        <summary>How does AuditVane flatten Name/Value arrays?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">When an array contains objects with Name and Value properties—such as Parameters or ExtendedProperties—AuditVane promotes each entry directly to Parameters.&lt;Name&gt; for instant filtering.</p>
+        <summary>How does AuditVane flatten Name/Value arrays like Parameters?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">When AuditVane encounters an array whose items all share Name and Value fields—common in Parameters, ExtendedProperties, and OperationProperties—it promotes each entry directly to a named dotted key such as AuditData.Parameters.MoveToFolder.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can I merge multiple Purview CSV chunks at the same time?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes. Select or drag multiple CSV and Entra JSON files simultaneously onto AuditVane and they will be parsed, merged, and sorted chronologically in browser memory.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -244,13 +307,15 @@ $rows | ForEach-Object {
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Attack Reconstruction Timeline</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">Comparison: Purview AuditData Flattening Methods</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

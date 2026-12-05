@@ -132,23 +132,50 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-25">2026-11-25</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>7 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Attackers frequently import stolen tokens or run Connect-MgGraph using Microsoft Graph Command Line Tools (AppId 14d82eec-204b-4c2f-b7e8-296a70dab67e) to enumerate users, dump Entra groups, or read emails via Graph API—leaving ClientAppId 14d82eec and Client=REST;Client=Microsoft.Graph traces across Entra and Purview logs.</p>
+        <p style="margin:0;">Attackers regularly import stolen tokens or authenticate via Microsoft Graph Command Line Tools (AppId 14d82eec-204b-4c2f-b7e8-296a70dab67e) or Azure CLI (04b07795-8ddb-461a-bbee-02f9e1bf7b46) to enumerate users, dump Entra groups, or read emails via Graph API—leaving ClientAppId 14d82eec and Client=REST;Client=Microsoft.Graph telemetry across Entra and Purview logs.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Once inside a Microsoft 365 account, adversaries don’t just click around in OWA—they automate directory reconnaissance, mailbox downloads, and conditional access enumeration using Microsoft Graph PowerShell, Azure CLI (`04b07795-8ddb-461a-bbee-02f9e1bf7b46`), or custom Python Graph scripts.</p>
-      <p>Check AppId / appDisplayName in Entra Sign-In logs and AppAccessContext.ClientAppId inside Purview UAL MailItemsAccessed records. If an accountant or HR coordinator suddenly authenticates via Microsoft Graph Command Line Tools or Azure CLI from an unfamiliar IP, treat it as immediate compromise.</p>
+      
+      <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
+      <p>Modern cloud attackers don’t click slowly through Entra web portals once inside an employee account—they immediately automate directory reconnaissance, SharePoint enumeration, and mailbox extraction using Microsoft’s own first-party CLI applications.</p>
+      <p>Because Microsoft Graph Command Line Tools (`14d82eec-204b-4c2f-b7e8-296a70dab67e`) and Azure CLI (`04b07795-8ddb-461a-bbee-02f9e1bf7b46`) exist as trusted Microsoft first-party apps inside every tenant, attackers abuse them heavily in both Device Code phishing and post-compromise scripts—unless defenders explicitly monitor and restrict who can use them.</p>
+      <p>Look in two places when hunting CLI/API abuse: in Entra ID Sign-In JSON, inspect `appId` and `appDisplayName`; in Purview Unified Audit Logs (`MailItemsAccessed`, `FileDownloaded`), inspect `AuditData.AppAccessContext.ClientAppId` and `ClientInfoString` (`Client=REST;Client=Microsoft.Graph`).</p>
+      <p>Seeing a marketing manager, HR coordinator, or finance clerk suddenly authenticate to `Microsoft Graph Command Line Tools` or `Microsoft Azure PowerShell` is almost always an indicator of automated compromise or Device Code phish.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Microsoft Graph PowerShell &amp; App-Only Token Abuse Detection in Audit Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persistence</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1059.009 / T1087.004</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Microsoft Graph PowerShell token a</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for Microsoft Graph PowerShell token abuse Entra logs (T1059.009 / T1087.004)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,50 +185,88 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>14d82eec-204b-4c2f-b7e8-296a70dab67e</code></td><td>Microsoft Graph Command Line Tools</td><td>Red flag on non-IT/non-admin employees</td></tr>
-          <tr><td><code>04b07795-8ddb-461a-bbee-02f9e1bf7b46</code></td><td>Microsoft Azure CLI</td><td>Common in cloud recon &amp; device-code phish</td></tr>
-          <tr><td><code>1950a258-227b-4e31-a9cf-717495945fc2</code></td><td>Microsoft Azure PowerShell</td><td>Used for Entra &amp; Azure resource dumping</td></tr>
-          <tr><td><code>Client=REST;Client=Microsoft.Graph</code></td><td>Purview Exchange Graph API read</td><td>Indicates Graph-driven email collection</td></tr>
+          <tr><td><code>14d82eec-204b-4c2f-b7e8-296a70dab67e</code></td><td>Microsoft Graph Command Line Tools (PowerShell)</td><td>Major red flag on non-IT/non-security employees</td></tr>
+          <tr><td><code>04b07795-8ddb-461a-bbee-02f9e1bf7b46</code></td><td>Microsoft Azure CLI (`az login`)</td><td>Heavily abused in Device Code phishing &amp; cloud recon</td></tr>
+          <tr><td><code>1950a258-227b-4e31-a9cf-717495945fc2</code></td><td>Microsoft Azure PowerShell</td><td>Used for Entra &amp; Azure resource enumeration</td></tr>
+          <tr><td><code>00b41c95-dab0-4487-9791-b9d2c32c80f2</code></td><td>Office 365 Management / Exchange REST</td><td>Watch alongside unexpected REST calls</td></tr>
+          <tr><td><code>Client=REST;Client=Microsoft.Graph</code></td><td>Exchange Online access via Graph API</td><td>Reveals programmatic mail access rather than Outlook</td></tr>
+          <tr><td><code>Assignment Required = Yes</code></td><td>Enterprise App setting locking CLI access</td><td>Limits Graph PowerShell solely to vetted IT/SecOps</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Graph PowerShell Access in Entra Sign-In Log</h2>
+      <h2 id="hunting">Hunt Non-IT Graph CLI Logins &amp; Lock Down Graph PowerShell Access</h2>
+      <pre><code>// Sentinel KQL hunt for CLI/PowerShell cloud app usage:
+SigninLogs
+| where AppId in (&quot;14d82eec-204b-4c2f-b7e8-296a70dab67e&quot;,&quot;04b07795-8ddb-461a-bbee-02f9e1bf7b46&quot;,&quot;1950a258-227b-4e31-a9cf-717495945fc2&quot;)
+| summarize Hits=count(), IPs=make_set(IPAddress), UAs=make_set(UserAgent) by UserPrincipalName, AppDisplayName
+
+# PowerShell: Require explicit user assignment on Microsoft Graph Command Line Tools!
+$sp = Get-MgServicePrincipal -Filter &quot;appId eq &#39;14d82eec-204b-4c2f-b7e8-296a70dab67e&#39;&quot;
+Update-MgServicePrincipal -ServicePrincipalId $sp.Id -AppRoleAssignmentRequired:$true</code></pre>
+      <h3>Sample Graph CLI Detection Table</h3><pre><code>UserPrincipalName                  AppDisplayName                      Hits IPs
+-----------------                  --------------                      ---- ---
+marketing.mgr@contoso.invalid      Microsoft Graph Command Line Tools  12   [&quot;185.220.101.45&quot;]</code></pre>
+
+      <h2 id="comparison">First-Party Microsoft CLI App IDs Every SOC Should Monitor</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>App Display Name</th><th>Canonical AppId GUID</th><th>Hardening Recommendation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Microsoft Graph Command Line Tools</strong></td><td>14d82eec-204b-4c2f-b7e8-296a70dab67e</td><td>Set AppRoleAssignmentRequired = True; assign vetted admins only</td></tr>
+          <tr><td><strong>Microsoft Azure CLI</strong></td><td>04b07795-8ddb-461a-bbee-02f9e1bf7b46</td><td>Restrict via Conditional Access or Assignment Required</td></tr>
+          <tr><td><strong>Microsoft Azure PowerShell</strong></td><td>1950a258-227b-4e31-a9cf-717495945fc2</td><td>Require Compliant Device + Phishing-Resistant MFA via CA</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Microsoft Graph Command Line Tools Sign-In JSON Event</h2>
       <pre><code>{
+  &quot;createdDateTime&quot;: &quot;2026-12-03T12:10:05Z&quot;,
   &quot;userPrincipalName&quot;: &quot;marketing.mgr@contoso-demo.invalid&quot;,
   &quot;appDisplayName&quot;: &quot;Microsoft Graph Command Line Tools&quot;,
   &quot;appId&quot;: &quot;14d82eec-204b-4c2f-b7e8-296a70dab67e&quot;,
+  &quot;resourceDisplayName&quot;: &quot;Microsoft Graph&quot;,
   &quot;ipAddress&quot;: &quot;185.220.101.45&quot;,
-  &quot;resourceDisplayName&quot;: &quot;Microsoft Graph&quot;
+  &quot;userAgent&quot;: &quot;PowerShell/7.4.6&quot;,
+  &quot;status&quot;: { &quot;errorCode&quot;: 0 }
 }</code></pre>
+      <p>A marketing manager authenticating to `14d82eec-204b-4c2f-b7e8-296a70dab67e` with `PowerShell/7.4.6` from `185.220.101.45` is a clear compromise—and triggers `AV-003` (`PowerShell` UA) inside AuditVane.</p>
 
-      <h2 id="hunting">4. Hunt Non-Admin Use of Graph CLI / Azure PowerShell</h2>
-      <pre><code>SigninLogs
-| where AppId in (&quot;14d82eec-204b-4c2f-b7e8-296a70dab67e&quot;,&quot;04b07795-8ddb-461a-bbee-02f9e1bf7b46&quot;,&quot;1950a258-227b-4e31-a9cf-717495945fc2&quot;)
-| project TimeGenerated, UserPrincipalName, AppDisplayName, IPAddress, Location, ResultType</code></pre>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>After compromising a finance analyst via Device Code phishing, an attacker connects via `Connect-MgGraph` from `185.220.101.45` and dumps the entire Global Address List (`Get-MgUser -All`), admin role memberships, and inbox emails over Graph REST API.</p>
+      <p>Dropping Entra Sign-In JSON + Purview UAL CSV into AuditVane surfaces `appId: 14d82eec-204b-4c2f-b7e8-296a70dab67e` in the ClientApp column alongside `Client=REST;Client=Microsoft.Graph` inside `MailItemsAccessed` (`AV-007`).</p>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Search AuditVane exports for Graph Command Line Tools, 14d82eec, Azure CLI, or Client=Microsoft.Graph.</li>
-        <li style="margin-bottom:8px;">Verify whether the UPN belongs to an authorized DevOps/SecOps engineer using a managed workstation.</li>
-        <li style="margin-bottom:8px;">Block Microsoft Graph Command Line Tools for standard users via Conditional Access or Enterprise Application assignment requirements.</li>
+        <li style="margin-bottom:10px;">Load Entra Sign-In JSON and Purview UAL CSV exports into AuditVane and search for `14d82eec`, `04b07795`, `Graph Command Line`, or `Client=Microsoft.Graph`.</li>
+        <li style="margin-bottom:10px;">Flag every sign-in from non-IT/non-DevOps accounts or external untrusted IP addresses.</li>
+        <li style="margin-bottom:10px;">Revoke sessions immediately via `Revoke-MgUserSignInSession` and audit `OAuth2PermissionGrant` scopes granted to `14d82eec` on behalf of the user (standard users can inadvertently consent to `User.Read.All` inside Graph CLI unless restricted!).</li>
+        <li style="margin-bottom:10px;">In Entra Enterprise Applications, locate **Microsoft Graph Command Line Tools**, **Microsoft Azure CLI**, and **Microsoft Azure PowerShell**, and set **Assignment required? = Yes** (assigning only your vetted admin security group).</li>
+        <li style="margin-bottom:10px;">Layer a Conditional Access policy targeting Microsoft Admin Portals / CLI apps requiring Compliant Devices + Phishing-Resistant MFA.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Microsoft Graph Command Line Tools (`14d82eec`) restricted via Assignment Required = Yes.</li><li style="margin-bottom:6px;">Zero non-IT employees holding historical OAuth grants under Graph PowerShell.</li><li style="margin-bottom:6px;">Conditional Access policy covering Azure CLI and PowerShell verified active.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Because Microsoft Graph Command Line Tools is a multi-tenant Microsoft first-party app, standard users can sometimes consent to broad scopes inside it unless &quot;User assignment required&quot; or Enterprise App restrictions are enforced.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Setting &quot;Do not allow user consent for apps&quot; in Entra ID still may NOT stop users from authenticating to Microsoft Graph Command Line Tools with default pre-consented scopes unless **Assignment required? = Yes** is enforced on that Enterprise Application!</p>
+      <p>Don’t lock yourself out when enabling Assignment Required—explicitly assign your DevOps/IAM admin group to `14d82eec` BEFORE flipping `AppRoleAssignmentRequired` to `$true`.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
         <summary>Why do attackers love AppId 14d82eec-204b-4c2f-b7e8-296a70dab67e?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">It is Microsoft’s official Graph PowerShell app ID, so it is pre-trusted in many tenants and rarely blocked by default.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">It is Microsoft’s official pre-registered Graph PowerShell client ID—allowing attackers to query directories and mailboxes without deploying custom apps.</p>
       </details>
       <details class="faq-item">
-        <summary>Can I require admin approval to use Graph PowerShell?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Locate Microsoft Graph Command Line Tools in Enterprise Applications, set &quot;Assignment required&quot; to Yes, and assign only vetted admins.</p>
+        <summary>How can I block regular employees from using Graph PowerShell or Azure CLI?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Open the Enterprise Application in Entra ID, set &quot;Assignment required?&quot; to Yes, and assign only authorized IT/SecOps security groups (plus apply Conditional Access).</p>
       </details>
       <details class="faq-item">
-        <summary>Does AuditVane extract AppId fields from Purview and Entra logs?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, AuditVane normalizes AppId/appDisplayName into the ClientApp column and displays full AppAccessContext in the Inspector.</p>
+        <summary>Does AuditVane show AppId fields from both Purview and Entra logs?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! AuditVane normalizes AppId/appDisplayName into the ClientApp column and displays full AppAccessContext keys in the Event Inspector.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can standard users read the entire employee directory via Graph CLI?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—unless Entra &quot;Restrict access to Microsoft Entra administration portal&quot; and directory enumeration restrictions are configured, default User permissions allow reading basic profiles of other users.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -236,13 +301,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Detection Objective &amp; Scope</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">First-Party Microsoft CLI App IDs Every SOC Should Monitor</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

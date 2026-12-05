@@ -132,23 +132,50 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-20">2026-11-20</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Instead of creating an obvious new malicious app, advanced adversaries add an extra client secret or X.509 certificate onto an existing high-privilege Enterprise Application or Managed App—logged in Entra and Purview as &quot;Add service principal credentials&quot; or &quot;Update application – Certificates and secrets management&quot;. AuditVane rule AV-005 flags these immediately.</p>
+        <p style="margin:0;">Rather than registering an obvious brand-new rogue app, sophisticated intruders append a second client secret or X.509 certificate onto an existing high-privilege Entra Enterprise Application or App Registration—emitting &quot;Add service principal credentials&quot; or &quot;Update application – Certificates and secrets management&quot;. AuditVane rule AV-005 flags every credential addition.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Why create a noisy new app when your tenant already has an authorized HR sync app or backup tool with Mail.ReadWrite or Directory.ReadWrite.All permissions? By appending a second 2-year secret onto an existing trusted Service Principal, attackers blend into legitimate automation traffic.</p>
-      <p>In Entra ID, an application can hold multiple valid KeyCredentials (certificates) and PasswordCredentials (secrets) simultaneously—so adding a rogue secret does not break production integrations, making it virtually invisible unless credential-addition audit events are monitored.</p>
+      
+      <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
+      <p>Creating a new malicious App Registration named &quot;BackdoorSync&quot; triggers immediate scrutiny from SIEM rules and enterprise application inventories. Advanced adversaries skip creating new apps altogether and instead target an existing, fully authorized internal automation app—such as an HR sync connector or Microsoft 365 backup tool that already holds `Mail.ReadWrite` or `Directory.ReadWrite.All`.</p>
+      <p>Because Microsoft Entra ID allows an application object or service principal to carry multiple simultaneous active `PasswordCredentials` (client secrets) and `KeyCredentials` (X.509 certificates), adding a second 24-month secret breaks zero production workflows and grants the attacker silent, passwordless daemon API access.</p>
+      <p>Monitor Entra Directory Audit logs and Purview RecordType 8 closely for `Add service principal credentials`, `Update application - Certificates and secrets management`, and `Update service principal`. Inside `ModifiedProperties`, inspect `KeyDescription`, `KeyType` (`Password` vs. `AsymmetricX509Cert`), `KeyUsage`, and `KeyIdentifier` (thumbprint/GUID).</p>
+      <p>Crucially, attackers don’t need Global Administrator to plant this backdoor: Application Administrator, Cloud Application Administrator, or simply being listed as an **Owner** of a powerful App Registration suffices!</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Detecting Rogue Service Principal Secrets &amp; Certificate Additions in Entra Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persistence</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1098.001</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Add service principal credentials </text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for Add service principal credentials audit log (T1098.001)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,48 +185,89 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Add service principal credentials</code></td><td>Secret/cert added to Enterprise App</td><td>Check KeyDescription &amp; KeyUsage</td></tr>
-          <tr><td><code>Update application - Certificates and secrets</code></td><td>Secret/cert added to App Registration</td><td>Very rare outside planned CI rotation</td></tr>
-          <tr><td><code>KeyType = AsymmetricX509Cert</code></td><td>Certificate-based app-only auth added</td><td>Enables silent non-interactive Graph login</td></tr>
-          <tr><td><code>KeyType = Password</code></td><td>New client secret string generated</td><td>Verify change ticket with app owner</td></tr>
+          <tr><td><code>Add service principal credentials</code></td><td>Client secret or cert added onto Service Principal</td><td>Flagged High by AuditVane AV-005; check KeyId</td></tr>
+          <tr><td><code>Update application - Certificates and secrets</code></td><td>Secret/cert added onto App Registration</td><td>Very rare outside scheduled CI secret rotation</td></tr>
+          <tr><td><code>KeyType = AsymmetricX509Cert</code></td><td>Public key certificate uploaded for app-only auth</td><td>Allows silent certificate-signed JWT assertion logins</td></tr>
+          <tr><td><code>KeyType = Password</code></td><td>New client secret generated</td><td>Verify change ticket with listed Application Owner</td></tr>
+          <tr><td><code>Add owner to application / service principal</code></td><td>Attacker added themselves as app owner</td><td>Precursor enabling future secret injection</td></tr>
+          <tr><td><code>Service Principal Sign-Ins</code></td><td>Daemon client_credentials token acquisitions</td><td>Spot anomalous external IPs using the AppId</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Service Principal Credential Backdoor Event</h2>
+      <h2 id="hunting">Sweep Multi-Secret Apps &amp; Audit Credential Additions via Graph</h2>
+      <pre><code>Connect-MgGraph -Scopes &quot;Application.Read.All&quot;,&quot;AuditLog.Read.All&quot;
+# 1. List App Registrations carrying multiple active secrets or certificates:
+Get-MgApplication -All | Where-Object { $_.PasswordCredentials.Count -gt 1 -or $_.KeyCredentials.Count -gt 1 } |
+  Select-Object DisplayName, AppId, @{N=&quot;Secrets&quot;;E={$_.PasswordCredentials.Count}}, @{N=&quot;Certs&quot;;E={$_.KeyCredentials.Count}}
+
+# 2. Inspect exact secret creation timestamps &amp; display names on a target app:
+(Get-MgApplication -Filter &quot;displayName eq &#39;HR-Workday-Connector&#39;&quot;).PasswordCredentials | Format-Table DisplayName, KeyId, StartDateTime, EndDateTime</code></pre>
+      <h3>Sample Multi-Secret Anomaly Output</h3><pre><code>DisplayName          StartDateTime        EndDateTime          KeyId
+-----------          -------------        -----------          -----
+Prod-Workday-Key     2026-01-10T00:00:00Z 2027-01-10T00:00:00Z 1111aaaa-2222-bbbb-3333-cccc4444dddd
+ci-temp-key          2026-12-02T14:22:00Z 2028-12-02T14:22:00Z 9999ffff-8888-eeee-7777-dddd6666cccc  &lt;-- ROGUE</code></pre>
+
+      <h2 id="comparison">New Rogue App vs. Secret Injection on Existing Trusted App</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Technique</th><th>Visibility in Enterprise Apps List</th><th>Key Detection Signal</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Create Brand-New Malicious App</strong></td><td>High — new unverified displayName stands out</td><td>Add application + Consent to application</td></tr>
+          <tr><td><strong>Inject Secret/Cert on Existing App</strong></td><td>Stealthy — existing trusted vendor/internal name unchanged</td><td>Add service principal credentials / Update application - Certificates and secrets</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Service Principal Credential Backdoor Event in Entra Audit JSON</h2>
       <pre><code>{
+  &quot;activityDateTime&quot;: &quot;2026-12-02T14:22:00Z&quot;,
   &quot;activityDisplayName&quot;: &quot;Add service principal credentials&quot;,
   &quot;category&quot;: &quot;ApplicationManagement&quot;,
-  &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;compromised.appadmin@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;185.220.101.45&quot; } },
-  &quot;targetResources&quot;: [{ &quot;displayName&quot;: &quot;HR-Workday-Connector&quot;, &quot;id&quot;: &quot;sp-object-id-9912&quot; }]
+  &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;devops.lead@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;185.220.101.45&quot; } },
+  &quot;targetResources&quot;: [{
+    &quot;displayName&quot;: &quot;HR-Workday-Connector&quot;,
+    &quot;id&quot;: &quot;sp-object-id-9912&quot;,
+    &quot;modifiedProperties&quot;: [{ &quot;displayName&quot;: &quot;KeyDescription&quot;, &quot;newValue&quot;: &quot;[KeyIdentifier=9999ffff...,KeyType=Password,KeyUsage=Verify]&quot; }]
+  }]
 }</code></pre>
+      <p>Notice `KeyIdentifier` inside `ModifiedProperties` identifies the exact `KeyId` added (`9999ffff...`) so engineers can surgically remove the malicious secret without breaking `Prod-Workday-Key` during business hours.</p>
 
-      <h2 id="hunting">4. Inspect Service Principal Secrets &amp; Certificates via Graph</h2>
-      <pre><code>Get-MgApplication -All | Where-Object { $_.PasswordCredentials.Count -gt 1 -or $_.KeyCredentials.Count -gt 1 } |
-  Select-Object DisplayName, AppId, @{N=&quot;Secrets&quot;;E={$_.PasswordCredentials.Count}}, @{N=&quot;Certs&quot;;E={$_.KeyCredentials.Count}}</code></pre>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>An attacker compromises a DevOps engineer who was left listed as an Owner on a legacy `HR-Workday-Connector` App Registration holding `User.ReadWrite.All` and `Mail.Read` app roles. The attacker runs a single Graph API call adding a new client secret named `ci-temp-key` valid for two years.</p>
+      <p>HR sync continues working uninterrupted, yet the attacker uses that client secret with `client_credentials` OAuth flow from a foreign VPS to query employee data—caught only when the SOC sweeps Entra logs in AuditVane (`AV-005`) and checks `ServicePrincipalSignInLogs` for unexpected source IPs.</p>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Hunt AV-005 hits in AuditVane for credential/certificate additions on App Registrations and Service Principals.</li>
-        <li style="margin-bottom:8px;">Audit all apps holding multiple active secrets or certificates and check creation timestamps against CI/CD change records.</li>
-        <li style="margin-bottom:8px;">Delete unrecognized KeyId entries immediately and review Service Principal Sign-In logs for that AppId.</li>
+        <li style="margin-bottom:10px;">Load Entra Directory Audit JSON and Purview UAL CSV into AuditVane and inspect all AV-005 findings.</li>
+        <li style="margin-bottom:10px;">Verify every `Add service principal credentials` and `Update application - Certificates and secrets` event against CI/CD rotation tickets.</li>
+        <li style="margin-bottom:10px;">Run the PowerShell sweep above across ALL App Registrations and Enterprise Service Principals holding multiple secrets/certificates.</li>
+        <li style="margin-bottom:10px;">Audit `Add owner to application` and `Add owner to service principal` events to catch owner-level privilege escalation.</li>
+        <li style="margin-bottom:10px;">Remove unrecognized `KeyId` credentials via `Remove-MgApplicationPassword` / `Remove-MgServicePrincipalPassword` and check `Service Principal Sign-Ins` for that `AppId`.</li>
+        <li style="margin-bottom:10px;">Enforce Entra App Governance / Credential Policies banning &gt;1-year secrets and migrating internal apps to certificate or Federated Workload Identity credentials.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Unrecognized secrets and certificates removed by exact KeyId.</li><li style="margin-bottom:6px;">Service Principal Sign-Ins for affected AppIds confirmed clean of foreign VPS IPs.</li><li style="margin-bottom:6px;">App Registration Ownership restricted to dedicated engineering groups rather than individual accounts.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Attackers with Application Administrator or Cloud Application Administrator roles—not just Global Admin—can inject credentials onto existing powerful applications.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Remember that secrets added directly onto the **Service Principal** object (`Add service principal credentials`) do NOT appear on the parent **App Registration** blade in Entra Portal! Always inspect both `Get-MgApplication` AND `Get-MgServicePrincipal` credentials during an audit.</p>
+      <p>If a rogue secret was added to a multi-tenant Microsoft-owned or SaaS vendor ServicePrincipal, verify via `Get-MgServicePrincipal -ServicePrincipalId &lt;id&gt;`.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Can adding a second secret break the legitimate app?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">No, which is why attackers love it—existing integrations keep working with secret #1 while the attacker authenticates with secret #2.</p>
+        <summary>Does adding a second client secret disrupt the legitimate application?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No! That is precisely why attackers abuse it—the legitimate app continues authenticating smoothly with Key #1 while the attacker authenticates silently with Key #2.</p>
       </details>
       <details class="faq-item">
-        <summary>Does Purview UAL record secret additions?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, RecordType 8 logs &quot;Add service principal credentials&quot; and &quot;Update application&quot; events inside Purview UAL as well.</p>
+        <summary>Does Purview UAL log service principal credential additions?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, RecordType 8 captures both Add service principal credentials and Update application certificate/secret updates inside Purview UAL.</p>
       </details>
       <details class="faq-item">
-        <summary>How do I check when a rogue secret was actually used?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Export Entra Service Principal Sign-In logs filtering by the target AppId.</p>
+        <summary>How do I check if a rogue secret was actually used to access data?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Export Entra Service Principal Sign-In logs (`AADServicePrincipalSignInLogs`) filtered by that AppId and inspect source IP addresses.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Who can add secrets to an App Registration?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Global Admins, Application Administrators, Cloud Application Administrators, and any regular user listed as an Owner of that specific App Registration.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -234,13 +302,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Detection Objective &amp; Scope</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">New Rogue App vs. Secret Injection on Existing Trusted App</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

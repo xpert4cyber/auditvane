@@ -132,23 +132,50 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-23">2026-11-23</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>8 min read</span>
+        <span>12 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">When hunting Microsoft 365 intrusions in Microsoft Sentinel or Defender XDR, combining SigninLogs, AuditLogs, and OfficeActivity KQL tables catches multi-stage BEC and AiTM compromises—and every AuditVane detection rule (AV-001 through AV-012) ships with a matching copy-ready KQL query for both live Sentinel hunting and offline CSV triage.</p>
+        <p style="margin:0;">Hunting Microsoft 365 intrusions in Microsoft Sentinel or Defender XDR relies on correlating four core KQL tables—SigninLogs, AADNonInteractiveUserSignInLogs, AuditLogs, and OfficeActivity—across AiTM user-agents, valid-password MFA stalls (50074), rogue security-info/OAuth changes, stealth Inbox Rules, and SharePoint bursts. AuditVane ships matching client-side rules (AV-001 to AV-012) when Sentinel isn’t available.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Whether you run a 24/7 Microsoft Sentinel SOC or only get handed raw Purview CSV exports during external DFIR engagements, translating detection logic cleanly between KQL and offline browser triage keeps your hunting coverage consistent.</p>
-      <p>Notice how OfficeActivity in Sentinel maps directly to Purview UAL flattened fields (`Operation`, `UserId`, `ClientIP`, `Parameters`), while `SigninLogs` and `AuditLogs` mirror Entra JSON exports. Below are battle-tested queries for rapid hunting.</p>
+      
+      <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
+      <p>SOC engineers running Microsoft Sentinel rely on Kusto Query Language (KQL) for live tenant-wide detection—yet during M&amp;A assessments, customer IR retainers on Business Premium/E3, or standalone incident escalations where Sentinel wasn’t connected beforehand, analysts get handed raw Purview CSVs and Entra JSON downloads instead.</p>
+      <p>Keeping identical detection logic across your Sentinel KQL hunting pack and AuditVane’s offline browser engine ensures zero blind spots regardless of whether a client has Log Analytics or only raw exports.</p>
+      <p>Every AuditVane detection (`AV-001` through `AV-012`) maps cleanly onto standard Microsoft Sentinel and Defender XDR schemas (`OfficeActivity`, `SigninLogs`, `AADNonInteractiveUserSignInLogs`, and `AuditLogs`). Note one crucial syntax difference: Exchange `OfficeActivity` stores `UserId` in mixed case, whereas Entra `SigninLogs` stores `UserPrincipalName`—always join using case-insensitive `in~` or `tolower()`.</p>
+      <p>Below are battle-tested KQL hunting queries covering the complete M365 attack chain—from initial AiTM replay through OAuth persistence and SharePoint exfiltration.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="10 Essential KQL Queries for Microsoft Sentinel M365 &amp; Entra Threat Hunting forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">SharePoint, Teams &amp; SOC Playbooks</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">Multiple MITRE Tactics</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0f766e" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">KQL queries Microsoft Sentinel Off</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for KQL queries Microsoft Sentinel OfficeActivity SigninLogs (Multiple MITRE Tactics)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,53 +185,99 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>OfficeActivity</code></td><td>Purview UAL ingested into Sentinel</td><td>Covers InboxRules, MailItemsAccessed, SharePoint</td></tr>
-          <tr><td><code>SigninLogs</code></td><td>Entra Interactive Sign-Ins</td><td>Covers IP, CA status, Risk, ErrorCode, UserAgent</td></tr>
-          <tr><td><code>AADNonInteractiveUserSignInLogs</code></td><td>Silent OAuth token refreshes</td><td>Essential for AiTM cookie replay persistence</td></tr>
-          <tr><td><code>AuditLogs</code></td><td>Entra Directory &amp; App changes</td><td>Covers MFA, OAuth consent, PIM &amp; Roles</td></tr>
+          <tr><td><code>OfficeActivity</code></td><td>Purview Unified Audit Log ingested into Sentinel</td><td>Covers InboxRules, MailItemsAccessed, SharePoint, Teams</td></tr>
+          <tr><td><code>SigninLogs</code></td><td>Entra ID Interactive Sign-Ins</td><td>Covers IP, CA status, Risk, ResultType (50074/53003), UA</td></tr>
+          <tr><td><code>AADNonInteractiveUserSignInLogs</code></td><td>Silent OAuth refresh token exchanges</td><td>Catches long-dwell AiTM cookie replay persistence</td></tr>
+          <tr><td><code>AuditLogs</code></td><td>Entra Directory &amp; Application Audit changes</td><td>Covers MFA registration, OAuth consent, PIM &amp; role adds</td></tr>
+          <tr><td><code>AADServicePrincipalSignInLogs</code></td><td>Daemon Service Principal authentications</td><td>Catches rogue client secret / certificate backdoors</td></tr>
+          <tr><td><code>Case-Insensitive Joins (`in~`)</code></td><td>Essential when joining SigninLogs &lt;-&gt; OfficeActivity</td><td>Prevents missed joins due to UPN capitalization</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Mapped Rule Equivalence: Sentinel KQL vs. AuditVane</h2>
+      <h2 id="hunting">Production Sentinel KQL Hunting Pack (AiTM, BEC, OAuth &amp; Exfil)</h2>
+      <pre><code>// 1. AiTM -&gt; MFA Change -&gt; Inbox Rule Cross-Table Chain:
+let SuspectUsers = SigninLogs | where TimeGenerated &gt; ago(7d)
+  | where RiskLevelDuringSignIn == &quot;high&quot; or UserAgent has_any (&quot;axios&quot;,&quot;python&quot;,&quot;curl&quot;,&quot;go-http&quot;)
+  | distinct tolower(UserPrincipalName);
+OfficeActivity | where TimeGenerated &gt; ago(7d) and tolower(UserId) in (SuspectUsers)
+  | where Operation in (&quot;New-InboxRule&quot;,&quot;Set-InboxRule&quot;,&quot;UpdateInboxRules&quot;,&quot;Set-Mailbox&quot;)
+  | project TimeGenerated, UserId, Operation, ClientIP, Parameters
+
+// 2. Password Compromised Stopped at MFA / CA (50074 / 50076 / 53003):
+SigninLogs | where TimeGenerated &gt; ago(7d) and ResultType in (&quot;50074&quot;,&quot;50076&quot;,&quot;50079&quot;,&quot;53003&quot;)
+  | summarize Hits=count(), IPs=make_set(IPAddress) by UserPrincipalName, ResultType
+
+// 3. Illicit OAuth Consent &amp; Service Principal Secret Backdoors:
+AuditLogs | where TimeGenerated &gt; ago(14d)
+  | where OperationName in (&quot;Consent to application&quot;,&quot;Add OAuth2PermissionGrant&quot;,&quot;Add app role assignment to service principal&quot;,&quot;Add service principal credentials&quot;)
+  | project TimeGenerated, OperationName, InitiatedBy, TargetResources
+
+// 4. SharePoint Anonymous Sharing &amp; Mass Download Bursts:
+OfficeActivity | where TimeGenerated &gt; ago(7d)
+  | where Operation in (&quot;AnonymousLinkCreated&quot;,&quot;AnonymousLinkUsed&quot;,&quot;FileDownloaded&quot;,&quot;FileSyncDownloadedFull&quot;)
+  | summarize Count=count(), Files=make_set(SourceFileName, 10) by Operation, UserId, ClientIP</code></pre>
+      <h3>Sample Sentinel Cross-Table KQL Output</h3><pre><code>TimeGenerated        UserId                            Operation     ClientIP        Parameters
+-------------        ------                            ---------     --------        ----------
+2026-12-01T08:18:55Z finance.director@contoso.invalid  New-InboxRule 185.220.101.45  [{&quot;Name&quot;:&quot;MoveToFolder&quot;,&quot;Value&quot;:&quot;RSS Feeds&quot;}]</code></pre>
+
+      <h2 id="comparison">Microsoft Sentinel KQL vs. AuditVane Offline Workbench</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Workflow Dimension</th><th>Microsoft Sentinel / Log Analytics</th><th>AuditVane Browser Workbench</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Best For</strong></td><td>Continuous multi-month SIEM alerting across all users</td><td>Fast ad-hoc incident response on exported CSV/JSON files</td></tr>
+          <tr><td><strong>Setup &amp; Cost</strong></td><td>Requires Azure subscription, ingestion connectors &amp; E5/ingest fees</td><td>Free static GitHub Pages site; zero tenant setup</td></tr>
+          <tr><td><strong>AuditData JSON Parsing</strong></td><td>Requires `parse_json()` / `mv-expand` KQL expressions</td><td>Automatic recursive flattening + Name/Value expansion</td></tr>
+          <tr><td><strong>Data Locality</strong></td><td>Stored in Azure Log Analytics workspace</td><td>100% browser RAM (0 bytes transmitted)</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Rule Equivalence Map: Sentinel KQL -&gt; AuditVane Engine</h2>
       <pre><code>{
-  &quot;AV-001&quot;: &quot;OfficeActivity | InboxRule Stealth Parameters&quot;,
-  &quot;AV-003&quot;: &quot;SigninLogs | Scripted UserAgent (axios/python/curl)&quot;,
-  &quot;AV-004&quot;: &quot;AuditLogs | Security Info MFA Mutation&quot;,
-  &quot;AV-005&quot;: &quot;AuditLogs | OAuth2PermissionGrant &amp; App Consent&quot;
+  &quot;AV-001&quot;: &quot;OfficeActivity | Stealth InboxRule Parameters&quot;,
+  &quot;AV-002&quot;: &quot;SigninLogs | Legacy ClientAppUsed (IMAP4/POP3/SMTP)&quot;,
+  &quot;AV-003&quot;: &quot;SigninLogs | Programmatic UserAgent (axios/python/curl)&quot;,
+  &quot;AV-004&quot;: &quot;AuditLogs  | Security Info / MFA Mutations&quot;,
+  &quot;AV-005&quot;: &quot;AuditLogs  | OAuth Consent &amp; App Role / Secret Grants&quot;,
+  &quot;AV-010&quot;: &quot;OfficeActivity | SharePoint FileDownloaded &amp; AnonymousLink&quot;
 }</code></pre>
+      <p>Every AuditVane detection card also displays its exact matching KQL hunting query inside the methodology reference so analysts can paste rules directly from offline triage back into Microsoft Sentinel.</p>
 
-      <h2 id="hunting">4. Multi-Table Sentinel KQL Query: AiTM -&gt; MFA -&gt; InboxRule Chain</h2>
-      <pre><code>let SuspiciousActors = SigninLogs
-| where TimeGenerated &gt; ago(7d) and (RiskLevelDuringSignIn == &quot;high&quot; or UserAgent has_any (&quot;axios&quot;,&quot;python&quot;,&quot;curl&quot;))
-| distinct UserPrincipalName;
-OfficeActivity
-| where TimeGenerated &gt; ago(7d) and UserId in~ (SuspiciousActors)
-| where Operation in (&quot;New-InboxRule&quot;,&quot;Set-InboxRule&quot;,&quot;UpdateInboxRules&quot;,&quot;Set-Mailbox&quot;)
-| project TimeGenerated, UserId, Operation, ClientIP, Parameters</code></pre>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>An MSSP runs weekly scheduled KQL hunts across 20 managed Sentinel tenants while carrying AuditVane on jump boxes for non-Sentinel IR engagements. When a KQL hunt spots `RiskLevelDuringSignIn == &quot;high&quot;` followed by `UpdateInboxRules` on an onboarding client without Sentinel retention, the responder pulls 90-day Purview CSV exports into AuditVane to finish the historical blast-radius timeline offline.</p>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Use Sentinel KQL queries above to sweep across your whole tenant when connected to Log Analytics.</li>
-        <li style="margin-bottom:8px;">When triaging external client tenants or standalone exports without Sentinel, load the raw CSV/JSON directly into AuditVane to run the same 12 rules instantly offline.</li>
-        <li style="margin-bottom:8px;">Export the resulting AuditVane Markdown summary and IOC JSON to feed back into Sentinel Watchlists.</li>
+        <li style="margin-bottom:10px;">Run the four Sentinel KQL hunting queries above weekly (or convert them into Scheduled Analytics Rules with 1-hour lookbacks).</li>
+        <li style="margin-bottom:10px;">Always enable `AADNonInteractiveUserSignInLogs` ingestion in Entra Diagnostic Settings—it is frequently disabled by default to save ingestion cost, creating a fatal AiTM blind spot!</li>
+        <li style="margin-bottom:10px;">Normalize UPNs with `tolower()` whenever joining `SigninLogs` against `OfficeActivity`.</li>
+        <li style="margin-bottom:10px;">When responding to external clients or unmonitored tenants without Sentinel, export raw Purview CSV + Entra JSON and drop them into AuditVane to run all 12 rules offline.</li>
+        <li style="margin-bottom:10px;">Feed newly discovered attacker IPs from AuditVane (`Export IOCs JSON`) directly into a Sentinel Watchlist for retrospective sweeping.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">OfficeActivity, SigninLogs, AADNonInteractiveUserSignInLogs, and AuditLogs verified ingesting into Sentinel.</li><li style="margin-bottom:6px;">Case-insensitive UPN matching used in all cross-table KQL joins.</li><li style="margin-bottom:6px;">Matching KQL queries documented on AuditVane Detection Rules page.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Be careful with case sensitivity in KQL (`UserId in` vs. `UserId in~`)—UPN casing differs frequently between Entra SigninLogs and Exchange OfficeActivity.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>A frequent Sentinel ingestion pitfall: `OfficeActivity` uses `OfficeObjectId` / `SourceFileName` and `RawEventData` (not `AuditData`), whereas raw Purview CSV exports name the column `AuditData`! Adapt column names when migrating KQL to local scripts.</p>
+      <p>Also watch Sentinel cost surprises from `AADNonInteractiveUserSignInLogs` and noisy `MailItemsAccessed`—use Log Analytics Basic/Auxiliary tiers or targeted filtering if budget is tight, while retaining at least 30 days in hot storage.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Does AuditVane provide KQL queries for each rule?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Visit the Detection Methodology page or inspect any rule inside AuditVane to copy its corresponding Sentinel KQL hunting query.</p>
+        <summary>Does AuditVane publish KQL queries for all 12 rules?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Visit the Detection Rules Methodology page on AuditVane to copy the Sentinel KQL equivalent for AV-001 through AV-012.</p>
       </details>
       <details class="faq-item">
-        <summary>Why do I need AADNonInteractiveUserSignInLogs in KQL?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">AiTM token replays and automated mailbox scripts refresh tokens silently inside Non-Interactive logs without hitting SigninLogs.</p>
+        <summary>Why must I monitor AADNonInteractiveUserSignInLogs in Sentinel?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Because AiTM stolen cookies and refresh tokens renew silently inside Non-Interactive logs without ever creating new Interactive SigninLogs entries.</p>
       </details>
       <details class="faq-item">
-        <summary>Can I use these KQL logic patterns without Sentinel?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—all 12 detection rules run client-side inside AuditVane on exported CSV/JSON files without needing Sentinel.</p>
+        <summary>Can I run these detection checks without Microsoft Sentinel?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—export your Entra JSON and Purview CSV files and drop them into AuditVane to execute the same 12 detections locally in your browser.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why do joins between SigninLogs and OfficeActivity sometimes return zero rows?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Case sensitivity (User.Name@ vs. user.name@) or IP port suffixes (`1.2.3.4:51422` in OfficeActivity vs. `1.2.3.4` in SigninLogs). Always normalize both with `tolower()` and strip trailing ports!</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -239,13 +312,15 @@ OfficeActivity
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Detection Objective &amp; Scope</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">Microsoft Sentinel KQL vs. AuditVane Offline Workbench</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

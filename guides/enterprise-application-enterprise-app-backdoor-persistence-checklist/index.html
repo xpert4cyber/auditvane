@@ -132,23 +132,54 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-24">2026-11-24</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>7 min read</span>
+        <span>10 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">To verify no Enterprise Application backdoor survives containment, check five Entra artifacts: recently created App Registrations (&quot;Add application&quot;), added secrets/certs on existing apps (&quot;Add service principal credentials&quot;), AppRoleAssignments (Mail.Read/RoleManagement.ReadWrite.Directory), OAuth2PermissionGrants, and Service Principal Sign-In logs.</p>
+        <p style="margin:0;">To guarantee no Enterprise Application backdoor survives M365 breach containment, audit five Entra artifacts: newly created App Registrations (&quot;Add application&quot;), added secrets/certs on existing apps (&quot;Add service principal credentials&quot;), AppRoleAssignments (Mail.Read/RoleManagement.ReadWrite.Directory), OAuth2PermissionGrants, and Service Principal Sign-In logs.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>When an adversary touches an account holding Global Admin, Cloud App Admin, or Application Admin privileges—even for five minutes—assume they inspected Enterprise Applications to plant a persistent daemon backdoor that survives every user password reset.</p>
-      <p>Unlike user accounts, Service Principals with Application Permissions (like `Mail.Read` or `FullAccessAsApp`) operate daemon-to-daemon without user sign-ins, passwords, or MFA prompts. Only inspecting Service Principal Sign-Ins, AppRoleAssignments, and AV-005 audit logs reveals them.</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>Whenever an attacker touches an account holding Global Administrator, Application Administrator, or Cloud Application Administrator—even for three minutes—assume they inspected Enterprise Applications to establish a silent daemon backdoor.</p>
+      <p>Unlike compromised employee accounts, a malicious Enterprise Application holding Microsoft Graph Application Permissions (`Mail.Read`, `Files.Read.All`, `RoleManagement.ReadWrite.Directory`) authenticates purely with a client secret or X.509 certificate—completely bypassing user MFA, user Conditional Access policies, and user password resets.</p>
+      <p>Understanding Entra’s dual-object model is essential for thorough eradication: an **App Registration** (`Application`) is the global blueprint defined in the creator’s tenant, whereas an **Enterprise Application** (`ServicePrincipal`) is the local runtime instance inside your tenant that holds granted permissions.</p>
+      <p>When an attacker invites an external multi-tenant app hosted inside *their own* attacker tenant, there is NO App Registration in your tenant to inspect—only a `ServicePrincipal` with `AppRoleAssignments` or `OAuth2PermissionGrants`! Deleting only App Registrations misses external multi-tenant backdoors completely.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Enterprise Application Backdoor Persistence Checklist for Microsoft 365 forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persistence</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1098.001 / T1136.003</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Entra Enterprise Application backd</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for Entra Enterprise Application backdoor checklist (T1098.001 / T1136.003)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>During a tenant breach, an attacker briefly captures an Application Admin’s AiTM session, registers an enterprise app named `TenantBackupSyncTool`, grants it the Graph Application Permission `Mail.Read`, and generates a client secret. Even after the Application Admin’s password and sessions are reset, the attacker continues polling executive mailboxes silently via Graph `client_credentials` calls.</p>
+      <p>Sweeping `Add application` and `Add app role assignment to service principal` inside AuditVane (`AV-005`) exposes `TenantBackupSyncTool`, and inspecting `Get-MgServicePrincipalAppRoleAssignment` allows instant removal.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,49 +189,92 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Add application</code></td><td>Brand-new app registration created</td><td>Audit owner &amp; requested Graph roles</td></tr>
-          <tr><td><code>Add app role assignment to SP</code></td><td>Daemon app-only permissions granted</td><td>Look for Mail.Read, Files.Read.All, RoleManagement</td></tr>
-          <tr><td><code>Add service principal credentials</code></td><td>Secret/cert injected into existing app</td><td>Can backdoor legacy IT automation apps</td></tr>
-          <tr><td><code>Service Principal Sign-Ins</code></td><td>Actual token requests by daemon apps</td><td>Verify source client IPs match expected cloud/servers</td></tr>
+          <tr><td><code>Add application</code></td><td>New App Registration created inside tenant</td><td>Check owner, home tenant &amp; credentials</td></tr>
+          <tr><td><code>Add service principal</code></td><td>External multi-tenant app instantiated locally</td><td>Audit AppOwnerOrganizationId (external tenant!)</td></tr>
+          <tr><td><code>Add app role assignment to SP</code></td><td>Daemon app-only permissions granted</td><td>Highest impact: Mail.Read, Files.Read.All, RoleManagement</td></tr>
+          <tr><td><code>Add service principal credentials</code></td><td>Secret or cert injected onto existing app</td><td>Can backdoor legitimate vendor/IT integrations</td></tr>
+          <tr><td><code>Add owner to application/SP</code></td><td>User granted control over app secrets</td><td>Enables self-service secret generation later</td></tr>
+          <tr><td><code>Service Principal Sign-Ins</code></td><td>Actual daemon app token requests</td><td>Check source IPs against corporate servers/SaaS</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. App Role Assignment Grant in Entra Audit Logs</h2>
+      <h2 id="comparison">5-Point Enterprise App Persistence Audit Checklist</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Artifact to Check</th><th>PowerShell / Portal Location</th><th>What Signals a Backdoor</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Recent Apps Created</strong></td><td>Entra -&gt; App Registrations &amp; Enterprise Apps</td><td>Unverified publishers or suspicious names (&quot;Sync&quot;, &quot;PDF&quot;)</td></tr>
+          <tr><td><strong>High-Risk App Role Assignments</strong></td><td>Get-MgServicePrincipalAppRoleAssignment</td><td>Mail.Read, Mail.Send, Files.ReadWrite.All, RoleManagement.*</td></tr>
+          <tr><td><strong>Delegated OAuth Grants</strong></td><td>Get-MgOauth2PermissionGrant</td><td>AllPrincipals or single-user Mail/Files + offline_access</td></tr>
+          <tr><td><strong>Multiple/Recent Secrets &amp; Certs</strong></td><td>Get-MgApplication &amp; Get-MgServicePrincipal</td><td>&gt;1 active secret or newly added 2-year key</td></tr>
+          <tr><td><strong>Service Principal Sign-In IPs</strong></td><td>Entra -&gt; Monitoring -&gt; Service principal sign-ins</td><td>App authenticating from Tor, VPS, or residential proxy</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Application Role Assignment Backdoor in Entra Audit JSON</h2>
       <pre><code>{
+  &quot;activityDateTime&quot;: &quot;2026-12-02T14:25:11Z&quot;,
   &quot;activityDisplayName&quot;: &quot;Add app role assignment to service principal&quot;,
   &quot;category&quot;: &quot;ApplicationManagement&quot;,
+  &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;app.admin@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;185.220.101.45&quot; } },
   &quot;targetResources&quot;: [
-    { &quot;displayName&quot;: &quot;Microsoft Graph&quot; },
-    { &quot;displayName&quot;: &quot;TenantBackupSyncTool&quot; }
+    { &quot;displayName&quot;: &quot;Microsoft Graph&quot;, &quot;type&quot;: &quot;ServicePrincipal&quot; },
+    { &quot;displayName&quot;: &quot;TenantBackupSyncTool&quot;, &quot;type&quot;: &quot;ServicePrincipal&quot; }
   ]
 }</code></pre>
+      <p>Notice the two targetResources: the resource (`Microsoft Graph`) and the client (`TenantBackupSyncTool`). Any unexpected `Add app role assignment to service principal` fires AuditVane AV-005 immediately.</p>
 
-      <h2 id="hunting">4. Audit Apps Holding High-Privilege Microsoft Graph Permissions</h2>
-      <pre><code>Get-MgServicePrincipalAppRoleAssignment -ServicePrincipalId &quot;&lt;SP-Object-Id&gt;&quot; | Format-Table ResourceDisplayName, AppRoleId, CreatedDateTime</code></pre>
+      <h2 id="hunting">Enumerate All Non-Microsoft Enterprise Apps Holding High-Risk Graph App Roles</h2>
+      <pre><code>Connect-MgGraph -Scopes &quot;Application.Read.All&quot;,&quot;Directory.Read.All&quot;
+$graphSp = Get-MgServicePrincipal -Filter &quot;appId eq &#39;00000003-0000-0000-c000-000000000000&#39;&quot;
+$highRiskRoles = $graphSp.AppRoles | Where-Object { $_.Value -match &quot;Mail|Files|RoleManagement|Directory\.ReadWrite|Application\.ReadWrite&quot; }
+$highRiskMap = @{}; $highRiskRoles | ForEach-Object { $highRiskMap[$_.Id] = $_.Value }
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+Get-MgServicePrincipal -All | Where-Object { $_.AppOwnerOrganizationId -ne &quot;f8cdef31-a31e-4b4a-93e4-5f571e91255a&quot; } | ForEach-Object {
+  $sp = $_
+  Get-MgServicePrincipalAppRoleAssignment -ServicePrincipalId $sp.Id -ErrorAction SilentlyContinue | ForEach-Object {
+    if ($highRiskMap.ContainsKey($_.AppRoleId)) {
+      [PSCustomObject]@{ AppName = $sp.DisplayName; AppId = $sp.AppId; Permission = $highRiskMap[$_.AppRoleId]; Created = $_.CreatedDateTime }
+    }
+  }
+} | Format-Table -AutoSize</code></pre>
+      <h3>Sample High-Risk Graph App Role Inventory</h3><pre><code>AppName               AppId                                Permission                      Created
+-------               -----                                ----------                      -------
+TenantBackupSyncTool  a8812f10-1122-3344-5566-778899aabbcc Mail.Read                       12/02/2026 14:25:11</code></pre>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Filter AuditVane for AV-005 events across the full 180-day Purview UAL window.</li>
-        <li style="margin-bottom:8px;">Inventory every Service Principal with Mail.*, Files.*, or RoleManagement.* app roles.</li>
-        <li style="margin-bottom:8px;">Verify Service Principal Sign-In logs for anomalous external VPS IPs calling Microsoft Graph.</li>
+        <li style="margin-bottom:10px;">Drop Entra Directory Audit JSON and Purview UAL CSV (RecordType 8) into AuditVane and review all AV-005 alerts.</li>
+        <li style="margin-bottom:10px;">Run the Graph App Role audit script above across the entire tenant to list every third-party Service Principal holding Mail, Files, RoleManagement, or Directory write permissions.</li>
+        <li style="margin-bottom:10px;">Inspect `AppOwnerOrganizationId` to verify whether the app belongs to your home tenant, a verified SaaS vendor, or an unknown external tenant.</li>
+        <li style="margin-bottom:10px;">Check `Get-MgApplication` AND `Get-MgServicePrincipal` for newly added secrets, certificates, or unexpected Owners.</li>
+        <li style="margin-bottom:10px;">Disable (`Update-MgServicePrincipal -AccountEnabled:$false`) and remove unauthorized apps (`Remove-MgServicePrincipal` / `Remove-MgApplication`).</li>
+        <li style="margin-bottom:10px;">Inspect `AADServicePrincipalSignInLogs` for the suspicious `AppId` to track every IP and timestamp when the backdoor executed.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">100% of third-party Enterprise Apps holding Mail.*, Files.*, or RoleManagement.* permissions verified with business owners.</li><li style="margin-bottom:6px;">Unauthorized Service Principals disabled and deleted cleanly.</li><li style="margin-bottom:6px;">Workload Identity Conditional Access (or Microsoft Entra Workload ID controls) evaluated for high-privilege apps.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Deleting an App Registration in one tenant does not remove multi-tenant Service Principals whose App Registration lives in an attacker-controlled tenant—always remove the Enterprise Application ServicePrincipal directly.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Remember Microsoft’s first-party tenant GUID (`f8cdef31-a31e-4b4a-93e4-5f571e91255a`) owns native Microsoft services—excluding it cleans out noisy Microsoft platform apps while exposing every custom and third-party multi-tenant app clearly.</p>
+      <p>Never leave single-developer accounts as permanent Owners on production high-privilege App Registrations; transfer ownership to dedicated privileged security teams.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>What is the difference between App Registration and Enterprise Application?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">App Registration is the global app definition; Enterprise Application (ServicePrincipal) is the local instance granted permissions inside your tenant.</p>
+        <summary>What is the difference between an App Registration and an Enterprise Application?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">App Registration is the application definition created in its home tenant; Enterprise Application (ServicePrincipal) is the local instance granted permissions and consent inside your tenant.</p>
       </details>
       <details class="faq-item">
-        <summary>Can an app read emails without any user logging in?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, if granted Application Permissions such as Mail.Read or Exchange full_access_as_app via Add app role assignment.</p>
+        <summary>Can an Enterprise App access mailboxes without any user logging in?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Once granted Application Permissions like Mail.Read via Add app role assignment, it fetches tokens directly using a client secret or certificate.</p>
       </details>
       <details class="faq-item">
         <summary>Does AuditVane detect App Role Assignment backdoors?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, AV-005 explicitly detects Add app role assignment to service principal, Add application, and credential additions.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, AuditVane AV-005 catches Add app role assignment to service principal, Add application, Consent to application, and Add service principal credentials.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can Conditional Access protect Service Principal logins?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—Microsoft Entra Workload Identities (with Workload ID Premium licensing) lets you apply Conditional Access IP restrictions directly to Service Principals!</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -235,13 +309,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#comparison">5-Point Enterprise App Persistence Audit Checklist</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

@@ -132,23 +132,50 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-18">2026-11-18</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>7 min read</span>
+        <span>10 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">When departing insiders or external attackers exfiltrate SharePoint or OneDrive repositories, Microsoft Purview RecordType 6 logs FileDownloaded (individual browser/API downloads) and FileSyncDownloadedFull (OneDrive sync client downloads). AuditVane rule AV-010 automatically detects FileDownloaded bursts per actor and exports every downloaded SourceFileName.</p>
+        <p style="margin:0;">When departing employees or external intruders bulk-download SharePoint or OneDrive libraries, Purview RecordType 6 records FileDownloaded (browser/API downloads) and FileSyncDownloadedFull (OneDrive sync client downloads) containing SourceFileName, SiteUrl, ClientIP, and UserAgent. AuditVane rule AV-010 flags download bursts automatically and exports every downloaded filename.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>SharePoint and OneDrive hold an organization’s highest-value intellectual property—board decks, source code archives, HR compensation spreadsheets, and customer CSV exports. Identifying what left the tenant before termination or breach containment relies squarely on RecordType 6 audit records.</p>
-      <p>Check SourceFileName, SiteUrl, ObjectId, ClientIP, and UserAgent inside FileDownloaded events. Note that clicking Download on an entire SharePoint folder triggers a backend ZIP stream (or burst of FileDownloaded entries for every file inside that folder) within seconds.</p>
+      
+      <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
+      <p>SharePoint Online and OneDrive for Business concentrate an enterprise’s intellectual property, M&amp;A models, customer CRM dumps, and source archives in one cloud repository. Whether an insider gives two weeks’ notice and copies the Finance folder, or an external AiTM attacker runs a Graph/browser scrape after landing in an employee session, `FileDownloaded` telemetry is your primary proof of data loss.</p>
+      <p>Unlike email attachments capped at 35 MB, a single SharePoint browser click on &quot;Download&quot; over a top-level folder can export gigabytes of corporate spreadsheets as a ZIP bundle in seconds.</p>
+      <p>Inside Purview RecordType 6 (`SharePointFileOperation`), compare `FileAccessed` (viewing a document in the web viewer), `FileDownloaded` (pulling raw file bytes via browser, folder ZIP export, or Graph API), and `FileSyncDownloadedFull` (desktop OneDrive sync client writing offline copies locally). Each record exposes `SourceFileName`, `SourceRelativeUrl`, `SiteUrl`, `ClientIP`, and `UserAgent`.</p>
+      <p>AuditVane rule `AV-010` aggregates `FileDownloaded` and `FileSyncDownloadedFull` counts per actor and alerts whenever download bursts or external sharing links appear—letting analysts export an instant CSV list of every touched file for HR, legal, and DLP review.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Detecting Mass SharePoint &amp; OneDrive FileDownloaded Exfiltration in UAL forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">SharePoint, Teams &amp; SOC Playbooks</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1530 / T1567</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0f766e" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">FileDownloaded SharePoint audit lo</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for FileDownloaded SharePoint audit log exfiltration (T1530 / T1567)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,14 +185,43 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>FileDownloaded</code></td><td>File downloaded via browser, API, or ZIP export</td><td>Includes exact SourceFileName &amp; SiteUrl</td></tr>
-          <tr><td><code>FileSyncDownloadedFull</code></td><td>Downloaded via OneDrive sync client</td><td>Inspect DeviceSync / MachineId context</td></tr>
-          <tr><td><code>FileAccessed</code></td><td>Viewed online in browser/Office web</td><td>High volume can indicate scraping/screenshots</td></tr>
-          <tr><td><code>SourceFileName / FileExtension</code></td><td>Exact file name &amp; type exfiltrated</td><td>Prioritize .xlsx, .csv, .zip, .pdf, .sql</td></tr>
+          <tr><td><code>FileDownloaded</code></td><td>Raw file downloaded via browser, ZIP, or Graph API</td><td>Flagged by AuditVane AV-010 during bursts</td></tr>
+          <tr><td><code>FileSyncDownloadedFull</code></td><td>Full copy written locally by OneDrive sync client</td><td>Tracks personal-PC sync exfiltration</td></tr>
+          <tr><td><code>FileAccessed</code></td><td>Document rendered in web previewer</td><td>High velocity indicates scripted scraping</td></tr>
+          <tr><td><code>SourceFileName / SourceFileExtension</code></td><td>Exact file name &amp; extension downloaded</td><td>Prioritize .xlsx, .csv, .zip, .pst, .sql, .pdf</td></tr>
+          <tr><td><code>SiteUrl / SourceRelativeUrl</code></td><td>SharePoint site &amp; folder hierarchy</td><td>Separates HR/Finance/Legal leaks from benign templates</td></tr>
+          <tr><td><code>ClientIP / UserAgent</code></td><td>Network origin &amp; client string</td><td>Watch personal ISPs, VPN exits, or curl/python scripts</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. SharePoint FileDownloaded Exfiltration Record</h2>
+      <h2 id="hunting">Export FileDownloaded Bursts &amp; Summarize Top Downloaders via PowerShell &amp; KQL</h2>
+      <pre><code># PowerShell Purview UAL extraction:
+Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-30) -EndDate (Get-Date) -UserIds &quot;contractor@domain.com&quot; `
+  -Operations FileDownloaded,FileSyncDownloadedFull -SessionId ([guid]::NewGuid()) -SessionCommand ReturnLargeSet -ResultSize 5000 |
+  Export-Csv .\SP_Downloads.csv -NoTypeInformation
+
+// Sentinel KQL burst hunt:
+OfficeActivity | where Operation in (&quot;FileDownloaded&quot;,&quot;FileSyncDownloadedFull&quot;)
+| summarize FileCount=count(), Files=make_set(SourceFileName, 20), IPs=make_set(ClientIP) by UserId
+| where FileCount &gt;= 25 | order by FileCount desc</code></pre>
+      <h3>Sample SharePoint Exfiltration Summary</h3><pre><code>UserId                             FileCount Files                                                IPs
+------                             --------- -----                                                ---
+it.contractor@contoso.invalid      38        [&quot;Q4-M&amp;A-Valuation-Model.xlsx&quot;,&quot;Executive-Comp...&quot;]  [&quot;104.28.221.14&quot;]</code></pre>
+
+      <h2 id="comparison">Normal Office Usage vs. SharePoint Data Exfiltration Bursts</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Behavioral Metric</th><th>Ordinary Daily Work</th><th>Insider / Attacker Exfiltration</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Access Timing &amp; Volume</strong></td><td>5–15 files across user’s own department during work hours</td><td>Dozens/hundreds of files across Finance, HR &amp; Legal after hours</td></tr>
+          <tr><td><strong>File Extensions</strong></td><td>Routine working `.docx` / `.pptx` drafts</td><td>Mass `.xlsx`, `.csv`, `.zip`, `.sql`, `Recovery-Codes.txt`</td></tr>
+          <tr><td><strong>UserAgent / Device</strong></td><td>Corporate Intune Windows/Mac Edge or Office desktop</td><td>Home ISP IP, unmanaged Chrome, or `FileSyncDownloadedFull` on personal PC</td></tr>
+          <tr><td><strong>Paired Sharing Events</strong></td><td>Internal link shares to coworkers</td><td>Paired with `AnonymousLinkCreated` or `AddedToSecureLink`</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">SharePoint FileDownloaded AuditData Payload</h2>
       <pre><code>{
   &quot;CreationTime&quot;: &quot;2026-12-03T19:01:28Z&quot;,
   &quot;Operation&quot;: &quot;FileDownloaded&quot;,
@@ -174,36 +230,47 @@
   &quot;UserId&quot;: &quot;it.contractor@contoso-demo.invalid&quot;,
   &quot;ClientIP&quot;: &quot;104.28.221.14&quot;,
   &quot;SourceFileName&quot;: &quot;Executive-Compensation-2026.csv&quot;,
-  &quot;SiteUrl&quot;: &quot;https://contoso.sharepoint.com/sites/HR&quot;
+  &quot;SiteUrl&quot;: &quot;https://contoso.sharepoint.com/sites/HR&quot;,
+  &quot;UserAgent&quot;: &quot;Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0&quot;
 }</code></pre>
+      <p>Notice how `SiteUrl` (`/sites/HR`) and `SourceFileName` (`Executive-Compensation-2026.csv`) immediately prove cross-department sensitive data access from external IP `104.28.221.14`.</p>
 
-      <h2 id="hunting">4. Export Every FileDownloaded by a Suspected Account</h2>
-      <pre><code>Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-30) -EndDate (Get-Date) -UserIds &quot;contractor@domain.com&quot; -Operations FileDownloaded,FileSyncDownloadedFull -ResultSize 5000 |
-  Export-Csv .\SP_Downloads.csv -NoTypeInformation</code></pre>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>At 19:01 UTC—two days after submitting notice—an IT contractor downloads `Q4-M&amp;A-Valuation-Model.xlsx` from `/sites/Finance`, `Executive-Compensation-2026.csv` from `/sites/HR`, and `AWS-Root-Recovery-Codes.txt` from OneDrive via `104.28.221.14`, then generates a public anonymous link on `Customer-DB-Export`.</p>
+      <p>Dropping the contractor’s Purview CSV into AuditVane fires `AV-010` immediately, displaying every exact `SourceFileName` and `SiteUrl` in chronological order alongside `AV-011` role-escalation checks.</p>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Drop exported SharePoint/OneDrive Purview CSVs into AuditVane and click the AV-010 finding card.</li>
-        <li style="margin-bottom:8px;">Export the Flattened CSV and inspect unique SiteUrl and SourceFileName paths accessed outside the user’s normal department.</li>
-        <li style="margin-bottom:8px;">Correlate download timestamps with Entra Sign-In ClientIPs to check whether downloads came from personal devices or VPN exit nodes.</li>
+        <li style="margin-bottom:10px;">Export 30–90 days of `FileDownloaded`, `FileSyncDownloadedFull`, and sharing events (`RecordType 6` and `14`) for the suspected account.</li>
+        <li style="margin-bottom:10px;">Drop the CSV into AuditVane and click the `AV-010` finding card to isolate all download bursts and anonymous shares.</li>
+        <li style="margin-bottom:10px;">Click **Export Flattened CSV** to hand HR, Legal, and site owners a clean spreadsheet listing every downloaded `SourceFileName` and `SiteUrl`.</li>
+        <li style="margin-bottom:10px;">Correlate `ClientIP` values with Entra Sign-In JSON (`AV-009`) to identify whether downloads happened on an unmanaged personal laptop or a proxy.</li>
+        <li style="margin-bottom:10px;">Revoke user access (`Revoke-MgUserSignInSession` + disable account) and strip external sharing links.</li>
+        <li style="margin-bottom:10px;">Enforce Conditional Access App Enforced Restrictions (blocking downloads on unmanaged devices so employees can view via browser only).</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Complete chronological list of downloaded filenames and SharePoint sites exported.</li><li style="margin-bottom:6px;">Unmanaged-device download policies (`AppEnforcedRestrictions`) evaluated in Conditional Access.</li><li style="margin-bottom:6px;">Account disabled and OneDrive sync devices unlinked if insider exit case.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Opening a SharePoint document in desktop Word or Excel also emits FileDownloaded (to fetch the temporary editing copy)—correlate UserAgent (Office vs. Chrome/curl) and folder-wide burst counts to confirm intentional bulk exfiltration.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Opening a Word or Excel file inside desktop Office (&quot;Open in Desktop App&quot;) automatically emits a `FileDownloaded` event while Office fetches the editable copy! Differentiate desktop Office edits (which show `Microsoft Office` UserAgent and low counts) from browser ZIP downloads or `FileSyncDownloadedFull` bursts.</p>
+      <p>When an employee clicks Download on a folder containing 200 files, SharePoint logs 200 individual `FileDownloaded` records sharing near-identical timestamps—make sure your export window doesn’t hit the 50,000-row ceiling.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Does FileDownloaded log when someone downloads a whole folder as a ZIP?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, SharePoint emits individual FileDownloaded events for the files included inside the folder ZIP download.</p>
+        <summary>Does FileDownloaded log when someone downloads an entire folder as a ZIP?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! SharePoint emits individual FileDownloaded audit events for every file packaged into that ZIP download.</p>
       </details>
       <details class="faq-item">
-        <summary>How does AuditVane flag FileDownloaded exfiltration?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Rule AV-010 flags actors with download bursts or anonymous sharing link activity in the loaded dataset.</p>
+        <summary>How does AuditVane flag SharePoint exfiltration?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Rule AV-010 flags bursts of FileDownloaded / FileSyncDownloadedFull operations per actor as well as any AnonymousLinkCreated or SharingSet sharing activity.</p>
       </details>
       <details class="faq-item">
-        <summary>Can I extract a full list of downloaded file names from AuditVane?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—Export Flattened CSV places every SourceFileName and SiteUrl into clean Excel-ready columns.</p>
+        <summary>Can I extract a clean Excel list of every downloaded filename from AuditVane?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—click Export Flattened CSV to unpack SourceFileName, SiteUrl, ClientIP, and Timestamp into clean spreadsheet columns.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How can I block downloads on unmanaged home laptops?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Configure SharePoint Admin -&gt; Access Control -&gt; Unmanaged Devices (&quot;Allow limited, web-only access&quot;) paired with Entra Conditional Access App Enforced Restrictions.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -238,13 +305,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Detection Objective &amp; Scope</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">Normal Office Usage vs. SharePoint Data Exfiltration Bursts</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

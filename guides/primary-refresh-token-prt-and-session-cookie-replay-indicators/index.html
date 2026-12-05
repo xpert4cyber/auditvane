@@ -132,23 +132,71 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-23">2026-11-23</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>7 min read</span>
+        <span>10 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">When an adversary extracts a Windows Primary Refresh Token (PRT) or browser session cookie via infostealer malware or AiTM phishing, Entra Sign-In logs reveal the same sessionId or deviceId suddenly authenticating from a foreign residential/VPS IP, or a PRT-claimed session lacking matching managed device compliance.</p>
+        <p style="margin:0;">When infostealer malware or post-exploitation tools extract a Windows Primary Refresh Token (PRT) or browser session cookie (`ESTSAUTH`) from an endpoint, Entra Sign-In logs reveal the stolen sessionId or PRT-bound deviceId suddenly replaying from a foreign hosting/residential IP—often exhibiting mismatched OS/Browser strings or missing device compliance.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Infostealers like Lumma, RedLine, and browser-cookie dumpers routinely steal live Entra session artifacts straight off compromised laptops—allowing attackers to bypass passwords and MFA completely without sending a phishing link.</p>
-      <p>Compare deviceDetail.deviceId, deviceDetail.isManaged, deviceDetail.isCompliant, and ipAddress across successive events sharing the same sessionId or userPrincipalName. If a corporate laptop’s deviceId suddenly resolves from a foreign hosting ASN—or a session switches OS/UserAgent mid-flight—treat it as token/cookie replay.</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>Not every cloud account takeover begins with an email phishing link. Commodity infostealers (such as Lumma, StealC, and RedLine) and red-team road-token tools routinely dump live Entra browser cookies (`ESTSAUTHPERSISTENT`) or Windows CloudAP Primary Refresh Tokens straight from infected laptops.</p>
+      <p>Because a stolen PRT already carries an MFA claim and device context, an attacker importing it on another machine bypasses passwords and MFA completely—unless defenders spot the endpoint-to-cloud telemetry mismatch or enforce Entra Token Protection.</p>
+      <p>When analyzing Entra Sign-In JSON exports in AuditVane, inspect `deviceDetail` (`deviceId`, `operatingSystem`, `browser`, `isManaged`, `isCompliant`), `sessionId`, and `authenticationProcessingDetails` (`Is PRT Present`). A legitimate PRT sign-in originates from the corporate laptop’s IP and maintains consistent OS/Edge metadata.</p>
+      <p>During cookie or PRT replay, you will frequently see the exact same `sessionId` jump from the employee’s corporate Windows laptop IP to a foreign VPS or residential proxy (`AV-009`), or see a `session` claiming a `Windows 10` device ID simultaneously operating alongside `python-requests` or unmanaged Chrome profiles (`isCompliant: false`).</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Primary Refresh Token (PRT) &amp; Session Cookie Replay Indicators in Entra Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Entra ID &amp; AiTM Detection</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1550.004</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#d97706" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">PRT replay indicators Entra sign-i</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for PRT replay indicators Entra sign-in logs (T1550.004)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Step-by-Step Attack Reconstruction Timeline</h2>
+      <p>An engineer’s personal Windows laptop executes a trojanized installer that dumps Chrome’s encrypted `ESTSAUTHPERSISTENT` cookies. Two hours later, Entra Sign-In JSON shows the exact `sessionId` previously bound to Austin, TX suddenly making Non-Interactive Exchange and Graph calls from `185.220.101.45` in Amsterdam (`deviceDetail.isCompliant: false`).</p>
+      <p>Investigators correlate the `sessionId` inside AuditVane, revoke cloud tokens via `Revoke-MgUserSignInSession`, AND isolate the infected endpoint via EDR—preventing the attacker from immediately re-harvesting fresh tokens.</p>
+
+      <h2 id="payload">Cross-ASN Cookie / Token Replay Record in Entra Sign-In JSON</h2>
+      <pre><code>{
+  &quot;createdDateTime&quot;: &quot;2026-12-02T17:15:40Z&quot;,
+  &quot;userPrincipalName&quot;: &quot;dev.ops@contoso-demo.invalid&quot;,
+  &quot;sessionId&quot;: &quot;aa11bb22-33cc-44dd-55ee-667788990011&quot;,
+  &quot;ipAddress&quot;: &quot;185.220.101.45&quot;,
+  &quot;deviceDetail&quot;: {
+    &quot;deviceId&quot;: &quot;dev-0091-windows&quot;,
+    &quot;operatingSystem&quot;: &quot;Windows 10&quot;,
+    &quot;browser&quot;: &quot;Chrome 131.0&quot;,
+    &quot;isCompliant&quot;: false,
+    &quot;isManaged&quot;: false
+  },
+  &quot;location&quot;: { &quot;city&quot;: &quot;Amsterdam&quot;, &quot;countryOrRegion&quot;: &quot;NL&quot; }
+}</code></pre>
+      <p>Look at `deviceDetail.isCompliant: false` alongside `sessionId` matching an earlier Austin session—showing a stolen browser session cookie replayed outside the managed corporate workstation.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,50 +206,70 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>sessionId</code></td><td>Shared across token exchanges</td><td>Same sessionId across 2 different ASNs/countries</td></tr>
-          <tr><td><code>deviceDetail.deviceId</code></td><td>Entra registered/joined endpoint ID</td><td>Check if legitimate laptop IP matches sign-in IP</td></tr>
-          <tr><td><code>tokenIssuerType</code></td><td>AzureAD vs. ADFS federated issuer</td><td>Anomalies indicate SAML or token replay</td></tr>
-          <tr><td><code>authenticationProcessingDetails</code></td><td>Contains PRT / cookie usage flags</td><td>Verify &quot;Is PRT Present&quot; vs. external IP</td></tr>
+          <tr><td><code>sessionId</code></td><td>Shared across initial auth &amp; stolen token refreshes</td><td>Same sessionId appearing across 2 ASNs/countries</td></tr>
+          <tr><td><code>deviceDetail.deviceId</code></td><td>Entra ID device GUID</td><td>Check if device IP/OS matches corporate EDR telemetry</td></tr>
+          <tr><td><code>deviceDetail.isCompliant / isManaged</code></td><td>Intune compliance &amp; Entra Join status</td><td>Replay from attacker browser often flips to false</td></tr>
+          <tr><td><code>authenticationProcessingDetails</code></td><td>Contains &quot;Is PRT Present&quot; &amp; token metadata</td><td>Cross-check PRT usage against non-corporate IP</td></tr>
+          <tr><td><code>tokenIssuerType</code></td><td>AzureAD vs. ADFS federated issuer</td><td>Anomalies expose SAML or token minting abuse</td></tr>
+          <tr><td><code>userAgent mismatch</code></td><td>Sudden shift from Edge/Outlook to script/Linux</td><td>Strong sign of cookie export into attacker tooling</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Token Replay Pattern Across Two ASNs</h2>
-      <pre><code>{
-  &quot;sessionId&quot;: &quot;aa11bb22-33cc-44dd-55ee-667788990011&quot;,
-  &quot;userPrincipalName&quot;: &quot;dev.ops@contoso-demo.invalid&quot;,
-  &quot;ipAddress&quot;: &quot;185.220.101.45&quot;,
-  &quot;deviceDetail&quot;: { &quot;operatingSystem&quot;: &quot;Windows 10&quot;, &quot;isCompliant&quot;: false },
-  &quot;location&quot;: { &quot;city&quot;: &quot;Amsterdam&quot;, &quot;countryOrRegion&quot;: &quot;NL&quot; }
-}</code></pre>
+      <h2 id="hunting">Revoke Stolen Cloud Tokens &amp; Inspect Registered Entra Devices</h2>
+      <pre><code>Connect-MgGraph -Scopes &quot;User.ReadWrite.All&quot;,&quot;Device.ReadWrite.All&quot;
+$upn = &quot;dev.ops@domain.com&quot;
+Revoke-MgUserSignInSession -UserId $upn
+Get-MgUserRegisteredDevice -UserId $upn | Format-Table Id, DisplayName, OperatingSystem, ApproximateLastSignInDateTime, TrustType
+# Check Entra Conditional Access Token Protection readiness (requires Entra ID P2)</code></pre>
+      <h3>Sample Registered Devices Review</h3><pre><code>Id                                   DisplayName     OperatingSystem TrustType
+--                                   -----------     --------------- ---------
+dev-0091-windows                     DEVOPS-LAPTOP01 Windows         AzureAd</code></pre>
 
-      <h2 id="hunting">4. Invalidate Stolen PRTs &amp; Refresh Tokens Immediately</h2>
-      <pre><code>Revoke-MgUserSignInSession -UserId &quot;dev.ops@domain.com&quot;
-# If endpoint infostealer compromised the Windows PRT, also disable/rotate device object:
-Get-MgUserRegisteredDevice -UserId &quot;dev.ops@domain.com&quot; | Format-Table Id, DisplayName, OperatingSystem</code></pre>
+      <h2 id="comparison">Normal Endpoint PRT Refresh vs. Stolen Cookie / PRT Replay</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Signal</th><th>Legitimate Managed Laptop</th><th>Stolen Cookie / PRT Replay</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Source IP &amp; ASN</strong></td><td>Consistent corporate VPN or employee home ISP</td><td>Sudden jump to hosting provider or foreign residential proxy</td></tr>
+          <tr><td><strong>sessionId Continuity</strong></td><td>Single IP/device lineage</td><td>Identical sessionId used simultaneously from 2 continents</td></tr>
+          <tr><td><strong>Device Compliance</strong></td><td>isCompliant = true, isManaged = true</td><td>Often false on browser cookie replay without TPM binding</td></tr>
+          <tr><td><strong>Remediation Needed</strong></td><td>None</td><td>BOTH cloud Revoke-MgUserSignInSession AND endpoint EDR wipe!</td></tr>
+        </tbody>
+      </table>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Check AuditVane rule AV-009 (Multi-Country / IP Hopping) and group events by sessionId.</li>
-        <li style="margin-bottom:8px;">Verify on the employee’s physical endpoint (EDR) whether browser cookies or LSASS/CloudAP PRT artifacts were dumped.</li>
-        <li style="margin-bottom:8px;">Run Revoke-MgUserSignInSession AND isolate/reimage the infected laptop if infostealer malware extracted a live PRT.</li>
+        <li style="margin-bottom:10px;">Drop Entra Interactive and Non-Interactive Sign-In JSON exports into AuditVane and inspect AV-009 (Multi-Country / IP Hopping).</li>
+        <li style="margin-bottom:10px;">Check `sessionId` continuity and `deviceDetail.deviceId` / `isCompliant` inside AuditVane’s Flattened Event Inspector.</li>
+        <li style="margin-bottom:10px;">Run `Revoke-MgUserSignInSession` immediately to invalidate stolen refresh tokens.</li>
+        <li style="margin-bottom:10px;">Check EDR / Defender for Endpoint on the physical host tied to `deviceId` for infostealers, malicious browser extensions, or LSASS/CloudAP cookie dumping.</li>
+        <li style="margin-bottom:10px;">If endpoint compromise is confirmed, isolate/reimage the endpoint BEFORE allowing the user to sign back into M365.</li>
+        <li style="margin-bottom:10px;">Enable **Entra ID Token Protection** (Conditional Access Session Control -&gt; Require token protection for sign-in sessions) on supported Windows apps to cryptographically bind future PRTs/refresh tokens to the endpoint TPM.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Cloud sessions revoked via Revoke-MgUserSignInSession.</li><li style="margin-bottom:6px;">Physical endpoint cleared or reimaged in EDR so active infostealers cannot steal newly minted PRTs.</li><li style="margin-bottom:6px;">Registered Entra devices audited for unexpected attacker-joined Windows/Linux devices.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Revoking a user’s session stops cloud refresh tokens, but if an infostealer persists on the employee’s Windows PC, the attacker will immediately steal the newly issued PRT after the user signs back in.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>The #1 operational mistake in infostealer-driven M365 compromises is resetting the password and revoking cloud tokens while leaving the infostealer active on the employee’s laptop—within 5 minutes of the user logging back in, the malware uploads the fresh cookies straight back to the attacker.</p>
+      <p>Also watch out for attackers registering their own device (`Add registered users to device`)—check `Get-MgUserRegisteredDevice` during cleanup.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Can Entra Token Protection stop stolen cookie/PRT replay?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—Microsoft Entra Token Protection binds refresh tokens cryptographically to the TPM on compliant Windows devices so stolen tokens fail when replayed from another host.</p>
+        <summary>How does Microsoft Entra Token Protection stop cookie and PRT theft?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Token Protection binds refresh tokens cryptographically to a hardware-backed TPM key on the Windows device—so even if malware steals the token bytes, replaying them from another machine fails signature verification.</p>
       </details>
       <details class="faq-item">
-        <summary>How is PRT theft different from AiTM?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">AiTM steals session cookies via a reverse proxy during login; PRT/cookie theft extracts tokens locally via endpoint malware or infostealers.</p>
+        <summary>How is PRT/cookie theft different from AiTM phishing?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">AiTM captures cookies in transit via a reverse proxy website; PRT/cookie theft extracts them directly off an infected endpoint via infostealers or malicious extensions.</p>
       </details>
       <details class="faq-item">
-        <summary>Does AuditVane show deviceDetail fields?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Click any Entra Sign-In row in AuditVane to inspect all flattened deviceDetail properties.</p>
+        <summary>Does AuditVane show flattened deviceDetail fields?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Click any row in AuditVane to view every flattened deviceDetail.deviceId, operatingSystem, isCompliant, and sessionId value.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does Revoke-MgUserSignInSession revoke an endpoint PRT?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">It invalidates refresh tokens server-side in Entra ID so the stolen PRT cannot obtain new access tokens.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -236,13 +304,15 @@ Get-MgUserRegisteredDevice -UserId &quot;dev.ops@domain.com&quot; | Format-Table
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Attack Reconstruction Timeline</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">Normal Endpoint PRT Refresh vs. Stolen Cookie / PRT Replay</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

@@ -132,23 +132,50 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-27">2026-11-27</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Legacy authentication protocols like IMAP4, POP3, Authenticated SMTP, and older Exchange ActiveSync clients do not support interactive MFA prompts, making them prime targets for password spraying and silent mail theft. AuditVane rule AV-002 automatically flags every event with legacy clientAppUsed values.</p>
+        <p style="margin:0;">Legacy authentication protocols—including IMAP4, POP3, Authenticated SMTP, and older Exchange ActiveSync clients—cannot display interactive MFA challenges, making them prime vectors for password spraying and silent mail harvesting. AuditVane rule AV-002 automatically flags every event whose clientAppUsed or protocol signature uses legacy auth.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Even in organizations claiming &quot;100% MFA coverage,&quot; legacy exceptions left on service accounts, scan-to-email printers, or misconfigured Conditional Access policies leave IMAP4 and POP3 wide open for automated credential stuffing.</p>
-      <p>In Entra Sign-In JSON exports, inspect clientAppUsed for IMAP4, POP3, Authenticated SMTP, SMTP, MAPI Over HTTP (older), or Other clients. Even failed legacy attempts (Error 50126) confirm attackers are actively spraying that protocol against your tenant.</p>
+      
+      <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
+      <p>Many organizations proudly report 100% Conditional Access MFA enforcement—until an incident investigation uncovers a forgotten printer exception, a legacy service mailbox, or a Conditional Access policy excluding &quot;Other clients&quot; that left IMAP4 or Authenticated SMTP exposed to the internet.</p>
+      <p>Even though Microsoft deprecated legacy Basic Authentication globally across Exchange Online, OAuth-enabled legacy exceptions, SMTP Auth overrides, and residual non-modern protocol telemetry still surface regularly during password-spray sweeps and BEC investigations.</p>
+      <p>In Entra ID Sign-In JSON exports, inspect `clientAppUsed` carefully: modern browser and Office 365 clients log as `Browser` or `Mobile Apps and Desktop clients`, whereas legacy protocols log explicitly as `IMAP4`, `POP3`, `SMTP`, `Authenticated SMTP`, `Exchange ActiveSync`, `MAPI Over HTTP`, or `Other clients`.</p>
+      <p>AuditVane rule AV-002 flags all legacy `clientAppUsed` protocols as Critical—whether the login succeeded (`errorCode: 0`) or failed (`50126`/`53003`)—because failed legacy bursts prove automated password spraying targeting valid usernames.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Legacy Exchange Protocols (IMAP, POP3, SMTP Auth) Audit Log Hunting forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">BEC &amp; Exchange Forensics</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1078.004 / T1110</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#dc2626" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">IMAP4 POP3 SMTP Auth Entra sign-in</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for IMAP4 POP3 SMTP Auth Entra sign-in hunting (T1078.004 / T1110)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,49 +185,89 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>IMAP4 / POP3</code></td><td>Bulk plaintext mail retrieval protocols</td><td>High risk of silent mailbox download</td></tr>
-          <tr><td><code>Authenticated SMTP / SMTP</code></td><td>Outbound mail relay auth</td><td>Abused for high-volume spam/phishing</td></tr>
-          <tr><td><code>Other clients</code></td><td>Legacy ADAL/unclassified basic auth</td><td>Often missed by narrow CA rules</td></tr>
-          <tr><td><code>status.errorCode = 0 on IMAP4</code></td><td>Successful legacy login without MFA</td><td>Immediate Critical triage (AV-002)</td></tr>
+          <tr><td><code>clientAppUsed = IMAP4 / POP3</code></td><td>Legacy non-MFA mailbox retrieval</td><td>High risk of silent bulk email harvesting</td></tr>
+          <tr><td><code>clientAppUsed = Authenticated SMTP / SMTP</code></td><td>Legacy outbound SMTP mail relay auth</td><td>Abused for mass spam &amp; phishing campaigns</td></tr>
+          <tr><td><code>clientAppUsed = Exchange ActiveSync</code></td><td>Older mobile mail sync protocols</td><td>Verify MDM enrollment &amp; modern auth support</td></tr>
+          <tr><td><code>clientAppUsed = Other clients</code></td><td>Unclassified legacy ADAL / autodiscover / EWS</td><td>Frequently missed by narrow CA policies</td></tr>
+          <tr><td><code>status.errorCode = 0 on legacy auth</code></td><td>Successful legacy login without MFA!</td><td>Treat as immediate Critical account compromise</td></tr>
+          <tr><td><code>status.errorCode = 50126 on IMAP4</code></td><td>Active credential spray hitting legacy endpoint</td><td>Block protocol at Exchange AuthenticationPolicy layer</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Legacy IMAP4 Sign-In JSON Record</h2>
+      <h2 id="hunting">Hunt Legacy Auth in Sentinel KQL &amp; Block at Exchange Front Door</h2>
+      <pre><code>// Sentinel KQL hunt:
+SigninLogs
+| where ClientAppUsed in (&quot;IMAP4&quot;,&quot;POP3&quot;,&quot;SMTP&quot;,&quot;Authenticated SMTP&quot;,&quot;Exchange ActiveSync&quot;,&quot;Other clients&quot;)
+| summarize Attempts=count(), Successes=countif(ResultType == 0), IPs=make_set(IPAddress) by UserPrincipalName, ClientAppUsed
+
+# PowerShell: Enforce Exchange Authentication Policy + per-mailbox block
+Set-AuthenticationPolicy -Identity &quot;Block Legacy Auth&quot; -AllowBasicAuthImap:$false -AllowBasicAuthPop:$false -AllowBasicAuthSmtp:$false
+Get-CASMailbox -Identity &quot;sales.rep@domain.com&quot; | Set-CASMailbox -ImapEnabled $false -PopEnabled $false -SmtpClientAuthenticationDisabled $true</code></pre>
+      <h3>Sample Legacy Auth Hunting Summary</h3><pre><code>UserPrincipalName                  ClientAppUsed Attempts Successes IPs
+-----------------                  ------------- -------- --------- ---
+hr.lead@contoso-demo.invalid       IMAP4         4        1         [&quot;45.155.205.19&quot;]</code></pre>
+
+      <h2 id="comparison">Blocking Legacy Auth: Conditional Access vs. Exchange Auth Policy</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Control Layer</th><th>Where It Evaluates</th><th>Why Both Layers Matter</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Entra Conditional Access (Legacy Auth Block)</strong></td><td>After primary username/password validation</td><td>Blocks token issuance (53003), but attackers can still validate passwords!</td></tr>
+          <tr><td><strong>Exchange Set-AuthenticationPolicy</strong></td><td>At the Exchange protocol front door</td><td>Rejects Basic Auth before password check—stops Smart Lockout &amp; spray validation</td></tr>
+          <tr><td><strong>Set-CASMailbox per-mailbox disable</strong></td><td>Per individual user mailbox</td><td>Disables IMAP/POP/SMTP Auth completely unless explicitly required</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Legacy IMAP4 Sign-In JSON Record Bypassing Conditional Access</h2>
       <pre><code>{
-  &quot;userPrincipalName&quot;: &quot;sales.rep@contoso-demo.invalid&quot;,
+  &quot;createdDateTime&quot;: &quot;2026-12-02T14:18:33Z&quot;,
+  &quot;userPrincipalName&quot;: &quot;hr.lead@contoso-demo.invalid&quot;,
+  &quot;appDisplayName&quot;: &quot;Legacy Mail Sync&quot;,
   &quot;clientAppUsed&quot;: &quot;IMAP4&quot;,
+  &quot;userAgent&quot;: &quot;curl/8.7.1&quot;,
   &quot;ipAddress&quot;: &quot;45.155.205.19&quot;,
   &quot;conditionalAccessStatus&quot;: &quot;notApplied&quot;,
   &quot;status&quot;: { &quot;errorCode&quot;: 0 }
 }</code></pre>
+      <p>Notice conditionalAccessStatus = &quot;notApplied&quot; combined with clientAppUsed = &quot;IMAP4&quot; and status.errorCode = 0—proving the attacker found an unguarded legacy gap and authenticated directly without MFA.</p>
 
-      <h2 id="hunting">4. Disable Legacy Protocols Tenant-Wide &amp; Per Mailbox</h2>
-      <pre><code>Set-AuthenticationPolicy -Identity &quot;Block Legacy Auth&quot; -AllowBasicAuthImap:$false -AllowBasicAuthPop:$false -AllowBasicAuthSmtp:$false
-Get-CASMailbox -Identity &quot;sales.rep@domain.com&quot; | Set-CASMailbox -ImapEnabled $false -PopEnabled $false -SmtpClientAuthenticationDisabled $true</code></pre>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>A manufacturing firm blocks modern browser logins from outside the US via Conditional Access, yet forgets to enable Authenticated SMTP blocking on a legacy scan-to-email exception group. Attackers spray stolen breach-list credentials against `IMAP4` and `Authenticated SMTP` from Bucharest (`45.155.205.19`) using `curl/8.7.1`.</p>
+      <p>Dropping the Entra Sign-In JSON into AuditVane immediately fires `AV-002` (Critical) alongside `AV-003` (`curl/8.7.1`), exposing both the successful `errorCode: 0` IMAP session and 38 sprayed accounts.</p>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Filter Entra Sign-In logs in AuditVane by rule AV-002 to locate every legacy protocol hit.</li>
-        <li style="margin-bottom:8px;">Distinguish successful (errorCode 0) legacy logins from blocked/sprayed failures (50126 / 53003).</li>
-        <li style="margin-bottom:8px;">Block IMAP, POP3, and SMTP Auth via Conditional Access AND Exchange Authentication Policies.</li>
+        <li style="margin-bottom:10px;">Export Entra Sign-In JSON (Interactive + Non-Interactive) and load into AuditVane to surface all AV-002 hits.</li>
+        <li style="margin-bottom:10px;">Separate successful legacy logins (errorCode 0) for immediate password reset + containment from failed spray attempts (50126 / 53003).</li>
+        <li style="margin-bottom:10px;">Check conditionalAccessStatus on every legacy hit—if &quot;notApplied&quot;, locate which exclusion group or policy gap missed it.</li>
+        <li style="margin-bottom:10px;">Deploy a tenant-wide Conditional Access policy blocking &quot;Exchange ActiveSync clients&quot; and &quot;Other clients&quot; with zero broad user exclusions.</li>
+        <li style="margin-bottom:10px;">Enforce Set-AuthenticationPolicy and disable SmtpClientAuthenticationDisabled=$false exceptions across mailboxes using Set-CASMailbox.</li>
+        <li style="margin-bottom:10px;">Migrate remaining scan-to-email copiers to OAuth/SMTP relay connectors or Azure Communication Services rather than leaving user SMTP Auth enabled.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Zero successful legacy clientAppUsed logins observed across 30 days.</li><li style="margin-bottom:6px;">Conditional Access policy targeting legacy clients set to On (not Report-Only).</li><li style="margin-bottom:6px;">Exchange OrganizationConfig SmtpClientAuthenticationDisabled verified True globally.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Blocking legacy auth in Conditional Access alone still lets password validation hit Entra before CA evaluates—meaning attackers can still confirm valid passwords unless Exchange Authentication Policies reject basic auth at the front door.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Blocking legacy auth solely via Conditional Access still permits password validation against Entra before CA triggers—letting password sprayers identify valid passwords via error 53003 vs. 50126! Always combine Conditional Access with Exchange Authentication Policies.</p>
+      <p>Be especially careful with &quot;Other clients&quot; in Conditional Access—many admins target Exchange ActiveSync only and forget to check the &quot;Other clients&quot; checkbox.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Did Microsoft already disable Basic Authentication globally?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Microsoft deprecated Basic Auth for IMAP/POP/EWS, yet Authenticated SMTP exceptions and OAuth-wrapped IMAP clients still appear in tenant logs and require explicit Conditional Access + CAS checks.</p>
+        <summary>Did Microsoft already turn off Basic Authentication in Exchange Online?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Microsoft deprecated Basic Auth for IMAP/POP/EWS, yet SMTP Auth exceptions, OAuth-wrapped IMAP clients, and legacy telemetry still appear in Entra logs and must be blocked explicitly.</p>
       </details>
       <details class="faq-item">
-        <summary>What does clientAppUsed = Other clients mean?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">It represents legacy non-browser protocols like older Office desktop components, autodiscover, or basic-auth scripts.</p>
+        <summary>What does clientAppUsed = Other clients cover?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">It represents legacy non-browser protocols including older Office clients, MAPI/RPC basic auth, Autodiscover, and older EWS integrations.</p>
       </details>
       <details class="faq-item">
         <summary>Does AuditVane flag failed IMAP4 password sprays too?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, AV-002 highlights all legacy protocol entries so you can audit both successful breaches and active spray targets.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, AV-002 alerts on all legacy clientAppUsed entries regardless of errorCode so you spot active spray campaigns early.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do I disable SMTP Auth globally across Exchange Online?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Run Set-TransportConfig -SmtpClientAuthenticationDisabled $true and enable it only per dedicated relay mailbox if genuinely required.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -235,13 +302,15 @@ Get-CASMailbox -Identity &quot;sales.rep@domain.com&quot; | Set-CASMailbox -Imap
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Detection Objective &amp; Scope</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">Blocking Legacy Auth: Conditional Access vs. Exchange Auth Policy</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

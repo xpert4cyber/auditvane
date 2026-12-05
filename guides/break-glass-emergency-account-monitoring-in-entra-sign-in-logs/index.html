@@ -132,23 +132,63 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-23">2026-11-23</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>5 min read</span>
+        <span>8 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Emergency break-glass Global Administrator accounts are deliberately excluded from most Conditional Access policies to prevent tenant lockouts—making ANY authentication attempt (even failed error 50126) or credential change against a break-glass UPN an immediate P1 security incident.</p>
+        <p style="margin:0;">Emergency break-glass Global Administrator accounts are intentionally excluded from Conditional Access policies to prevent permanent tenant lockouts—meaning ANY authentication attempt (even a failed 50126 guess), password change, or MFA edit involving a break-glass UPN must be treated as an immediate P1 security alert.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Because break-glass accounts carry standing Global Administrator privileges and bypass standard Conditional Access gates, silently losing control of one equals complete tenant compromise. Monitoring them proactively in Sign-In logs and UAL exports is non-negotiable.</p>
-      <p>Every break-glass account should use an obfuscated `.onmicrosoft.com` UPN, hardware FIDO2 security keys stored offline, and zero day-to-day usage. When reviewing merged logs in AuditVane, filtering by your break-glass UPNs immediately verifies zero unexpected tokens or password resets occurred.</p>
+      
+      <h2 id="overview">Architecture &amp; Telemetry Context</h2>
+      <p>Every resilient Microsoft 365 tenant maintains two cloud-only emergency access (&quot;break-glass&quot;) Global Administrator accounts using the `.onmicrosoft.com` domain so administrators can regain entry during federation outages or misconfigured Conditional Access policies.</p>
+      <p>Precisely because break-glass accounts bypass standard Conditional Access gates, losing control of one without immediate detection equals unmonitored Global Administrator compromise across your entire Entra ID, Microsoft 365, and Azure estate.</p>
+      <p>Even a failed sign-in (`errorCode: 50126`) against a break-glass UPN is actionable threat intelligence: because emergency usernames are never published on corporate websites or used in daily email, any external probe proves an attacker discovered the exact `.onmicrosoft.com` emergency username (perhaps via directory enumeration or an earlier internal leak).</p>
+      <p>Additionally, Microsoft updated Entra guidance recommending hardware **FIDO2 security keys** on break-glass accounts (since FIDO2 works directly in Entra without federated IdPs or mobile phone coverage), replacing older password-only break-glass configs.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Break-Glass Emergency Account Monitoring in Entra ID Sign-In Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persistence</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1078.004</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">break-glass account monitoring Ent</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for break-glass account monitoring Entra ID logs (T1078.004)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="comparison">Hardened Break-Glass Configuration vs. High-Risk Mistakes</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Design Dimension</th><th>Dangerous Break-Glass Mistake</th><th>Hardened Enterprise Practice</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Account Naming</strong></td><td>Predictable (`breakglass@domain.com`, `emergencyadmin@`)</td><td>High-entropy `.onmicrosoft.com` UPN excluded from GAL</td></tr>
+          <tr><td><strong>Authentication Method</strong></td><td>Password-only (no MFA) excluded from CA</td><td>FIDO2 Hardware Security Keys (stored offline in physical safe)</td></tr>
+          <tr><td><strong>Monitoring Coverage</strong></td><td>Zero alerts on emergency UPNs</td><td>Alert on EVERY Interactive, Non-Interactive &amp; Audit event (including 50126)</td></tr>
+          <tr><td><strong>Password / Key Testing</strong></td><td>Never tested or forgotten password expired</td><td>Quarterly documented verification drill triggering alert test</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,49 +198,73 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Break-glass Sign-In (Error 0)</code></td><td>Emergency Global Admin logged in</td><td>Verify immediately with CISO / Ops Lead</td></tr>
-          <tr><td><code>Break-glass Failed Sign-In (50126)</code></td><td>Someone discovered &amp; probed the UPN</td><td>Rotate username/FIDO2 if targeted externally</td></tr>
-          <tr><td><code>conditionalAccessStatus = notApplied</code></td><td>Expected on excluded break-glass accounts</td><td>Why hardware FIDO2 is mandatory</td></tr>
-          <tr><td><code>Reset password / Register security info</code></td><td>Credentials or MFA changed on break-glass</td><td>Immediate Critical alert (AV-004 / AV-011)</td></tr>
+          <tr><td><code>Break-Glass Sign-In (errorCode 0)</code></td><td>Emergency Global Admin authenticated successfully</td><td>Trigger immediate P1 phone verification with CISO/Ops</td></tr>
+          <tr><td><code>Break-Glass Failed Sign-In (50126)</code></td><td>Someone knows &amp; is spraying the emergency UPN</td><td>Rotate break-glass UPN &amp; check directory enumeration</td></tr>
+          <tr><td><code>conditionalAccessStatus = notApplied</code></td><td>Expected because break-glass skips CA rules</td><td>Why FIDO2 hardware MFA is strictly mandatory!</td></tr>
+          <tr><td><code>Reset user password / Register security info</code></td><td>Credentials or MFA changed on emergency account</td><td>Immediate Critical alert (AuditVane AV-004 / AV-011)</td></tr>
+          <tr><td><code>Non-Interactive / Legacy Auth Hits</code></td><td>Break-glass account refreshing tokens or using IMAP</td><td>Never expected—revocation + full investigation</td></tr>
+          <tr><td><code>.onmicrosoft.com Cloud-Only UPN</code></td><td>Independent of on-prem AD/ADFS/Okta federation</td><td>Required so on-prem outages never lock out break-glass</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Break-Glass Login Telemetry Check</h2>
+      <h2 id="payload">Break-Glass Login Telemetry Check in Entra JSON</h2>
       <pre><code>{
+  &quot;createdDateTime&quot;: &quot;2026-12-03T06:12:00Z&quot;,
   &quot;userPrincipalName&quot;: &quot;bg-emerg-9941@contoso-demo.onmicrosoft.com&quot;,
   &quot;ipAddress&quot;: &quot;185.220.101.45&quot;,
   &quot;conditionalAccessStatus&quot;: &quot;notApplied&quot;,
-  &quot;status&quot;: { &quot;errorCode&quot;: 0 }
+  &quot;status&quot;: { &quot;errorCode&quot;: 50126, &quot;failureReason&quot;: &quot;Invalid username or password.&quot; }
 }</code></pre>
+      <p>Notice `conditionalAccessStatus: &quot;notApplied&quot;`—this is why no attacker can ever be allowed to guess a break-glass password or capture its session without hardware FIDO2 protection.</p>
 
-      <h2 id="hunting">4. KQL Alert Rule for Any Break-Glass Sign-In or Audit Mutation</h2>
-      <pre><code>let BreakGlass = dynamic([&quot;bg-emerg-1@tenant.onmicrosoft.com&quot;, &quot;bg-emerg-2@tenant.onmicrosoft.com&quot;]);
+      <h2 id="hunting">Sentinel KQL Alert &amp; Graph Verification for Break-Glass Accounts</h2>
+      <pre><code>// Sentinel KQL: Alert on ANY Sign-In or Audit event touching break-glass accounts:
+let BreakGlass = dynamic([&quot;bg-emerg-9941@contoso.onmicrosoft.com&quot;, &quot;bg-emerg-9942@contoso.onmicrosoft.com&quot;]);
 SigninLogs | where UserPrincipalName in~ (BreakGlass)
-| union (AuditLogs | where TargetResources has_any (BreakGlass))</code></pre>
+| union (AADNonInteractiveUserSignInLogs | where UserPrincipalName in~ (BreakGlass))
+| union (AuditLogs | where TargetResources has_any (BreakGlass) or InitiatedBy has_any (BreakGlass))
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+# PowerShell: Verify FIDO2 methods enrolled on break-glass account:
+Get-MgUserAuthenticationFido2Method -UserId &quot;bg-emerg-9941@contoso.onmicrosoft.com&quot; | Format-Table DisplayName, Model, CreatedDateTime</code></pre>
+      <h3>Sample Break-Glass FIDO2 Verification Output</h3><pre><code>DisplayName          Model               CreatedDateTime
+-----------          -----               ---------------
+Safe-Vault-Key-A     YubiKey 5C NFC      2026-06-15T10:00:00Z</code></pre>
+
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>During routine weekly triage, a SOC analyst drops exported Entra Sign-In JSON into AuditVane and searches their documented emergency UPN prefix `bg-emerg-`. Even though `AV-001` through `AV-012` show zero breaches elsewhere, Search reveals four `errorCode: 50126` probes against `bg-emerg-9941@contoso.onmicrosoft.com` from an external VPS.</p>
+      <p>Because emergency usernames are supposed to be secret, the team rotates the UPN alias immediately, confirms FIDO2 hardware keys remain enforced, and checks how the username leaked.</p>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Filter AuditVane logs for your emergency `.onmicrosoft.com` UPNs during every tenant-wide review.</li>
-        <li style="margin-bottom:8px;">Verify that break-glass accounts do NOT appear in unexpected Non-Interactive or legacy protocol flows.</li>
-        <li style="margin-bottom:8px;">Ensure both break-glass accounts enforce FIDO2 hardware keys rather than password-only or SMS.</li>
+        <li style="margin-bottom:10px;">Maintain an exact list of your organization’s two emergency `.onmicrosoft.com` UPNs.</li>
+        <li style="margin-bottom:10px;">Whenever loading tenant-wide Entra Sign-In or Audit JSON into AuditVane, search those UPNs explicitly to confirm zero unexpected activity.</li>
+        <li style="margin-bottom:10px;">Treat ANY `errorCode 0` or `errorCode 50126` attempt from an unapproved IP as immediate P1 triage.</li>
+        <li style="margin-bottom:10px;">Verify both emergency accounts enforce FIDO2 hardware keys rather than password-only or SMS/voice MFA.</li>
+        <li style="margin-bottom:10px;">Hide break-glass accounts from the Exchange Global Address List (`Set-Mailbox -HiddenFromAddressListsEnabled $true` or cloud-only non-mailbox user) so external phishing lists can’t scrape them.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Both break-glass accounts cloud-only `.onmicrosoft.com` with long random usernames.</li><li style="margin-bottom:6px;">FIDO2 hardware security keys enrolled and stored in separate secure physical locations.</li><li style="margin-bottom:6px;">Real-time Sentinel/Log Analytics alert rules firing on ANY sign-in or audit event targeting break-glass UPNs.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Using predictable names like `breakglass@domain.com` or `emergencyadmin@domain.com` invites constant automated brute-force guessing and Smart Lockout noise.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Never enable password expiration on break-glass accounts—and never store break-glass credentials inside ordinary IT shared password spreadsheets or unmonitored KeePass files.</p>
+      <p>Remember to test break-glass alerts quarterly (documented maintenance test) so your SOC confirms the monitoring pipeline still fires properly.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Should break-glass accounts still use MFA?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Microsoft recommends FIDO2 hardware security keys for break-glass accounts because they work independently of federated IdPs and mobile push networks.</p>
+        <summary>Should break-glass Global Admin accounts have MFA enabled?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Microsoft strongly recommends phishing-resistant FIDO2 hardware security keys for break-glass accounts—avoiding phone/SMS dependencies during outages while blocking password-only compromise.</p>
       </details>
       <details class="faq-item">
         <summary>Why do break-glass accounts show conditionalAccessStatus = notApplied?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Because emergency accounts are intentionally excluded from Conditional Access policies so a misconfigured CA rule cannot lock out every admin.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Because emergency accounts are deliberately excluded from Conditional Access policies so a broken CA rule cannot lock out every administrator.</p>
       </details>
       <details class="faq-item">
-        <summary>How can AuditVane help check break-glass accounts?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Paste or search your break-glass UPNs in AuditVane’s Search bar across exported Entra and Purview logs.</p>
+        <summary>How can AuditVane help verify break-glass safety?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Drop your exported Entra Sign-In/Audit JSON into AuditVane and search your break-glass UPNs to confirm zero unauthorized attempts or role/MFA changes.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Should break-glass accounts have an Exchange mailbox?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No—keep emergency accounts unlicensed for Exchange/Teams so they never receive phishing emails or expose mailboxes.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -235,13 +299,15 @@ SigninLogs | where UserPrincipalName in~ (BreakGlass)
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Architecture &amp; Telemetry Context</a></li>
+          <li><a href="#comparison">Hardened Break-Glass Configuration vs. High-Risk Mistakes</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

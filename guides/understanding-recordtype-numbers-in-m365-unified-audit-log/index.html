@@ -132,23 +132,67 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-23">2026-11-23</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">The RecordType integer in Microsoft 365 Unified Audit Log CSV exports identifies the exact service and schema used inside AuditData—for example, 1 is ExchangeAdmin, 2 is ExchangeItem, 6 is SharePointFileOperation, 8 is AzureActiveDirectory, 15 is ExchangeItemAggregated (MailItemsAccessed/Logins), and 25 is MicrosoftTeams.</p>
+        <p style="margin:0;">The RecordType integer in Microsoft 365 Unified Audit Log CSV exports identifies the exact cloud workload and AuditData schema—for example, 1 is ExchangeAdmin, 2 is ExchangeItem, 3 is ExchangeItemGroup, 6 is SharePointFileOperation, 8 is AzureActiveDirectory, 9 is AccountLogon, 14 is SharePointSharingOperation, 15 is ExchangeItemAggregated, 25 is MicrosoftTeams, and 50 is ComplianceSearch.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>When reviewing raw Purview CSV exports, analysts frequently see opaque numbers in the RecordType column without human-readable labels. Knowing which RecordType integers map to Exchange admin cmdlets, Entra ID directory changes, or SharePoint downloads speeds up filtering and PowerShell query scoping.</p>
-      <p>Passing -RecordType directly into Search-UnifiedAuditLog lets you drastically shrink export size during large investigations. AuditVane automatically decodes common RecordType integers alongside the Workload field so your flattened timeline displays readable workload context.</p>
+      
+      <h2 id="overview">Architecture &amp; Telemetry Context</h2>
+      <p>When opening a raw Purview CSV export for the first time, the third column—RecordType—contains mysterious integers like 1, 2, 6, 8, 15, or 50 instead of readable service names. Unless you keep Microsoft’s enumeration memorized, filtering millions of tenant events or scoping targeted Search-UnifiedAuditLog extractions becomes slow trial and error.</p>
+      <p>Knowing which RecordType values map to Exchange rules, Entra directory modifications, SharePoint downloads, and eDiscovery searches lets incident responders shrink noisy multi-gigabyte exports down to high-signal forensic subsets in seconds.</p>
+      <p>Passing explicit -RecordType enum names into Search-UnifiedAuditLog executes server-side filtering before records ever hit the 50,000-row return cap. For instance, filtering strictly on ExchangeAdmin (1) and AzureActiveDirectory (8) pulls every inbox rule, transport rule, MFA change, role escalation, and OAuth consent across an entire tenant while skipping millions of noisy SharePoint FileAccessed events.</p>
+      <p>AuditVane maps over 20 Purview RecordType integers automatically during log normalization so the Workload column always shows readable names like ExchangeAdmin, SharePointFileOperation, or ComplianceSearch even when the raw JSON omits Workload.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Understanding RecordType Numbers in Microsoft 365 Unified Audit Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Purview UAL &amp; Parsing</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">All Cloud Tactics</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">RecordType numbers M365 unified au</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for RecordType numbers M365 unified audit log (All Cloud Tactics)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="comparison">High-Priority Purview RecordType Reference Table</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>RecordType Integer &amp; Name</th><th>Primary Operations Covered</th><th>DFIR Investigation Priority</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>1 · ExchangeAdmin</strong></td><td>New-InboxRule, Set-Mailbox, New-TransportRule, Set-AdminAuditLogConfig</td><td>Critical — BEC rules, forwarding &amp; audit tampering</td></tr>
+          <tr><td><strong>2 / 3 · ExchangeItem / Group</strong></td><td>Send, SendAs, SoftDelete, HardDelete, SearchQueryInitiatedExchange</td><td>High — Phishing sent items &amp; anti-forensic purges</td></tr>
+          <tr><td><strong>6 · SharePointFileOperation</strong></td><td>FileDownloaded, FileSyncDownloadedFull, FileAccessed, FileUploaded</td><td>High — Data exfiltration &amp; OneDrive syncing</td></tr>
+          <tr><td><strong>8 / 9 · AzureActiveDirectory</strong></td><td>Consent to application, Add member to role, Security Info, UserLoginFailed</td><td>Critical — OAuth apps, MFA, roles &amp; logins</td></tr>
+          <tr><td><strong>14 · SharePointSharingOperation</strong></td><td>AnonymousLinkCreated, AnonymousLinkUsed, AddedToSecureLink</td><td>High — Public/external link exfiltration</td></tr>
+          <tr><td><strong>15 · ExchangeItemAggregated</strong></td><td>MailItemsAccessed (Bind/Sync), UserLoggedIn</td><td>Critical — Proof of email reads &amp; 180d fallback logins</td></tr>
+          <tr><td><strong>25 · MicrosoftTeams</strong></td><td>ChatCreated, MemberAdded, AppInstalled, TeamsSessionStarted</td><td>Medium/High — External Teams vishing &amp; bots</td></tr>
+          <tr><td><strong>50 · ComplianceSearch</strong></td><td>New-ComplianceSearch, New-ComplianceSearchAction, Remove-MailboxSearch</td><td>High — Tenant-wide eDiscovery PST exports</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,49 +202,75 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>1 (ExchangeAdmin)</code></td><td>Transport rules, inbox rules, mailbox cmdlets</td><td>New-InboxRule, Set-Mailbox</td></tr>
-          <tr><td><code>2 / 3 (ExchangeItem / Group)</code></td><td>Folder/item creation, deletion, binds</td><td>SoftDelete, HardDelete, SearchQueryInitiated</td></tr>
-          <tr><td><code>6 / 14 (SharePointFile / Sharing)</code></td><td>File downloads, uploads, external shares</td><td>FileDownloaded, AnonymousLinkCreated</td></tr>
-          <tr><td><code>8 / 9 (AzureActiveDirectory)</code></td><td>Entra role grants, OAuth consent, logins</td><td>UserLoggedIn, Consent to application</td></tr>
-          <tr><td><code>15 (ExchangeItemAggregated)</code></td><td>Batched MailItemsAccessed &amp; Send events</td><td>MailItemsAccessed</td></tr>
-          <tr><td><code>50 (ComplianceSearch)</code></td><td>eDiscovery search &amp; export operations</td><td>New-ComplianceSearchAction</td></tr>
+          <tr><td><code>RecordType = 1</code></td><td>ExchangeAdmin PowerShell/cmdlet log</td><td>Watch Parameters array for rules &amp; forwarding</td></tr>
+          <tr><td><code>RecordType = 6</code></td><td>SharePoint/OneDrive file operations</td><td>Inspect SourceFileName, SiteUrl, UserAgent</td></tr>
+          <tr><td><code>RecordType = 8</code></td><td>Entra ID Directory &amp; App changes</td><td>Watch ModifiedProperties for Role/Scope</td></tr>
+          <tr><td><code>RecordType = 14</code></td><td>SharePoint/OneDrive external sharing</td><td>Inspect TargetUserOrGroupName &amp; ObjectId</td></tr>
+          <tr><td><code>RecordType = 15</code></td><td>Aggregated Exchange/Login events</td><td>Watch MailAccessType=Bind &amp; IsThrottled</td></tr>
+          <tr><td><code>RecordType = 50</code></td><td>Purview eDiscovery compliance actions</td><td>Verify who exported SearchName archives</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. RecordType Mapping Inside AuditData</h2>
+      <h2 id="payload">RecordType 8 (AzureActiveDirectory) Inside AuditData JSON</h2>
       <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-03T19:05:44Z&quot;,
   &quot;RecordType&quot;: 8,
   &quot;Workload&quot;: &quot;AzureActiveDirectory&quot;,
   &quot;Operation&quot;: &quot;Add member to role&quot;,
-  &quot;UserId&quot;: &quot;attacker-admin@contoso-demo.invalid&quot;
+  &quot;UserId&quot;: &quot;it.contractor@contoso-demo.invalid&quot;,
+  &quot;Target&quot;: [{ &quot;ID&quot;: &quot;svc-backup-sync@contoso-demo.invalid&quot; }],
+  &quot;ModifiedProperties&quot;: [{ &quot;Name&quot;: &quot;Role.DisplayName&quot;, &quot;NewValue&quot;: &quot;Exchange Administrator&quot; }]
 }</code></pre>
+      <p>Here RecordType 8 signals the AzureActiveDirectory schema, meaning Target and ModifiedProperties arrays carry the elevated account and granted directory role name.</p>
+      <p>AuditVane displays AzureActiveDirectory in the Workload column and flags the record as AV-011 Critical.</p>
 
-      <h2 id="hunting">4. Filter Search-UnifiedAuditLog by Specific RecordType</h2>
-      <pre><code>Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-14) -EndDate (Get-Date) -RecordType ExchangeAdmin,AzureActiveDirectory -ResultSize 5000</code></pre>
+      <h2 id="hunting">Targeted Multi-RecordType PowerShell Sweep for Tenant Triage</h2>
+      <pre><code>Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-30) -EndDate (Get-Date) `
+  -RecordType ExchangeAdmin,AzureActiveDirectory,SharePointSharingOperation,ComplianceSearch `
+  -SessionId ([guid]::NewGuid()) -SessionCommand ReturnLargeSet -ResultSize 5000 |
+  Export-Csv .\Tenant_HighSignal_30d.csv -NoTypeInformation</code></pre>
+      <h3>Sample Workload Count Distribution</h3><pre><code>RecordType Workload                    Count
+---------- --------                    -----
+1          ExchangeAdmin                 412
+8          AzureActiveDirectory          980
+14         SharePointSharingOperation    315
+50         ComplianceSearch                4</code></pre>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>A SOC responder needs to check whether any of 2,000 employees received a stealth Inbox Rule or granted an illicit OAuth app consent over the last 30 days. Pulling ALL Purview events across 2,000 users would exceed 800,000 noisy SharePoint and Teams events.</p>
+      <p>Instead, the responder scopes two rapid Search-UnifiedAuditLog passes: one with -RecordType ExchangeAdmin (1) and one with -RecordType AzureActiveDirectory (8)—yielding just 1,900 focused administrative and identity events. Dropping both CSVs into AuditVane immediately resolves every RecordType label and triggers AV-001, AV-004, and AV-005 in under half a second.</p>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Scope initial BEC sweeps to RecordType 1 (ExchangeAdmin), 2 (ExchangeItem), 8/9 (AzureActiveDirectory), and 15 (ExchangeItemAggregated).</li>
-        <li style="margin-bottom:8px;">Use RecordType 6 and 14 when investigating suspected insider IP theft or SharePoint data leakage.</li>
-        <li style="margin-bottom:8px;">Drop mixed exports into AuditVane to automatically map RecordType IDs to human-readable workload labels.</li>
+        <li style="margin-bottom:10px;">Always begin full-tenant sweeps with targeted high-signal RecordTypes (1, 8, 14, 50) to avoid drowning in SharePoint FileAccessed noise.</li>
+        <li style="margin-bottom:10px;">Once an affected user UPN is identified, run a second unrestricted sweep filtered by -UserIds to recover RecordType 2, 3, 6, 9, and 15 events.</li>
+        <li style="margin-bottom:10px;">Drop all exported CSVs into AuditVane so RecordType codes automatically translate to readable workload names.</li>
+        <li style="margin-bottom:10px;">Use AuditVane’s search box to filter by specific workloads (e.g., ComplianceSearch or SharePointSharingOperation).</li>
+        <li style="margin-bottom:10px;">Always pair RecordType 8 and 9 Purview exports with Entra Sign-In JSON exports when within the 30-day Entra window.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Confirmed ExchangeAdmin (1) and AzureActiveDirectory (8) swept across the entire suspected breach timeframe.</li><li style="margin-bottom:6px;">Confirmed SharePoint FileOperation (6) and Sharing (14) collected for users showing risky logins.</li><li style="margin-bottom:6px;">All RecordType integers resolved cleanly in AuditVane’s Workload column.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Do not filter strictly for RecordType 15 expecting all logins; failed logins and STS token events frequently log under RecordType 9 (AzureActiveDirectoryAccountLogon) or RecordType 8 (AzureActiveDirectory).</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Do not filter solely for RecordType 8 expecting to capture every user login. Successful UserLoggedIn events frequently emit under RecordType 15 (ExchangeItemAggregated) while failed logins appear under RecordType 9 (AzureActiveDirectoryAccountLogon).</p>
+      <p>Likewise, Teams file downloads in the background generate SharePointFileOperation (RecordType 6) events rather than RecordType 25.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Why does UserLoggedIn sometimes appear under RecordType 15 instead of 8?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Different Entra/Exchange authentication endpoints emit UserLoggedIn or UserLoginFailed events across RecordType 8, 9, and 15 depending on protocol flow.</p>
+        <summary>Why does UserLoggedIn appear under RecordType 15 instead of 8?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Microsoft batches certain authentication and token-issuance telemetry under RecordType 15 and 9 depending on endpoint flow.</p>
       </details>
       <details class="faq-item">
         <summary>Does AuditVane resolve RecordType numbers automatically?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, AuditVane maps common RecordType codes to their Microsoft service names during normalization.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, AuditVane includes a lookup table mapping Purview RecordType integers to human-readable Microsoft service names.</p>
       </details>
       <details class="faq-item">
-        <summary>Which RecordType captures Microsoft Teams file and channel activity?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">RecordType 25 logs MicrosoftTeams operations, while Teams file downloads in the background generate SharePoint RecordType 6 events.</p>
+        <summary>Which RecordType captures Microsoft Teams channel and chat events?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">RecordType 25 logs MicrosoftTeams events (ChatCreated, MemberAdded), while file downloads inside Teams chats emit RecordType 6.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Which RecordType covers eDiscovery PST exports?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">RecordType 50 (ComplianceSearch) logs content search creation, export actions, and archive downloads.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -235,13 +305,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Architecture &amp; Telemetry Context</a></li>
+          <li><a href="#comparison">High-Priority Purview RecordType Reference Table</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

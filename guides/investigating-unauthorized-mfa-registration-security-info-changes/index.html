@@ -132,23 +132,54 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-22">2026-11-22</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>7 min read</span>
+        <span>10 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Within minutes of stealing an AiTM session or compromised password, attackers navigate to My Sign-Ins to enroll their own phone number or Authenticator app—emitting &quot;User registered security info&quot; or &quot;Admin registered security info&quot; in Entra Audit Logs and Purview UAL. AuditVane rule AV-004 flags every security-info change as Critical.</p>
+        <p style="margin:0;">Within minutes of stealing an AiTM session or compromised password, threat actors browse to My Sign-Ins (mysignins.microsoft.com) to add their own phone number or Authenticator app—emitting &quot;User registered security info&quot; or &quot;Admin registered security info&quot; in Entra Audit and Purview UAL. AuditVane rule AV-004 treats every security-info mutation as Critical.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Why do attackers rush to enroll a brand-new MFA device right after landing in an employee’s session? Because once their phone or TOTP seed is registered, they can survive basic logouts and continuously approve MFA challenges cleanly without sending another phishing email.</p>
-      <p>Inspect both activityDisplayName in Entra Audit logs and Operation in Purview UAL (RecordType 8) for &quot;User registered security info&quot;, &quot;Admin registered security info&quot;, &quot;User deleted security info&quot;, and StrongAuthenticationMethod updates inside ModifiedProperties.</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>A stolen browser session cookie eventually expires—so an attacker’s highest priority right after landing inside an employee’s Microsoft 365 account is converting fragile session access into durable persistence. Their favorite way to do that is registering a brand-new MFA device of their own.</p>
+      <p>Because Microsoft allows multiple simultaneous authentication methods per user (for instance, keeping the victim’s iPhone Authenticator intact while silently adding a second Android TOTP app or SMS number), victims often never realize an attacker owns a parallel MFA key into their account.</p>
+      <p>Every authentication method change emits events across both Entra Directory Audit Logs and Purview UAL (RecordType 8): `User registered security info`, `Admin registered security info`, `User deleted security info`, and `Update user` touching `StrongAuthenticationMethod`. Inspecting `targetResources` and `initiatedBy` reveals both the initiating IP and the exact method name (e.g., Authenticator App, Phone, FIDO2 passkey, or Software OATH).</p>
+      <p>Critically, unless your Conditional Access rules protect the &quot;Register security information&quot; User Action (requiring a compliant device, trusted corporate location, or Temporary Access Pass), any attacker holding a stolen AiTM session cookie can enroll a new MFA method straight from a proxy IP without triggering any extra re-authentication!</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Investigating Unauthorized MFA Registration &amp; Security Info Changes in Entra Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Entra ID &amp; AiTM Detection</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1098.005</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#d97706" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">unauthorized MFA registration Entr</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for unauthorized MFA registration Entra audit log (T1098.005)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>Following an Evilginx login in Frankfurt (`194.26.135.210`), an attacker opens `My Sign-Ins` at 14:12:50 UTC and enrolls &quot;Authenticator App - Pixel 8&quot;.</p>
+      <p>Four hours later, Helpdesk resets the employee’s password—only for the attacker to re-enter cleanly using a leaked backup credential or password-reset loop because they still approve MFA via Pixel 8. Running the Entra Audit JSON through AuditVane fires `AV-004` immediately, pinpointing the exact rogue device for removal.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,51 +189,86 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>User registered security info</code></td><td>User self-enrolled new MFA method</td><td>Critical if preceded by risky sign-in / AiTM IP</td></tr>
-          <tr><td><code>Admin registered security info</code></td><td>Helpdesk/Admin enrolled MFA for user</td><td>Verify ticket or suspect admin account breach</td></tr>
-          <tr><td><code>User deleted security info</code></td><td>Removed legitimate user MFA device</td><td>Often done to lock out victim or hide traces</td></tr>
-          <tr><td><code>AdditionalDetails / ModifiedProperties</code></td><td>Names method type (Phone, App, FIDO2)</td><td>Identifies exact device to delete in cleanup</td></tr>
+          <tr><td><code>User registered security info</code></td><td>Self-service MFA device or phone enrolled</td><td>Critical if IP mismatches corporate/home baseline</td></tr>
+          <tr><td><code>Admin registered security info</code></td><td>Admin/Helpdesk registered MFA for user</td><td>Verify ticket or suspect admin account compromise</td></tr>
+          <tr><td><code>User deleted security info</code></td><td>Existing MFA method removed</td><td>Attackers sometimes wipe victim devices to lock them out</td></tr>
+          <tr><td><code>StrongAuthenticationMethod</code></td><td>Legacy/directory MFA array updated</td><td>Inspect ModifiedProperties NewValue/OldValue</td></tr>
+          <tr><td><code>targetResources[].displayName</code></td><td>Name/type of MFA device added</td><td>Identifies exact phone or Authenticator to purge</td></tr>
+          <tr><td><code>initiatedBy.user.ipAddress</code></td><td>IP address executing security info edit</td><td>Compare against known employee workstation IP</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Rogue MFA Registration in Entra Audit Logs</h2>
+      <h2 id="comparison">Self-Service vs. Admin Security Info Registration Risks</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Audit Event</th><th>Who Executed It</th><th>Containment &amp; Hardening Check</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>User registered security info</strong></td><td>Compromised user session at My Sign-Ins</td><td>Protect &quot;Register security info&quot; User Action with CA Compliant Device/TAP</td></tr>
+          <tr><td><strong>Admin registered security info</strong></td><td>Authentication Admin / Helpdesk / Global Admin</td><td>Verify helpdesk verification protocol &amp; check admin account for takeover</td></tr>
+          <tr><td><strong>User deleted security info</strong></td><td>User session or admin removing old device</td><td>Check if attacker locked out victim or replaced phone number</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Rogue MFA Registration in Entra Directory Audit Logs</h2>
       <pre><code>{
+  &quot;id&quot;: &quot;audit-9004&quot;,
   &quot;activityDateTime&quot;: &quot;2026-12-02T14:12:50Z&quot;,
   &quot;activityDisplayName&quot;: &quot;User registered security info&quot;,
   &quot;category&quot;: &quot;UserManagement&quot;,
   &quot;result&quot;: &quot;success&quot;,
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;hr.lead@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;194.26.135.210&quot; } },
-  &quot;targetResources&quot;: [{ &quot;displayName&quot;: &quot;Authenticator App - Pixel 8&quot; }]
+  &quot;targetResources&quot;: [
+    { &quot;displayName&quot;: &quot;Authenticator App - Pixel 8&quot;, &quot;userPrincipalName&quot;: &quot;hr.lead@contoso-demo.invalid&quot; }
+  ]
 }</code></pre>
+      <p>Look at initiatedBy.user.ipAddress (194.26.135.210 — matching the earlier Frankfurt AiTM login) and targetResources[0].displayName (&quot;Authenticator App - Pixel 8&quot;)—giving exact evidence of which method must be deleted.</p>
 
-      <h2 id="hunting">4. Audit &amp; Remove Rogue Authentication Methods via Microsoft Graph</h2>
-      <pre><code>Get-MgUserAuthenticationMethod -UserId &quot;hr.lead@domain.com&quot; | Format-Table Id, @{N=&quot;Type&quot;;E={$_.AdditionalProperties[&quot;@odata.type&quot;]}}
-# Delete rogue phone/authenticator method by ID:
-Remove-MgUserAuthenticationPhoneMethod -UserId &quot;hr.lead@domain.com&quot; -PhoneAuthenticationMethodId &quot;&lt;ID&gt;&quot;</code></pre>
+      <h2 id="hunting">Audit &amp; Delete Unauthorized Authentication Methods via Microsoft Graph</h2>
+      <pre><code>Connect-MgGraph -Scopes &quot;UserAuthenticationMethod.ReadWrite.All&quot;
+$upn = &quot;hr.lead@domain.com&quot;
+Get-MgUserAuthenticationMethod -UserId $upn | Format-Table Id, @{N=&quot;MethodType&quot;;E={$_.AdditionalProperties[&quot;@odata.type&quot;]}}, @{N=&quot;Details&quot;;E={$_.AdditionalProperties[&quot;displayName&quot;] + $_.AdditionalProperties[&quot;phoneNumber&quot;]}}
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+# Delete confirmed rogue Microsoft Authenticator or Phone method:
+Remove-MgUserAuthenticationMicrosoftAuthenticatorMethod -UserId $upn -MicrosoftAuthenticatorAuthenticationMethodId &quot;&lt;ID&gt;&quot;
+# Remove-MgUserAuthenticationPhoneMethod -UserId $upn -PhoneAuthenticationMethodId &quot;&lt;ID&gt;&quot;</code></pre>
+      <h3>Sample Graph Authentication Methods Audit</h3><pre><code>Id                                   MethodType                                              Details
+--                                   ----------                                              -------
+11aa22bb-33cc-44dd-55ee-667788990011 #microsoft.graph.microsoftAuthenticatorAuthenticationMethod iPhone 15 (Legitimate)
+99ff88ee-77dd-66cc-55bb-4433221100aa #microsoft.graph.microsoftAuthenticatorAuthenticationMethod Pixel 8 (ROGUE -&gt; DELETE)</code></pre>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Review AV-004 alerts in AuditVane to identify the exact timestamp and initiating IP of every MFA change.</li>
-        <li style="margin-bottom:8px;">List all current authentication methods on the user via Get-MgUserAuthenticationMethod and verify each phone/device with the employee.</li>
-        <li style="margin-bottom:8px;">Delete unrecognized methods, revoke refresh tokens, and require Conditional Access &quot;Require phishing-resistant MFA&quot; or TAP for re-registration.</li>
+        <li style="margin-bottom:10px;">Drop Entra Directory Audit JSON or Purview UAL CSV into AuditVane and inspect all AV-004 Critical alerts.</li>
+        <li style="margin-bottom:10px;">Run `Get-MgUserAuthenticationMethod` on the affected user to enumerate EVERY registered Authenticator app, phone number, email, software OATH token, and FIDO2 key.</li>
+        <li style="margin-bottom:10px;">Verify every single method directly with the employee over a trusted phone call—never via email.</li>
+        <li style="margin-bottom:10px;">Delete all unrecognized methods immediately using the matching `Remove-MgUserAuthentication*Method` cmdlet.</li>
+        <li style="margin-bottom:10px;">Reset password, run `Revoke-MgUserSignInSession`, and inspect `My Sign-Ins` activity for OAuth consents.</li>
+        <li style="margin-bottom:10px;">Create a Conditional Access policy targeting the &quot;Register security information&quot; User Action requiring either an Intune-compliant device, trusted office IP, or Temporary Access Pass (TAP).</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Every remaining method in Get-MgUserAuthenticationMethod confirmed verbally by the legitimate employee.</li><li style="margin-bottom:6px;">Conditional Access policy locking down security info registration verified active.</li><li style="margin-bottom:6px;">Zero further security-info edits observed in post-containment logs.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Be especially vigilant when an attacker enrolls an obscure secondary SMS number or generic TOTP app while leaving the victim’s primary Microsoft Authenticator untouched—users will never notice the extra method during normal logins.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Don’t forget Software OATH (`#microsoft.graph.softwareOathAuthenticationMethod`) and Email OTP (`emailAuthenticationMethod`) when auditing `Get-MgUserAuthenticationMethod`! Attackers sometimes add a standard TOTP authenticator seed (`softwareOath`) rather than the official Microsoft Authenticator app.</p>
+      <p>If an attacker also enabled SSPR recovery email or phone fields, check `Get-MgUserAuthenticationEmailMethod` too.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Can attackers register a new MFA method using only a stolen session cookie?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, unless Conditional Access enforces device compliance, trusted location, or fresh phishing-resistant re-authentication for &quot;Register security information&quot; user actions.</p>
+        <summary>Can an attacker add a new MFA device using only a stolen AiTM session cookie?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, unless Conditional Access explicitly secures the &quot;Register security information&quot; User Action with a compliant device, trusted location, or phishing-resistant step-up.</p>
       </details>
       <details class="faq-item">
-        <summary>Does Purview UAL also log MFA changes?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, RecordType 8 (AzureActiveDirectory) captures security info registrations in Purview UAL as well as Entra Audit logs.</p>
+        <summary>Does Purview UAL capture MFA registrations as well as Entra Audit logs?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! RecordType 8 (AzureActiveDirectory) records security-info registrations in Purview UAL for up to 180 days.</p>
       </details>
       <details class="faq-item">
         <summary>Why does AuditVane flag User deleted security info too?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Attackers occasionally delete legitimate MFA methods or replace phone numbers during takeover.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Because attackers occasionally delete an employee’s legitimate phone/Authenticator to prevent recovery alerts or hijack the account.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do I stop users from registering MFA from untrusted foreign IPs?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Create a Conditional Access policy targeting User Actions -&gt; Register security information and require a trusted IP location or Intune-compliant device (issuing TAPs for remote onboarding).</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -237,13 +303,15 @@ Remove-MgUserAuthenticationPhoneMethod -UserId &quot;hr.lead@domain.com&quot; -P
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#comparison">Self-Service vs. Admin Security Info Registration Risks</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

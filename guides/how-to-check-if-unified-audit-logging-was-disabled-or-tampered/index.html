@@ -132,23 +132,50 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-22">2026-11-22</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Sophisticated attackers with Exchange or Global Admin access disable telemetry via Set-AdminAuditLogConfig -UnifiedAuditLogIngestionEnabled $false or bypass single accounts with Set-MailboxAuditBypassAssociation -AuditBypassEnabled $true. AuditVane rule AV-012 flags Set-AdminAuditLogConfig and eDiscovery tampering immediately.</p>
+        <p style="margin:0;">Adversaries holding compromised Exchange or Global Admin access blind defenders by running Set-AdminAuditLogConfig -UnifiedAuditLogIngestionEnabled $false or exempting specific mailboxes with Set-MailboxAuditBypassAssociation -AuditBypassEnabled $true. AuditVane rule AV-012 immediately flags Set-AdminAuditLogConfig, Remove-MailboxSearch, and HardDelete tampering.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Disabling cloud audit logging (MITRE T1562.008) lets threat actors operate silently inside an Exchange Online tenant without generating subsequent inbox rule or mail access records. Fortunately, the cmdlet that disables logging itself leaves a high-priority audit footprint before ingestion halts.</p>
-      <p>Beyond tenant-wide ingestion, attackers also target individual compromised mailboxes using Set-Mailbox -AuditEnabled $false or Set-MailboxAuditBypassAssociation so one specific user stops recording MailItemsAccessed and SendAs actions while the rest of the tenant appears normal.</p>
+      
+      <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
+      <p>Cloud defense evasion (MITRE ATT&amp;CK T1562.008) is rare compared to everyday BEC phishing, yet when it strikes, it signals a sophisticated intruder or insider deliberately trying to erase forensic footprints before pivoting across mailboxes or eDiscovery.</p>
+      <p>Even if an attacker pauses tenant-wide auditing, Exchange Online logs the cmdlet that disabled ingestion right before the telemetry stream shuts off—and parallel independent channels like Entra ID Sign-In logs and Exchange Message Trace continue recording untouched.</p>
+      <p>Beyond toggling tenant-wide ingestion via Set-AdminAuditLogConfig, stealthier attackers leave global logging turned on so SIEM health monitors look normal while quietly disabling auditing on a single target executive mailbox using Set-Mailbox -AuditEnabled $false or Set-MailboxAuditBypassAssociation -AuditBypassEnabled $true.</p>
+      <p>Another tampering technique involves purging Exchange search history (Remove-MailboxSearch) or lowering mailbox AuditLogAgeLimit to zero. Verifying both tenant-wide config AND per-mailbox audit flags ensures no silent blind spot survives containment.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="How to Check If Unified Audit Logging Was Disabled or Tampered With in M365 forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Purview UAL &amp; Parsing</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1562.008</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">check if unified audit logging dis</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for check if unified audit logging disabled (T1562.008)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,52 +185,90 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Set-AdminAuditLogConfig</code></td><td>Tenant audit ingestion toggled</td><td>UnifiedAuditLogIngestionEnabled = False</td></tr>
-          <tr><td><code>Set-MailboxAuditBypassAssociation</code></td><td>Account exempted from mailbox audit</td><td>AuditBypassEnabled = True</td></tr>
-          <tr><td><code>Set-Mailbox</code></td><td>Per-mailbox auditing altered</td><td>AuditEnabled = False or AuditLogAgeLimit = 0</td></tr>
-          <tr><td><code>Remove-MailboxSearch</code></td><td>Compliance/eDiscovery search deleted</td><td>Hiding investigation history</td></tr>
+          <tr><td><code>Set-AdminAuditLogConfig</code></td><td>Modified tenant-wide UAL ingestion setting</td><td>UnifiedAuditLogIngestionEnabled = False</td></tr>
+          <tr><td><code>Set-MailboxAuditBypassAssociation</code></td><td>Exempted specific user/admin from mailbox auditing</td><td>AuditBypassEnabled = True</td></tr>
+          <tr><td><code>Set-Mailbox (AuditEnabled)</code></td><td>Disabled auditing on one specific mailbox</td><td>AuditEnabled = False or AuditLogAgeLimit = 0</td></tr>
+          <tr><td><code>Remove-MailboxSearch</code></td><td>Deleted existing compliance/eDiscovery search</td><td>Hiding investigation or prior exports</td></tr>
+          <tr><td><code>Set-OrganizationConfig</code></td><td>Tenant-level Exchange setting modified</td><td>Inspect Parameters for audit overrides</td></tr>
+          <tr><td><code>HardDelete bursts</code></td><td>Purged emails past Deleted Items</td><td>Anti-forensic cleanup of Sent Items lures</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Audit Tampering Detection Event in Purview UAL</h2>
+      <h2 id="hunting">Audit Tenant Ingestion State, Mailbox Bypasses &amp; Tampering in PowerShell</h2>
+      <pre><code>Connect-ExchangeOnline
+Get-AdminAuditLogConfig | Select-Object UnifiedAuditLogIngestionEnabled
+Get-MailboxAuditBypassAssociation -ResultSize Unlimited | Where-Object { $_.AuditBypassEnabled -eq $true } | Select-Object Identity, AuditBypassEnabled
+Get-Mailbox -ResultSize Unlimited | Where-Object { $_.AuditEnabled -eq $false -or $_.AuditLogAgeLimit -lt 90 } | Select-Object UserPrincipalName, AuditEnabled, AuditLogAgeLimit</code></pre>
+      <h3>Sample Tampering Sweep Output</h3><pre><code>UnifiedAuditLogIngestionEnabled : True
+
+Identity               AuditBypassEnabled
+--------               ------------------
+svc-legacylinker       True  &lt;-- VERIFY IMMEDIATELY</code></pre>
+
+      <h2 id="comparison">What Remains Logged Even If Purview UAL Is Disabled</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Telemetry Pipeline</th><th>Affected by Set-AdminAuditLogConfig?</th><th>Forensic Fallback Value</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Purview Exchange/SharePoint UAL</strong></td><td>Yes — halts after propagation delay (~60m)</td><td>Blind window until re-enabled</td></tr>
+          <tr><td><strong>Entra ID Sign-In Logs</strong></td><td>No — completely independent identity plane</td><td>Preserves all logins, IPs, UserAgents, MFA/CA verdicts</td></tr>
+          <tr><td><strong>Entra Directory Audit Logs (Blade)</strong></td><td>No — Entra portal logs survive 30 days</td><td>Preserves role grants, OAuth consents, password resets</td></tr>
+          <tr><td><strong>Exchange Message Trace</strong></td><td>No — transport pipeline logs independently</td><td>Proves external senders, subjects, and recipients (90d)</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Set-AdminAuditLogConfig Tampering Event in Purview UAL</h2>
       <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-01T16:03:22Z&quot;,
   &quot;Operation&quot;: &quot;Set-AdminAuditLogConfig&quot;,
+  &quot;RecordType&quot;: 1,
   &quot;Workload&quot;: &quot;Exchange&quot;,
   &quot;UserId&quot;: &quot;compromised.admin@contoso-demo.invalid&quot;,
+  &quot;ClientIP&quot;: &quot;185.220.101.45&quot;,
   &quot;Parameters&quot;: [
     { &quot;Name&quot;: &quot;UnifiedAuditLogIngestionEnabled&quot;, &quot;Value&quot;: &quot;False&quot; }
   ]
 }</code></pre>
+      <p>Notice the Parameters array explicitly captures UnifiedAuditLogIngestionEnabled = False along with the initiating administrator UserId and ClientIP.</p>
+      <p>AuditVane rule AV-012 flags Set-AdminAuditLogConfig automatically regardless of parameter order so any tenant audit toggle rises straight to the top of your triage list.</p>
 
-      <h2 id="hunting">4. Verify Tenant &amp; Mailbox Audit Bypass State</h2>
-      <pre><code>Get-AdminAuditLogConfig | Select-Object UnifiedAuditLogIngestionEnabled
-Get-MailboxAuditBypassAssociation -ResultSize Unlimited | Where-Object { $_.AuditBypassEnabled -eq $true }
-Get-Mailbox -ResultSize Unlimited | Where-Object { $_.AuditEnabled -eq $false }</code></pre>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>During an insider-threat investigation involving a departing IT administrator, Purview UAL exports show normal activity up until Tuesday at 16:04 UTC—followed by complete silence on the CEO’s mailbox despite confirmed emails being sent.</p>
+      <p>Checking AuditVane AV-012 findings reveals Set-MailboxAuditBypassAssociation executed by the IT admin at 16:03 UTC targeting the CEO’s identity, while Entra Sign-In logs and Exchange Message Trace remained fully intact and proved unauthorized reads and forwards.</p>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Run Get-AdminAuditLogConfig and verify UnifiedAuditLogIngestionEnabled returns True.</li>
-        <li style="margin-bottom:8px;">Check Get-MailboxAuditBypassAssociation for unexpected user or service accounts exempted from logging.</li>
-        <li style="margin-bottom:8px;">Filter UAL exports in AuditVane for AV-012 hits (Set-AdminAuditLogConfig, HardDelete bursts, Remove-MailboxSearch).</li>
-        <li style="margin-bottom:8px;">If a gap exists in UAL, pivot immediately to Entra ID Sign-In logs and Exchange Message Trace, which remain independent.</li>
+        <li style="margin-bottom:10px;">Run Get-AdminAuditLogConfig immediately to confirm UnifiedAuditLogIngestionEnabled is True.</li>
+        <li style="margin-bottom:10px;">Sweep all mailboxes for AuditEnabled=$false or AuditBypassEnabled=$true via PowerShell.</li>
+        <li style="margin-bottom:10px;">Load available Purview UAL CSVs into AuditVane and check AV-012 findings for Set-AdminAuditLogConfig, Remove-MailboxSearch, and HardDelete.</li>
+        <li style="margin-bottom:10px;">If a blind gap exists in UAL, immediately export Entra ID Sign-In JSON, Entra Directory Audit JSON, and Exchange Extended Message Trace before they expire.</li>
+        <li style="margin-bottom:10px;">Re-enable ingestion (`Set-AdminAuditLogConfig -UnifiedAuditLogIngestionEnabled $true`) and strip unauthorized AuditBypass associations.</li>
+        <li style="margin-bottom:10px;">Investigate the admin account that triggered the change for AiTM compromise or insider misconduct.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">UnifiedAuditLogIngestionEnabled confirmed True across the tenant.</li><li style="margin-bottom:6px;">Zero unauthorized accounts listed under Get-MailboxAuditBypassAssociation.</li><li style="margin-bottom:6px;">Parallel Entra Sign-In and Message Trace logs collected for any identified UAL gap.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Disabling UnifiedAuditLogIngestionEnabled via PowerShell can take up to 60 minutes to propagate across Exchange Online shards, and re-enabling it does not backfill events missed during the blind window.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Legacy Exchange migration tools or third-party backup appliances sometimes legitimately enable AuditBypassEnabled on a single dedicated service account. Never whitelist those accounts blindly—verify whether the bypassed account is a human user or shared mailbox.</p>
+      <p>Remember that disabling Unified Audit Logging takes up to ~60 minutes to propagate across Exchange Online backend shards, and re-enabling it never backfills missed events.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
         <summary>Does disabling Unified Audit Logging stop Entra ID Sign-In logs?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">No. Entra ID Sign-In and Entra Audit logs are collected by a separate identity pipeline and remain unaffected by Exchange AdminAuditLogConfig.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No. Entra ID Sign-In and Entra Directory Audit logs run on an independent identity plane unaffected by Exchange AdminAuditLogConfig.</p>
       </details>
       <details class="faq-item">
-        <summary>Can attackers hide an individual mailbox without disabling tenant auditing?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, by using Set-Mailbox -AuditEnabled $false or Set-MailboxAuditBypassAssociation.</p>
+        <summary>Can attackers hide one mailbox without turning off tenant auditing?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, via Set-Mailbox -AuditEnabled $false or Set-MailboxAuditBypassAssociation -AuditBypassEnabled $true.</p>
       </details>
       <details class="faq-item">
         <summary>Does AuditVane alert on audit tampering automatically?</summary>
         <p style="margin:8px 0 0;color:var(--text-muted);">Yes, rule AV-012 flags Set-AdminAuditLogConfig, Remove-MailboxSearch, New-ComplianceSearchAction, and HardDelete events.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can standard users run Set-AdminAuditLogConfig?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No—only Organization Management or Audit Logs administrators can alter tenant audit settings, making any unexpected AV-012 hit an admin-level incident.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -238,13 +303,15 @@ Get-Mailbox -ResultSize Unlimited | Where-Object { $_.AuditEnabled -eq $false }<
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Detection Objective &amp; Scope</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">What Remains Logged Even If Purview UAL Is Disabled</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

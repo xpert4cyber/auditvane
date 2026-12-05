@@ -132,23 +132,50 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-27">2026-11-27</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">True Impossible Travel compromises switch not only geography, but also Autonomous System Number (ASN), browser UserAgent, and session purpose—jumping from a residential ISP in Windows Edge to a VPS hosting provider running axios or OWA MailItemsAccessed. Corporate VPNs and iCloud Private Relay stay consistent across known ASNs and client devices.</p>
+        <p style="margin:0;">Genuine Impossible Travel account takeovers don’t just shift coordinates—they shift Autonomous System Number (ASN), device compliance, and browser UserAgent simultaneously (e.g., jumping from a US Windows Edge workstation to a European VPS running axios or OWA MailItemsAccessed). Corporate VPNs and Apple iCloud Private Relay stay aligned with known ASNs and consistent managed devices.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Impossible travel alerts are notorious for alert fatigue: mobile roaming, split-tunnel VPNs, and Apple Private Relay trigger location shifts daily. Knowing how to separate noisy false positives from real multi-country AiTM compromises saves hours of wasted escalations.</p>
-      <p>AuditVane rule AV-009 automatically highlights any account appearing across 2+ countries or 3+ external IPs inside your loaded log window, letting you immediately compare each IP’s UserAgent, ClientApp, and downstream Exchange/SharePoint activity side-by-side.</p>
+      
+      <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
+      <p>Impossible travel alerts are the single biggest source of SOC alert fatigue in cloud identity monitoring. Remote employees running split-tunnel VPNs, Cloudflare WARP, Apple iCloud Private Relay, or 5G carrier gateways hop across state and national IP geolocation databases every day.</p>
+      <p>Blindly treating every location shift as a breach wastes hours—yet blindly dismissing Impossible Travel as &quot;probably a VPN&quot; guarantees you miss real AiTM cookie replays. The key lies in triangulating ASN, deviceId/compliance, UserAgent, and immediate post-login Exchange actions.</p>
+      <p>AuditVane rule `AV-009` dynamically tracks distinct countries and non-private source IPs per user across all merged Purview CSV and Entra JSON files, surfacing any actor operating across `&gt;= 2` countries or `&gt;= 3` external IPs. From there, comparing the flagged rows inside the Event Inspector makes false-positive triage fast and objective.</p>
+      <p>Check four context fields before dismissing or escalating: `autonomousSystemNumber` (known corporate SASE/VPN ASN vs. rented hosting provider like DigitalOcean, OVH, M247, or foreign residential proxy), `deviceDetail.isCompliant` / `deviceId`, `userAgent` / `ClientInfoString`, and whether Inbox Rules (`AV-001`) or MFA additions (`AV-004`) happened right after the IP change.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Impossible Travel vs. VPN False Positives: ASN &amp; IP Triage in Entra Sign-In Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Entra ID &amp; AiTM Detection</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1078</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#d97706" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">impossible travel false positive A</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for impossible travel false positive ASN Entra ID (T1078)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,50 +185,85 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Corporate SASE / Zscaler / Palo Alto</code></td><td>Known enterprise egress ASN</td><td>Consistent deviceId &amp; compliant OS</td></tr>
-          <tr><td><code>iCloud Private Relay / Mobile Carrier</code></td><td>Apple/Telecom ASN, Safari/iOS UA</td><td>Consistent mobile deviceDetail</td></tr>
-          <tr><td><code>VPS / Hosting ASN (DO, OVH, M247)</code></td><td>Datacenter IP accessing OWA/Graph</td><td>High likelihood of AiTM/BEC proxy</td></tr>
-          <tr><td><code>Residential Proxy + Scripted UA</code></td><td>Consumer ISP in foreign country + axios</td><td>Classic modern Tycoon/Evilginx replay</td></tr>
+          <tr><td><code>autonomousSystemNumber (ASN)</code></td><td>Network operator owning the IP block</td><td>Corporate SASE/ISP ASN vs. hosting/VPS or Tor ASN</td></tr>
+          <tr><td><code>deviceDetail.isCompliant / deviceId</code></td><td>Managed laptop hardware fingerprint</td><td>Consistent managed deviceId favors VPN/roaming</td></tr>
+          <tr><td><code>userAgent / ClientInfoString</code></td><td>HTTP client signature</td><td>Sudden swap from Edg/131 to axios/python proves attack</td></tr>
+          <tr><td><code>location.city / countryOrRegion</code></td><td>MaxMind/Microsoft IP geolocation</td><td>Can lag behind mobile carrier IP reassignments</td></tr>
+          <tr><td><code>Downstream Exchange/Entra Edits</code></td><td>MailItemsAccessed, InboxRule, MFA Add</td><td>Never ignore geo-shift followed by AV-001 or AV-004</td></tr>
+          <tr><td><code>AuditVane AV-009 Dynamic Correlation</code></td><td>Counts unique countries &amp; external IPs/actor</td><td>Works across merged Purview + Entra logs automatically</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Multi-Country ASN Shift in Entra Sign-In Telemetry</h2>
+      <h2 id="hunting">Triage Distinct Countries, ASNs &amp; User-Agents per Actor in KQL</h2>
+      <pre><code>SigninLogs
+| where TimeGenerated &gt; ago(7d) and ResultType == 0
+| extend Country = tostring(LocationDetails.countryOrRegion), ASN = tostring(NetworkLocationDetails)
+| summarize Countries=make_set(Country), IPs=make_set(IPAddress), UAs=make_set(UserAgent), CompliantFlags=make_set(DeviceDetail.isCompliant) by UserPrincipalName
+| where array_length(Countries) &gt; 1 or array_length(IPs) &gt;= 3</code></pre>
+      <h3>Sample Multi-Location Triage Table</h3><pre><code>UserPrincipalName             Countries          IPs                                   UAs                                          CompliantFlags
+-----------------             ---------          ---                                   ---                                          --------------
+hr.lead@contoso.invalid       [&quot;US&quot;,&quot;DE&quot;,&quot;RO&quot;]   [&quot;203.0.113.77&quot;,&quot;194.26.135.210&quot;,...] [&quot;Mozilla/5.0...&quot;,&quot;python-requests&quot;,&quot;curl&quot;]  [true,false]</code></pre>
+
+      <h2 id="comparison">Benign VPN/Relay Hop vs. True Impossible Travel Compromise</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Context Signal</th><th>Corporate VPN / iCloud Private Relay</th><th>Malicious Proxy / AiTM Replay</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>ASN / Network Owner</strong></td><td>Known Zscaler, Palo Alto, Cloudflare, Apple Relay, local ISP</td><td>Hosting/VPS datacenter (M247, OVH, Contabo) or foreign residential ISP</td></tr>
+          <tr><td><strong>Device State</strong></td><td>Same Entra deviceId / compliant Windows or iOS device</td><td>Unmanaged / unknown device (`isCompliant: false`)</td></tr>
+          <tr><td><strong>UserAgent Continuity</strong></td><td>Matches baseline Safari/Edge/Outlook</td><td>Switches OS or reveals scripted library (python/axios/curl)</td></tr>
+          <tr><td><strong>Post-Login Behavior</strong></td><td>Ordinary Outlook/Teams work</td><td>Immediate My Sign-Ins, InboxRule, or sensitive keyword search</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Multi-Country ASN &amp; Compliance Divergence in Entra JSON</h2>
       <pre><code>{
   &quot;userPrincipalName&quot;: &quot;exec@contoso-demo.invalid&quot;,
   &quot;ipAddress&quot;: &quot;185.220.101.45&quot;,
   &quot;autonomousSystemNumber&quot;: 205100,
   &quot;location&quot;: { &quot;city&quot;: &quot;Amsterdam&quot;, &quot;countryOrRegion&quot;: &quot;NL&quot; },
-  &quot;deviceDetail&quot;: { &quot;browser&quot;: &quot;Edge 131&quot;, &quot;isCompliant&quot;: false }
+  &quot;deviceDetail&quot;: { &quot;browser&quot;: &quot;Edge 131&quot;, &quot;isCompliant&quot;: false, &quot;isManaged&quot;: false },
+  &quot;userAgent&quot;: &quot;axios/1.7.7&quot;
 }</code></pre>
+      <p>Notice how looking strictly at city/country isn’t enough—combining ASN (`205100`), `isCompliant: false`, and `axios/1.7.7` removes any possibility of a harmless corporate VPN false positive.</p>
 
-      <h2 id="hunting">4. List Distinct IPs, Countries &amp; User-Agents per User</h2>
-      <pre><code>SigninLogs
-| summarize IPs=make_set(IPAddress), Countries=make_set(LocationDetails.countryOrRegion), UAs=make_set(UserAgent) by UserPrincipalName
-| where array_length(Countries) &gt; 1</code></pre>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>Two alerts fire on the same morning. User A hops from Dallas (AT&amp;T Wireless) to Ashburn, VA (Zscaler Cloud ASN `22616`) within 3 minutes—same corporate Windows `deviceId`, `isCompliant: true`, same `Edg/131` browser, zero rule edits -&gt; clean corporate SASE egress.</p>
+      <p>User B hops from Austin, TX to Frankfurt, DE (`194.26.135.210`, hosting ASN) and Bucharest, RO (`45.155.205.19`) within 9 minutes—`isCompliant: false`, `python-requests/2.32.3` + `curl/8.7.1`, immediately opening `My Sign-Ins` -&gt; confirmed AiTM takeover.</p>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Review AV-009 multi-country / multi-IP detections in AuditVane.</li>
-        <li style="margin-bottom:8px;">Check whether the new IP correlates with different UserAgents, non-compliant devices, or immediate Inbox Rule / MFA changes.</li>
-        <li style="margin-bottom:8px;">Verify unknown IPs against your corporate VPN egress list and ASN ownership before confirming benign travel.</li>
+        <li style="margin-bottom:10px;">Load Entra Sign-In JSON and Purview UAL CSV together into AuditVane and click AV-009 (Multi-Country / IP Hopping).</li>
+        <li style="margin-bottom:10px;">Compare every IP in AuditVane’s Top Source IPs chart against your organization’s documented SASE/VPN egress ranges.</li>
+        <li style="margin-bottom:10px;">Open two contrasting rows (home/office baseline vs. unfamiliar IP) in the Event Inspector to compare `deviceDetail.deviceId`, `isCompliant`, and `UserAgent`.</li>
+        <li style="margin-bottom:10px;">Check the UTC timeline immediately following the foreign IP event for AV-001 (InboxRule), AV-004 (MFA), AV-005 (OAuth), or AV-007 (Search/MailItemsAccessed).</li>
+        <li style="margin-bottom:10px;">Verify travel or personal VPN usage directly with the user out-of-band if indicators look ambiguous.</li>
+        <li style="margin-bottom:10px;">Maintain a documented Named Location allowlist of approved corporate VPN egress CIDRs in Entra ID to suppress future alert noise.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Corporate VPN / SASE egress IPs documented and separated from attacker infrastructure.</li><li style="margin-bottom:6px;">Every non-compliant multi-country IP verified benign or contained.</li><li style="margin-bottom:6px;">Any malicious proxy/VPS IPs added to IOC block lists (see IOC guide).</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Do not dismiss an impossible travel alert simply because the attacker’s IP geolocates to the same city as your employee—many modern BEC kits deliberately rent residential proxies inside the victim’s target metro area.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Do NOT dismiss an Impossible Travel or unfamiliar login alert solely because the geolocation happens to match the victim’s own home country or city! Modern Tycoon/Evilginx operators routinely rent residential SOCKS proxies in the exact US/UK/EU state of their victim specifically to evade geo-fencing.</p>
+      <p>Conversely, Microsoft Edge’s built-in &quot;Microsoft Edge Secure Network&quot; or Apple iCloud Private Relay can route Safari/Edge traffic through nearby regional relay ASNs—confirm approved privacy proxy policies before escalating.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Why do attackers use local residential proxies?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">To evade country-based Conditional Access blocks and blend in with domestic city geolocation.</p>
+        <summary>Why do modern BEC attackers rent domestic residential proxies?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Using a proxy inside the victim’s own country or metro area bypasses simple country-blocking Conditional Access policies and blends into ordinary city geolocations.</p>
       </details>
       <details class="faq-item">
-        <summary>How does AuditVane detect multi-IP hopping?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Rule AV-009 dynamically aggregates distinct non-private IPs and country codes per actor across all merged CSV and JSON logs.</p>
+        <summary>How does AuditVane rule AV-009 work?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">AV-009 dynamically aggregates distinct country codes and non-private external IPs per actor across your entire loaded dataset, flagging accounts with &gt;=2 countries or &gt;=3 distinct IPs.</p>
       </details>
       <details class="faq-item">
-        <summary>What tells me a same-country IP is still malicious?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Mismatched UserAgent, unmanaged deviceDetail, unfamiliar ASN, or immediate MailItemsAccessed/New-InboxRule bursts.</p>
+        <summary>What makes a same-country IP still clearly malicious?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Sudden shifts in UserAgent, unmanaged deviceDetail (`isCompliant: false`), hosting/proxy ASN ownership, or immediate InboxRule/MFA tampering.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Should I exclude corporate VPN IPs from Named Locations?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—defining corporate office and SASE VPN egress IPs as Trusted Named Locations in Entra ID cuts noise dramatically and prevents false Impossible Travel alerts.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -217,8 +279,8 @@
             <h4 style="margin:4px 0;"><a href="../spotting-suspicious-user-agents-python-axios-curl-in-entra-logs/">Spotting Suspicious User-Agents (python-requests, axios, curl) in Entra ID Logs</a></h4>
           </div>
           <div class="info-card" style="padding:14px;">
-            <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
-            <h4 style="margin:4px 0;"><a href="../primary-refresh-token-prt-and-session-cookie-replay-indicators/">Primary Refresh Token (PRT) &amp; Session Cookie Replay Indicators in Entra Logs</a></h4>
+            <span class="pillar-tag">SharePoint, Teams &amp; SOC Playbooks</span>
+            <h4 style="margin:4px 0;"><a href="../building-a-clean-ioc-list-from-m365-incident-logs-for-firewall-blocks/">Building a Clean IOC List from M365 Incident Logs for Firewall &amp; CA Blocks</a></h4>
           </div>
         </div>
       </div>
@@ -236,13 +298,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Detection Objective &amp; Scope</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">Benign VPN/Relay Hop vs. True Impossible Travel Compromise</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

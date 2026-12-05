@@ -132,23 +132,62 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-26">2026-11-26</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Federation tampering and Golden SAML persistence appear in Entra Audit Logs as &quot;Set federation settings on domain&quot;, &quot;Set domain authentication&quot;, or &quot;Add/Update verified domain&quot;—allowing an attacker who steals or injects an ADFS token-signing certificate to mint valid SAML assertions for any cloud user without passwords or MFA.</p>
+        <p style="margin:0;">Federation tampering and Golden SAML persistence appear in Entra Audit Logs as &quot;Set federation settings on domain&quot;, &quot;Set domain authentication&quot;, or &quot;Add/Update verified domain&quot;—allowing an intruder who steals an ADFS token-signing certificate or adds a rogue federated IdP URL to mint valid SAML assertions for any cloud user without passwords or MFA.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>In hybrid Microsoft 365 environments using ADFS, Ping, or Okta federation, modifying a domain’s federation settings or swapping the TokenSigningCertificate creates a stealth cross-environment backdoor (MITRE T1484.002).</p>
-      <p>Even in cloud-only tenants, an attacker with Global Admin or Hybrid Identity Admin rights can convert a secondary domain to Federated authentication pointing at an attacker-controlled SAML IdP, instantly hijacking authentication for every UPN under that domain.</p>
+      
+      <h2 id="overview">Architecture &amp; Telemetry Context</h2>
+      <p>In hybrid Microsoft 365 tenants federated with Active Directory Federation Services (ADFS), PingFederate, or Okta, trust between your on-premises identity provider and Entra ID hinges on an X.509 Token-Signing Certificate and a registered Issuer URI.</p>
+      <p>If an adversary compromises an on-premises ADFS server (extracting the token-signing certificate for a classic Golden SAML attack) OR compromises a cloud Global/Hybrid Identity Admin to modify domain federation settings directly in Entra, they gain the ability to forge authentication tokens for any federated user—completely bypassing passwords and on-prem MFA.</p>
+      <p>Even in pure cloud-only tenants with no ADFS server, an attacker holding Global Administrator or Domain Name Administrator can convert an unused secondary verified domain from `Managed` to `Federated` pointing at an attacker-hosted SAML endpoint—instantly hijacking logins for any UPN suffixed with that domain.</p>
+      <p>Watch Entra Audit Logs and Purview UAL RecordType 8 closely for `Set federation settings on domain`, `Set domain authentication`, `Update domain`, and `Add unverified/verified domain`. Additionally, compare `tokenIssuerType` (`Federated` vs. `AzureAD`) and `federatedAuth` claims inside Entra Sign-In logs against expected corporate IdP login patterns.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Federated Identity &amp; SAML / Golden SAML Indicators in Entra Audit Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persistence</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1606.002 / T1484.002</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Golden SAML Set-MsolDomainAuthenti</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for Golden SAML Set-MsolDomainAuthentication Entra logs (T1606.002 / T1484.002)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="comparison">Cloud-Managed Authentication vs. Federated SAML Trust Risks</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Authentication Model</th><th>Where Password/Auth Happens</th><th>Primary Golden SAML / Federation Defense</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Cloud-Only / Password Hash Sync (Managed)</strong></td><td>Directly in Microsoft Entra ID</td><td>Impossible to forge via ADFS DKM key theft; monitor domain conversion!</td></tr>
+          <tr><td><strong>ADFS / Third-Party SAML Federation (SupportsMfa=True)</strong></td><td>External IdP asserts both Auth &amp; MFA</td><td>Rotate ADFS cert if breached; consider enforcing Cloud MFA (`federatedIdpMfaBehavior`)</td></tr>
+          <tr><td><strong>Hardened Federation (Enforce Cloud MFA)</strong></td><td>Entra evaluates its own FIDO2/Cloud MFA</td><td>Even a forged SAML assertion still hits Entra phishing-resistant MFA!</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,47 +197,74 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Set federation settings on domain</code></td><td>Changed SAML IdP URL or signing cert</td><td>Critical unless planned IAM migration</td></tr>
-          <tr><td><code>Set domain authentication</code></td><td>Switched Managed &lt;-&gt; Federated mode</td><td>Can bypass Entra Conditional Access MFA</td></tr>
-          <tr><td><code>Update domain</code></td><td>Modified verified domain properties</td><td>Inspect ModifiedProperties new/old certs</td></tr>
-          <tr><td><code>tokenIssuerType = Federated</code></td><td>Auth validated via external SAML IdP</td><td>Verify IssuerUri matches legitimate IdP</td></tr>
+          <tr><td><code>Set federation settings on domain</code></td><td>Changed SAML IssuerUri or SigningCertificate</td><td>Critical unless planned annual cert rollover</td></tr>
+          <tr><td><code>Set domain authentication</code></td><td>Switched domain between Managed &lt;-&gt; Federated</td><td>Can bypass Entra-native Conditional Access flows</td></tr>
+          <tr><td><code>Update domain / Add verified domain</code></td><td>Modified domain metadata or added new domain</td><td>Check for rogue secondary domains created for backdoors</td></tr>
+          <tr><td><code>ModifiedProperties -&gt; SigningCertificate</code></td><td>New X.509 cert thumbprint trusted for SAML</td><td>Verify thumbprint directly against documented IdP cert</td></tr>
+          <tr><td><code>tokenIssuerType = Federated</code></td><td>Sign-In validated via external SAML assertion</td><td>Correlate timestamp with on-prem ADFS/Okta logs!</td></tr>
+          <tr><td><code>federatedAuth / SupportsMfa</code></td><td>Whether Entra trusts federated MFA claims</td><td>If SupportsMfa=True, forged SAML bypasses cloud MFA!</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Federation Setting Mutation in Entra Audit Logs</h2>
+      <h2 id="payload">Federation Setting Mutation in Entra Directory Audit Logs</h2>
       <pre><code>{
+  &quot;activityDateTime&quot;: &quot;2026-12-03T02:14:55Z&quot;,
   &quot;activityDisplayName&quot;: &quot;Set federation settings on domain&quot;,
   &quot;category&quot;: &quot;DirectoryManagement&quot;,
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;hybrid.admin@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;185.220.101.45&quot; } },
-  &quot;targetResources&quot;: [{ &quot;displayName&quot;: &quot;contoso-demo.invalid&quot; }]
+  &quot;targetResources&quot;: [{
+    &quot;displayName&quot;: &quot;contoso-demo.invalid&quot;,
+    &quot;modifiedProperties&quot;: [{ &quot;displayName&quot;: &quot;FederationSettings.PassiveSignInUri&quot;, &quot;newValue&quot;: &quot;https://idp-auth-sync.invalid/adfs/ls/&quot; }]
+  }]
 }</code></pre>
+      <p>Look at `PassiveSignInUri` pointing to an unrecognized domain (`idp-auth-sync.invalid`)—a textbook cloud federation hijack converting a legitimate domain to trust an attacker-controlled IdP.</p>
 
-      <h2 id="hunting">4. Inspect Current Federation Certificates &amp; Issuers</h2>
-      <pre><code>Get-MgDomainFederationConfiguration -DomainId &quot;domain.com&quot; | Format-List IssuerUri, PassiveSignInUri, SigningCertificate</code></pre>
+      <h2 id="hunting">Inspect Active Domain Federation Config &amp; Certificate Thumbprints via Graph</h2>
+      <pre><code>Connect-MgGraph -Scopes &quot;Domain.Read.All&quot;
+Get-MgDomain | Format-Table Id, AuthenticationType, IsDefault, IsVerified
+Get-MgDomain -All | Where-Object { $_.AuthenticationType -eq &quot;Federated&quot; } | ForEach-Object {
+  Get-MgDomainFederationConfiguration -DomainId $_.Id | Format-List Id, IssuerUri, PassiveSignInUri, FederatedIdpMfaBehavior, SigningCertificate
+}</code></pre>
+      <h3>Sample Domain Federation Verification Output</h3><pre><code>Id             AuthenticationType IsDefault IsVerified
+--             ------------------ --------- ----------
+contoso.com    Federated          True      True
+subsidiary.net Managed            False     True</code></pre>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>During a ransomware-precursor breach on-premises, threat actors dump the ADFS Token-Signing Certificate (`ADFS DKM` key in Active Directory) and begin forging SAML assertions from a VPS directly to Entra ID for an executive account.</p>
+      <p>While ADFS logs on-premises show zero matching SAML token issuance for that timestamp, Entra Sign-In JSON logs a `Federated` authentication from `185.220.101.45` (`riskLevelDuringSignIn: high`), while historical Entra Audit checks ensure `Set federation settings on domain` wasn’t silently altered to inject a rogue secondary certificate.</p>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Search exported Entra Audit and Purview UAL files in AuditVane for &quot;federation&quot; or &quot;domain authentication&quot;.</li>
-        <li style="margin-bottom:8px;">Compare active SigningCertificate thumbprints against your documented ADFS/Okta/Ping certificates.</li>
-        <li style="margin-bottom:8px;">Rotate ADFS token-signing certificates immediately if on-prem ADFS server compromise is suspected.</li>
+        <li style="margin-bottom:10px;">Drop Entra Directory Audit JSON and Purview UAL CSV into AuditVane and search for `federation`, `domain`, or `Set domain authentication`.</li>
+        <li style="margin-bottom:10px;">Run `Get-MgDomain` and `Get-MgDomainFederationConfiguration` to verify every domain’s `AuthenticationType`, `IssuerUri`, `PassiveSignInUri`, and `SigningCertificate`.</li>
+        <li style="margin-bottom:10px;">For any `Federated` domain, compare Entra Sign-In timestamps for `tokenIssuerType = Federated` against your on-premises ADFS/Okta/Ping logs—a login existing in Entra without a matching assertion in your IdP proves **Golden SAML key theft**!</li>
+        <li style="margin-bottom:10px;">If ADFS compromise is suspected, immediately rotate ADFS Token-Signing Certificates twice (and convert to Entra Cloud Sync / Password Hash Sync if migrating off ADFS).</li>
+        <li style="margin-bottom:10px;">Verify `FederatedIdpMfaBehavior` so forged or compromised IdP assertions cannot bypass Entra Conditional Access MFA.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">All verified domains show expected AuthenticationType (Managed vs. Federated) and valid IssuerUri.</li><li style="margin-bottom:6px;">SigningCertificate thumbprints verified 100% against authorized on-prem/IdP certificate store.</li><li style="margin-bottom:6px;">Conditional Access / FederatedIdpMfaBehavior configured so Entra enforces cloud MFA independently.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Adding a new rogue verified domain or switching an unused subsidiary domain to Federated lets attackers mint tokens without disturbing your primary corporate users’ logins.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Don’t assume a tenant using Okta or ADFS only needs to check `contoso.com`—check EVERY verified domain in `Get-MgDomain`! Attackers can federate an unused legacy domain (`contoso-old.com`) to create stealth accounts while leaving the main domain untouched.</p>
+      <p>If `SupportsMfa` / `acceptsMfaClaim` is enabled for federation, a forged SAML assertion from a stolen ADFS certificate bypasses MFA too—use `federatedIdpMfaBehavior = enforceMfaByFederatedIdp` or cloud FIDO2 strengths carefully.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Does Entra MFA protect against Golden SAML if the IdP is compromised?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Only if Entra requires its own additional cloud MFA or phishing-resistant MFA beyond the federated SAML claim (SupportsMfa = false or EnforceCloudMFA).</p>
+        <summary>Does Entra MFA stop Golden SAML automatically?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Only if Entra requires its own cloud MFA (FIDO2/Authenticator) rather than trusting the federated IdP’s MFA claim (`FederatedIdpMfaBehavior`).</p>
       </details>
       <details class="faq-item">
-        <summary>How often do legitimate federation certificates change?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Typically once per year during planned ADFS/IdP certificate rollover—any unexpected change warrants immediate review.</p>
+        <summary>How do you prove Golden SAML occurred in Entra logs?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Cross-reference Entra Sign-Ins showing tokenIssuerType=Federated against your on-prem ADFS/Okta issuance logs—forged Golden SAML logins appear in Entra with NO matching assertion generated by ADFS.</p>
       </details>
       <details class="faq-item">
-        <summary>Can AuditVane inspect ModifiedProperties on domain events?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, clicking any row in AuditVane opens the full flattened key/value table including ModifiedProperties.</p>
+        <summary>How often should federation certificates change?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Only during planned annual/semi-annual rollovers; any unscheduled `Set federation settings on domain` event is Critical.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can AuditVane parse ModifiedProperties on domain federation changes?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, AuditVane flattens all ModifiedProperties keys inside the Event Inspector modal.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -233,13 +299,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Architecture &amp; Telemetry Context</a></li>
+          <li><a href="#comparison">Cloud-Managed Authentication vs. Federated SAML Trust Risks</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

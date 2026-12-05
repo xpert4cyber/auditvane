@@ -132,23 +132,67 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-19">2026-11-19</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">When a compromised user or insider generates a public &quot;Anyone with the link&quot; SharePoint or OneDrive URL, Purview RecordType 14 logs AnonymousLinkCreated (and AnonymousLinkUsed whenever an unauthenticated external IP fetches it). AuditVane rule AV-010 flags AnonymousLinkCreated, CompanyLinkCreated, AddedToSecureLink, and SharingSet immediately.</p>
+        <p style="margin:0;">When a compromised account or insider generates a public &quot;Anyone with the link&quot; SharePoint or OneDrive URL, Purview RecordType 14 logs AnonymousLinkCreated—and logs AnonymousLinkUsed with the downloader’s external ClientIP whenever anyone fetches it unauthenticated. AuditVane rule AV-010 flags AnonymousLinkCreated, CompanyLinkCreated, AddedToSecureLink, and SharingSet immediately.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Why download 10 GB of sensitive files onto a monitored corporate laptop when one click can generate an &quot;Anyone with the link&quot; URL that lets an attacker download the folder anonymously from a home browser or Tor node? Auditing SharePoint sharing operations closes this silent exfiltration channel.</p>
-      <p>Inspect both sharing creation (AnonymousLinkCreated, SharingSet, AddedToSecureLink) and consumption (AnonymousLinkUsed)—because AnonymousLinkUsed exposes the exact external ClientIP address that fetched the unauthenticated link!</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>Downloading gigabytes of confidential files onto a corporate laptop monitored by DLP or EDR takes effort and leaves local disk traces. Instead, insiders and cloud intruders often generate a public &quot;Anyone with the link&quot; URL inside OneDrive or SharePoint, copy that URL, and pull the files later from an unmonitored personal device or external IP.</p>
+      <p>Investigating SharePoint sharing events (`RecordType 14`) answers two vital questions: who exposed data externally, and did an external IP actually click and download from that public link?</p>
+      <p>Microsoft Purview logs sharing lifecycle actions under `SharePointSharingOperation` (`RecordType 14`): `AnonymousLinkCreated` (Anyone link generated), `AnonymousLinkUsed` (unauthenticated external access!), `CompanyLinkCreated` (organization-wide access), `AddedToSecureLink` (specific external email address invited, such as a personal Gmail or competitor domain), and `SharingSet`.</p>
+      <p>AuditVane rule `AV-010` flags sharing creation operations automatically, while filtering your UAL export for `AnonymousLinkUsed` on the matching `ObjectId` proves whether third parties accessed the exposed folder.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="AnonymousLinkCreated &amp; External Sharing Audit Log Investigation in M365 forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">SharePoint, Teams &amp; SOC Playbooks</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1567.002</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0f766e" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">AnonymousLinkCreated SharePoint au</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for AnonymousLinkCreated SharePoint audit log (T1567.002)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Step-by-Step Attack Reconstruction Timeline</h2>
+      <p>During an offboarding audit, an IT contractor creates a public Anyone link on `/Documents/Customer-DB-Export` at 19:03 UTC (`AnonymousLinkCreated`). Two hours later at 21:14 UTC—after the contractor’s corporate laptop was already returned—Purview records `AnonymousLinkUsed` on that exact `ObjectId` from a completely new home residential ISP IP.</p>
+      <p>AuditVane flags `AnonymousLinkCreated` under `AV-010`, and pivoting on the `ObjectId` URL inside the Search box reveals the subsequent `AnonymousLinkUsed` exfiltration.</p>
+
+      <h2 id="payload">AnonymousLinkCreated AuditData Sample</h2>
+      <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-03T19:03:11Z&quot;,
+  &quot;Operation&quot;: &quot;AnonymousLinkCreated&quot;,
+  &quot;RecordType&quot;: 14,
+  &quot;Workload&quot;: &quot;OneDrive&quot;,
+  &quot;UserId&quot;: &quot;it.contractor@contoso-demo.invalid&quot;,
+  &quot;ClientIP&quot;: &quot;104.28.221.14&quot;,
+  &quot;ObjectId&quot;: &quot;https://contoso-my.sharepoint.com/personal/it_contractor/Documents/Customer-DB-Export&quot;,
+  &quot;UniqueSharingId&quot;: &quot;share-guid-88412&quot;
+}</code></pre>
+      <p>Observe `UniqueSharingId` and `ObjectId`—searching either string in Purview UAL uncovers every `AnonymousLinkUsed` event generated whenever anyone hits that link.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,49 +202,74 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>AnonymousLinkCreated</code></td><td>Public &quot;Anyone with link&quot; URL generated</td><td>High risk unless explicit public marketing asset</td></tr>
-          <tr><td><code>AnonymousLinkUsed</code></td><td>External party downloaded via anonymous URL</td><td>Reveals external downloader ClientIP</td></tr>
-          <tr><td><code>CompanyLinkCreated</code></td><td>Link accessible to entire organization</td><td>Can leak HR/Finance files internally</td></tr>
-          <tr><td><code>AddedToSecureLink</code></td><td>External guest email invited to file/folder</td><td>Inspect TargetUserOrGroupName for personal Gmail/Proton</td></tr>
+          <tr><td><code>AnonymousLinkCreated</code></td><td>Public &quot;Anyone with the link&quot; URL created</td><td>High risk unless intentionally public marketing asset</td></tr>
+          <tr><td><code>AnonymousLinkUsed</code></td><td>Unauthenticated external user opened/downloaded link</td><td>Captures exact external downloader ClientIP &amp; UserAgent!</td></tr>
+          <tr><td><code>CompanyLinkCreated</code></td><td>Shareable link granting access to ALL employees</td><td>Risk of exposing HR/M&amp;A/Salary data internally</td></tr>
+          <tr><td><code>AddedToSecureLink</code></td><td>&quot;Specific people&quot; external invite added</td><td>Inspect TargetUserOrGroupName for personal Gmail/Proton</td></tr>
+          <tr><td><code>SharingSet / SharingInheritanceBroken</code></td><td>Direct permissions altered on folder/site</td><td>Tracks manual external guest grants</td></tr>
+          <tr><td><code>ObjectId / UniqueSharingId</code></td><td>Exact SharePoint item path &amp; link GUID</td><td>Pivot across Creation -&gt; Used -&gt; Revoked events</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. AnonymousLinkCreated AuditData Example</h2>
-      <pre><code>{
-  &quot;Operation&quot;: &quot;AnonymousLinkCreated&quot;,
-  &quot;RecordType&quot;: 14,
-  &quot;Workload&quot;: &quot;OneDrive&quot;,
-  &quot;UserId&quot;: &quot;it.contractor@contoso-demo.invalid&quot;,
-  &quot;ClientIP&quot;: &quot;104.28.221.14&quot;,
-  &quot;ObjectId&quot;: &quot;https://contoso-my.sharepoint.com/personal/it_contractor/Documents/Customer-DB-Export&quot;
-}</code></pre>
+      <h2 id="hunting">Hunt External Shares &amp; Anonymous Link Usage in PowerShell &amp; KQL</h2>
+      <pre><code># PowerShell Purview sweep for external &amp; anonymous sharing:
+Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-30) -EndDate (Get-Date) `
+  -Operations AnonymousLinkCreated,AnonymousLinkUsed,AddedToSecureLink,CompanyLinkCreated `
+  -SessionId ([guid]::NewGuid()) -SessionCommand ReturnLargeSet -ResultSize 5000 |
+  Export-Csv .\SPO_External_Shares.csv -NoTypeInformation
 
-      <h2 id="hunting">4. Hunt All Anonymous &amp; External Sharing Operations</h2>
-      <pre><code>Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-30) -EndDate (Get-Date) -Operations AnonymousLinkCreated,AnonymousLinkUsed,AddedToSecureLink,SharingSet -ResultSize 5000</code></pre>
+// Sentinel KQL: pair AnonymousLinkCreated with AnonymousLinkUsed:
+OfficeActivity | where Operation in (&quot;AnonymousLinkCreated&quot;,&quot;AnonymousLinkUsed&quot;,&quot;AddedToSecureLink&quot;)
+| project TimeGenerated, Operation, UserId, ClientIP, SourceFileName, OfficeObjectId, TargetUserOrGroupName</code></pre>
+      <h3>Sample External Link Usage Discovery</h3><pre><code>TimeGenerated        Operation            UserId                   ClientIP       OfficeObjectId
+-------------        ---------            ------                   --------       --------------
+2026-12-03T19:03:11Z AnonymousLinkCreated it.contractor@contoso... 104.28.221.14  .../Customer-DB-Export
+2026-12-03T21:14:02Z AnonymousLinkUsed    Anonymous                73.162.40.19   .../Customer-DB-Export</code></pre>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="comparison">SharePoint Sharing Link Types &amp; Security Risk Profiles</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Sharing Link Type</th><th>Purview Audit Operation</th><th>Risk Level &amp; Recommended Tenant Policy</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Anyone with the link</strong></td><td>AnonymousLinkCreated / AnonymousLinkUsed</td><td>Critical — Disable Anyone links tenant-wide or enforce 7-day expiry + Read-Only</td></tr>
+          <tr><td><strong>Specific external people</strong></td><td>AddedToSecureLink</td><td>High — Restrict external sharing strictly to allowlisted partner domains</td></tr>
+          <tr><td><strong>People in your organization</strong></td><td>CompanyLinkCreated</td><td>Medium — Never make Company-wide links the default sharing option!</td></tr>
+          <tr><td><strong>People with existing access</strong></td><td>SharingSet (minimal)</td><td>Safe default — set as default link type in SharePoint Admin Center</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Check AV-010 detections in AuditVane for AnonymousLinkCreated and AddedToSecureLink.</li>
-        <li style="margin-bottom:8px;">Follow up every AnonymousLinkCreated hit by querying AnonymousLinkUsed on the same ObjectId to see if external IPs accessed it.</li>
-        <li style="margin-bottom:8px;">Revoke active sharing links in SharePoint Admin Center or via Remove-PnPFileSharingLink and disable Anyone links tenant-wide where unneeded.</li>
+        <li style="margin-bottom:10px;">Drop `RecordType 14` Purview CSVs into AuditVane and click AV-010 findings to isolate all sharing creations.</li>
+        <li style="margin-bottom:10px;">For every `AnonymousLinkCreated` hit, search AuditVane (or Purview) by `ObjectId` / `UniqueSharingId` to see whether `AnonymousLinkUsed` fired.</li>
+        <li style="margin-bottom:10px;">Inspect `AddedToSecureLink` rows inside the Event Inspector to read `TargetUserOrGroupName`—checking for personal `@gmail.com` or `@proton.me` addresses.</li>
+        <li style="margin-bottom:10px;">Revoke active sharing links immediately on the affected SharePoint/OneDrive files via SharePoint Admin Center or PnP PowerShell (`Remove-PnPFileSharingLink`).</li>
+        <li style="margin-bottom:10px;">Harden SharePoint Admin Center -&gt; Policies -&gt; Sharing: disable &quot;Anyone&quot; links (or enforce strict expiry + view-only), set default link type to &quot;Specific people&quot; or &quot;Only people with existing access&quot;, and limit external sharing by domain allowlist.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">All unauthorized Anyone and External Guest links revoked and confirmed inactive.</li><li style="margin-bottom:6px;">AnonymousLinkUsed IPs checked to determine whether external download occurred.</li><li style="margin-bottom:6px;">SharePoint tenant default sharing link changed away from &quot;Anyone&quot; and &quot;Company-wide&quot;.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Deleting a file or suspending a user does not automatically inform you whether an external party already downloaded the public link—always inspect AnonymousLinkUsed timestamps too.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Terminating an employee or locking their Entra account does NOT deactivate an existing &quot;Anyone with the link&quot; SharePoint URL! Public sharing links stay live on SharePoint until explicitly revoked or expired.</p>
+      <p>Remember that in `AnonymousLinkUsed` rows, `UserId` typically reads `Anonymous` or `urn:spo:anon#...`—so querying Purview solely by `-UserIds contractor@domain.com` will completely miss the later `AnonymousLinkUsed` download! Always search `AnonymousLinkUsed` by `-Operations` or `ObjectId`.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Does AnonymousLinkUsed work even if external users don’t have Microsoft accounts?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, Purview still logs AnonymousLinkUsed along with the external downloader’s ClientIP and UserAgent.</p>
+        <summary>Does disabling an employee’s account automatically break their Anyone links?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No! &quot;Anyone with the link&quot; URLs work without user authentication and remain accessible until deleted, revoked, or expired.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why didn’t UserIds filtering find AnonymousLinkUsed events?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Because unauthenticated link downloaders have no tenant UPN—their UserId logs as Anonymous, so you must filter by Operations=AnonymousLinkUsed or ObjectId.</p>
       </details>
       <details class="faq-item">
         <summary>What is AddedToSecureLink?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">It logs &quot;Specific people&quot; external guest sharing where an employee enters an external email address like Gmail or a personal domain.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">It logs when a user shares a file/folder with specific named external emails (often revealing data sent to personal Gmail/Yahoo accounts).</p>
       </details>
       <details class="faq-item">
-        <summary>Does AuditVane flag sharing operations?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, rule AV-010 flags AnonymousLinkCreated, CompanyLinkCreated, AddedToSecureLink, and SharingSet.</p>
+        <summary>Does AuditVane flag AnonymousLinkCreated automatically?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! AuditVane rule AV-010 flags AnonymousLinkCreated, CompanyLinkCreated, AddedToSecureLink, and SharingSet.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -235,13 +304,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Attack Reconstruction Timeline</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">SharePoint Sharing Link Types &amp; Security Risk Profiles</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

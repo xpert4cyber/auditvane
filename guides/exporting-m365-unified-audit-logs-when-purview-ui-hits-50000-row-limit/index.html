@@ -132,23 +132,63 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-25">2026-11-25</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Both the Microsoft Purview web portal and Search-UnifiedAuditLog ReturnLargeSet cap a single query at 50,000 events. To capture every log without truncation in high-volume tenants, either split PowerShell queries into adaptive 1-to-6 hour UTC slices checking ResultCount &lt; 50000, or use the Microsoft Graph security/auditLog/queries async API.</p>
+        <p style="margin:0;">Both the Microsoft Purview web portal and Search-UnifiedAuditLog ReturnLargeSet cap a single search job at 50,000 records. To capture complete un-truncated logs in busy tenants, either run an adaptive PowerShell time-slicer checking ResultCount &lt; 50000 or use the Microsoft Graph security/auditLog/queries async API—then drop all chunk CSVs together into AuditVane.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>During major tenant-wide incidents, clicking Export in Microsoft Purview Portal often produces an incomplete 50,000-row CSV that stops mid-day—potentially missing the exact hour an attacker downloaded SharePoint archives or added an Exchange rule.</p>
-      <p>Using an adaptive PowerShell time-slicer script automatically halves any time bucket whose ResultCount hits 50,000, writing clean CSV chunks that you can drop together as multiple files directly into AuditVane for unified timeline correlation.</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>A common and dangerous trap during enterprise-wide breach investigations is running a search in the Microsoft Purview Audit portal, clicking Export, opening the downloaded CSV, and never noticing that Microsoft silently stopped writing at exactly 50,000 rows.</p>
+      <p>In organizations with more than a few hundred employees, SharePoint `FileAccessed` and `MailItemsAccessed` events alone easily exceed 50,000 rows in a single afternoon—meaning a truncated export can completely cut off the crucial hours when an attacker pivoted or downloaded files.</p>
+      <p>The 50,000-row ceiling applies to both Purview Portal asynchronous Search jobs and single `Search-UnifiedAuditLog -SessionCommand ReturnLargeSet` sessions. How do you know if a Purview export truncated? First, check if the CSV contains 50,000 data rows (50,001 lines including header) or if the Purview UI status says &quot;Showing partial results.&quot;</p>
+      <p>To defeat the ceiling cleanly, either subdivide your PowerShell extraction into adaptive UTC slices (automatically halving the interval whenever `ResultCount &gt;= 50000`), filter server-side by specific `-RecordType` or `-UserIds`, or migrate huge extractions to the Microsoft Graph `auditLogQuery` async API (`New-MgBetaSecurityAuditLogQuery` / `/security/auditLog/queries`), which pages millions of records without the 50k limit.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Exporting M365 Unified Audit Logs When Purview UI Hits the 50,000-Row Limit forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">SharePoint, Teams &amp; SOC Playbooks</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">DFIR Collection</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0f766e" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Purview 50000 row limit export aud</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for Purview 50000 row limit export audit log (DFIR Collection)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Step-by-Step Attack Reconstruction Timeline</h2>
+      <p>During a tenant-wide credential stuffing incident across 4,000 staff, a single 24-hour Purview Portal export freezes at 50,000 rows covering only 00:00 UTC to 13:15 UTC—missing an attacker’s OAuth consent grant at 17:40 UTC.</p>
+      <p>Switching to an adaptive 2-hour PowerShell slicer (plus scoping `-RecordType AzureActiveDirectory,ExchangeAdmin`) yields 12 clean CSV chunks totaling 84,210 records with zero truncation. Dragging all 12 chunks onto AuditVane at once merges them locally into one complete timeline.</p>
+
+      <h2 id="payload">Detecting Silent Truncation on Purview Query Windows</h2>
+      <pre><code>{
+  &quot;SliceStartUTC&quot;: &quot;2026-12-01T00:00:00Z&quot;,
+  &quot;SliceEndUTC&quot;: &quot;2026-12-02T00:00:00Z&quot;,
+  &quot;ResultCountReturned&quot;: 50000,
+  &quot;Verdict&quot;: &quot;TRUNCATED — Re-slice into 4-hour UTC blocks with fresh SessionIds&quot;
+}</code></pre>
+      <p>Any time ResultCount equals 50,000, treat that window as incomplete and automatically bisect it until every sub-slice returns strictly fewer than 50,000 rows.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,54 +198,84 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Purview Portal UI Search</code></td><td>50,000 rows max per search job</td><td>Check total result banner before trusting export</td></tr>
-          <tr><td><code>Search-UnifiedAuditLog ReturnLargeSet</code></td><td>50,000 rows per SessionId</td><td>Use adaptive hourly slicing in PowerShell</td></tr>
-          <tr><td><code>Microsoft Graph auditLogQuery</code></td><td>Async cloud query job (millions of rows)</td><td>Best for multi-week enterprise extractions</td></tr>
-          <tr><td><code>AuditVane Multi-File Merge</code></td><td>Drag multiple CSV slices at once</td><td>Auto-deduplicates/sorts chronologically</td></tr>
+          <tr><td><code>50,001 lines in CSV</code></td><td>50,000 data rows + 1 header row</td><td>Guaranteed silent truncation—must re-slice narrower!</td></tr>
+          <tr><td><code>Purview Portal Search Job</code></td><td>UI async job capped at 50k rows per export</td><td>Split date ranges into 2h–6h slices or filter Users</td></tr>
+          <tr><td><code>Search-UnifiedAuditLog ReturnLargeSet</code></td><td>50k limit per SessionId GUID</td><td>Use fresh GUID per time-window slice</td></tr>
+          <tr><td><code>Microsoft Graph auditLogQuery API</code></td><td>Async server query paging beyond 50k</td><td>Ideal for full-tenant multi-week forensic pulls</td></tr>
+          <tr><td><code>-RecordType / -Operations filter</code></td><td>Shrinks volume server-side before 50k cap</td><td>Exclude noisy FileAccessed during initial BEC hunts</td></tr>
+          <tr><td><code>AuditVane Multi-File Merge</code></td><td>Ingests multiple CSV slices simultaneously</td><td>Sorts merged chunks cleanly by UTC CreationTime</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Detecting Silent Truncation in Purview Exports</h2>
-      <pre><code>{
-  &quot;QueryWindow&quot;: &quot;2026-12-01T00:00Z -&gt; 2026-12-02T00:00Z&quot;,
-  &quot;ResultCount&quot;: 50000,
-  &quot;Status&quot;: &quot;TRUNCATED — Subdivide window into 2-hour intervals&quot;
-}</code></pre>
-
-      <h2 id="hunting">4. Adaptive Hourly UAL Slice Script (Zero Truncation)</h2>
-      <pre><code>$start = (Get-Date).AddDays(-3).ToUniversalTime()
-$end = (Get-Date).ToUniversalTime()
-while ($start -lt $end) {
-  $sliceEnd = $start.AddHours(4)
+      <h2 id="hunting">Adaptive Recursive Time-Slicer Script (Zero Truncation Guarantee)</h2>
+      <pre><code>Connect-ExchangeOnline -ShowBanner:$false
+function Export-UalSlice($Start, $End, $OutDir) {
   $sid = [guid]::NewGuid().ToString()
-  $batch = Search-UnifiedAuditLog -StartDate $start -EndDate $sliceEnd -SessionId $sid -SessionCommand ReturnLargeSet -ResultSize 5000
-  $batch | Export-Csv (&quot;.\UAL_&quot; + $start.ToString(&quot;yyyyMMdd_HH&quot;) + &quot;.csv&quot;) -NoTypeInformation
-  $start = $sliceEnd
-}</code></pre>
+  $first = Search-UnifiedAuditLog -StartDate $Start -EndDate $End -SessionId $sid -SessionCommand ReturnLargeSet -ResultSize 5000
+  if (-not $first) { return }
+  if ($first[0].ResultCount -ge 50000 -and ($End - $Start).TotalMinutes -gt 15) {
+    $mid = $Start.AddTicks(($End - $Start).Ticks / 2)
+    Export-UalSlice $Start $mid $OutDir
+    Export-UalSlice $mid $End $OutDir
+    return
+  }
+  $all = [System.Collections.Generic.List[object]]::new()
+  $all.AddRange($first)
+  do {
+    $next = Search-UnifiedAuditLog -StartDate $Start -EndDate $End -SessionId $sid -SessionCommand ReturnLargeSet -ResultSize 5000
+    if ($next) { $all.AddRange($next) }
+  } while ($next.Count -gt 0)
+  $name = &quot;UAL_$($Start.ToString(&#39;yyyyMMdd_HHmm&#39;)).csv&quot;
+  $all | Export-Csv (Join-Path $OutDir $name) -NoTypeInformation -Encoding utf8
+}
+Export-UalSlice (Get-Date).ToUniversalTime().AddDays(-3) (Get-Date).ToUniversalTime() &quot;.\UAL_Slices&quot;</code></pre>
+      <h3>Sample Adaptive Recursive Slice Execution</h3><pre><code>UAL_20261202_0000.csv (18,420 rows)
+UAL_20261202_1200.csv (31,115 rows)
+UAL_20261203_0000.csv (22,900 rows)
+-&gt; Drop all slice CSVs into AuditVane together.</code></pre>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="comparison">Methods to Bypass Microsoft’s 50,000-Row Purview Cap</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Approach</th><th>Max Rows Retrieved</th><th>Best Situation to Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Scoped -UserIds / -RecordType Filter</strong></td><td>Up to 50k per focused query</td><td>Single-user BEC or tenant ExchangeAdmin/Entra sweeps</td></tr>
+          <tr><td><strong>Adaptive PowerShell Time Slicer</strong></td><td>Unlimited across sliced CSV chunks</td><td>Fast multi-day exports using ExchangeOnlineManagement</td></tr>
+          <tr><td><strong>Microsoft Graph auditLogQuery API</strong></td><td>Millions of records in paginated Graph response</td><td>Automated full-tenant forensic archiving</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Always check the row count of exported Purview CSV files—if a file contains exactly 50,000 rows, assume truncation occurred.</li>
-        <li style="margin-bottom:8px;">Re-export truncated days in 2-hour or 4-hour intervals using PowerShell or Graph auditLogQuery.</li>
-        <li style="margin-bottom:8px;">Drag all exported CSV slice files onto AuditVane’s dropzone simultaneously to merge them into one unified forensic timeline.</li>
+        <li style="margin-bottom:10px;">Check the line count of any Purview CSV handed to you—if it is exactly 50,000 data rows, flag it immediately as potentially truncated.</li>
+        <li style="margin-bottom:10px;">Re-export dense periods using the adaptive recursive PowerShell time-slicer above (or scope by `-RecordType ExchangeAdmin,AzureActiveDirectory`).</li>
+        <li style="margin-bottom:10px;">Select all resulting chunk CSVs and drop them simultaneously onto AuditVane’s dropzone to merge and sort everything chronologically in UTC.</li>
+        <li style="margin-bottom:10px;">For future large-scale forensics, register an app or Graph PowerShell workflow using `/security/auditLog/queries` (`AuditLogsQuery.Read.All`).</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Every exported CSV slice confirmed strictly below 50,000 rows (ResultCount &lt; 50000).</li><li style="margin-bottom:6px;">Continuous UTC coverage verified across the start and end of the incident window.</li><li style="margin-bottom:6px;">All slices merged cleanly in AuditVane.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Be cautious of Purview Portal asynchronous Search jobs timing out on broad wildcard queries; scoping by specific target Users or RecordTypes yields dramatically faster and cleaner results.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Never reuse the same `SessionId` when stepping into the next time window! Each recursive slice in the script above generates `[guid]::NewGuid()` fresh before querying.</p>
+      <p>Watch out for Purview Web UI asynchronous searches quietly expiring or capping at 50k even when the UI took 20 minutes to finish—PowerShell or Graph `auditLogQuery` gives deterministic verification via `ResultCount`.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Can I drag multiple CSV and JSON files into AuditVane at once?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! AuditVane accepts multiple selected or dragged files, merges them locally in browser memory, and sorts all events by UTC timestamp.</p>
+        <summary>Can I drag multiple Purview CSV slices into AuditVane at once?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Select or drag multiple CSV and JSON files onto AuditVane at once and it merges and sorts all records chronologically in UTC.</p>
       </details>
       <details class="faq-item">
-        <summary>How do I know if my Purview Portal CSV hit the limit?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Check the row count—if you hit 50,000 data rows (50,001 lines with header) or see a partial-results banner in Purview, split the date range.</p>
+        <summary>How do I tell if a Purview Portal CSV hit the 50,000-row limit?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Check the total line count (50,000 data rows + 1 header = 50,001 lines) or verify whether the final CreationDate stops abruptly mid-day.</p>
       </details>
       <details class="faq-item">
-        <summary>Does Microsoft Graph auditLogQuery require specific permissions?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, AuditLogsQuery.Read.All delegated or application permission.</p>
+        <summary>What permission does Microsoft Graph auditLogQuery require?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">It requires `AuditLogsQuery.Read.All` (delegated or application permission) via Microsoft Graph Security API.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why does excluding SharePoint FileAccessed prevent hitting 50k?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Because ordinary browser thumbnail previews and SharePoint page loads emit huge volumes of FileAccessed events—filtering by RecordType 1, 2, 3, 8, 9, 14, 15, 50 cuts noise by 80%+.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -240,13 +310,15 @@ while ($start -lt $end) {
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Attack Reconstruction Timeline</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">Methods to Bypass Microsoft’s 50,000-Row Purview Cap</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

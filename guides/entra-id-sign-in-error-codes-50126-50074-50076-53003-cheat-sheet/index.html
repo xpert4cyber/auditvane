@@ -132,23 +132,67 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-19">2026-11-19</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>7 min read</span>
+        <span>10 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">In Microsoft Entra ID Sign-In logs, errorCode 0 means authentication succeeded, 50126 means invalid username or password, 50074 and 50076 mean the password succeeded and MFA was prompted (confirming valid password compromise if from an attacker IP!), and 53003 means Conditional Access blocked the login.</p>
+        <p style="margin:0;">In Microsoft Entra ID Sign-In logs, errorCode 0 means authentication succeeded, 50126 means invalid username or password, 50074 and 50076 mean the password was VALID and Entra prompted for MFA (confirming password compromise if from an attacker IP!), 50053 means Smart Lockout, and 53003 means Conditional Access blocked the login.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Every Entra ID sign-in JSON record includes status.errorCode. Misreading 50074 or 50076 as &quot;harmless blocked logins&quot; is one of the most dangerous SOC blind spots: when an attacker IP triggers 50074/50076, it proves the attacker already has the victim’s correct password and reached the MFA gate.</p>
-      <p>AuditVane automatically translates major Entra error codes inline inside the Status column and triggers AV-006 whenever 50126 bursts, 50074/50076 MFA challenges, or 53003 Conditional Access blocks appear in your dataset.</p>
+      
+      <h2 id="overview">Architecture &amp; Telemetry Context</h2>
+      <p>Every Microsoft Entra ID Sign-In log carries a numeric `status.errorCode` inside raw JSON (shown as ResultType in Sentinel). One of the deadliest misinterpretations in SOC triage is dismissing errors 50074, 50076, and 53003 as harmless &quot;blocked logins&quot; without resetting the targeted user’s password.</p>
+      <p>Why? Because Entra ID evaluates username + password FIRST. When an external attacker IP hits 50074, 50076, or 53003, it proves the adversary already possesses the employee’s correct password and only got stopped at the MFA or Conditional Access gate.</p>
+      <p>Understanding the exact sequence of Entra error codes lets an analyst reconstruct an attack frame by frame: a spray begins with waves of `50126` (bad password), flips to `50074` or `50076` on the exact account whose password was guessed or phished, triggers `50053` if Smart Lockout kicks in, or terminates at `53003` when a Conditional Access location or device policy blocks the session.</p>
+      <p>AuditVane automatically translates all major Entra `status.errorCode` values inline inside the Status column and highlights `50126`, `50074`, `50076`, and `53003` anomalies under rule `AV-006`.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Entra ID Sign-In Error Codes Cheat Sheet: 50126, 50074, 50076, 53003 &amp; More forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Entra ID &amp; AiTM Detection</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1110 / T1078</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#d97706" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Entra ID sign-in error codes 50074</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for Entra ID sign-in error codes 50074 50076 53003 (T1110 / T1078)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="comparison">Complete Entra ID Sign-In Error Code DFIR Reference Table</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Error Code</th><th>Official Meaning</th><th>Password Status &amp; Required SOC Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>0</strong></td><td>Success — Token issued</td><td>Password + MFA passed. Verify IP, UserAgent, and session activity immediately.</td></tr>
+          <tr><td><strong>50126</strong></td><td>Invalid username or password</td><td>Password failed. High volume across multiple users indicates password spraying.</td></tr>
+          <tr><td><strong>50074</strong></td><td>Strong Authentication (MFA) required</td><td>PASSWORD VALID! Reset password immediately if originating from unfamiliar IP.</td></tr>
+          <tr><td><strong>50076</strong></td><td>MFA required due to location/risk policy</td><td>PASSWORD VALID! Conditional Access demanded MFA step-up due to risk/location.</td></tr>
+          <tr><td><strong>50079</strong></td><td>User must register security info</td><td>PASSWORD VALID! Urgent risk of attacker completing onboarding &amp; claiming MFA!</td></tr>
+          <tr><td><strong>50053</strong></td><td>Sign-in blocked by Smart Lockout</td><td>Brute force / repeated bad guesses locked account temporarily.</td></tr>
+          <tr><td><strong>53003 / 530032</strong></td><td>Blocked by Conditional Access</td><td>Password or valid cookie hit a CA block (geo/device). Reset password &amp; audit session!</td></tr>
+          <tr><td><strong>70043 / 700082</strong></td><td>Token failed CA sign-in frequency / expired</td><td>Often indicates an attacker replaying an expired or revoked stolen token.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,56 +202,81 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>0</code></td><td>Authentication succeeded</td><td>Verify IP/ASN/device if unexpected</td></tr>
-          <tr><td><code>50126</code></td><td>Invalid username or password</td><td>High volume = password spray / brute force</td></tr>
-          <tr><td><code>50074 / 50076</code></td><td>Strong auth (MFA) required</td><td>Attacker IP + 50074 = PASSWORD COMPROMISED</td></tr>
-          <tr><td><code>50079</code></td><td>User must register security info</td><td>Risk of attacker completing MFA onboarding</td></tr>
-          <tr><td><code>50053</code></td><td>Account locked (Smart Lockout)</td><td>Active brute force / spray against UPN</td></tr>
-          <tr><td><code>53003 / 530032</code></td><td>Blocked by Conditional Access</td><td>CA saved the account—still reset password!</td></tr>
-          <tr><td><code>70043 / 700082</code></td><td>CA sign-in frequency / token expired</td><td>Stale stolen token retry indicator</td></tr>
+          <tr><td><code>status.errorCode</code></td><td>Numeric Entra authentication result code</td><td>50074/50076/53003 from foreign IP = valid password!</td></tr>
+          <tr><td><code>status.failureReason</code></td><td>Human-readable Entra error summary</td><td>Explains exact step where auth halted</td></tr>
+          <tr><td><code>status.additionalDetails</code></td><td>Extra diagnostic context (e.g., MFA timeout)</td><td>Reveals MFA denial vs. abandoned prompt</td></tr>
+          <tr><td><code>conditionalAccessStatus</code></td><td>Overall CA verdict (success/failure/notApplied)</td><td>Correlates directly with 53003 blocks</td></tr>
+          <tr><td><code>authenticationDetails[]</code></td><td>Step-by-step auth methods tried</td><td>Shows exact moment Password succeeded before MFA failed</td></tr>
+          <tr><td><code>ipAddress / riskLevel</code></td><td>Network origin and Identity Protection score</td><td>Separates legitimate employee typos from external attacks</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Entra 50074 MFA Challenge Event</h2>
+      <h2 id="payload">Entra 50074 MFA Challenge Event Proving Valid Password Compromise</h2>
       <pre><code>{
-  &quot;userPrincipalName&quot;: &quot;controller@contoso-demo.invalid&quot;,
+  &quot;id&quot;: &quot;signin-9002&quot;,
+  &quot;createdDateTime&quot;: &quot;2026-12-02T14:09:44Z&quot;,
+  &quot;userPrincipalName&quot;: &quot;hr.lead@contoso-demo.invalid&quot;,
   &quot;ipAddress&quot;: &quot;194.26.135.210&quot;,
+  &quot;userAgent&quot;: &quot;python-requests/2.32.3&quot;,
   &quot;conditionalAccessStatus&quot;: &quot;failure&quot;,
+  &quot;riskLevelDuringSignIn&quot;: &quot;high&quot;,
   &quot;status&quot;: {
     &quot;errorCode&quot;: 50074,
     &quot;failureReason&quot;: &quot;Strong Authentication is required.&quot;
   }
 }</code></pre>
+      <p>This single JSON event tells an entire story: python-requests/2.32.3 from Frankfurt supplied the correct password for hr.lead@contoso-demo.invalid, causing Entra to fail only at 50074 (MFA prompt)—followed two minutes later by errorCode 0 once the victim completed MFA on the phishing kit.</p>
 
-      <h2 id="hunting">4. KQL Hunt for Password-Compromised Accounts Stopped at MFA (50074/50076)</h2>
-      <pre><code>SigninLogs
-| where ResultType in (&quot;50074&quot;, &quot;50076&quot;, &quot;53003&quot;)
-| summarize Attempts=count(), IPs=make_set(IPAddress), Locations=make_set(Location) by UserPrincipalName
-| order by Attempts desc</code></pre>
+      <h2 id="hunting">KQL &amp; PowerShell Hunt for Password-Compromised Accounts Stopped at MFA/CA</h2>
+      <pre><code>// Sentinel KQL: catch valid-password hits stopped at MFA or CA:
+SigninLogs
+| where ResultType in (&quot;50074&quot;, &quot;50076&quot;, &quot;50079&quot;, &quot;53003&quot;)
+| summarize Hits=count(), DistinctIPs=dcount(IPAddress), IPs=make_set(IPAddress) by UserPrincipalName, ResultType
+| order by Hits desc
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+# PowerShell Graph check for 50074/53003:
+Get-MgAuditLogSignIn -Filter &quot;status/errorCode eq 50074 or status/errorCode eq 53003&quot; -Top 200 |
+  Select-Object CreatedDateTime, UserPrincipalName, IpAddress, @{N=&quot;Err&quot;;E={$_.Status.ErrorCode}}</code></pre>
+      <h3>Sample KQL Password-Compromise Triage Table</h3><pre><code>UserPrincipalName             ResultType Hits DistinctIPs IPs
+-----------------             ---------- ---- ----------- ---
+controller@contoso.invalid    50074      4    2           [&quot;194.26.135.210&quot;,&quot;45.155.205.19&quot;]
+ap.clerk@contoso.invalid      53003      7    1           [&quot;185.220.101.45&quot;]</code></pre>
+
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>During a Monday morning password-spray review, a SIEM dashboard lists 1,200 failed logins from a residential proxy subnet. Nearly 1,195 rows show `50126` (Invalid password)—yet three rows on `controller@company.com` show `50074` (MFA required) and one row shows `53003` (Blocked by Conditional Access).</p>
+      <p>Filtering Entra JSON in AuditVane isolates those `50074`/`53003` hits immediately under `AV-006`. Even though MFA and CA blocked token issuance (`errorCode != 0`), the responder resets the controller’s password immediately before the attacker tries credential-stuffing other SaaS apps or spamming MFA push fatigue.</p>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Never ignore repeated 50074, 50076, or 53003 events from foreign IPs—the attacker already has a working password.</li>
-        <li style="margin-bottom:8px;">Load Entra Sign-In JSON exports into AuditVane to surface AV-006 error code events automatically.</li>
-        <li style="margin-bottom:8px;">Force immediate password reset for any user whose account generated 50074/50076/53003 from attacker infrastructure.</li>
+        <li style="margin-bottom:10px;">Drop Entra Sign-In JSON exports into AuditVane and review AV-006 findings across all non-zero error codes.</li>
+        <li style="margin-bottom:10px;">Separate `50126` (bad password noise) from `50074`, `50076`, `50079`, and `53003` (valid password or valid token hit MFA/CA!).</li>
+        <li style="margin-bottom:10px;">Inspect `50079` hits immediately—an account without MFA enrolled yet lets an attacker hijack MFA onboarding completely.</li>
+        <li style="margin-bottom:10px;">Reset passwords immediately for any employee whose account triggered `50074`/`50076`/`53003` from untrusted external IPs—even if `errorCode 0` never happened.</li>
+        <li style="margin-bottom:10px;">Check whether `errorCode 0` followed within 1–5 minutes from the same IP or ASN (indicating MFA fatigue or AiTM bypass).</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">All accounts generating 50074, 50076, 50079, or 53003 from foreign IPs received mandatory password resets.</li><li style="margin-bottom:6px;">Unenrolled accounts hitting 50079 protected by Temporary Access Pass / Conditional Access registration locks.</li><li style="margin-bottom:6px;">Confirmed zero subsequent errorCode 0 logins from flagged spray IPs.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>50074 also occurs normally when a legitimate employee signs in from a new browser before completing MFA—always pair errorCode inspection with client IP/ASN and whether a 0 Success event followed seconds later.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Employees switching browsers, clearing cookies, or signing into a new app legitimately emit `50074` every day before tapping Approve on Microsoft Authenticator. Never auto-lock users on a single `50074` without evaluating IP/ASN, UserAgent, and whether `errorCode 0` came from the employee’s usual city.</p>
+      <p>Beware `50079`: if a new hire account was provisioned without pre-enrolling MFA or restricting security-info registration, an attacker holding their temporary password can register their own phone at the `50079` prompt!</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
         <summary>Does Error 50074 mean the attacker bypassed MFA?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">No, 50074 means Entra paused and demanded MFA—so the password was valid, and you must check if errorCode 0 followed.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No—50074 means Entra paused authentication and demanded MFA. However, reaching 50074 proves the supplied password was correct, so you must reset it if the IP is malicious.</p>
       </details>
       <details class="faq-item">
         <summary>What is the difference between 50074 and 50076?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">50074 indicates MFA was generally required for the user/app, while 50076 means a Conditional Access or location/risk policy specifically triggered the MFA challenge.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">50074 means MFA was required generally for that session, while 50076 specifically means a Conditional Access policy (e.g., location/risk change) demanded MFA.</p>
       </details>
       <details class="faq-item">
-        <summary>Which error code means Conditional Access blocked the login?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Error 53003 (and 530032 for certain security defaults/custom policies).</p>
+        <summary>Why is 50079 especially dangerous?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">50079 means the account has NO MFA registered yet and is prompting the current visitor to register one—if that visitor is an attacker, they can claim MFA ownership.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does AuditVane decode error codes automatically?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! AuditVane translates Entra error codes inline inside the Status column and highlights 50126, 50074, 50076, and 53003 under rule AV-006.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -242,13 +311,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Architecture &amp; Telemetry Context</a></li>
+          <li><a href="#comparison">Complete Entra ID Sign-In Error Code DFIR Reference Table</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

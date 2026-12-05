@@ -132,23 +132,50 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-24">2026-11-24</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">In Microsoft Entra ID Sign-In logs, Device Code Phishing surfaces through authenticationProtocol = &quot;deviceCode&quot;, often tied to legitimate first-party client IDs like Microsoft Authentication Broker or Azure CLI, where the token polling IP (attacker VPS) differs completely from the victim IP that typed the 8-character code at microsoft.com/devicelogin.</p>
+        <p style="margin:0;">In Microsoft Entra ID Sign-In logs, OAuth Device Code Phishing surfaces explicitly as authenticationProtocol = &quot;deviceCode&quot;—often tied to Microsoft first-party apps like Microsoft Authentication Broker or Azure CLI—where the attacker polling IP differs completely from the victim IP that typed the 8-character code on the genuine microsoft.com/devicelogin page.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Device Code flow was built for smart TVs and headless IoT devices without browsers—yet red teams and threat groups (such as Storm-2372) abuse it heavily in Teams and email phishing lures because the user enters the code directly on the official microsoft.com/devicelogin domain, bypassing domain reputation checks.</p>
-      <p>When analyzing Entra Sign-In JSON in AuditVane, inspect authenticationProtocol and clientAppUsed alongside multi-IP correlation (AV-009). Even better, organizations that don’t need IoT device logins should explicitly block Device Code flow via Conditional Access Authentication Flows policies.</p>
+      
+      <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
+      <p>Unlike fake login pages that have to spoof Microsoft’s branding on an untrusted lookalike domain, Device Code Flow phishing sends victims directly to the legitimate `https://microsoft.com/devicelogin` URL.</p>
+      <p>An attacker generates a fresh OAuth device authorization code from a VPS, emails or Teams-messages the victim pretending to share an encrypted document or Teams meeting setup, and convinces the employee to enter the 8-character code and approve MFA on Microsoft’s own official domain. The second the victim clicks Accept, Entra hands full OAuth tokens straight to the attacker’s polling script.</p>
+      <p>Standard third-party OAuth consent restrictions do NOT block Device Code phishing because threat actors specify Microsoft first-party Client IDs (such as `Microsoft Authentication Broker`, `Microsoft Office`, or `Azure CLI`), which are pre-authorized in nearly every tenant.</p>
+      <p>Fortunately, Entra Sign-In logs mark every device-code authentication unmistakably inside `authenticationProtocol: &quot;deviceCode&quot;`. Pairing `authenticationProtocol = deviceCode` searches with Geo-Velocity (`AV-009`) exposes device-code phishing immediately.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Device Code Flow Phishing Detection in Microsoft Entra ID Sign-In Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Entra ID &amp; AiTM Detection</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1528 / T1566</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#d97706" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">device code phishing Entra ID logs</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for device code phishing Entra ID logs (T1528 / T1566)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,51 +185,90 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>authenticationProtocol = deviceCode</code></td><td>Explicit Entra sign-in marker for device code</td><td>Rare outside headless CLI/IoT setups</td></tr>
-          <tr><td><code>Resource = Microsoft Graph / Teams</code></td><td>High-privilege scopes requested</td><td>Allows instant mail, Teams &amp; SharePoint access</td></tr>
-          <tr><td><code>Attacker IP != Victim IP</code></td><td>Attacker polls token from VPS</td><td>Check AV-009 IP divergence</td></tr>
-          <tr><td><code>App = Microsoft Office / Azure CLI</code></td><td>First-party client IDs spoofed</td><td>Bypasses third-party app consent restrictions</td></tr>
+          <tr><td><code>authenticationProtocol = deviceCode</code></td><td>Explicit Entra marker for OAuth device code flow</td><td>Extremely rare for normal office/HR/finance staff</td></tr>
+          <tr><td><code>appDisplayName = Microsoft Authentication Broker</code></td><td>Common first-party client spoofed in kits</td><td>Also watch Azure CLI &amp; Microsoft Office IDs</td></tr>
+          <tr><td><code>resourceDisplayName = Microsoft Graph</code></td><td>High-privilege scopes requested</td><td>Grants mail, Teams, SharePoint &amp; directory APIs</td></tr>
+          <tr><td><code>Attacker IP != Victim IP</code></td><td>Attacker VPS polls Microsoft token endpoint</td><td>Triggers AV-009 multi-country/IP correlation</td></tr>
+          <tr><td><code>userAgent = python-requests / curl</code></td><td>Polling script HTTP client</td><td>Triggers AuditVane AV-003 Critical</td></tr>
+          <tr><td><code>CA Authentication Flows Control</code></td><td>Conditional Access policy blocking deviceCode</td><td>Permanent preventive fix in Entra ID</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Entra Device Code Flow Sign-In Sample</h2>
+      <h2 id="hunting">Hunt Device Code Sign-Ins in Sentinel KQL &amp; Graph PowerShell</h2>
+      <pre><code>// Sentinel KQL hunt for Device Code authentications:
+SigninLogs
+| where AuthenticationProtocol == &quot;deviceCode&quot;
+| project TimeGenerated, UserPrincipalName, IPAddress, AppDisplayName, ResourceDisplayName, Location, UserAgent, ResultType
+
+# PowerShell Microsoft Graph check:
+Get-MgAuditLogSignIn -Filter &quot;authenticationProtocol eq &#39;deviceCode&#39;&quot; -Top 200 |
+  Select-Object CreatedDateTime, UserPrincipalName, IpAddress, AppDisplayName, @{N=&quot;Err&quot;;E={$_.Status.ErrorCode}}</code></pre>
+      <h3>Sample Device Code Hunt Hit</h3><pre><code>CreatedDateTime      UserPrincipalName          IpAddress      AppDisplayName                Err
+---------------      -----------------          ---------      --------------                ---
+2026-12-03T11:04:19Z engineer@contoso.invalid   185.220.101.45 Microsoft Authentication Broker 0</code></pre>
+
+      <h2 id="comparison">Device Code Phishing vs. Standard Third-Party OAuth Consent Phishing</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Attribute</th><th>Third-Party OAuth Consent Phish</th><th>OAuth Device Code Flow Phish</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Client App Used</strong></td><td>Attacker-registered multi-tenant AppId</td><td>Microsoft first-party Client IDs (Broker, Office, Azure CLI)</td></tr>
+          <tr><td><strong>Blocked by User Consent Lock?</strong></td><td>Yes — &quot;Do not allow user consent&quot; stops it</td><td>NO — First-party Microsoft apps bypass third-party consent locks</td></tr>
+          <tr><td><strong>Key Sign-In Log Field</strong></td><td>Consent to application / OAuth2PermissionGrant</td><td>authenticationProtocol = &quot;deviceCode&quot;</td></tr>
+          <tr><td><strong>Preventive CA Control</strong></td><td>Enterprise App User Consent settings</td><td>Conditional Access -&gt; Authentication flows -&gt; Block Device code</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Entra Device Code Flow Sign-In JSON Sample</h2>
       <pre><code>{
+  &quot;createdDateTime&quot;: &quot;2026-12-03T11:04:19Z&quot;,
   &quot;userPrincipalName&quot;: &quot;engineer@contoso-demo.invalid&quot;,
   &quot;appDisplayName&quot;: &quot;Microsoft Authentication Broker&quot;,
+  &quot;resourceDisplayName&quot;: &quot;Microsoft Graph&quot;,
   &quot;authenticationProtocol&quot;: &quot;deviceCode&quot;,
   &quot;ipAddress&quot;: &quot;185.220.101.45&quot;,
+  &quot;userAgent&quot;: &quot;python-requests/2.32.3&quot;,
   &quot;conditionalAccessStatus&quot;: &quot;success&quot;,
   &quot;status&quot;: { &quot;errorCode&quot;: 0 }
 }</code></pre>
+      <p>Notice the combination of authenticationProtocol: &quot;deviceCode&quot;, Microsoft Authentication Broker, and python-requests/2.32.3—confirming a polling script captured the token remotely.</p>
 
-      <h2 id="hunting">4. Hunt Device Code Sign-Ins in Microsoft Sentinel / Graph</h2>
-      <pre><code>SigninLogs
-| where AuthenticationProtocol == &quot;deviceCode&quot;
-| project TimeGenerated, UserPrincipalName, IPAddress, AppDisplayName, ResourceDisplayName, Location, UserAgent</code></pre>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>A threat actor messages three engineers via external Teams chat posing as &quot;Enterprise Collaboration Upgrade&quot; and instructs them to verify their device at `microsoft.com/devicelogin` using code `C8V9K2M1`. One engineer completes the prompt from Chicago, approving their own MFA.</p>
+      <p>Within 2 seconds, the attacker’s Python script in Amsterdam (`185.220.101.45`) finishes polling the token endpoint and receives a valid Microsoft Graph refresh token—recorded in Entra Sign-In JSON with `authenticationProtocol: &quot;deviceCode&quot;`, `appDisplayName: &quot;Microsoft Authentication Broker&quot;`, and `ipAddress: &quot;185.220.101.45&quot;`.</p>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Search loaded Entra JSON exports in AuditVane for &quot;deviceCode&quot; across the flattened Inspector fields.</li>
-        <li style="margin-bottom:8px;">Check every IP and AppDisplayName associated with deviceCode authorizations.</li>
-        <li style="margin-bottom:8px;">Revoke user sessions immediately and implement a Conditional Access policy blocking the Device Code authentication flow.</li>
+        <li style="margin-bottom:10px;">Export Entra Interactive and Non-Interactive Sign-In JSON and drop into AuditVane.</li>
+        <li style="margin-bottom:10px;">Type `deviceCode` into AuditVane’s Search bar (this matches `authenticationProtocol: deviceCode` inside the flattened Event Inspector).</li>
+        <li style="margin-bottom:10px;">Inspect every IP address, UserAgent (`AV-003`), and downstream Graph/Exchange event tied to that `sessionId`.</li>
+        <li style="margin-bottom:10px;">Run `Revoke-MgUserSignInSession` immediately to invalidate the attacker’s issued refresh token.</li>
+        <li style="margin-bottom:10px;">Deploy a Conditional Access policy targeting **All Users -&gt; All Resources -&gt; Condition: Authentication flows -&gt; Device code flow -&gt; Grant: Block access** (excluding only explicitly vetted IoT/meeting-room service accounts if any exist).</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Zero unexpected authenticationProtocol = deviceCode successes in the past 30 days.</li><li style="margin-bottom:6px;">Conditional Access policy blocking Device Code flow enabled and confirmed blocking test attempts (error 53003).</li><li style="margin-bottom:6px;">Compromised user sessions revoked and Purview UAL swept for mail/SharePoint access.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Because Device Code phishing uses Microsoft’s own first-party Client IDs (e.g., Microsoft Office or Azure CLI), restricting third-party user OAuth consent does NOT stop Device Code phishing—only blocking Authentication Flow: Device code transfer in Conditional Access does.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Because the employee enters the device code on the genuine `microsoft.com/devicelogin` URL and satisfies MFA themselves, MFA notifications show the employee’s own approval—never assume an approved MFA prompt proves the session wasn’t phished via Device Code.</p>
+      <p>Even Conditional Access policies requiring FIDO2/Passkeys will succeed during Device Code phishing unless you explicitly block the Device Code authentication flow or enforce Compliant Device.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Does standard MFA block Device Code Phishing?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">No! The victim happily completes their own MFA challenge at microsoft.com/devicelogin, handing the resulting OAuth token directly to the attacker polling in the background.</p>
+        <summary>Does standard MFA or FIDO2 stop Device Code Phishing?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No! The victim happily completes their own MFA or FIDO2 login on microsoft.com/devicelogin, which hands the resulting token directly to the attacker’s remote poller.</p>
       </details>
       <details class="faq-item">
-        <summary>Can you block Device Code flow in Microsoft Entra ID?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—Conditional Access supports a dedicated &quot;Authentication flows&quot; condition targeting &quot;Device code flow&quot; with Block Access.</p>
+        <summary>Can you block Device Code flow completely in Microsoft Entra ID?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes. Entra Conditional Access includes a dedicated &quot;Authentication flows&quot; condition allowing you to block &quot;Device code flow&quot; tenant-wide.</p>
       </details>
       <details class="faq-item">
-        <summary>How do I spot it in AuditVane?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Type deviceCode in AuditVane’s Search box and inspect AV-009 multi-IP correlation alerts.</p>
+        <summary>How do I check for Device Code phishing inside AuditVane?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Load your Entra Sign-In JSON file into AuditVane and type `deviceCode` in the Search bar to inspect all matching events.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why didn’t restricting User OAuth Consent stop this attack?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Because Device Code kits impersonate Microsoft’s own pre-authorized first-party client IDs (such as Azure CLI or Microsoft Office).</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -237,13 +303,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Detection Objective &amp; Scope</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">Device Code Phishing vs. Standard Third-Party OAuth Consent Phishing</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

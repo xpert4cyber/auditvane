@@ -132,23 +132,63 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-19">2026-11-19</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>7 min read</span>
+        <span>10 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">New-InboxRule logs Exchange admin/PowerShell/REST rule creation with full readable Parameters, whereas UpdateInboxRules fires when Outlook desktop, OWA, or EWS/MAPI clients modify rules—sometimes omitting human-readable target folders or hiding corrupted hidden MAPI rules from standard Get-InboxRule output unless -IncludeHidden is passed.</p>
+        <p style="margin:0;">New-InboxRule records Exchange REST/PowerShell cmdlet rule creation with explicit Parameters, whereas UpdateInboxRules fires when OWA, Outlook desktop, EWS, or MAPI clients alter rules—embedding actions inside OperationProperties (RuleOperation, RuleActions) and enabling attackers using EWS/MAPI tooling to craft corrupted hidden rules invisible without -IncludeHidden or MFCMAPI.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Many SOC playbooks only alert on New-InboxRule and completely miss UpdateInboxRules. Worse, adversaries using Graph/EWS or MAPI manipulation tools (like Ruler or custom scripts) create hidden inbox rules that vanish from standard Outlook UI and standard Get-InboxRule queries.</p>
-      <p>When UpdateInboxRules appears in Purview UAL, examine OperationProperties and Parameters carefully: RuleCondition, RuleActions, and RuleOperation (Add, Modify, Delete) reveal what changed, while ClientInfoString exposes whether OWA, Outlook, or an automated EWS client made the change.</p>
+      
+      <h2 id="overview">Architecture &amp; Telemetry Context</h2>
+      <p>One of the costliest gaps in legacy SIEM alert rules is filtering Exchange Online logs solely for Operation == &quot;New-InboxRule&quot;. In reality, whenever a threat actor opens Outlook on the Web inside a replayed AiTM session or runs an automated EWS script, Exchange Online logs UpdateInboxRules instead.</p>
+      <p>Even trickier, offensive MAPI frameworks (such as Ruler or custom EWS scripts) manipulate low-level MAPI rule properties directly—stripping or corrupting rule provider strings so the rule executes silently on Exchange servers while disappearing from Outlook’s Rules &amp; Alerts dialog.</p>
+      <p>Inside Purview AuditData, UpdateInboxRules records populate an OperationProperties array containing RuleOperation (Add, Modify, Delete), RuleCondition, and RuleActions (often a serialized JSON sub-array listing MoveToFolder or MarkAsRead), alongside ClientInfoString showing whether OWA, Outlook, or an EWS client triggered the change.</p>
+      <p>When an attacker creates a hidden MAPI rule by omitting PR_RULE_MSG_NAME or altering PR_RULE_PROVIDER, standard Get-InboxRule omits it completely. Passing -IncludeHidden reveals nearly all hidden MAPI rules, while inspecting the mailbox’s Top of Information Store -&gt; Inbox associated contents table via MFCMAPI catches even heavily corrupted MAPI rule blobs.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="UpdateInboxRules vs. New-InboxRule: Hunting Hidden EWS &amp; MAPI Rules forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">BEC &amp; Exchange Forensics</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1114.003 / T1564.008</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#dc2626" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">UpdateInboxRules vs New-InboxRule</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for UpdateInboxRules vs New-InboxRule (T1114.003 / T1564.008)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="comparison">New-InboxRule vs. UpdateInboxRules Forensic Telemetry</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Feature</th><th>New-InboxRule / Set-InboxRule</th><th>UpdateInboxRules</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Typical Client Origin</strong></td><td>PowerShell, Exchange Admin Center, REST APIs</td><td>OWA webmail, Outlook Desktop, EWS, MAPI tools</td></tr>
+          <tr><td><strong>Purview RecordType</strong></td><td>1 (ExchangeAdmin)</td><td>2 (ExchangeItem) or 1 depending on path</td></tr>
+          <tr><td><strong>Where Actions Are Stored</strong></td><td>AuditData.Parameters array</td><td>AuditData.OperationProperties (RuleActions JSON)</td></tr>
+          <tr><td><strong>Hidden MAPI Risk</strong></td><td>Standard visible Exchange rule</td><td>Can hide from UI/standard Get-InboxRule</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,51 +198,75 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>New-InboxRule</code></td><td>REST / PowerShell / Admin cmdlet path</td><td>Verbose Parameters array logged</td></tr>
-          <tr><td><code>UpdateInboxRules</code></td><td>OWA / Outlook / EWS / MAPI RPC path</td><td>Uses OperationProperties / RuleActions</td></tr>
-          <tr><td><code>-IncludeHidden flag</code></td><td>PowerShell switch revealing hidden MAPI rules</td><td>Essential during live containment</td></tr>
-          <tr><td><code>MFCMAPI Inspection</code></td><td>Low-level MAPI property table check</td><td>Clears corrupted rules missing PR_RULE_MSG_NAME</td></tr>
+          <tr><td><code>New-InboxRule / Set-InboxRule</code></td><td>Exchange Admin / REST / PowerShell path</td><td>Explicit Parameters.* dictionary in AuditData</td></tr>
+          <tr><td><code>UpdateInboxRules</code></td><td>OWA, Outlook MAPI/RPC, and EWS clients</td><td>Inspect OperationProperties.RuleActions &amp; RuleOperation</td></tr>
+          <tr><td><code>OperationProperties.RuleOperation</code></td><td>Add, Modify, or Delete action flag</td><td>Verify unexpected Add/Modify from foreign IP</td></tr>
+          <tr><td><code>ClientInfoString</code></td><td>Client protocol origin</td><td>Distinguishes OWA browser vs. EWS/MAPI scripts</td></tr>
+          <tr><td><code>-IncludeHidden switch</code></td><td>Reveals hidden MAPI rules in PowerShell</td><td>Mandatory during every BEC mailbox check</td></tr>
+          <tr><td><code>MFCMAPI Associated Contents</code></td><td>Low-level MAPI property table editor</td><td>Removes corrupted rules missing PR_RULE_MSG_NAME</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. UpdateInboxRules Event Structure</h2>
+      <h2 id="payload">UpdateInboxRules AuditData Structure with RuleActions</h2>
       <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-01T10:04:12Z&quot;,
   &quot;Operation&quot;: &quot;UpdateInboxRules&quot;,
   &quot;UserId&quot;: &quot;exec@contoso-demo.invalid&quot;,
   &quot;ClientIPAddress&quot;: &quot;194.26.135.210&quot;,
   &quot;ClientInfoString&quot;: &quot;Client=OWA;Action=Options&quot;,
   &quot;OperationProperties&quot;: [
     { &quot;Name&quot;: &quot;RuleOperation&quot;, &quot;Value&quot;: &quot;Add&quot; },
-    { &quot;Name&quot;: &quot;RuleActions&quot;, &quot;Value&quot;: &quot;[{\&quot;ActionType\&quot;:\&quot;MoveToFolder\&quot;,\&quot;Folder\&quot;:\&quot;Deleted Items\&quot;}]&quot; }
+    { &quot;Name&quot;: &quot;RuleName&quot;, &quot;Value&quot;: &quot; &quot; },
+    { &quot;Name&quot;: &quot;RuleActions&quot;, &quot;Value&quot;: &quot;[{\&quot;ActionType\&quot;:\&quot;MoveToFolder\&quot;,\&quot;Folder\&quot;:\&quot;Deleted Items\&quot;},{\&quot;ActionType\&quot;:\&quot;MarkAsRead\&quot;,\&quot;Value\&quot;:true}]&quot; }
   ]
 }</code></pre>
+      <p>Notice two stealth tricks inside this payload: RuleName is a single blank space (&quot; &quot;), and RuleActions lives as an escaped JSON string nested inside OperationProperties.Value. AuditVane surfaces OperationProperties.RuleActions directly in the Event Inspector and fires AV-001 automatically.</p>
 
-      <h2 id="hunting">4. Include Hidden MAPI Rules in PowerShell Check</h2>
-      <pre><code>Get-InboxRule -Mailbox &quot;exec@domain.com&quot; -IncludeHidden | Select-Object Name, RuleIdentity, Enabled, Description</code></pre>
+      <h2 id="hunting">Sweep Hidden MAPI Rules &amp; Hunt UpdateInboxRules in PowerShell</h2>
+      <pre><code># 1. Hunt UpdateInboxRules across tenant:
+Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-30) -EndDate (Get-Date) -Operations UpdateInboxRules,New-InboxRule,Set-InboxRule -SessionId ([guid]::NewGuid()) -SessionCommand ReturnLargeSet -ResultSize 5000
+# 2. Check live mailbox INCLUDING hidden MAPI rules:
+Get-InboxRule -Mailbox &quot;exec@domain.com&quot; -IncludeHidden | Format-Table Name, RuleIdentity, Enabled, Description -Wrap</code></pre>
+      <h3>Sample Hidden Rule Output (-IncludeHidden)</h3><pre><code>Name RuleIdentity        Enabled Description
+---- ------------        ------- -----------
+     98412309841209381   True    If the message includes &quot;wire&quot;, move to Deleted Items and mark as read.</code></pre>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>An executive reports that invoices from a major supplier vanish seconds after arrival, yet Helpdesk checks Outlook Desktop Rules and runs Get-InboxRule in PowerShell—seeing zero rules. Believing Exchange is glitching, they escalate to DFIR.</p>
+      <p>The responder exports Purview UAL logs into AuditVane and spots an UpdateInboxRules entry from 194.26.135.210 with ClientInfoString=&quot;Client=OWA;Action=Options&quot; and RuleActions containing MoveToFolder=&quot;Deleted Items&quot;. Running Get-InboxRule -IncludeHidden immediately exposes the hidden rule that standard Get-InboxRule skipped.</p>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Always include UpdateInboxRules alongside New-InboxRule and Set-InboxRule in SIEM and Purview hunts.</li>
-        <li style="margin-bottom:8px;">Drop exported UAL files into AuditVane—AV-001 evaluates UpdateInboxRules automatically.</li>
-        <li style="margin-bottom:8px;">If a user reports missing emails despite Get-InboxRule returning empty, re-run with -IncludeHidden or inspect via MFCMAPI.</li>
+        <li style="margin-bottom:10px;">Update SIEM and Purview searches to always include UpdateInboxRules alongside New-InboxRule, Set-InboxRule, and Enable-InboxRule.</li>
+        <li style="margin-bottom:10px;">Drop UAL exports into AuditVane—rule AV-001 inspects UpdateInboxRules RuleActions strings automatically.</li>
+        <li style="margin-bottom:10px;">During live containment, ALWAYS append -IncludeHidden to Get-InboxRule.</li>
+        <li style="margin-bottom:10px;">If a rule still executes after Get-InboxRule -IncludeHidden appears blank, inspect the mailbox Inbox Associated Contents table via MFCMAPI to purge corrupted MAPI rule items.</li>
+        <li style="margin-bottom:10px;">Check ClientInfoString to determine whether OWA cookie replay or an EWS/MAPI script planted the rule.</li>
+        <li style="margin-bottom:10px;">Revoke refresh tokens and review Entra Sign-Ins for that same window.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">UpdateInboxRules operations audited across the full compromise timeframe.</li><li style="margin-bottom:6px;">Get-InboxRule -IncludeHidden returned zero unauthorized or blank-named rules.</li><li style="margin-bottom:6px;">Inbox delivery verified working normally via test email after rule deletion.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>UpdateInboxRules records may serialize RuleActions as nested JSON inside an OperationProperties Value string; inspect the full Raw JSON pane in AuditVane to avoid missing obscured actions.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Be careful when passing blank or whitespace Rule Names (`&quot; &quot;`) into Remove-InboxRule—always delete by the numeric `RuleIdentity` GUID (`Remove-InboxRule -Mailbox user@domain.com -Identity 98412309841209381`) rather than by `-Name`.</p>
+      <p>Also remember that deleting a rule via OWA or Outlook triggers an UpdateInboxRules event with RuleOperation=&quot;Delete&quot;—do not mistake your own SOC remediation timestamp for attacker activity.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Can an attacker hide an inbox rule from Outlook Web?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes. Modifying MAPI properties directly via EWS/MAPI can strip the rule name or provider string so Outlook UI skips rendering it, though Exchange still executes it.</p>
+        <summary>Can an attacker make an Exchange inbox rule completely invisible in Outlook?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes. Modifying MAPI rule properties via EWS/MAPI tools can hide rules from Outlook UI and standard Get-InboxRule—requiring -IncludeHidden or MFCMAPI to uncover.</p>
       </details>
       <details class="faq-item">
         <summary>Does Get-InboxRule -IncludeHidden catch every hidden rule?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">It reveals most hidden MAPI rules; in rare corrupted cases created by offensive tools like Ruler, MFCMAPI must be used to delete the raw associated content item.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">It catches the vast majority of hidden rules; rare corrupted rules missing PR_RULE_PROVIDER require MFCMAPI cleanup.</p>
       </details>
       <details class="faq-item">
-        <summary>Does AuditVane alert on UpdateInboxRules?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, UpdateInboxRules with suspicious actions or folders triggers AV-001.</p>
+        <summary>Does AuditVane flag UpdateInboxRules automatically?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, AuditVane AV-001 evaluates UpdateInboxRules and inspects nested RuleActions strings for DeleteMessage, MarkAsRead, MoveToFolder, and forwarding.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why does UpdateInboxRules sometimes show RecordType 2 instead of 1?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Exchange treats OWA/MAPI mailbox rule updates as mailbox item/folder operations (RecordType 2) rather than Exchange Admin cmdlets (RecordType 1).</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -237,13 +301,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Architecture &amp; Telemetry Context</a></li>
+          <li><a href="#comparison">New-InboxRule vs. UpdateInboxRules Forensic Telemetry</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

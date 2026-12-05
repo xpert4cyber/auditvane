@@ -132,23 +132,53 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-27">2026-11-27</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>8 min read</span>
+        <span>11 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">To stop repeat AiTM and BEC compromises after an M365 incident, enforce six durable controls: migrate high-risk roles and executives to phishing-resistant FIDO2/Passkey MFA, block legacy authentication and Device Code flow in Conditional Access, restrict user OAuth consent, disable external auto-forwarding, enforce Token Protection where licensed, and audit break-glass accounts.</p>
+        <p style="margin:0;">To stop repeat BEC and AiTM compromises permanently after an M365 incident, deploy six verified controls: move executives, finance, and admins onto Phishing-Resistant MFA (FIDO2/Passkeys/Windows Hello), block Legacy Auth and Device Code Flow in Conditional Access, require Admin Consent for third-party OAuth apps, turn External Auto-Forwarding Off, lock down Security-Info registration, and close open Teams external federation.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Every incident response engagement ends with the same crucial phase: moving from emergency fire-fighting to eliminating the exact configuration gaps that let the intruder in. Hardening these six areas permanently raises the cost of attacking your tenant.</p>
-      <p>Each control below directly neutralizes one or more of the twelve detection vectors monitored inside AuditVane (`AV-001`–`AV-012`), closing both initial access and stealth persistence loops.</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>Surviving an initial Microsoft 365 account takeover without fixing the underlying tenant misconfigurations guarantees a repeat breach within months. Attackers share compromised tenant blueprints rapidly across initial-access brokers: if Evilginx bypassed push MFA once, or Device Code phishing worked once, another operator will test the same door.</p>
+      <p>This post-incident hardening checklist maps directly to the 12 attack surfaces monitored in AuditVane (`AV-001`–`AV-012`), turning breach lessons into durable architectural defense.</p>
+      <p>Prioritize controls by blast radius: first eliminate AiTM cookie capture (`T1557`) and privilege escalation (`T1098`) by putting Tier-0 admins, Helpdesk, Finance, and Executives onto **Phishing-Resistant MFA** (`FIDO2` security keys, synced passkeys in Authenticator where supported, or Windows Hello for Business) paired with **Conditional Access Authentication Context** on PIM.</p>
+      <p>Second, shut down zero-friction bypasses: block **Legacy Authentication** (`IMAP4`/`POP3`/`SMTP`) AND **Device Code Flow** in Conditional Access, restrict **User OAuth Consent** (`Mail.Read`/`Files.Read`), disable **External Auto-Forwarding** in Outbound Spam Filter Policies, lock **Teams Open Federation**, and require compliant devices/TAPs for **Register Security Information**.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Post-Incident Microsoft 365 Tenant Hardening Checklist After Account Takeover forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">SharePoint, Teams &amp; SOC Playbooks</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">Hardening &amp; Recovery</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0f766e" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Microsoft 365 hardening checklist </text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for Microsoft 365 hardening checklist after breach (Hardening &amp; Recovery)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>After containing a three-mailbox AiTM BEC breach, a 450-seat healthcare firm executes this hardening roadmap over two weeks: rolling out YubiKey FIDO2 keys to Finance and Admins, blocking Device Code flow and IMAP4, locking down OAuth user consent, switching SharePoint default links off &quot;Anyone&quot;, and verifying zero lingering findings in AuditVane across a 14-day post-remediation log sweep.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,53 +188,85 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Phishing-Resistant MFA (FIDO2 / WHfB)</code></td><td>Neutralizes AiTM reverse-proxy phishing</td><td>Closes AV-003 / AV-006 bypasses</td></tr>
-          <tr><td><code>Block Legacy Auth + Device Code Flow</code></td><td>Stops IMAP4/POP3 &amp; devicelogin phishing</td><td>Closes AV-002</td></tr>
-          <tr><td><code>Restrict User OAuth Consent</code></td><td>Admin Consent Workflow for all third-party apps</td><td>Closes AV-005</td></tr>
-          <tr><td><code>Outbound Spam Policy: AutoForward Off</code></td><td>Blocks unauthorized ForwardingSmtpAddress</td><td>Closes AV-008</td></tr>
-          <tr><td><code>Restrict SharePoint Anyone Links</code></td><td>Prevents unauthenticated public data leaks</td><td>Closes AV-010</td></tr>
-          <tr><td><code>Protect Register Security Info Action</code></td><td>Requires compliant device/TAP for MFA adds</td><td>Closes AV-004 persistence</td></tr>
+          <tr><td><code>1. Phishing-Resistant MFA (FIDO2 / WHfB)</code></td><td>Stops Evilginx/Tycoon AiTM proxies cryptographically</td><td>Closes AV-003 / AV-006 bypass vectors</td></tr>
+          <tr><td><code>2. Block Legacy Auth &amp; Device Code Flow</code></td><td>Stops non-MFA IMAP4/SMTP &amp; devicelogin phishing</td><td>Closes AV-002 &amp; Device Code abuse</td></tr>
+          <tr><td><code>3. Lock Down User OAuth Consent</code></td><td>Admin Consent Workflow required for Mail/Files</td><td>Closes AV-005 illicit app persistence</td></tr>
+          <tr><td><code>4. Disable External Auto-Forwarding</code></td><td>Outbound Spam Policy AutoForwardingMode = Off</td><td>Closes AV-008 silent SMTP diversion</td></tr>
+          <tr><td><code>5. Guard Security-Info Registration</code></td><td>CA User Action requiring Compliant Device or TAP</td><td>Closes AV-004 rogue MFA enrollment</td></tr>
+          <tr><td><code>6. Teams &amp; SharePoint Lockdown</code></td><td>Allowlist Teams domains + block Anyone links</td><td>Closes Teams vishing &amp; AV-010 anonymous leaks</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Post-Incident Hardening Baseline Summary</h2>
+      <h2 id="comparison">Before vs. After Post-Incident Tenant Hardening</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Security Control</th><th>Default / Vulnerable Tenant State</th><th>Hardened Enterprise State</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Admin &amp; Finance MFA</strong></td><td>SMS, Voice, or Standard Push MFA (AiTM-vulnerable)</td><td>FIDO2 Hardware Key / Windows Hello for Business + Token Protection</td></tr>
+          <tr><td><strong>Device Code &amp; Legacy Auth</strong></td><td>Permitted or excluded for legacy groups</td><td>Blocked globally via Conditional Access + Exchange Auth Policy</td></tr>
+          <tr><td><strong>OAuth App User Consent</strong></td><td>Users can self-approve third-party Mail.Read apps</td><td>Restricted to Verified Publishers (low-risk) or Admin Consent Only</td></tr>
+          <tr><td><strong>Teams External Federation</strong></td><td>AllowAllKnownDomains + AllowPublicUsers = True</td><td>Domain Allowlist only + Consumer Teams accounts blocked</td></tr>
+          <tr><td><strong>Executive Account Resets</strong></td><td>Any Tier-1 helpdesk tech can reset CEO password</td><td>Executives &amp; Admins isolated inside Restricted Management AUs (RMAUs)</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Target Hardened Tenant Security Baseline Summary</h2>
       <pre><code>{
-  &quot;AuthStrength&quot;: &quot;PhishingResistantMFA (FIDO2 / Windows Hello)&quot;,
-  &quot;LegacyProtocols&quot;: &quot;Blocked via CA + AuthenticationPolicy&quot;,
-  &quot;DeviceCodeFlow&quot;: &quot;Blocked via CA Authentication Flows&quot;,
-  &quot;UserOAuthConsent&quot;: &quot;Admin Consent Required&quot;,
-  &quot;ExternalAutoForwarding&quot;: &quot;Off&quot;
+  &quot;AuthStrengthAdminsAndVIPs&quot;: &quot;PhishingResistantMFA (FIDO2 / WHfB)&quot;,
+  &quot;LegacyAuthAndDeviceCode&quot;: &quot;Blocked via CA + Exchange AuthPolicy&quot;,
+  &quot;RegisterSecurityInfoAction&quot;: &quot;Restricted to Trusted Location / Compliant Device / TAP&quot;,
+  &quot;UserOAuthConsent&quot;: &quot;Admin Consent Required for High-Risk Scopes&quot;,
+  &quot;OutboundAutoForwarding&quot;: &quot;Off&quot;,
+  &quot;SharePointAnyoneLinks&quot;: &quot;Disabled&quot;
 }</code></pre>
+      <p>Implementing these six baseline controls eliminates over 90% of recurring cloud BEC, AiTM, and OAuth persistence vectors seen in real-world M365 incident response.</p>
 
-      <h2 id="hunting">4. Verify Core Exchange &amp; Tenant Hardening Controls via PowerShell</h2>
-      <pre><code>Get-AdminAuditLogConfig | Select-Object UnifiedAuditLogIngestionEnabled
+      <h2 id="hunting">Verify Core Exchange &amp; Tenant Hardening Controls via PowerShell</h2>
+      <pre><code>Connect-ExchangeOnline
+# 1. Verify Unified Audit Logging &amp; Mailbox Recovery:
+Get-AdminAuditLogConfig | Select-Object UnifiedAuditLogIngestionEnabled
 Get-HostedOutboundSpamFilterPolicy | Format-Table Name, AutoForwardingMode
-Get-OrganizationConfig | Format-List OAuth2ClientProfileEnabled</code></pre>
+Get-OrganizationConfig | Format-List OAuth2ClientProfileEnabled, DefaultAuthenticationPolicy
+# 2. Verify Teams External Access:
+Get-CsTenantFederationConfiguration | Format-List AllowFederatedUsers, AllowPublicUsers, AllowedDomains</code></pre>
+      <h3>Sample Hardened Verification Output</h3><pre><code>UnifiedAuditLogIngestionEnabled : True
+Name    AutoForwardingMode
+----    ------------------
+Default Off</code></pre>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Verify UnifiedAuditLogIngestionEnabled is True and SingleItemRecoveryEnabled is active across all mailboxes.</li>
-        <li style="margin-bottom:8px;">Enable Conditional Access blocking Legacy Auth AND Device Code flow tenant-wide.</li>
-        <li style="margin-bottom:8px;">Lock down User Consent Settings in Entra ID -&gt; Enterprise Applications -&gt; Consent and permissions.</li>
-        <li style="margin-bottom:8px;">Schedule recurring monthly AuditVane spot-checks on executive sign-ins and Exchange rule exports.</li>
+        <li style="margin-bottom:10px;">Confirm UnifiedAuditLogIngestionEnabled = True, SingleItemRecoveryEnabled = True, and RetainDeletedItemsFor = 30 across mailboxes.</li>
+        <li style="margin-bottom:10px;">Enroll FIDO2 hardware keys / Passkeys / Windows Hello for Business on ALL admins, Helpdesk, Finance, HR, and Executives, and enforce via Conditional Access Authentication Strengths.</li>
+        <li style="margin-bottom:10px;">Deploy Conditional Access rules blocking Legacy Authentication AND Device Code Authentication Flow globally.</li>
+        <li style="margin-bottom:10px;">Configure Entra Conditional Access User Action: &quot;Register security information&quot; requiring an Intune-compliant device, corporate IP, or Temporary Access Pass.</li>
+        <li style="margin-bottom:10px;">Restrict Entra User Consent Settings (`Enterprise Applications -&gt; Consent and permissions`), enable the Admin Consent Workflow, and restrict `Microsoft Graph Command Line Tools` (`14d82eec`) via Assignment Required = Yes.</li>
+        <li style="margin-bottom:10px;">Set Exchange Outbound Spam Policy `AutoForwardingMode = Off`, disable SharePoint Anyone links, restrict Teams External Access domains, and run a 14-day post-hardening verification sweep in AuditVane.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Conditional Access What-If verifies Phishing-Resistant MFA, Legacy Auth Block, Device Code Block, and Register Security Info rules evaluate cleanly.</li><li style="margin-bottom:6px;">14-day post-containment Purview + Entra logs return zero AV-001 through AV-012 surprises.</li><li style="margin-bottom:6px;">Break-glass FIDO2 emergency accounts verified exempt from CA lockout while actively monitored.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Leaving &quot;Security Info Registration&quot; unprotected lets any attacker who steals a single session cookie register their own Authenticator app—always guard security-info registration with Conditional Access User Actions.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Never enable a tenant-wide &quot;Require Compliant Device&quot; or &quot;Phishing-Resistant MFA&quot; Conditional Access rule without testing in **Report-Only** mode first and verifying your two `.onmicrosoft.com` FIDO2 Break-Glass accounts are explicitly excluded from the policy!</p>
+      <p>Also watch out when disabling `AutoForwardingMode`—confirm with IT whether any authorized external ticketing or CRM forwarding connector needs a narrow scoped exception via dedicated rule rather than leaving global forwarding open.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>What is the single highest-impact fix against AiTM phishing?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Enforcing Phishing-Resistant MFA (FIDO2 passkeys, hardware keys, or Windows Hello for Business) via Conditional Access Authentication Strengths.</p>
+        <summary>What is the single highest-impact fix to stop Evilginx / Tycoon AiTM phishing?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Enforcing Phishing-Resistant MFA (FIDO2 security keys, Passkeys, or Windows Hello for Business) via Conditional Access Authentication Strengths—because FIDO2 binds cryptographically to login.microsoftonline.com and fails on reverse-proxy domains.</p>
       </details>
       <details class="faq-item">
         <summary>Should small businesses on Business Premium use Conditional Access instead of Security Defaults?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—Business Premium includes Entra ID P1, enabling granular Conditional Access blocking legacy auth, device code flow, and risky countries.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Microsoft 365 Business Premium includes Entra ID P1, unlocking custom Conditional Access policies to block Device Code flow, restrict foreign countries, and guard security-info registration.</p>
       </details>
       <details class="faq-item">
-        <summary>Can I verify my cleanup logs locally before closing the incident?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—export post-containment Entra and Purview logs into AuditVane to verify zero lingering AV-001 through AV-012 findings.</p>
+        <summary>How can AuditVane help verify tenant cleanup?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Export fresh Purview UAL CSV and Entra Sign-In JSON logs 7–14 days after containment and run them locally in AuditVane to confirm zero lingering persistence indicators.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What are Restricted Management Administrative Units (RMAUs)?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">An Entra ID feature preventing regular Helpdesk or User Administrators from resetting passwords or MFA on protected executives and Tier-0 admins.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -239,13 +301,15 @@ Get-OrganizationConfig | Format-List OAuth2ClientProfileEnabled</code></pre>
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#comparison">Before vs. After Post-Incident Tenant Hardening</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

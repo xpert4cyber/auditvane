@@ -132,23 +132,54 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-27">2026-11-27</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>5 min read</span>
+        <span>8 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Unauthorized password resets in Entra ID emit &quot;Reset user password&quot; (initiated by an admin/helpdesk account) or &quot;Self-service password reset flow activity&quot; in Entra Audit Logs. AuditVane rule AV-011 flags Reset user password events as Critical so analysts immediately spot compromised helpdesk accounts taking over executive identities.</p>
+        <p style="margin:0;">Unauthorized password resets in Entra ID emit &quot;Reset user password&quot; (initiated by an admin or compromised helpdesk account) or &quot;Self-service password reset flow activity&quot; in Entra Audit Logs. AuditVane rule AV-011 flags Reset user password events as Critical so SOC teams immediately catch helpdesk takeovers or Temporary Access Pass (TAP) abuse.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Helpdesk and Password Administrator accounts are prime social-engineering targets: instead of phishing the CEO directly, attackers trick or compromise a support technician and reset the target executive’s password (or temporary access pass) in seconds.</p>
-      <p>When investigating &quot;Reset user password&quot;, always examine initiatedBy.user.userPrincipalName AND initiatedBy.user.ipAddress alongside targetResources[0].userPrincipalName. Cross-reference with &quot;User started/completed SSPR&quot; when checking whether an attacker leveraged stale recovery phone numbers.</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>Why spend weeks phishing a hardened C-suite executive when compromising or social-engineering a single Tier-1 Helpdesk Password Administrator lets an attacker reset passwords or issue one-time bypass passes? Helpdesk impersonation and SSPR recovery-channel hijacking have surged dramatically across cloud intrusions.</p>
+      <p>Reviewing Entra Audit trails for password resets, Self-Service Password Reset (SSPR) completions, and Temporary Access Pass (TAP) creation closes a major blind spot between IT support operations and cloud DFIR.</p>
+      <p>Inspecting Entra Directory Audit Logs (and Purview RecordType 8) distinguishes four distinct password/recovery mutations: `Reset user password` (admin/helpdesk forced reset), `Change user password` (user changing own password inside an existing session), `Self-service password reset flow activity` (SSPR via SMS/email/questions), and `Create Temporary Access Pass` / `Update user` (issuing a time-limited MFA bypass code).</p>
+      <p>Notice the critical security rule around Temporary Access Passes: an Authentication Administrator or Privileged Authentication Administrator can generate a TAP allowing direct login without normal MFA—meaning any unexpected TAP issuance or `Reset user password` from an unfamiliar IP is an urgent P1 incident.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Entra ID Password Reset &amp; SSPR Abuse Audit Trail Investigation forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persistence</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1098</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Reset user password SSPR Entra aud</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for Reset user password SSPR Entra audit log (T1098)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>An attacker compromises a regional IT helpdesk technician’s account (`helpdesk1@contoso.invalid`) via credential stuffing, then executes `Reset user password` targeting `cfo@contoso.invalid` at 02:14 UTC from `194.26.135.210`.</p>
+      <p>Simultaneously, the attacker calls `Admin registered security info` to add a new Authenticator app for the CFO. Loading Entra Audit JSON into AuditVane fires `AV-011` (`Reset user password`) and `AV-004` (`Admin registered security info`) together, pointing directly at the compromised helpdesk technician.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,47 +189,78 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Reset user password</code></td><td>Admin/Helpdesk changed user password</td><td>Flagged Critical by AuditVane AV-011</td></tr>
-          <tr><td><code>Self-service password reset</code></td><td>User/Attacker completed SSPR flow</td><td>Verify IP &amp; auth method used (SMS/Email)</td></tr>
-          <tr><td><code>Create Temporary Access Pass</code></td><td>Admin minted one-time bypass code</td><td>Can bypass MFA if issued by rogue admin!</td></tr>
-          <tr><td><code>Change user password</code></td><td>User changed own password inside session</td><td>Watch after AiTM session theft</td></tr>
+          <tr><td><code>Reset user password</code></td><td>Admin/Helpdesk forced password change</td><td>Flagged Critical by AuditVane AV-011</td></tr>
+          <tr><td><code>Change user password</code></td><td>User changed own password inside session</td><td>Watch after AiTM session theft (locks out real user!)</td></tr>
+          <tr><td><code>Self-service password reset flow activity</code></td><td>SSPR recovery flow triggered/completed</td><td>Verify recovery email/phone &amp; initiator IP</td></tr>
+          <tr><td><code>Admin registered security info / TAP</code></td><td>Admin enrolled MFA or issued Temporary Access Pass</td><td>TAP bypasses MFA—verify ticket immediately!</td></tr>
+          <tr><td><code>initiatedBy.user.userPrincipalName</code></td><td>Helpdesk/Admin who performed the reset</td><td>Audit initiator’s Sign-In logs for compromise</td></tr>
+          <tr><td><code>targetResources[0].userPrincipalName</code></td><td>Account whose password was changed</td><td>Check target mailbox &amp; sessions immediately</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Admin Password Reset Event in Entra Audit Logs</h2>
+      <h2 id="comparison">Admin Password Reset vs. SSPR vs. Temporary Access Pass (TAP)</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Reset Method</th><th>Who Initiates?</th><th>Key Risk &amp; Required Safeguard</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Reset user password</strong></td><td>Helpdesk / User Admin / Global Admin</td><td>Compromised helpdesk resets non-admin targets; enforce PIM + CA</td></tr>
+          <tr><td><strong>Self-Service Password Reset (SSPR)</strong></td><td>Anyone with access to recovery SMS/Email</td><td>Weak SMS/personal email recovery; enforce Authenticator/2-method SSPR</td></tr>
+          <tr><td><strong>Temporary Access Pass (TAP)</strong></td><td>Authentication Admin / Privileged Auth Admin</td><td>Bypasses normal MFA for 10m–8h; alert on every TAP creation!</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Admin Password Reset Event in Entra Audit JSON</h2>
       <pre><code>{
+  &quot;activityDateTime&quot;: &quot;2026-12-03T02:14:00Z&quot;,
   &quot;activityDisplayName&quot;: &quot;Reset user password&quot;,
   &quot;category&quot;: &quot;UserManagement&quot;,
+  &quot;result&quot;: &quot;success&quot;,
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;helpdesk1@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;194.26.135.210&quot; } },
-  &quot;targetResources&quot;: [{ &quot;userPrincipalName&quot;: &quot;cfo@contoso-demo.invalid&quot; }]
+  &quot;targetResources&quot;: [{ &quot;userPrincipalName&quot;: &quot;cfo@contoso-demo.invalid&quot;, &quot;type&quot;: &quot;User&quot; }]
 }</code></pre>
+      <p>Notice the two different identities here: `helpdesk1` at `194.26.135.210` reset the `cfo` account at 2:14 AM—highlighting why you must contain BOTH `helpdesk1` and `cfo` during response.</p>
 
-      <h2 id="hunting">4. Audit Recent Password Resets &amp; TAP Issuances</h2>
-      <pre><code>Get-MgAuditLogDirectoryAudit -Filter &quot;activityDisplayName eq &#39;Reset user password&#39; or activityDisplayName eq &#39;Update user&#39;&quot; -Top 100 | Select-Object ActivityDateTime, ActivityDisplayName, @{N=&quot;Actor&quot;;E={$_.InitiatedBy.User.UserPrincipalName}}</code></pre>
+      <h2 id="hunting">Audit Recent Password Resets, SSPR &amp; TAP Creations via Graph</h2>
+      <pre><code>Connect-MgGraph -Scopes &quot;AuditLog.Read.All&quot;
+Get-MgAuditLogDirectoryAudit -Filter &quot;category eq &#39;UserManagement&#39;&quot; -Top 200 |
+  Where-Object { $_.ActivityDisplayName -match &quot;password|Temporary Access Pass|security info&quot; } |
+  Select-Object ActivityDateTime, ActivityDisplayName, @{N=&quot;Actor&quot;;E={$_.InitiatedBy.User.UserPrincipalName}}, @{N=&quot;IP&quot;;E={$_.InitiatedBy.User.IpAddress}}, @{N=&quot;Target&quot;;E={$_.TargetResources[0].UserPrincipalName}} | Format-Table -AutoSize</code></pre>
+      <h3>Sample Password &amp; TAP Audit Output</h3><pre><code>ActivityDateTime     ActivityDisplayName           Actor                        IP              Target
+----------------     -------------------           -----                        --              ------
+2026-12-03T02:14:00Z Reset user password           helpdesk1@contoso.invalid    194.26.135.210  cfo@contoso.invalid</code></pre>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Check AV-011 hits in AuditVane to review every password reset and privilege escalation event.</li>
-        <li style="margin-bottom:8px;">Verify whether Temporary Access Pass (TAP) was issued to any target account during the incident.</li>
-        <li style="margin-bottom:8px;">Require Phishing-Resistant MFA or manager approval before Helpdesk can reset Tier-0 or executive accounts.</li>
+        <li style="margin-bottom:10px;">Drop Entra Directory Audit JSON and Purview UAL CSV exports into AuditVane and inspect AV-011 (`Reset user password`) and AV-004 (`security info`) hits.</li>
+        <li style="margin-bottom:10px;">Check `initiatedBy` IP addresses and verify off-hours resets or TAP issuances directly against authorized helpdesk tickets.</li>
+        <li style="margin-bottom:10px;">When unauthorized reset is confirmed, block/contain BOTH the target account AND the initiating helpdesk/admin account.</li>
+        <li style="margin-bottom:10px;">Check whether the attacker also deleted or modified SSPR phone/email attributes or issued a Temporary Access Pass (`Get-MgUserAuthenticationTemporaryAccessPassMethod`).</li>
+        <li style="margin-bottom:10px;">Require Phishing-Resistant MFA (FIDO2) on Helpdesk / Password Admin / Authentication Admin accounts and restrict who can manage executive identities using Entra **Restricted Management Administrative Units (RMAUs)**.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Zero unverified password resets or Temporary Access Passes active.</li><li style="margin-bottom:6px;">Protected executive accounts placed inside Restricted Management Administrative Units (RMAUs) blocking Tier-1 helpdesk resets.</li><li style="margin-bottom:6px;">Helpdesk/Authentication Admins moved onto PIM + FIDO2 authentication.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Issuing a Temporary Access Pass (TAP) bypasses standard MFA requirements by design—a compromised Authentication Administrator issuing a TAP onto an executive mailbox is a classic stealth takeover path.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Many organizations protect Global Admins while forgetting that an ordinary **Helpdesk Administrator** or **Authentication Administrator** can reset passwords/MFA for high-value finance, legal, and M&amp;A employees unless protected inside **Restricted Management Administrative Units (RMAUs)**.</p>
+      <p>Also remember that `Reset user password` does NOT revoke active refresh tokens by itself—always pair password resets with `Revoke-MgUserSignInSession`.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Does Reset user password revoke existing sessions automatically?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">No! Even after a password reset, active refresh tokens often survive unless Revoke-MgUserSignInSession is explicitly run.</p>
+        <summary>Does Reset user password automatically terminate active user sessions?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No! Existing OAuth refresh tokens can survive a password reset unless Revoke-MgUserSignInSession is explicitly executed.</p>
       </details>
       <details class="faq-item">
-        <summary>Can an Authentication Administrator issue a Temporary Access Pass?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, unless Protected Actions or tighter admin scoping restricts TAP creation.</p>
+        <summary>How do you stop compromised Tier-1 helpdesk techs from resetting VIP passwords?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Place executive, finance, and Tier-0 admin accounts inside Entra Restricted Management Administrative Units (RMAUs) so only explicitly assigned admins can modify them.</p>
       </details>
       <details class="faq-item">
-        <summary>Does AuditVane flag Reset user password?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, rule AV-011 flags Reset user password events automatically.</p>
+        <summary>Does AuditVane flag Reset user password events?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! AuditVane rule AV-011 flags Reset user password events as Critical automatically.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why are Temporary Access Passes (TAPs) risky if abused?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">A TAP satisfies strong auth requirements without normal MFA—meaning any compromised Authentication Admin issuing a TAP bypasses MFA for that target user.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -233,13 +295,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#comparison">Admin Password Reset vs. SSPR vs. Temporary Access Pass (TAP)</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

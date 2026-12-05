@@ -132,23 +132,54 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-26">2026-11-26</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>9 min read</span>
+        <span>12 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Effective Microsoft 365 BEC containment requires executing six steps in order: disable/reset credentials, revoke refresh tokens (Revoke-MgUserSignInSession), purge rogue MFA methods, remove illicit OAuth consents, delete stealth Inbox/Transport/Forwarding rules, and pull Purview UAL + Entra Sign-In logs for scope.</p>
+        <p style="margin:0;">Complete Microsoft 365 Business Email Compromise containment must execute six coordinated steps in order: block/reset credentials, revoke refresh tokens (Revoke-MgUserSignInSession), purge rogue MFA registrations, remove illicit OAuth consent grants, strip hidden Inbox/Transport/Forwarding rules, and export Entra + Purview UAL logs to scope email and SharePoint exposure.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Too many teams treat a Microsoft 365 takeover like an old-fashioned password leak—resetting the password while leaving active refresh tokens, newly registered attacker Authenticator apps, OAuth enterprise applications, and forwarding rules intact. A disciplined playbook closes every re-entry door at once.</p>
-      <p>Using AuditVane’s dual CSV + JSON timeline lets one analyst inspect Entra sign-ins, MFA changes, OAuth grants, Inbox Rules, and MailItemsAccessed in one local browser window and export a Markdown incident report for stakeholders.</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>A partial containment in Microsoft 365 is worse than none at all: resetting a victim’s password without revoking active refresh tokens, deleting rogue Authenticator apps, or removing illicit OAuth consents gives the intruder a false sense of urgency to pivot faster before getting locked out.</p>
+      <p>This end-to-end M365 BEC playbook orders every triage, eradication, scoping, and recovery step in strict sequence so small IT teams and enterprise SOCs close every backdoor simultaneously.</p>
+      <p>Modern cloud compromises routinely span three planes at once: Identity (Entra ID Sign-In cookies, PRT, and MFA security info), Applications (OAuth2PermissionGrants and Graph CLI apps), and Exchange/SharePoint Data (stealth Inbox Rules, SendAs, ForwardingSmtpAddress, and FileDownloaded bursts).</p>
+      <p>Merging Entra Sign-In JSON, Entra Audit JSON, and Purview UAL CSV exports inside AuditVane gives responders one unified UTC kill chain—surfacing all 12 rules (`AV-001`–`AV-012`) and generating a client-side Markdown report ready for executive briefing or cyber insurance claims.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Complete BEC Incident Response Playbook: First Alert to Verified Containment forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">BEC &amp; Exchange Forensics</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1566 / T1114 / T1098</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#dc2626" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">BEC incident response playbook M36</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for BEC incident response playbook M365 (T1566 / T1114 / T1098)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>A finance lead reports receiving an unexpected MFA notification followed by a strange email draft. Within 10 minutes, the responder exports 30 days of Entra Sign-In + Directory Audit JSON and 90 days of Purview UAL CSV, temporarily blocks sign-in, resets credentials, runs `Revoke-MgUserSignInSession`, and drops the raw logs into AuditVane.</p>
+      <p>AuditVane immediately uncovers the full chain: Evilginx cookie replay from Frankfurt (`AV-003`/`AV-006`), a newly registered Pixel 8 Authenticator (`AV-004`), an illicit PDF Viewer OAuth consent (`AV-005`), a mailbox keyword search for &quot;wire&quot; (`AV-007`), and a stealth `..` rule moving replies to RSS Feeds (`AV-001`). All five persistence doors are purged in 25 minutes.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,51 +189,87 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>1. Token &amp; Session Kill</code></td><td>Revoke-MgUserSignInSession</td><td>Invalidates stolen AiTM/PRT refresh tokens</td></tr>
-          <tr><td><code>2. Credential &amp; MFA Reset</code></td><td>Delete unrecognized Auth Methods</td><td>Prevents attacker MFA re-entry</td></tr>
-          <tr><td><code>3. Persistence Purge</code></td><td>Inbox Rules, Forwarding, OAuth Grants</td><td>Clears AV-001, AV-005, AV-008 artifacts</td></tr>
-          <tr><td><code>4. Blast Radius Scope</code></td><td>MailItemsAccessed, Send, FileDownloaded</td><td>Identifies PII, financial fraud, or SharePoint leak</td></tr>
+          <tr><td><code>Phase 1: Preserve Evidence</code></td><td>Export Entra Sign-In/Audit JSON + Purview UAL CSV</td><td>Must run before cleanup overwrites/expires logs</td></tr>
+          <tr><td><code>Phase 2: Session Kill</code></td><td>Set AccountEnabled=$false or Reset + Revoke-MgUserSignInSession</td><td>Terminates AiTM &amp; refresh-token access</td></tr>
+          <tr><td><code>Phase 3: MFA Hygiene</code></td><td>Get-MgUserAuthenticationMethod</td><td>Deletes attacker phone/TOTP/Authenticator devices</td></tr>
+          <tr><td><code>Phase 4: OAuth &amp; App Purge</code></td><td>Get-MgOauth2PermissionGrant / Enterprise Apps</td><td>Kills passwordless Mail.Read API persistence</td></tr>
+          <tr><td><code>Phase 5: Exchange Cleanup</code></td><td>Get-InboxRule -IncludeHidden + ForwardingSmtpAddress</td><td>Removes stealth hiding &amp; forwarding rules</td></tr>
+          <tr><td><code>Phase 6: Impact Scoping</code></td><td>MailItemsAccessed + Send + FileDownloaded + Message Trace</td><td>Determines breached emails, phishing targets &amp; PII</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. End-to-End Multi-Stage BEC Timeline Indicators</h2>
+      <h2 id="comparison">Incomplete Password Reset vs. Full Cloud BEC Containment</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Attacker Foothold</th><th>Survived Password Reset Alone?</th><th>Required Containment Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Stolen AiTM Session Cookie / PRT</strong></td><td>Yes — stays valid until refresh expiry</td><td>Revoke-MgUserSignInSession + CAE enforcement</td></tr>
+          <tr><td><strong>Attacker Registered Authenticator App</strong></td><td>Yes — passes new MFA challenges</td><td>Remove unrecognized method via Graph / Entra</td></tr>
+          <tr><td><strong>Approved Third-Party OAuth App</strong></td><td>Yes — app holds independent refresh token</td><td>Remove OAuth2PermissionGrant &amp; ServicePrincipal</td></tr>
+          <tr><td><strong>Stealth Inbox Rule / Forwarding</strong></td><td>Yes — executes server-side on Exchange</td><td>Remove-InboxRule -IncludeHidden &amp; clear ForwardingSmtpAddress</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">End-to-End Multi-Stage BEC Telemetry Sequence</h2>
       <pre><code>{
-  &quot;Stage1_InitialAccess&quot;: &quot;Entra SignIn -&gt; RiskLevel: High / AiTM Replay&quot;,
-  &quot;Stage2_Persistence&quot;: &quot;Entra Audit -&gt; User registered security info&quot;,
-  &quot;Stage3_Recon&quot;: &quot;Purview UAL -&gt; SearchQueryInitiatedExchange (wire)&quot;,
-  &quot;Stage4_Evasion&quot;: &quot;Purview UAL -&gt; New-InboxRule (MoveToFolder: RSS Feeds)&quot;
+  &quot;T_00_InitialAccess&quot;: &quot;Entra Sign-In -&gt; Frankfurt IP 194.26.135.210 (Risk=High, UA=python-requests)&quot;,
+  &quot;T_01_MFAPersistence&quot;: &quot;Entra Audit -&gt; User registered security info (Authenticator App - Pixel 8)&quot;,
+  &quot;T_02_AppPersistence&quot;: &quot;Entra Audit -&gt; Consent to application (Mail.Read offline_access)&quot;,
+  &quot;T_04_Recon&quot;: &quot;Purview UAL -&gt; SearchQueryInitiatedExchange (wire OR invoice)&quot;,
+  &quot;T_06_Evasion&quot;: &quot;Purview UAL -&gt; New-InboxRule (MoveToFolder: RSS Feeds, MarkAsRead: True)&quot;
 }</code></pre>
+      <p>Every phase above corresponds directly to AuditVane rules AV-003/006, AV-004, AV-005, AV-007, and AV-001—highlighting why inspecting only Exchange or only Entra leaves blind spots.</p>
 
-      <h2 id="hunting">4. Rapid M365 User Containment Script (Microsoft.Graph)</h2>
-      <pre><code>Connect-MgGraph -Scopes &quot;User.ReadWrite.All&quot;,&quot;UserAuthenticationMethod.ReadWrite.All&quot;
+      <h2 id="hunting">Rapid First-15-Minutes M365 Containment Script (Microsoft.Graph + Exchange)</h2>
+      <pre><code>Connect-MgGraph -Scopes &quot;User.ReadWrite.All&quot;,&quot;UserAuthenticationMethod.ReadWrite.All&quot;,&quot;DelegatedPermissionGrant.ReadWrite.All&quot;
 $upn = &quot;victim@domain.com&quot;
+# 1. Kill refresh tokens &amp; inspect rogue MFA methods:
 Revoke-MgUserSignInSession -UserId $upn
-Get-MgUserAuthenticationMethod -UserId $upn | Format-Table Id, AdditionalProperties</code></pre>
+Get-MgUserAuthenticationMethod -UserId $upn | Format-Table Id, @{N=&quot;Type&quot;;E={$_.AdditionalProperties[&quot;@odata.type&quot;]}}
+# 2. Check Exchange rules &amp; forwarding:
+Get-InboxRule -Mailbox $upn -IncludeHidden | Format-Table Name, Enabled, MoveToFolder, DeleteMessage
+Get-Mailbox -Identity $upn | Format-List ForwardingSmtpAddress, ForwardingAddress</code></pre>
+      <h3>Sample Containment Verification Output</h3><pre><code>Value
+-----
+True   (Revoke-MgUserSignInSession succeeded)
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+Id                                   Type
+--                                   ----
+3179e48a-750b-4051-897c-87b9720928f7 #microsoft.graph.microsoftAuthenticatorAuthenticationMethod  &lt;-- VERIFY!</code></pre>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Export 30 days of Entra Sign-In JSON + 90 days of Purview UAL CSV immediately before starting cleanup.</li>
-        <li style="margin-bottom:8px;">Disable account temporarily or reset password AND run Revoke-MgUserSignInSession.</li>
-        <li style="margin-bottom:8px;">Drop exported logs into AuditVane to surface every triggered rule (AV-001 through AV-012).</li>
-        <li style="margin-bottom:8px;">Audit financial transactions out-of-band (phone verification) if any vendor/wire threads appear in MailItemsAccessed.</li>
+        <li style="margin-bottom:10px;">Preserve raw telemetry first: export 30 days of Entra Interactive + Non-Interactive Sign-Ins (JSON), Entra Directory Audit (JSON), and 90+ days of Purview UAL (CSV).</li>
+        <li style="margin-bottom:10px;">Contain the identity: reset the user’s password to a strong unique secret AND immediately run Revoke-MgUserSignInSession.</li>
+        <li style="margin-bottom:10px;">Purge rogue MFA: list all authentication methods (`Get-MgUserAuthenticationMethod`), verify each phone/authenticator device verbally with the employee, and delete unknown entries.</li>
+        <li style="margin-bottom:10px;">Purge OAuth grants: check `Get-MgOauth2PermissionGrant` and AuditVane AV-005 hits to delete any rogue Enterprise Applications.</li>
+        <li style="margin-bottom:10px;">Sanitize Exchange: inspect `Get-InboxRule -IncludeHidden`, `Get-Mailbox` forwarding, `Get-MailboxPermission` delegates, and restore any emails hidden in RSS Feeds or Recoverable Items\Purges.</li>
+        <li style="margin-bottom:10px;">Scope impact &amp; harden: drop all logs into AuditVane, review `MailItemsAccessed`, `Send`, and `FileDownloaded`, issue vendor fraud warnings if financial threads were exposed, and migrate the user to phishing-resistant FIDO2/Passkey MFA.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Zero active unrecognized sessions or Non-Interactive token refreshes after containment timestamp.</li><li style="margin-bottom:6px;">All MFA methods, OAuth grants, Inbox Rules, and Forwarding properties verified clean.</li><li style="margin-bottom:6px;">Final post-containment UAL + Entra sweep confirms zero lingering attacker IOCs.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Resetting a password in Entra ID without explicitly calling Revoke-MgUserSignInSession does not always terminate every active OAuth session or persistent refresh token immediately.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Always verify verbally by phone (never via email or Teams chat on the potentially compromised tenant!) before sending bank updates or confirming MFA devices with an affected employee.</p>
+      <p>Remember that `Revoke-MgUserSignInSession` invalidates refresh tokens immediately, while short-lived access tokens may persist up to 60 minutes unless Continuous Access Evaluation (CAE) revokes them instantly.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Should I reset the password first or revoke sessions first?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Disable/reset password first (or block sign-in), then immediately run Revoke-MgUserSignInSession so the attacker cannot use an active session to reset MFA right back.</p>
+        <summary>Should I reset the password first or run Revoke-MgUserSignInSession first?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Block sign-in or reset the password first, then run Revoke-MgUserSignInSession immediately afterward so the attacker cannot use an active session during password reset.</p>
       </details>
       <details class="faq-item">
-        <summary>How long does it take for Revoke-MgUserSignInSession to kick out an attacker?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Refresh tokens invalidate immediately, while existing short-lived access tokens expire within ~60 minutes (faster if Continuous Access Evaluation applies).</p>
+        <summary>How long does it take for session revocation to stop the attacker?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Refresh token renewal stops instantaneously; existing access tokens expire within ~60 minutes (or minutes under CAE-capable Exchange/Graph).</p>
       </details>
       <details class="faq-item">
-        <summary>Can AuditVane export a clean report for management or cyber insurance?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—click Export Markdown Report or Export IOCs JSON after triaging the merged logs.</p>
+        <summary>Can AuditVane produce an incident report for management or insurers?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—click Export Markdown Report or Export IOCs JSON after analyzing the merged Entra and Purview logs.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What is the most common persistence method missed after password reset?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Illicit OAuth app consents (`Mail.Read`) and rogue secondary Authenticator app registrations.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -237,13 +304,15 @@ Get-MgUserAuthenticationMethod -UserId $upn | Format-Table Id, AdditionalPropert
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#comparison">Incomplete Password Reset vs. Full Cloud BEC Containment</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

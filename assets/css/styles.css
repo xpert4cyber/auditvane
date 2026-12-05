@@ -195,6 +195,7 @@ img, svg {
   min-height: 40px;
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
 }
 
 .main-nav a:hover,

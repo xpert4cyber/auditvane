@@ -132,23 +132,63 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-25">2026-11-25</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">In Entra Sign-In logs, conditionalAccessStatus = &quot;failure&quot; means at least one Grant control blocked the sign-in, &quot;success&quot; means all enforced policies were satisfied, and &quot;notApplied&quot; means NO Conditional Access policy targeted that user, app, or client protocol—often exposing an unguarded gap exploited by attackers.</p>
+        <p style="margin:0;">In Microsoft Entra Sign-In logs, conditionalAccessStatus = &quot;failure&quot; means at least one Grant control blocked the login, &quot;success&quot; means all targeted Conditional Access policies passed, and &quot;notApplied&quot; means NO Conditional Access policy applied to that user, cloud app, or legacy protocol—frequently exposing unguarded gaps exploited by intruders.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Seeing conditionalAccessStatus = notApplied on an external login to Microsoft Graph or Exchange Online is a massive red flag: it means the sign-in slipped past every single Conditional Access rule in your tenant, usually via an excluded user group, excluded app, or legacy protocol.</p>
-      <p>Expand appliedConditionalAccessPolicies inside AuditVane’s Flattened Event Inspector to see every individual policy’s displayName, enforcedGrantControls, and result (success, failure, notEnabled, reportOnly, notApplied). Report-Only failures highlight attacker logins that would have been blocked if the policy were enforced.</p>
+      
+      <h2 id="overview">Architecture &amp; Telemetry Context</h2>
+      <p>Seeing `conditionalAccessStatus: &quot;notApplied&quot;` on an external login to Microsoft Graph or Exchange Online is one of the fastest ways to spot an identity architecture blind spot during an incident. It literally tells you that every single Conditional Access guardrail in your tenant skipped that authentication flow.</p>
+      <p>Even more valuable, inspecting the nested `appliedConditionalAccessPolicies` array inside Entra Sign-In JSON explains policy by policy *why* a rule matched, blocked, passed, or skipped (`conditionsNotSatisfied`, `reportOnlyFailure`, or user exclusions).</p>
+      <p>Every Entra Sign-In record includes both the top-level `conditionalAccessStatus` summary (`success`, `failure`, `notApplied`) and an array `appliedConditionalAccessPolicies[]` listing each tenant policy’s `displayName`, `enforcedGrantControls`, `result`, and `conditionsNotSatisfied`.</p>
+      <p>Crucially, policies running in **Report-Only** mode leave `reportOnlyFailure` inside `appliedConditionalAccessPolicies`—allowing responders to spot active attacker sessions that *would* have been stopped had the policy been flipped from Report-Only to On. AuditVane flattens these policy arrays automatically and surfaces `failure` events under rule `AV-006`.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Conditional Access Status Explained: Success, Failure &amp; NotApplied in Forensics forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Entra ID &amp; AiTM Detection</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1556 / T1078</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#d97706" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">conditionalAccessStatus notApplied</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for conditionalAccessStatus notApplied failure Entra (T1556 / T1078)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="comparison">Interpreting Conditional Access Verdicts in DFIR</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>CA Status</th><th>Token Issued?</th><th>Forensic Meaning &amp; Next Step</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>success (errorCode 0)</strong></td><td>Yes</td><td>Policy passed—check whether AiTM MFA satisfaction or unmanaged device slipped through</td></tr>
+          <tr><td><strong>failure (errorCode 53003)</strong></td><td>No</td><td>CA blocked the login! Check IP—if malicious, reset the user password immediately</td></tr>
+          <tr><td><strong>notApplied (errorCode 0)</strong></td><td>Yes</td><td>Policy gap! Check excluded groups, excluded apps, legacy clientApps, or Security Defaults</td></tr>
+          <tr><td><strong>reportOnlyFailure</strong></td><td>Depends on enforced policies</td><td>Policy in Audit/Report-Only caught an anomaly without blocking it</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,50 +198,79 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>success</code></td><td>All applicable CA policies passed</td><td>Verify which grant control passed (MFA vs Compliant)</td></tr>
-          <tr><td><code>failure</code></td><td>Blocked by active CA policy</td><td>Triggers AuditVane AV-006; check attacker IP &amp; password status</td></tr>
-          <tr><td><code>notApplied</code></td><td>Zero policies matched this login flow</td><td>Audit exclusions, legacy apps, or service accounts</td></tr>
-          <tr><td><code>reportOnlyFailure</code></td><td>Policy in Report-Only would have blocked</td><td>High-value signal to promote policy to On</td></tr>
+          <tr><td><code>conditionalAccessStatus = success</code></td><td>All enforced CA rules targeting this login passed</td><td>Still verify WHICH grant passed (MFA vs. Compliant Device)</td></tr>
+          <tr><td><code>conditionalAccessStatus = failure</code></td><td>At least one active CA policy blocked login</td><td>Triggers AuditVane AV-006; password likely valid!</td></tr>
+          <tr><td><code>conditionalAccessStatus = notApplied</code></td><td>Zero CA policies matched this authentication</td><td>Audit user exclusions, app exclusions, or legacy clientApps</td></tr>
+          <tr><td><code>result = reportOnlyFailure</code></td><td>Policy in Report-Only would have blocked login</td><td>Strong signal to enable policy immediately</td></tr>
+          <tr><td><code>conditionsNotSatisfied</code></td><td>Lists exact condition that failed to trigger CA</td><td>Look for users, applications, clientApps, or locations</td></tr>
+          <tr><td><code>enforcedGrantControls</code></td><td>Exact control satisfied (Mfa, CompliantDevice)</td><td>Proves whether device compliance or only MFA applied</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Applied Conditional Access Policy Breakdown</h2>
+      <h2 id="payload">Applied Conditional Access Policy Gap Inside Entra Sign-In JSON</h2>
       <pre><code>{
-  &quot;conditionalAccessStatus&quot;: &quot;notApplied&quot;,
+  &quot;userPrincipalName&quot;: &quot;hr.lead@contoso-demo.invalid&quot;,
   &quot;clientAppUsed&quot;: &quot;IMAP4&quot;,
+  &quot;conditionalAccessStatus&quot;: &quot;notApplied&quot;,
   &quot;appliedConditionalAccessPolicies&quot;: [
-    { &quot;displayName&quot;: &quot;Require MFA All Users&quot;, &quot;result&quot;: &quot;notApplied&quot;, &quot;conditionsNotSatisfied&quot;: &quot;clientApps&quot; }
-  ]
+    {
+      &quot;displayName&quot;: &quot;CA01 - Require MFA All Users&quot;,
+      &quot;result&quot;: &quot;notApplied&quot;,
+      &quot;conditionsNotSatisfied&quot;: &quot;clientApps&quot;
+    }
+  ],
+  &quot;status&quot;: { &quot;errorCode&quot;: 0 }
 }</code></pre>
+      <p>The nested `conditionsNotSatisfied: &quot;clientApps&quot;` pinpoints the exact misconfiguration: the MFA rule never fired on IMAP4, leaving the door open.</p>
 
-      <h2 id="hunting">4. Find Logins Where Conditional Access Was Not Applied</h2>
-      <pre><code>SigninLogs
+      <h2 id="hunting">Hunt Conditional Access Gaps &amp; Blocks in Sentinel KQL</h2>
+      <pre><code>// Find successful logins where Conditional Access was NOT applied:
+SigninLogs
 | where ConditionalAccessStatus == &quot;notApplied&quot; and ResultType == 0
-| summarize Hits=count() by UserPrincipalName, AppDisplayName, ClientAppUsed, IPAddress</code></pre>
+| summarize Hits=count(), Apps=make_set(AppDisplayName), Clients=make_set(ClientAppUsed), IPs=make_set(IPAddress) by UserPrincipalName
+| order by Hits desc
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+// Find accounts blocked by CA (error 53003) that still need password resets:
+SigninLogs | where ResultType == &quot;53003&quot; | project TimeGenerated, UserPrincipalName, IPAddress, ConditionalAccessPolicies</code></pre>
+      <h3>Sample Conditional Access Gap Discovery</h3><pre><code>UserPrincipalName                  Hits Apps                         Clients          IPs
+-----------------                  ---- ----                         -------          ---
+hr.lead@contoso-demo.invalid       3    [&quot;Legacy Mail Sync&quot;]         [&quot;IMAP4&quot;]        [&quot;45.155.205.19&quot;]</code></pre>
+
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>After an incident hits a legacy service mailbox, the IT director insists &quot;MFA is mandatory for all users.&quot; Loading Entra Sign-In JSON into AuditVane reveals `conditionalAccessStatus: &quot;notApplied&quot;` on a successful login from Bucharest (`45.155.205.19`) via `IMAP4`.</p>
+      <p>Opening the Event Inspector shows `appliedConditionalAccessPolicies[0].conditionsNotSatisfied = &quot;clientApps&quot;` on the company’s MFA policy—proving the policy targeted Browser and Mobile/Desktop apps only, leaving IMAP4 completely unguarded.</p>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Inspect AV-006 alerts and filter AuditVane for notApplied or failure conditionalAccessStatus entries.</li>
-        <li style="margin-bottom:8px;">Check conditionsNotSatisfied in appliedConditionalAccessPolicies to identify why a policy skipped the event.</li>
-        <li style="margin-bottom:8px;">Eliminate unnecessary user/app exclusions and close legacy clientAppUsed bypasses.</li>
+        <li style="margin-bottom:10px;">Drop Entra Sign-In JSON exports into AuditVane and check AV-006 (CA failures) and AV-002 (legacy client gaps).</li>
+        <li style="margin-bottom:10px;">Search AuditVane for `notApplied` across `conditionalAccessStatus` to spot any successful external login skipping Conditional Access.</li>
+        <li style="margin-bottom:10px;">Open the Event Inspector on `notApplied` rows and read `appliedConditionalAccessPolicies` -&gt; `conditionsNotSatisfied` to diagnose whether a user exclusion, app exclusion, or `clientApps` condition skipped enforcement.</li>
+        <li style="margin-bottom:10px;">Audit all Conditional Access user exclusion groups—ensure only true break-glass `.onmicrosoft.com` accounts are excluded.</li>
+        <li style="margin-bottom:10px;">Promote high-value `reportOnlyFailure` policies (like Device Code flow blocks or Risky Sign-In blocks) to On.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Zero unexpected external logins showing conditionalAccessStatus = notApplied.</li><li style="margin-bottom:6px;">All CA user exclusion groups reviewed and stripped of ordinary employees or admins.</li><li style="margin-bottom:6px;">Accounts hitting 53003 from foreign IPs given mandatory password resets.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Security Defaults tenants always report conditionalAccessStatus = notApplied because Security Defaults operates outside the Conditional Access engine—verify whether Security Defaults or CA is active first.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Tenants running **Microsoft Entra Security Defaults** (rather than Conditional Access) ALWAYS log `conditionalAccessStatus: &quot;notApplied&quot;` because Security Defaults enforces protections outside the Conditional Access policy engine. Confirm whether the tenant uses Conditional Access or Security Defaults before assuming an outage.</p>
+      <p>Certain Microsoft background token broker checks or Windows sign-in telemetry also legitimately emit `notApplied` when targeting non-user resource endpoints—check `appDisplayName` and `ipAddress` context first.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Why does conditionalAccessStatus show notApplied on a tenant using CA?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Common causes include user exclusion groups, excluded cloud apps, legacy clientAppUsed gaps, or system/resource sign-ins not targeted by All Cloud Apps.</p>
+        <summary>Why does conditionalAccessStatus show notApplied when Conditional Access is turned on?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Typical causes are excluded user groups, excluded cloud applications, legacy clientAppUsed protocols not targeted by the rule, or non-user resource registrations.</p>
       </details>
       <details class="faq-item">
-        <summary>Should I investigate failed CA sign-ins?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! A failure (53003) from a foreign IP often proves the attacker already obtained valid credentials or an active token before CA stopped them.</p>
+        <summary>Should I investigate failed CA sign-ins (`failure` / 53003)?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! When an external attacker triggers 53003, it frequently means they already possess the user’s valid password and only got stopped by a geo or device rule.</p>
       </details>
       <details class="faq-item">
         <summary>Does AuditVane flatten appliedConditionalAccessPolicies?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, AuditVane unpacks policy names and results inside the Flattened Event Inspector.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Clicking any Entra Sign-In row in AuditVane expands every policy’s displayName, result, and conditionsNotSatisfied in the Event Inspector.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What is reportOnlyFailure?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">It indicates a Conditional Access policy currently in Report-Only test mode would have blocked that specific sign-in if switched to Enforced.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -236,13 +305,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Architecture &amp; Telemetry Context</a></li>
+          <li><a href="#comparison">Interpreting Conditional Access Verdicts in DFIR</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

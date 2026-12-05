@@ -132,23 +132,63 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-19">2026-11-19</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">In Entra Audit Logs, a single user OAuth consent produces a paired sequence: &quot;Add service principal&quot; (if the multi-tenant app was new to your tenant), &quot;Consent to application&quot; (capturing the user and consent prompt details), and &quot;Add OAuth2PermissionGrant&quot; (recording the exact delegated scopes written into Entra).</p>
+        <p style="margin:0;">In Microsoft Entra Audit Logs, a single user OAuth consent generates three correlated records sharing a correlationId: &quot;Add service principal&quot; (creating the local app instance if new), &quot;Consent to application&quot; (capturing the user, IP, and IsAdminConsent flag), and &quot;Add OAuth2PermissionGrant&quot; (recording the exact delegated API scopes persisted in Entra).</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>When reviewing Entra Audit logs, seeing two or three different application events milliseconds apart can look confusing. Knowing how they connect lets you extract both the initiating user IP and the exact Graph API scopes granted.</p>
-      <p>Notice that &quot;Consent to application&quot; typically carries ConsentContext.IsAdminConsent and the full user initiation details, whereas &quot;Add OAuth2PermissionGrant&quot; logs the canonical Scope string and Target ServicePrincipal ObjectId needed for PowerShell cleanup.</p>
+      
+      <h2 id="overview">Architecture &amp; Telemetry Context</h2>
+      <p>When SOC analysts pull Entra Directory Audit logs during an application phishing investigation, seeing three separate events fire milliseconds apart for a single click can feel confusing: `Add service principal`, `Consent to application`, and `Add OAuth2PermissionGrant`.</p>
+      <p>Each of those three audit records exposes a different critical piece of forensic evidence—and missing one means missing either the attacker’s origin IP, whether tenant-wide Admin Consent occurred, or the exact Graph scopes exposed.</p>
+      <p>Tracing the sequence chronologically makes the architecture clear: first, if no enterprise instance of that multi-tenant AppId existed in your tenant before, Entra runs `Add service principal` (showing the global AppId and Publisher). Next, `Consent to application` logs who clicked Accept (`initiatedBy`), their `ipAddress`, and `ConsentContext.IsAdminConsent`.</p>
+      <p>Finally, `Add OAuth2PermissionGrant` writes the actual permission object into Entra’s directory (`DelegatedPermissionGrant.Scope`, `ConsentType = Principal` vs. `AllPrincipals`, and the ServicePrincipal `id`). When an administrator grants daemon Application Permissions rather than Delegated User scopes, `Add app role assignment to service principal` replaces `Add OAuth2PermissionGrant`.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Consent to Application vs. Add OAuth2PermissionGrant: Log Correlation Guide forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persistence</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1528 / T1098.001</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Consent to application Add OAuth2P</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for Consent to application Add OAuth2PermissionGrant (T1528 / T1098.001)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="comparison">Entra OAuth Audit Events Breakdown</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Audit Event Name</th><th>Scope Type</th><th>Key Forensic Field Inside ModifiedProperties</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Add service principal</strong></td><td>Directory Object Creation</td><td>AppId, ServicePrincipalNames, AppDisplayName</td></tr>
+          <tr><td><strong>Consent to application</strong></td><td>Consent Context &amp; Actor</td><td>ConsentContext.IsAdminConsent, ConsentContext.IsAppOnly</td></tr>
+          <tr><td><strong>Add OAuth2PermissionGrant</strong></td><td>Delegated Permissions</td><td>DelegatedPermissionGrant.Scope, ConsentType</td></tr>
+          <tr><td><strong>Add app role assignment to service principal</strong></td><td>Application (Daemon) Permissions</td><td>AppRole.Value (e.g., Mail.ReadWrite, RoleManagement.ReadWrite.Directory)</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,49 +198,81 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>1. Add service principal</code></td><td>First time external app enters tenant</td><td>Shows AppId and displayName</td></tr>
-          <tr><td><code>2. Consent to application</code></td><td>Records user/admin consent prompt</td><td>Shows IsAdminConsent &amp; ClientIP</td></tr>
-          <tr><td><code>3. Add OAuth2PermissionGrant</code></td><td>Persists delegated scopes in directory</td><td>Provides exact Scope string granted</td></tr>
-          <tr><td><code>4. Add app role assignment</code></td><td>Grants Application (daemon) role</td><td>Highest impact—tenant-wide read/write</td></tr>
+          <tr><td><code>1. Add service principal</code></td><td>First time an external app enters the tenant</td><td>Provides AppId, ServicePrincipal ObjectId &amp; DisplayName</td></tr>
+          <tr><td><code>2. Consent to application</code></td><td>Captures interactive consent decision</td><td>Provides initiating User, ClientIP &amp; IsAdminConsent</td></tr>
+          <tr><td><code>3. Add OAuth2PermissionGrant</code></td><td>Persists delegated user/all-principal scopes</td><td>Lists exact Scope string (e.g., Mail.ReadWrite)</td></tr>
+          <tr><td><code>4. Add app role assignment to SP</code></td><td>Grants app-only daemon permissions (no user needed)</td><td>Highest risk—tenant-wide read/write without logins</td></tr>
+          <tr><td><code>correlationId</code></td><td>Shared GUID across all 3 consent steps</td><td>Use inside AuditVane Search to view full event group</td></tr>
+          <tr><td><code>ConsentType = AllPrincipals vs. Principal</code></td><td>Tenant-wide vs. single-user scope</td><td>AllPrincipals exposes EVERY mailbox in the company</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Paired OAuth2PermissionGrant ModifiedProperties</h2>
+      <h2 id="payload">Paired Add OAuth2PermissionGrant ModifiedProperties Record</h2>
       <pre><code>{
+  &quot;activityDateTime&quot;: &quot;2026-12-02T14:15:09.180Z&quot;,
   &quot;activityDisplayName&quot;: &quot;Add OAuth2PermissionGrant&quot;,
+  &quot;category&quot;: &quot;ApplicationManagement&quot;,
   &quot;correlationId&quot;: &quot;c8812f10-44ab-49d1-8899-112233445566&quot;,
   &quot;targetResources&quot;: [{
     &quot;type&quot;: &quot;ServicePrincipal&quot;,
-    &quot;modifiedProperties&quot;: [{ &quot;displayName&quot;: &quot;Scope&quot;, &quot;newValue&quot;: &quot;User.Read Mail.ReadWrite&quot; }]
+    &quot;id&quot;: &quot;sp-object-id-8812&quot;,
+    &quot;modifiedProperties&quot;: [
+      { &quot;displayName&quot;: &quot;DelegatedPermissionGrant.Scope&quot;, &quot;newValue&quot;: &quot;User.Read Mail.ReadWrite offline_access&quot; },
+      { &quot;displayName&quot;: &quot;DelegatedPermissionGrant.ConsentType&quot;, &quot;newValue&quot;: &quot;Principal&quot; }
+    ]
   }]
 }</code></pre>
+      <p>Searching `c8812f10-44ab-49d1-8899-112233445566` inside AuditVane immediately binds this exact `DelegatedPermissionGrant.Scope` (`Mail.ReadWrite offline_access`) with the user IP from `Consent to application`.</p>
 
-      <h2 id="hunting">4. Correlate Consent Events by CorrelationId in PowerShell</h2>
-      <pre><code>Get-MgAuditLogDirectoryAudit -Filter &quot;correlationId eq &#39;c8812f10-44ab-49d1-8899-112233445566&#39;&quot; | Select-Object ActivityDateTime, ActivityDisplayName, Category</code></pre>
+      <h2 id="hunting">Correlate Full Consent Chain by CorrelationId via Graph &amp; KQL</h2>
+      <pre><code>// Sentinel KQL correlation:
+AuditLogs
+| where OperationName in (&quot;Add service principal&quot;,&quot;Consent to application&quot;,&quot;Add OAuth2PermissionGrant&quot;,&quot;Add app role assignment to service principal&quot;)
+| summarize Operations=make_set(OperationName), Actors=make_set(InitiatedBy.user.userPrincipalName), Targets=make_set(TargetResources) by CorrelationId
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+# PowerShell Graph filter:
+Get-MgAuditLogDirectoryAudit -Filter &quot;correlationId eq &#39;c8812f10-44ab-49d1-8899-112233445566&#39;&quot; | Select-Object ActivityDateTime, ActivityDisplayName, Category</code></pre>
+      <h3>Sample CorrelationId Event Bundle</h3><pre><code>ActivityDateTime         ActivityDisplayName         Category
+----------------         -------------------         --------
+2026-12-02T14:15:09.050Z Add service principal       ApplicationManagement
+2026-12-02T14:15:09.110Z Consent to application      ApplicationManagement
+2026-12-02T14:15:09.180Z Add OAuth2PermissionGrant   ApplicationManagement</code></pre>
+
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>An analyst spots `Add OAuth2PermissionGrant` in a SIEM summary showing `Scope = User.Read Mail.ReadWrite`. On its own, `Add OAuth2PermissionGrant` sometimes obscures the consenting IP address inside system properties.</p>
+      <p>Dropping the Entra Audit JSON into AuditVane and filtering by that row’s `correlationId` pulls up the paired `Consent to application` event 80 milliseconds earlier—revealing both `hr.lead@contoso.invalid` and attacker proxy `194.26.135.210`.</p>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Filter AV-005 findings in AuditVane and group events sharing the same correlationId.</li>
-        <li style="margin-bottom:8px;">Check IsAdminConsent: if True, the app gained tenant-wide permissions for ALL employees instead of one user.</li>
-        <li style="margin-bottom:8px;">Pivot on the AppId across Purview MailItemsAccessed to inspect every mailbox read by the app.</li>
+        <li style="margin-bottom:10px;">Drop Entra Directory Audit JSON or Purview UAL CSV into AuditVane and click AV-005 alerts.</li>
+        <li style="margin-bottom:10px;">Open any `Consent to application` or `Add OAuth2PermissionGrant` row and copy its `correlationId`.</li>
+        <li style="margin-bottom:10px;">Filter AuditVane by that `correlationId` to inspect all paired events (service principal creation, actor IP, and final granted scopes) together.</li>
+        <li style="margin-bottom:10px;">Check `ConsentType` and `IsAdminConsent` carefully—if `AllPrincipals` / `True`, audit the initiating admin account for compromise too.</li>
+        <li style="margin-bottom:10px;">Extract the `ServicePrincipal` object ID (`sp-object-id-8812`) and remove both the permission grant and the enterprise app.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">All three correlated OAuth audit events analyzed for actor IP, admin-consent scope, and exact Graph permissions.</li><li style="margin-bottom:6px;">OAuth2PermissionGrant and ServicePrincipal deleted from Entra ID.</li><li style="margin-bottom:6px;">Service Principal Sign-In logs checked for the same AppId.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Do not confuse delegated User.Read consent (low risk) with Mail.Read, Calendars.Read, or Files.ReadWrite.All; always inspect the Scope property inside AuditVane before blocking.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Do not panic blindly over benign `User.Read` consents (which only allow reading basic display name/profile), yet NEVER ignore `Mail.*`, `Files.*`, `Notes.*`, `Calendars.*`, or `Directory.*` scopes—especially paired with `offline_access`.</p>
+      <p>Remember that `Add app role assignment to service principal` creates app-only daemon access without any entry in `Get-MgOauth2PermissionGrant`—you must check `Get-MgServicePrincipalAppRoleAssignment` separately!</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Can an admin consent give an app access to every mailbox?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Admin consent (AllPrincipals) or an AppRoleAssignment grants access across the entire tenant.</p>
+        <summary>Can an admin consent give an app access to every employee’s mailbox?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Admin consent (`ConsentType = AllPrincipals`) or an Application Role Assignment grants tenant-wide permissions across all users.</p>
       </details>
       <details class="faq-item">
-        <summary>Where do I find the scopes granted in Purview UAL?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Inside AuditData.ModifiedProperties where Name is ConsentContext.Scope or DelegatedPermissionGrant.Scope.</p>
+        <summary>Where are granted scopes stored in Purview UAL CSV exports?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Inside AuditData.ModifiedProperties as ConsentContext.Scope or DelegatedPermissionGrant.Scope—which AuditVane flattens automatically.</p>
       </details>
       <details class="faq-item">
-        <summary>Does AuditVane parse both Entra Audit JSON and Purview CSV consent logs?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, AV-005 monitors both log schemas.</p>
+        <summary>What is the difference between Delegated permissions and App Role Assignments?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Delegated permissions act on behalf of a signed-in user (OAuth2PermissionGrant), while App Role Assignments act silently as a daemon app across the entire tenant.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does AuditVane handle both Entra JSON and Purview CSV consent logs?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—rule AV-005 evaluates both schemas seamlessly.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -235,13 +307,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Architecture &amp; Telemetry Context</a></li>
+          <li><a href="#comparison">Entra OAuth Audit Events Breakdown</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

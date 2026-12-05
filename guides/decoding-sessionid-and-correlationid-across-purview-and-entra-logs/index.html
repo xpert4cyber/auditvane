@@ -132,23 +132,70 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-25">2026-11-25</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>7 min read</span>
+        <span>10 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">SessionId (in Purview AppAccessContext.CorrelationId / SessionId and Entra Sign-In sessionId) links an initial compromised authentication directly to every downstream Exchange email read, inbox rule creation, and SharePoint download performed using that stolen token—even if the attacker switches proxy IPs mid-session.</p>
+        <p style="margin:0;">SessionId (found in Entra Sign-In sessionId and Purview AuditData.SessionId / AppAccessContext.CorrelationId) cryptographically stitches an initial login directly to every downstream Exchange email read, Inbox Rule change, and SharePoint download performed using that stolen token—even when an attacker switches proxy IPs mid-session.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>In modern Adversary-in-the-Middle (AiTM) intrusions, threat actors frequently route the initial phishing capture through one residential proxy IP and replay the stolen session cookie from a different VPS IP minutes later. Relying solely on IP matching breaks the timeline—SessionId restores it.</p>
-      <p>Entra ID emits a unique SessionId GUID when a primary authentication establishes a session. Downstream Exchange Online MailItemsAccessed and SharePoint FileDownloaded records log that same SessionId inside AuditData.SessionId or AppAccessContext.CorrelationId, letting investigators pivot seamlessly across workloads.</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>Modern Adversary-in-the-Middle phishing kits rarely stay on a single static IP address. Frequently, the initial phishing capture happens on a reverse proxy in Frankfurt while the attacker imports the captured cookies into a residential proxy in Chicago or London minutes later.</p>
+      <p>Investigators who pivot strictly by ClientIP lose the trail the moment the attacker rotates proxies. Pivoting on Entra’s SessionId and AppAccessContext.UniqueTokenId reconnects the entire multi-IP kill chain back to the exact stolen authentication.</p>
+      <p>Understanding the two primary GUIDs avoids dead ends: CorrelationId scopes a single isolated authentication transaction (grouping the password check, MFA prompt, and Conditional Access verdict of one sign-in). SessionId, by contrast, is the persistent session identifier minted upon login and carried forward across Non-Interactive refresh tokens, Exchange Online MailItemsAccessed, and SharePoint FileDownloaded records.</p>
+      <p>In Purview AuditData, SessionId sits either directly at AuditData.SessionId or inside AuditData.AppAccessContext.CorrelationId depending on the workload. Loading both Entra Sign-In JSON and Purview UAL CSV together into AuditVane lets you type one SessionId into the Search bar and isolate every cross-workload action.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Decoding SessionId and CorrelationId Across Purview UAL and Entra ID Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Purview UAL &amp; Parsing</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1550.001 / T1550.004</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">SessionId CorrelationId M365 logs</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for SessionId CorrelationId M365 logs (T1550.001 / T1550.004)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Step-by-Step Attack Reconstruction Timeline</h2>
+      <p>An analyst spots a suspicious Non-Interactive sign-in from a Bucharest proxy IP (`45.155.205.19`) accessing Exchange Online. Searching solely for `45.155.205.19` in Purview UAL shows zero hits—because the attacker actually ran `New-InboxRule` earlier from `194.26.135.210` using the same stolen session.</p>
+      <p>Grabbing the `sessionId` GUID (`d91c4e12-8b30-4f88-a2b1-901234abcdef`) from the Bucharest Entra log and searching it inside AuditVane immediately links the Frankfurt AiTM cookie capture, the My Sign-Ins MFA tampering, the Exchange InboxRule edit, and the Bucharest IMAP sync into one undeniable session timeline.</p>
+
+      <h2 id="payload">Cross-Workload SessionId Inside Purview MailItemsAccessed</h2>
+      <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-02T14:16:04Z&quot;,
+  &quot;Operation&quot;: &quot;MailItemsAccessed&quot;,
+  &quot;UserId&quot;: &quot;hr.lead@contoso-demo.invalid&quot;,
+  &quot;ClientIPAddress&quot;: &quot;194.26.135.210&quot;,
+  &quot;SessionId&quot;: &quot;d91c4e12-8b30-4f88-a2b1-901234abcdef&quot;,
+  &quot;AppAccessContext&quot;: {
+    &quot;ClientAppId&quot;: &quot;00000002-0000-0ff1-ce00-000000000000&quot;,
+    &quot;CorrelationId&quot;: &quot;d91c4e12-8b30-4f88-a2b1-901234abcdef&quot;,
+    &quot;UniqueTokenId&quot;: &quot;tok_88a9bc10&quot;
+  }
+}</code></pre>
+      <p>Here both SessionId and AppAccessContext.CorrelationId preserve the session GUID generated during the earlier Entra Sign-In ceremony, while UniqueTokenId fingerprints the exact short-lived OAuth token.</p>
+      <p>Even if the attacker swaps proxy IPs for their next API call, SessionId stays constant until the session is revoked or expires.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,52 +205,71 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Entra sessionId</code></td><td>Unique GUID for authentication session</td><td>Match across non-interactive token refreshes</td></tr>
-          <tr><td><code>Entra correlationId</code></td><td>Tracks single login request transaction</td><td>Groups MFA prompt + CA evaluation steps</td></tr>
-          <tr><td><code>Purview AuditData.SessionId</code></td><td>User session identifier in workload logs</td><td>Connects login IP to later mailbox actions</td></tr>
-          <tr><td><code>AppAccessContext.UniqueTokenId</code></td><td>Specific OAuth access token identifier</td><td>Traces exact token replay across IPs</td></tr>
+          <tr><td><code>Entra sessionId</code></td><td>Persistent authentication session GUID</td><td>Links interactive login -&gt; non-interactive refreshes -&gt; mail reads</td></tr>
+          <tr><td><code>Entra correlationId</code></td><td>Tracks single login transaction / ceremony</td><td>Groups MFA prompt + Conditional Access results for 1 login</td></tr>
+          <tr><td><code>Purview AuditData.SessionId</code></td><td>Session GUID forwarded to Exchange/SharePoint</td><td>Proves two different IPs used the exact same stolen cookie</td></tr>
+          <tr><td><code>AppAccessContext.CorrelationId</code></td><td>Workload correlation token inside Purview</td><td>Trace Graph/REST calls back to Entra tokens</td></tr>
+          <tr><td><code>AppAccessContext.UniqueTokenId</code></td><td>Unique identifier of issued OAuth access token</td><td>Detects replay of one exact access token across endpoints</td></tr>
+          <tr><td><code>RequestId</code></td><td>Exchange/Graph per-API request ID</td><td>Used primarily when escalating tickets to Microsoft Support</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Cross-Log SessionId Pivot Example</h2>
-      <pre><code>{
-  &quot;Operation&quot;: &quot;MailItemsAccessed&quot;,
-  &quot;SessionId&quot;: &quot;d91c4e12-8b30-4f88-a2b1-901234abcdef&quot;,
-  &quot;ClientIPAddress&quot;: &quot;185.220.101.45&quot;,
-  &quot;AppAccessContext&quot;: {
-    &quot;ClientAppId&quot;: &quot;00000002-0000-0ff1-ce00-000000000000&quot;,
-    &quot;UniqueTokenId&quot;: &quot;tok_88a9bc10&quot;
-  }
-}</code></pre>
+      <h2 id="hunting">Cross-Table Sentinel KQL &amp; Graph Pivot by SessionId</h2>
+      <pre><code>let TargetSession = &quot;d91c4e12-8b30-4f88-a2b1-901234abcdef&quot;;
+SigninLogs | where SessionId == TargetSession
+| union (AADNonInteractiveUserSignInLogs | where SessionId == TargetSession)
+| union (OfficeActivity | where AuditData has TargetSession)
+| sort by TimeGenerated asc</code></pre>
+      <h3>Sample Multi-Table SessionId Timeline Output</h3><pre><code>TimeGenerated        Table                           IPAddress       Action / App
+-------------        -----                           ---------       ------------
+2026-12-02T14:11:18Z SigninLogs                      194.26.135.210  My Sign-Ins (Success)
+2026-12-02T14:16:04Z OfficeActivity                  194.26.135.210  MailItemsAccessed
+2026-12-02T14:18:33Z AADNonInteractiveUserSignInLogs 45.155.205.19   Exchange Online (Token Refresh)</code></pre>
 
-      <h2 id="hunting">4. Pivot on SessionId Across All Loaded Events</h2>
-      <pre><code>SigninLogs | where SessionId == &quot;d91c4e12-8b30-4f88-a2b1-901234abcdef&quot;
-| union (OfficeActivity | where AuditData has &quot;d91c4e12-8b30-4f88-a2b1-901234abcdef&quot;)</code></pre>
+      <h2 id="comparison">CorrelationId vs. SessionId vs. UniqueTokenId in DFIR</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Identifier</th><th>Lifespan Scope</th><th>Primary DFIR Pivot Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>correlationId (Entra)</strong></td><td>Single login attempt (~seconds)</td><td>Pair Entra Interactive login with Directory Audit consent</td></tr>
+          <tr><td><strong>sessionId (Entra &amp; Purview)</strong></td><td>Entire authenticated session (hours/days)</td><td>Trace stolen AiTM cookie across IP hops &amp; workloads</td></tr>
+          <tr><td><strong>UniqueTokenId</strong></td><td>Single access token (~60 minutes)</td><td>Prove exact access-token replay across REST/Graph calls</td></tr>
+        </tbody>
+      </table>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Identify the initial suspicious Entra sign-in or AiTM replay event and copy its sessionId / UniqueTokenId.</li>
-        <li style="margin-bottom:8px;">Paste that GUID into AuditVane’s Search box while both Entra JSON and Purview UAL CSV files are dropped together.</li>
-        <li style="margin-bottom:8px;">Review every Exchange, SharePoint, and Entra change sharing that session—even from different IP addresses.</li>
-        <li style="margin-bottom:8px;">Revoke all sessions via Revoke-MgUserSignInSession so the SessionId can no longer mint tokens.</li>
+        <li style="margin-bottom:10px;">Export both Entra Sign-In JSON (Interactive + Non-Interactive) and Purview UAL CSV for the target user.</li>
+        <li style="margin-bottom:10px;">Drop all exported files simultaneously into AuditVane so they merge into a single UTC timeline.</li>
+        <li style="margin-bottom:10px;">Click any suspicious Entra sign-in or AV-003/AV-004 flagged row and copy the SessionId value from the Event Inspector.</li>
+        <li style="margin-bottom:10px;">Paste that SessionId into AuditVane’s Search box to filter every Exchange, SharePoint, and Entra event sharing that session.</li>
+        <li style="margin-bottom:10px;">Run Revoke-MgUserSignInSession to invalidate every refresh token tied to that SessionId.</li>
+        <li style="margin-bottom:10px;">Wait 60 minutes (or verify Continuous Access Evaluation enforcement) to ensure zero trailing access tokens remain active.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">All distinct ClientIPs sharing the compromised SessionId documented and blocked if external proxies.</li><li style="margin-bottom:6px;">Revoke-MgUserSignInSession executed and confirmed via Entra Audit log (&quot;Revoke user sign-in sessions&quot;).</li><li style="margin-bottom:6px;">Zero further Non-Interactive refreshes observed under that SessionId post-revocation.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Not all legacy Exchange Admin cmdlets include SessionId; older PowerShell or EWS paths may populate only RequestId or ClientIP. Always pivot on both SessionId and the active time window.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Older Exchange Admin cmdlets (RecordType 1) and some basic-auth IMAP flows do not always populate SessionId inside AuditData—so always pivot using both SessionId AND the active compromise time window.</p>
+      <p>Remember that simply resetting a user password does NOT kill an active SessionId refresh token reliably unless Revoke-MgUserSignInSession is run.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Can I load both Entra Sign-In JSON and Purview UAL CSV into AuditVane at once?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Select or drag multiple CSV and JSON files simultaneously and AuditVane merges, sorts, and indexes them together in one timeline.</p>
+        <summary>Can I load Entra Sign-In JSON and Purview UAL CSV into AuditVane together?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Drag or select multiple CSV and JSON files together and AuditVane merges, sorts in UTC, and indexes every field including SessionId.</p>
       </details>
       <details class="faq-item">
         <summary>What is the difference between CorrelationId and SessionId?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">CorrelationId scopes one single auth request/flow, whereas SessionId persists across the lifecycle of the authenticated session and downstream token refreshes.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">CorrelationId tracks a single login request or API call, whereas SessionId spans the entire life of the authenticated user session across multiple token refreshes.</p>
       </details>
       <details class="faq-item">
-        <summary>Does revoking sessions kill an existing SessionId?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Revoking sign-in sessions invalidates refresh tokens; short-lived access tokens remain valid until expiry (typically ~60 minutes) unless Continuous Access Evaluation (CAE) enforces instant revocation.</p>
+        <summary>Does Revoke-MgUserSignInSession kill an attacker’s active SessionId immediately?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Refresh tokens invalidate immediately, blocking future token renewals; existing short-lived access tokens expire within ~60 minutes (or faster under Continuous Access Evaluation).</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why does AppAccessContext show a GUID for ClientAppId?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">It records the Entra Application ID (for example, Outlook Web, Exchange Online, or Graph CLI) that requested the token.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -238,13 +304,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Attack Reconstruction Timeline</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">CorrelationId vs. SessionId vs. UniqueTokenId in DFIR</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

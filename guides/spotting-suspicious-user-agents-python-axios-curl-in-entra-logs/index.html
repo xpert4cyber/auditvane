@@ -132,23 +132,50 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-21">2026-11-21</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Legitimate Office and browser users generate standard Chrome, Edge, Safari, or Outlook client strings—whereas AiTM post-exploitation toolkits and credential harvesters routinely leave python-requests, axios, node-fetch, Go-http-client, curl, Boto3, or outdated Edge/18 spoofs in Entra userAgent and Purview ExtendedProperties.UserAgent.</p>
+        <p style="margin:0;">Ordinary Office users authenticate with standard Edge, Chrome, Safari, or Outlook user-agents—whereas AiTM post-exploitation kits, credential sprayers, and mailbox dumpers frequently leave HTTP library strings like python-requests, axios, node-fetch, Go-http-client, curl, Boto3, PostmanRuntime, or legacy Edge/18 spoofs in Entra userAgent and Purview ExtendedProperties.UserAgent. AuditVane rule AV-003 flags all of them automatically.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>While advanced attackers sometimes spoof modern Edge user-agents, a remarkable percentage of automated BEC tools, phishing verification bots, and token-replay scripts hit Microsoft endpoints with default HTTP client library headers intact.</p>
-      <p>AuditVane rule AV-003 scans every loaded event across both Entra Sign-In userAgent and Purview AuditData.ExtendedProperties.UserAgent for known scripting, testing, and legacy spoof signatures so you catch automated abuse on sight.</p>
+      
+      <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
+      <p>While top-tier red teams carefully clone modern Chrome or Edge User-Agent headers inside custom tooling, real-world cybercrime campaigns operate at scale—relying on mass-produced Node.js, Python, and Go scripts whose default HTTP client headers stick out like beacons in cloud logs.</p>
+      <p>Hunting programmatic User-Agents across both Entra ID Sign-In logs and Purview `ExtendedProperties.UserAgent` catches everything from Tycoon/Evilginx helper scripts checking stolen tokens to automated IMAP password sprayers.</p>
+      <p>Where do User-Agent strings hide across Microsoft 365 exports? In Entra Sign-In JSON exports, `userAgent` sits cleanly as a top-level property. In Purview Unified Audit Log CSVs, however, `UserAgent` is buried inside the nested `AuditData.ExtendedProperties` array (`{&quot;Name&quot;:&quot;UserAgent&quot;,&quot;Value&quot;:&quot;axios/1.7.7&quot;}`), making it invisible in Excel unless recursively flattened.</p>
+      <p>AuditVane normalizes both locations automatically and triggers rule `AV-003` (Critical) whenever `python-requests`, `python/`, `axios/`, `node-fetch`, `go-http-client`, `curl/`, `boto3`, `postmanruntime`, `powershell`, or deprecated `Edge/18.`/`MSIE` strings appear.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Spotting Suspicious User-Agents (python-requests, axios, curl) in Entra ID Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Entra ID &amp; AiTM Detection</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1550.001 / T1071.001</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#d97706" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">suspicious user agents Entra ID lo</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for suspicious user agents Entra ID logs (T1550.001 / T1071.001)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,52 +185,89 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>python-requests / aiohttp</code></td><td>Python HTTP automation libraries</td><td>Common in custom token replay &amp; mailbox dumpers</td></tr>
-          <tr><td><code>axios / node-fetch</code></td><td>Node.js scripts (often Tycoon/Evilginx helpers)</td><td>Frequent in JavaScript BEC automation kits</td></tr>
-          <tr><td><code>Go-http-client</code></td><td>Compiled Go offensive tooling</td><td>Seen in credential spray &amp; Graph enumerators</td></tr>
-          <tr><td><code>Edge/18. or MSIE 11</code></td><td>Deprecated browser tokens</td><td>Hardcoded static UA strings inside older kits</td></tr>
+          <tr><td><code>python-requests / aiohttp / Python/</code></td><td>Python HTTP automation libraries</td><td>Seen in credential sprays &amp; Graph mail scrapers</td></tr>
+          <tr><td><code>axios / node-fetch</code></td><td>Node.js HTTP clients</td><td>Common in modern JS AiTM &amp; BEC validation bots</td></tr>
+          <tr><td><code>Go-http-client</code></td><td>Compiled Go offensive binaries</td><td>Frequent in distributed password-spray tooling</td></tr>
+          <tr><td><code>curl/ / PostmanRuntime</code></td><td>CLI &amp; API test clients</td><td>Suspicious on regular employee mailboxes</td></tr>
+          <tr><td><code>Boto3 / PowerShell</code></td><td>Cloud SDK / scripted PowerShell calls</td><td>Check whether authorized IT automation or abuse</td></tr>
+          <tr><td><code>Edge/18. or MSIE 11</code></td><td>Deprecated legacy browser signatures</td><td>Hardcoded static UA defaults in older kits</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Scripted UserAgent Inside Purview ExtendedProperties</h2>
+      <h2 id="hunting">Hunt Programmatic User-Agents in Sentinel KQL &amp; Purview PowerShell</h2>
+      <pre><code>// Sentinel KQL across Interactive &amp; Non-Interactive logs:
+SigninLogs
+| union AADNonInteractiveUserSignInLogs
+| where UserAgent has_any (&quot;python&quot;,&quot;axios&quot;,&quot;curl&quot;,&quot;go-http&quot;,&quot;node-fetch&quot;,&quot;postman&quot;,&quot;boto3&quot;,&quot;edge/18.&quot;)
+| summarize Hits=count(), IPs=make_set(IPAddress) by UserPrincipalName, UserAgent, AppDisplayName
+
+# PowerShell Purview ExtendedProperties extraction:
+Import-Csv .\Purview.csv | ForEach-Object { $ad = $_.AuditData | ConvertFrom-Json; $ua = ($ad.ExtendedProperties | Where-Object Name -eq &quot;UserAgent&quot;).Value; if ($ua -match &quot;python|axios|curl|go-http&quot;) { &quot;$($ad.CreationTime) | $($ad.UserId) | $ua&quot; } }</code></pre>
+      <h3>Sample Suspicious User-Agent Hunting Output</h3><pre><code>UserPrincipalName                  UserAgent              IPs
+-----------------                  ---------              ---
+hr.lead@contoso-demo.invalid       python-requests/2.32.3 [&quot;194.26.135.210&quot;]
+hr.lead@contoso-demo.invalid       curl/8.7.1             [&quot;45.155.205.19&quot;]</code></pre>
+
+      <h2 id="comparison">Expected Corporate User-Agents vs. High-Signal Script Signatures</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Actor Profile</th><th>Normal Expected UserAgent</th><th>Suspicious Compromise Signature</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Finance / HR / Executive</strong></td><td>Mozilla/5.0 ... Edg/131, Chrome/131, MacOutlook</td><td>axios/*, python-requests/*, curl/*, Go-http-client</td></tr>
+          <tr><td><strong>DevOps / Cloud Engineer</strong></td><td>Azure CLI, Edge/Chrome, vetted MSGraph scripts</td><td>Foreign residential proxy IP + python-requests</td></tr>
+          <tr><td><strong>Automated CI / Backup App</strong></td><td>Service Principal / Managed Identity (no interactive UPN)</td><td>Interactive user UPN running Boto3 or PostmanRuntime</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Scripted UserAgent Hidden Inside Purview ExtendedProperties</h2>
       <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-01T08:12:04Z&quot;,
   &quot;Operation&quot;: &quot;UserLoggedIn&quot;,
+  &quot;RecordType&quot;: 15,
   &quot;UserId&quot;: &quot;finance.director@contoso-demo.invalid&quot;,
-  &quot;ClientIP&quot;: &quot;185.220.101.45&quot;,
+  &quot;ClientIP&quot;: &quot;185.220.101.45:51422&quot;,
   &quot;ExtendedProperties&quot;: [
     { &quot;Name&quot;: &quot;UserAgent&quot;, &quot;Value&quot;: &quot;axios/1.7.7&quot; },
     { &quot;Name&quot;: &quot;RequestType&quot;, &quot;Value&quot;: &quot;OAuth2:Token&quot; }
   ]
 }</code></pre>
+      <p>In Purview CSVs, axios/1.7.7 sits tucked inside ExtendedProperties[0].Value—which AuditVane promotes cleanly to AuditData.ExtendedProperties.UserAgent and flags immediately as AV-003 Critical.</p>
 
-      <h2 id="hunting">4. KQL Query for Programmatic User-Agents in Entra Sign-Ins</h2>
-      <pre><code>SigninLogs
-| where UserAgent has_any (&quot;python&quot;, &quot;axios&quot;, &quot;curl&quot;, &quot;go-http&quot;, &quot;node-fetch&quot;, &quot;postman&quot;, &quot;powershell&quot;, &quot;boto3&quot;)
-| project TimeGenerated, UserPrincipalName, IPAddress, AppDisplayName, UserAgent, ResultType</code></pre>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>At 08:12 UTC, an attacker tests stolen credentials/tokens captured via phishing against `finance.director@company.com` from `185.220.101.45` using an automated Node.js script emitting `axios/1.7.7`, followed an hour later by a credential spray attempt from `91.214.124.88` emitting `Boto3/1.34 Python/3.11`.</p>
+      <p>Neither user-agent is normal for a Windows Edge finance user. AuditVane immediately flags both under `AV-003` Critical inside the merged timeline.</p>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Load Entra Sign-In JSON or Purview CSV into AuditVane and check AV-003 Critical findings.</li>
-        <li style="margin-bottom:8px;">Distinguish approved DevOps automation/CI runners (e.g., authorized Terraform/Graph scripts) from user mailbox UPNs.</li>
-        <li style="margin-bottom:8px;">Pivot on the IP address and SessionId tied to that UserAgent to find every accessed message or rule change.</li>
+        <li style="margin-bottom:10px;">Drop Entra Sign-In JSON and Purview UAL CSV exports into AuditVane and filter by AV-003 Critical findings.</li>
+        <li style="margin-bottom:10px;">Check the actor UPN: separate vetted IT/DevOps automation accounts running from known build servers from interactive employee mailboxes.</li>
+        <li style="margin-bottom:10px;">Pivot on the ClientIP and SessionId tied to any flagged UserAgent to trace every accessed mailbox item or SharePoint file.</li>
+        <li style="margin-bottom:10px;">Revoke user sessions, reset credentials, and add confirmed proxy/VPS IPs to an Entra Named Location block if needed.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Zero unexpected python/axios/curl/go-http user-agents present on interactive user accounts.</li><li style="margin-bottom:6px;">Authorized IT scripts migrated off interactive user accounts onto scoped Service Principals or Managed Identities.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Some legitimate IT administration scripts (using PowerShell MSGraph or curl health monitors) emit scripted user-agents under service accounts—never ignore them on standard employee interactive UPNs.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Legitimate security scanners, SIEM connectors, and IT automation scripts running under service accounts can emit `python-requests` or `PowerShell`. Always check whether the UPN is a human user and whether the ClientIP belongs to your corporate datacenter.</p>
+      <p>Conversely, sophisticated AiTM kits spoof a plausible Windows Chrome/Edge UserAgent—so never rely solely on `AV-003` to declare a clean bill of health; always combine it with IP/ASN (`AV-009`), MFA (`AV-004`), and InboxRule (`AV-001`) checks.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
         <summary>Where are User-Agents hidden inside Purview UAL CSV files?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Inside the nested AuditData JSON under ExtendedProperties as an object {Name: &quot;UserAgent&quot;, Value: &quot;...&quot;}, which AuditVane automatically flattens.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Inside AuditData.ExtendedProperties as an object {Name: &quot;UserAgent&quot;, Value: &quot;...&quot;}, which AuditVane flattens automatically.</p>
       </details>
       <details class="faq-item">
-        <summary>Can attackers fake a normal Chrome User-Agent?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, which is why AV-003 works alongside IP/geo-velocity (AV-009) and behavioral rules (AV-001, AV-004).</p>
+        <summary>Why does Edge/18 show up in phishing telemetry?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Older legacy phishing/spray toolkits often ship hardcoded legacy EdgeHTML/IE user-agent strings that stand out against modern Chromium Edge (Edg/120+).</p>
       </details>
       <details class="faq-item">
-        <summary>Why does Edge/18 show up in phishing kits?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Many legacy phishing/replay frameworks still ship hardcoded legacy EdgeHTML/IE user-agent defaults.</p>
+        <summary>Can attackers spoof a normal Chrome User-Agent?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, which is why AuditVane pairs User-Agent hunting (AV-003) with multi-IP geo-velocity (AV-009) and behavioral rules (AV-001, AV-004, AV-005).</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does AuditVane check both Entra JSON and Purview CSV for User-Agents?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—rule AV-003 evaluates Entra userAgent, Purview ExtendedProperties.UserAgent, and ClientInfoString together.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -238,13 +302,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Detection Objective &amp; Scope</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">Expected Corporate User-Agents vs. High-Signal Script Signatures</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

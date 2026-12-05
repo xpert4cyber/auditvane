@@ -132,23 +132,62 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-20">2026-11-20</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>8 min read</span>
+        <span>11 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">MailItemsAccessed is Microsoft 365’s primary telemetry event proving which specific email messages or folders were read (Bind) or synchronized (Sync) during an intrusion. A Bind event records individual message InternetMessageIds viewed in OWA, Graph, or EWS, whereas Sync captures folder-level bulk synchronization by desktop or IMAP/Exchange clients.</p>
+        <p style="margin:0;">MailItemsAccessed is Microsoft 365’s authoritative audit event for determining whether an intruder viewed or synchronized emails. Bind records log specific InternetMessageIds opened via OWA, EWS, or Graph API, whereas Sync captures folder-level client synchronization—and if over 1,000 Bind events occur in 24 hours, Exchange flags IsThrottled=True and temporarily pauses granular logging.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>When an attacker compromises an account, legal and compliance teams immediately ask a high-stakes question: did the intruder actually open or download customer PII, invoices, or HR spreadsheets? MailItemsAccessed (available in Purview Audit Standard and E5/Audit Premium) is the definitive forensic artifact to answer that question.</p>
-      <p>Inspecting OperationProperties inside AuditData reveals MailAccessType (Bind or Sync), IsThrottled, and Folders containing InternetMessageId lists. Note Microsoft’s throttling behavior: if a mailbox experiences more than 1,000 MailItemsAccessed Bind events within 24 hours, Exchange stops logging additional Bind events for that mailbox for the remainder of the 24-hour period—marking IsThrottled=True.</p>
+      
+      <h2 id="overview">Architecture &amp; Telemetry Context</h2>
+      <p>When an organization suffers an email compromise, executives, legal counsel, and cyber insurers immediately ask one critical breach-notification question: did the attacker simply use the inbox to send phishing links, or did they open and read confidential contracts, HR files, or customer PII?</p>
+      <p>Before MailItemsAccessed was introduced into Purview Audit, defenders often had to assume worst-case total mailbox exposure. Today, decoding MailItemsAccessed inside AuditData provides granular, message-level evidence proving exactly which InternetMessageIds were touched—provided you understand Bind vs. Sync mechanics and Microsoft’s 24-hour throttling cap.</p>
+      <p>Inside MailItemsAccessed AuditData JSON, OperationProperties specifies MailAccessType as either Bind or Sync. A Bind event fires when a client requests a specific email body or attachment (common in Outlook on the Web, mobile apps, EWS, and Graph REST scraping), embedding an array of Folders and FolderItems containing individual InternetMessageId strings.</p>
+      <p>By contrast, Sync fires when desktop Outlook (Cached Exchange Mode), Apple Mail, or IMAP clients synchronize an entire folder state—recording the folder path and timestamp without enumerating every single message inside. Crucially, if a mailbox exceeds 1,000 Bind accesses within 24 hours, Exchange sets IsThrottled=True and suspends detailed Bind logging for that mailbox for the remainder of the 24-hour window to protect service performance.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="MailItemsAccessed Forensic Analysis: Bind vs. Sync Access Types Explained forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Purview UAL &amp; Parsing</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1114.002</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">MailItemsAccessed forensic analysi</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for MailItemsAccessed forensic analysis (T1114.002)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="comparison">Bind vs. Sync vs. Throttled Telemetry Behavior</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Access State</th><th>Granularity Logged</th><th>Forensic Breach-Notification Impact</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Bind (IsThrottled = False)</strong></td><td>Lists exact InternetMessageIds &amp; Folder Path</td><td>Proves precisely which individual messages were accessed</td></tr>
+          <tr><td><strong>Sync</strong></td><td>Logs folder-level synchronization &amp; ClientIP</td><td>Assume every message inside the synced folder was exposed</td></tr>
+          <tr><td><strong>Bind (IsThrottled = True)</strong></td><td>Item logging paused after 1,000 Binds / 24h</td><td>Assume full-mailbox exposure after throttle timestamp</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,55 +197,83 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>OperationProperties.MailAccessType = Bind</code></td><td>Single message opened or fetched via Graph/REST/OWA</td><td>Lists specific InternetMessageId entries accessed</td></tr>
-          <tr><td><code>OperationProperties.MailAccessType = Sync</code></td><td>Client synchronized folder contents</td><td>Often correlates with Outlook OST or third-party sync</td></tr>
-          <tr><td><code>OperationProperties.IsThrottled = True</code></td><td>Exceeded 1,000 Bind events in 24h</td><td>Indicates automated scraping or missing visibility after limit</td></tr>
-          <tr><td><code>ClientInfoString</code></td><td>Client protocol &amp; app identifier</td><td>Look for EWS, Microsoft Graph, or unfamiliar REST clients</td></tr>
+          <tr><td><code>OperationProperties.MailAccessType = Bind</code></td><td>Single item opened/fetched by browser, REST, or EWS</td><td>Includes Folders[].FolderItems[].InternetMessageId</td></tr>
+          <tr><td><code>OperationProperties.MailAccessType = Sync</code></td><td>Client synchronized folder state (OST/IMAP)</td><td>Proves folder sync occurred at ClientIP without item list</td></tr>
+          <tr><td><code>OperationProperties.IsThrottled = True</code></td><td>Mailbox exceeded 1,000 Bind accesses in 24h</td><td>Warning: subsequent reads hidden until 24h reset</td></tr>
+          <tr><td><code>ClientInfoString</code></td><td>Protocol/API string accessing Exchange</td><td>Look for REST, EWS, Microsoft.Graph vs. MacOutlook</td></tr>
+          <tr><td><code>AppAccessContext.ClientAppId</code></td><td>OAuth App GUID making Graph/REST call</td><td>Identifies illicit third-party OAuth apps scraping mail</td></tr>
+          <tr><td><code>SessionId / CorrelationId</code></td><td>Links mailbox reads back to Entra login</td><td>Proves stolen token replay even across IP hops</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. MailItemsAccessed AuditData Payload Example</h2>
+      <h2 id="payload">MailItemsAccessed AuditData Payload with Bind &amp; FolderItems</h2>
       <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-01T08:16:40Z&quot;,
   &quot;Operation&quot;: &quot;MailItemsAccessed&quot;,
+  &quot;RecordType&quot;: 15,
   &quot;UserId&quot;: &quot;cfo@contoso-demo.invalid&quot;,
   &quot;ClientIPAddress&quot;: &quot;185.220.101.45&quot;,
   &quot;ClientInfoString&quot;: &quot;Client=REST;Client=Microsoft.Exchange.WebServices&quot;,
+  &quot;SessionId&quot;: &quot;d91c4e12-8b30-4f88-a2b1-901234abcdef&quot;,
   &quot;OperationProperties&quot;: [
     { &quot;Name&quot;: &quot;MailAccessType&quot;, &quot;Value&quot;: &quot;Bind&quot; },
     { &quot;Name&quot;: &quot;IsThrottled&quot;, &quot;Value&quot;: &quot;False&quot; }
   ],
   &quot;Folders&quot;: [{ &quot;Path&quot;: &quot;\\Inbox&quot;, &quot;FolderItems&quot;: [{ &quot;InternetMessageId&quot;: &quot;&lt;wire-req-882@bank.invalid&gt;&quot; }] }]
 }</code></pre>
+      <p>Look at three elements together in this JSON: ClientIPAddress confirms external proxy origin, OperationProperties confirms non-throttled Bind access, and Folders[0].FolderItems gives the exact InternetMessageId (&lt;wire-req-882@bank.invalid&gt;) you can pass straight to eDiscovery or Get-MessageTrace.</p>
+      <p>Also note SessionId—searching that GUID inside AuditVane across merged Entra Sign-In JSON links this EWS read straight back to the compromised login.</p>
 
-      <h2 id="hunting">4. Filter MailItemsAccessed by Attacker IP in PowerShell</h2>
-      <pre><code>Search-UnifiedAuditLog -StartDate 2026-11-25 -EndDate 2026-12-05 -UserIds &quot;cfo@domain.com&quot; -Operations &quot;MailItemsAccessed&quot; -ResultSize 5000 |
-  Where-Object { $_.AuditData -match &quot;185\.220\.101\.45&quot; } |
-  Export-Csv .\Attacker_MailAccess.csv -NoTypeInformation</code></pre>
+      <h2 id="hunting">Extract All MailItemsAccessed Events &amp; InternetMessageIds via PowerShell</h2>
+      <pre><code>$events = Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-7) -EndDate (Get-Date) -UserIds &quot;cfo@domain.com&quot; -Operations MailItemsAccessed -SessionId ([guid]::NewGuid()) -SessionCommand ReturnLargeSet -ResultSize 5000
+$events | ForEach-Object {
+  $ad = $_.AuditData | ConvertFrom-Json
+  [PSCustomObject]@{
+    Time = $ad.CreationTime; IP = $ad.ClientIPAddress; Client = $ad.ClientInfoString;
+    Throttled = ($ad.OperationProperties | Where-Object Name -eq &quot;IsThrottled&quot;).Value;
+    MsgIds = ($ad.Folders.FolderItems.InternetMessageId) -join &quot;; &quot;
+  }
+} | Format-Table -AutoSize</code></pre>
+      <h3>Sample Extracted MailItemsAccessed Summary</h3><pre><code>Time                 IP             Client                                    Throttled MsgIds
+----                 --             ------                                    --------- ------
+2026-12-01T08:16:40Z 185.220.101.45 Client=REST;Client=Microsoft.Exchange...  False     &lt;wire-req-882@bank.invalid&gt;</code></pre>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>During an incident affecting a healthcare finance director, investigators correlate an Evilginx AiTM sign-in from IP 185.220.101.45 at 08:12 UTC with Purview MailItemsAccessed records at 08:16 UTC. Inspecting AuditData in AuditVane shows MailAccessType=Bind tied to ClientInfoString=&quot;Client=REST;Client=Microsoft.Exchange.WebServices&quot; and six specific InternetMessageIds inside \Inbox and \Sent Items.</p>
+      <p>Resolving those six InternetMessageIds via eDiscovery confirms the attacker opened two vendor ACH instructions and one tax invoice—but never touched the separate \Patient-Billing subfolder or exceeded the 1,000-item throttle—giving legal counsel defensible forensic scope instead of declaring a full-mailbox HIPAA breach.</p>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Filter UAL records for MailItemsAccessed tied to the suspicious ClientIP or SessionId identified in Entra Sign-In logs.</li>
-        <li style="margin-bottom:8px;">Check OperationProperties.IsThrottled; if True, treat the entire mailbox as potentially exposed after the throttle timestamp.</li>
-        <li style="margin-bottom:8px;">Extract InternetMessageId values from Bind events and resolve message subjects in eDiscovery or Get-MessageTrace.</li>
-        <li style="margin-bottom:8px;">Audit AppId in AppAccessContext to detect OAuth applications pulling messages over Graph API without interactive browser login.</li>
+        <li style="margin-bottom:10px;">Confirm mailbox auditing is active across your tenant (Get-Mailbox -ResultSize Unlimited | Where AuditEnabled -eq $false) and check AuditOwner includes MailItemsAccessed.</li>
+        <li style="margin-bottom:10px;">Export the compromised user’s UAL CSV and drop it into AuditVane alongside Entra Sign-In JSON.</li>
+        <li style="margin-bottom:10px;">Filter AuditVane for Operation = MailItemsAccessed and isolate rows matching attacker ClientIP, SessionId, or unfamiliar ClientInfoString.</li>
+        <li style="margin-bottom:10px;">Check AuditData.OperationProperties.IsThrottled on every row; if True, escalate scope to full-mailbox exposure from that point forward.</li>
+        <li style="margin-bottom:10px;">Collect all InternetMessageId values from Bind items and look up their subjects/attachments inside Purview eDiscovery Content Search.</li>
+        <li style="margin-bottom:10px;">Audit AppAccessContext.ClientAppId to verify no illicit OAuth app continued reading messages via Graph API after password reset.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">All MailItemsAccessed events during the attacker SessionId window accounted for and cross-checked.</li><li style="margin-bottom:6px;">Any IsThrottled=True window flagged clearly in legal/compliance scope documentation.</li><li style="margin-bottom:6px;">ClientAppId permissions audited and unauthorized tokens revoked.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Sync events do not list every individual email InternetMessageId in the folder; instead they prove folder synchronization occurred at that ClientIP. Combine Sync hits with Entra IP logs to establish whether an attacker synced the Inbox via IMAP or a rogue mail client.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>A classic misconception is thinking MailItemsAccessed always requires E5 / Audit Premium. While Microsoft initially tied MailItemsAccessed to Advanced Auditing, modern E3/Business Premium tenants also receive MailItemsAccessed under Purview Audit Standard (180-day retention)—yet legacy mailboxes created years ago can still have AuditOwner missing MailItemsAccessed unless updated.</p>
+      <p>Also watch out for legitimate internal security tools (like email DLP scanners or third-party backup connectors) generating high-volume Bind traffic and exhausting the 1,000/day throttle limit on executive mailboxes.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Is MailItemsAccessed enabled by default in Microsoft 365?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, Microsoft enables mailbox auditing by default for E3/E5/Business tenants, including MailItemsAccessed on modern tenants, though historical tenants should verify AuditEnabled is True via Get-Mailbox.</p>
+        <summary>Does Outlook desktop preview pane trigger a Bind event?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">When Outlook desktop runs in Cached Exchange Mode, it primarily emits Sync events during folder sync; OWA, mobile apps, EWS, and Graph REST reads emit Bind events.</p>
       </details>
       <details class="faq-item">
-        <summary>What does IsThrottled mean in MailItemsAccessed?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">When more than 1,000 Bind operations happen in 24 hours on one mailbox, Exchange logs IsThrottled=True and pauses granular Bind logging for 24 hours—a common indicator of scripted email harvesting.</p>
+        <summary>What happens when IsThrottled becomes True?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Once a mailbox hits 1,000 Bind accesses in 24 hours, Exchange logs IsThrottled=True on the boundary event and suppresses further MailItemsAccessed Bind logs for that mailbox until 24 hours elapse.</p>
       </details>
       <details class="faq-item">
-        <summary>How can I tell legitimate Outlook reads from attacker Graph scraping?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Pivot on ClientIP, ClientInfoString, AppAccessContext.ClientAppId, and SessionId rather than Operation alone.</p>
+        <summary>Can I filter MailItemsAccessed by InternetMessageId inside AuditVane?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes. AuditVane flattens nested Folders and FolderItems keys into searchable fields and shows the full message array inside the Event Inspector modal.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What if an attacker used IMAP instead of OWA?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">IMAP downloads typically register as Sync events or legacy IMAP4 sign-ins (flagged by AuditVane rule AV-002), indicating bulk mailbox folder exposure.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -241,13 +308,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Architecture &amp; Telemetry Context</a></li>
+          <li><a href="#comparison">Bind vs. Sync vs. Throttled Telemetry Behavior</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

@@ -132,23 +132,63 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-24">2026-11-24</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">ClientInfoString in Exchange Online AuditData identifies the exact client interface or API used to interact with a mailbox—such as Client=OWA for webmail, Client=REST;Client=Microsoft.Exchange.WebServices for EWS/REST access, or Client=MSExchangeRPC for Outlook desktop. Unexpected EWS or REST strings from residential proxy IPs strongly indicate automated BEC scraping.</p>
+        <p style="margin:0;">ClientInfoString in Exchange Online AuditData reveals the exact protocol or application API used to touch a mailbox—such as Client=OWA (webmail), Client=REST;Client=Microsoft.Exchange.WebServices (EWS/REST automation), or Client=MacOutlook. Unexpected EWS, REST, or OWA strings tied to unfamiliar IPs strongly indicate session cookie replay or automated BEC scraping.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Exchange Online audit records often omit standard browser UserAgent strings and instead populate ClientInfoString inside AuditData. Analysts who misread these strings miss crucial clues distinguishing an employee’s Outlook mobile client from an attacker’s Python EWS script or Graph-based exfiltration app.</p>
-      <p>When investigating UpdateInboxRules or MailItemsAccessed, comparing ClientInfoString across baseline days vs. the compromise window instantly highlights anomalies. For instance, an executive who strictly uses macOS Outlook (Client=MacOutlook) suddenly showing Client=OWA or Client=REST from a Dutch VPS IP is high-confidence evidence of session hijacking.</p>
+      
+      <h2 id="overview">Architecture &amp; Telemetry Context</h2>
+      <p>Unlike Entra ID Sign-In logs, Exchange Online mailbox audit records often leave standard HTTP UserAgent headers blank and instead embed protocol provenance inside ClientInfoString. Analysts who gloss over ClientInfoString miss one of the sharpest behavioral fingerprints in Exchange DFIR.</p>
+      <p>Because corporate employees tend to follow predictable mail client habits—using New Outlook for Windows, MacOutlook, or Outlook Mobile—suddenly seeing Client=REST;Client=Microsoft.Exchange.WebServices or an unusual Client=OWA;Action=ViaScript string from a foreign IP instantly separates attacker automation from normal workday activity.</p>
+      <p>ClientInfoString uses semicolon-delimited tags describing both the primary client layer and sometimes the sub-action triggered inside Exchange. For example, Client=OWA indicates Outlook on the Web (standard browsers or AiTM cookie-replay scripts), Client=REST;Client=Microsoft.Graph reveals Graph API mailbox reads, and Client=ActiveSync tracks mobile EAS devices.</p>
+      <p>Crucially, ClientInfoString also distinguishes human actions from internal Exchange Online background workers: strings containing Client=Hub, Client=Transport, or Client=Substrate reflect Microsoft backend indexing, DLP, and mail-routing services rather than interactive human access.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="ClientInfoString Values in Exchange Online Audit Logs Explained forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Purview UAL &amp; Parsing</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1114 / T1078</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">ClientInfoString Exchange Online</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for ClientInfoString Exchange Online (T1114 / T1078)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="comparison">Baseline ClientInfoString vs. Suspicious Anomaly Patterns</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>ClientInfoString Pattern</th><th>Typical Legitimate Owner</th><th>When to Treat as Compromise</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Client=OWA</strong></td><td>Browser OWA users on Windows/Mac</td><td>User never uses OWA, or IP/ASN mismatches workstation</td></tr>
+          <tr><td><strong>Client=REST;Client=Microsoft.Exchange.WebServices</strong></td><td>Approved migration/calendar sync tools</td><td>Standard employee mailbox from proxy/VPS IP</td></tr>
+          <tr><td><strong>Client=REST;Client=Microsoft.Graph</strong></td><td>Authorized enterprise Graph integrations</td><td>Tied to illicit OAuth consent (AV-005) or Graph CLI</td></tr>
+          <tr><td><strong>Client=ActiveSync</strong></td><td>Approved corporate iOS/Android mail</td><td>Unrecognized device ID or foreign ISP bypassing CA</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,49 +198,77 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Client=OWA;Action=...</code></td><td>Outlook on the Web (Browser / AiTM)</td><td>Common in Evilginx session replay &amp; BEC</td></tr>
-          <tr><td><code>Client=REST;Client=Microsoft.Exchange.WebServices</code></td><td>EWS / legacy REST script</td><td>Used by automated mailbox dumpers</td></tr>
-          <tr><td><code>Client=REST;Client=Microsoft.Graph</code></td><td>Microsoft Graph API token call</td><td>Check AppAccessContext.ClientAppId</td></tr>
-          <tr><td><code>Client=ActiveSync</code></td><td>Mobile mail client sync</td><td>Verify against approved MDM devices</td></tr>
-          <tr><td><code>Client=Hub / Client=Transport</code></td><td>Internal Exchange routing/service</td><td>Normal system action—do not blame user</td></tr>
+          <tr><td><code>Client=OWA;Action=...</code></td><td>Outlook on the Web browser/session access</td><td>Common when replaying stolen AiTM ESTSAUTH cookies</td></tr>
+          <tr><td><code>Client=REST;Client=Microsoft.Exchange.WebServices</code></td><td>Exchange Web Services or REST script call</td><td>Frequently seen in automated BEC mail dumpers</td></tr>
+          <tr><td><code>Client=REST;Client=Microsoft.Graph</code></td><td>Microsoft Graph API mailbox request</td><td>Cross-check AppAccessContext.ClientAppId for OAuth abuse</td></tr>
+          <tr><td><code>Client=MSExchangeRPC / MacOutlook</code></td><td>Outlook Desktop Windows or macOS MAPI/RPC</td><td>Normal desktop baseline if matching corporate IP</td></tr>
+          <tr><td><code>Client=ActiveSync</code></td><td>Mobile mail sync (iOS Mail / Samsung / Outlook)</td><td>Verify device against Intune MDM inventory</td></tr>
+          <tr><td><code>Client=Hub / Client=Transport / Substrate</code></td><td>Internal Exchange routing/compliance service</td><td>System baseline—always check LogonType before alerting</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. ClientInfoString Inside Exchange AuditData</h2>
+      <h2 id="payload">ClientInfoString Inside Exchange UpdateInboxRules AuditData</h2>
       <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-01T08:19:10Z&quot;,
   &quot;Operation&quot;: &quot;UpdateInboxRules&quot;,
+  &quot;UserId&quot;: &quot;exec@contoso-demo.invalid&quot;,
   &quot;ClientIPAddress&quot;: &quot;185.220.101.45&quot;,
-  &quot;ClientInfoString&quot;: &quot;Client=OWA;Action=ViaScript&quot;,
-  &quot;InternalLogonType&quot;: 0
+  &quot;ClientInfoString&quot;: &quot;Client=OWA;Action=Options&quot;,
+  &quot;LogonType&quot;: 0
 }</code></pre>
+      <p>Here Client=OWA;Action=Options reveals the attacker navigated directly into OWA Settings to alter inbox rules, while LogonType 0 confirms they authenticated directly as the mailbox owner rather than an Exchange delegate.</p>
+      <p>AuditVane automatically extracts ClientInfoString into the normalized UserAgent/Client column whenever no separate HTTP UserAgent property exists.</p>
 
-      <h2 id="hunting">4. Group Mailbox Operations by ClientInfoString</h2>
-      <pre><code>$ual = Import-Csv .\Victim_UAL.csv
-$ual | ForEach-Object { ($_.AuditData | ConvertFrom-Json).ClientInfoString } | Group-Object | Sort-Object Count -Descending</code></pre>
+      <h2 id="hunting">Profile ClientInfoString Baseline vs. Anomalies in PowerShell</h2>
+      <pre><code>$rows = Import-Csv .\Exec_UAL_30d.csv
+$rows | ForEach-Object {
+  $ad = $_.AuditData | ConvertFrom-Json
+  if ($ad.ClientInfoString) {
+    [PSCustomObject]@{ Client = $ad.ClientInfoString; IP = $ad.ClientIPAddress; Op = $ad.Operation }
+  }
+} | Group-Object Client, IP | Sort-Object Count -Descending | Format-Table Count, Name -AutoSize</code></pre>
+      <h3>Sample ClientInfoString Baseline Grouping</h3><pre><code>Count Name
+----- ----
+ 1420 Client=MacOutlook, 203.0.113.77
+    8 Client=OWA;Action=Search, 185.220.101.45  &lt;-- ANOMALY
+    4 Client=REST;Client=Microsoft.Exchange.WebServices, 185.220.101.45  &lt;-- ANOMALY</code></pre>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>An executive uses Microsoft Outlook on macOS exclusively (`Client=MacOutlook`) from corporate and home US IPs. After clicking a tax-themed lure, Purview logs show `SearchQueryInitiatedExchange` (`Client=OWA;Action=Search`) and `MailItemsAccessed` (`Client=REST;Client=Microsoft.Exchange.WebServices`) originating from 185.220.101.45.</p>
+      <p>Loading the CSV into AuditVane surfaces both `ClientInfoString` anomalies cleanly inside the Client/UserAgent column and ties them directly to `New-InboxRule` executed minutes later.</p>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Inspect AuditData.ClientInfoString inside the AuditVane Flattened Inspector modal for flagged Exchange events.</li>
-        <li style="margin-bottom:8px;">Establish the user’s 30-day baseline clients (e.g., NewOutlook, MacOutlook, ActiveSync).</li>
-        <li style="margin-bottom:8px;">Flag rare Client=REST, Client=EWS, or Client=OWA events tied to anomalous external ClientIPs.</li>
+        <li style="margin-bottom:10px;">Pull 30 days of Exchange UAL logs for the suspected mailbox to establish the employee’s legitimate ClientInfoString baseline.</li>
+        <li style="margin-bottom:10px;">Drop the CSV into AuditVane and inspect the normalized Client/UserAgent field alongside ClientIP.</li>
+        <li style="margin-bottom:10px;">Highlight rare Client=REST, Client=EWS, or Client=OWA events colliding with non-corporate IPs.</li>
+        <li style="margin-bottom:10px;">Cross-check LogonType (0 = Owner, 1 = Admin, 2 = Delegate) to determine whether the owner token or a delegate account accessed the mailbox.</li>
+        <li style="margin-bottom:10px;">When Client=Microsoft.Graph appears, extract AppAccessContext.ClientAppId to identify which OAuth application made the request.</li>
+        <li style="margin-bottom:10px;">Block unauthorized EWS/ActiveSync protocols per mailbox via Set-CASMailbox if needed during hardening.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">30-day normal ClientInfoString profile compared against incident window.</li><li style="margin-bottom:6px;">All anomalous EWS/REST/OWA ClientIPs correlated against Entra Sign-In logs.</li><li style="margin-bottom:6px;">Unexpected ClientAppIds audited in Entra Enterprise Applications.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Automated Microsoft backend services (like Substrate/Compliance or retention workers) emit Client=Hub or system UserIds. Always check LogonType alongside ClientInfoString before escalating.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Seeing Client=OWA does NOT rule out automated scripting. Attackers routinely pass stolen OWA cookies into Python/Playwright scripts that emit Client=OWA while harvesting emails at high speed.</p>
+      <p>Do not panic over Client=Hub or Client=Substrate; those represent Microsoft’s own backend routing and search indexing infrastructure.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Does Client=OWA mean the attacker did not use an automated script?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Not necessarily. Attackers using stolen OWA session cookies or headless Playwright/Puppeteer scripts still generate Client=OWA telemetry.</p>
+        <summary>Does Client=OWA always mean a real human clicked inside Edge or Chrome?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No. Headless browser automation and stolen OWA cookie replay tools both generate Client=OWA entries.</p>
       </details>
       <details class="faq-item">
-        <summary>Where does AuditVane show ClientInfoString?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">AuditVane normalizes ClientInfoString into the UserAgent/Client column when no HTTP UserAgent is present, and displays the full key in the Inspector.</p>
+        <summary>Where does AuditVane display ClientInfoString?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">AuditVane normalizes ClientInfoString into the UserAgent/Client column when no UserAgent exists and prints the exact AuditData.ClientInfoString key in the Event Inspector.</p>
       </details>
       <details class="faq-item">
-        <summary>What LogonType indicates an interactive mailbox owner vs. delegate?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">LogonType 0 indicates Owner, while LogonType 1 (Admin) or 2 (Delegate) indicates someone else accessed the mailbox.</p>
+        <summary>What LogonType value indicates a delegate vs. owner?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">LogonType 0 means Mailbox Owner, 1 means Administrator, and 2 means Delegate.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do I disable EWS or ActiveSync for a compromised mailbox?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Use Set-CASMailbox -Identity user@domain.com -EwsEnabled $false -ActiveSyncEnabled $false.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -235,13 +303,15 @@ $ual | ForEach-Object { ($_.AuditData | ConvertFrom-Json).ClientInfoString } | G
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Architecture &amp; Telemetry Context</a></li>
+          <li><a href="#comparison">Baseline ClientInfoString vs. Suspicious Anomaly Patterns</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

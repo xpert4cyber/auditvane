@@ -132,23 +132,69 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-20">2026-11-20</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">BEC actors move incoming replies to RSS Feeds, Conversation History, Deleted Items, or Junk Email combined with MarkAsRead=True because users rarely open these default Exchange folders, allowing attackers to impersonate the victim and intercept vendor replies while keeping the victim’s primary Inbox clean.</p>
+        <p style="margin:0;">BEC actors move incoming replies to RSS Feeds, Conversation History, Deleted Items, or Junk Email paired with MarkAsRead=True because employees almost never open these default Exchange folders. That lets attackers quietly impersonate the victim and intercept bank-verification emails while keeping the victim’s Inbox completely normal.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Why do attackers move intercepted replies to a secondary folder instead of just deleting them? Because the attacker still needs to read the vendor’s bank confirmation or password reset email! Moving the email to RSS Feeds and marking it read keeps it accessible to the attacker while hiding it from the victim.</p>
-      <p>During triage, analysts often only check the victim’s Inbox and Sent Items—missing an entire multi-week attacker conversation stored inside RSS Feeds or Conversation History. Checking Move / SoftDelete events and listing every folder item count during containment uncovers the hidden thread.</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>If an attacker wants to silence a target, why don’t they simply delete every incoming email? Because during payment-diversion fraud, the attacker actively needs to read and reply to the vendor’s follow-up questions (&quot;Please confirm the new routing code&quot;, &quot;When will the wire settle?&quot;).</p>
+      <p>Moving intercepted threads into obscure built-in folders like RSS Feeds, Conversation History, Notes, or Sync Issues—combined with MarkAsRead=True—creates a private attacker inbox right inside the victim’s own Exchange mailbox.</p>
+      <p>Exchange Online provisions several legacy folders inside every mailbox by default regardless of whether the user uses RSS or Skype for Business. Because MoveToFolder targets an existing well-known folder GUID/name, the rule never fails due to missing folder errors and requires zero custom folder creation.</p>
+      <p>Even worse, once containment teams notice a malicious rule and delete it immediately, those hidden vendor emails remain buried inside RSS Feeds or Conversation History unless an analyst explicitly inspects Get-MailboxFolderStatistics and restores the missed business threads.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="How BEC Attackers Hide Emails in RSS Feeds, Conversation History &amp; Archive Folders forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">BEC &amp; Exchange Forensics</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1564.008</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#dc2626" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">BEC hide emails RSS Feeds Conversa</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for BEC hide emails RSS Feeds Conversation History (T1564.008)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Step-by-Step Attack Reconstruction Timeline</h2>
+      <p>An accounts receivable specialist calls IT wondering why a key customer stopped replying to invoices for ten days. The IT technician glances at the Inbox and Sent Items—nothing looks odd—until AuditVane flags AV-001 on Purview logs showing MoveToFolder=&quot;Conversation History&quot; and MarkAsRead=&quot;True&quot; triggered on the customer’s domain.</p>
+      <p>Opening Conversation History reveals 22 unread-to-the-user messages where the attacker swapped bank details and negotiated a $140,000 transfer right under the employee’s nose.</p>
+
+      <h2 id="payload">Folder-Hiding Rule Parameters Targeting Conversation History</h2>
+      <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-01T11:05:19Z&quot;,
+  &quot;Operation&quot;: &quot;New-InboxRule&quot;,
+  &quot;UserId&quot;: &quot;ar.specialist@contoso-demo.invalid&quot;,
+  &quot;ClientIP&quot;: &quot;185.220.101.45&quot;,
+  &quot;Parameters&quot;: [
+    { &quot;Name&quot;: &quot;Name&quot;, &quot;Value&quot;: &quot;Archive Sync&quot; },
+    { &quot;Name&quot;: &quot;From&quot;, &quot;Value&quot;: &quot;accounts@vendor-partner.invalid&quot; },
+    { &quot;Name&quot;: &quot;MoveToFolder&quot;, &quot;Value&quot;: &quot;Conversation History&quot; },
+    { &quot;Name&quot;: &quot;MarkAsRead&quot;, &quot;Value&quot;: &quot;True&quot; }
+  ]
+}</code></pre>
+      <p>Notice the deceptive rule name (&quot;Archive Sync&quot;) paired with a specific external vendor email address (From) and Conversation History destination—signaling targeted invoice interception rather than generic spam.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,52 +204,69 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>RSS Feeds</code></td><td>Legacy Outlook RSS folder</td><td>Almost zero legitimate corporate usage today</td></tr>
-          <tr><td><code>Conversation History</code></td><td>Legacy Skype/Teams chat archive</td><td>Blends in visually near Inbox folders</td></tr>
-          <tr><td><code>Notes / Sync Issues</code></td><td>System/utility Exchange folders</td><td>Occasionally abused as staging dropboxes</td></tr>
-          <tr><td><code>Deleted Items + MarkAsRead</code></td><td>Appears already read in Trash</td><td>Stops victim noticing unread count spikes</td></tr>
+          <tr><td><code>RSS Feeds</code></td><td>Built-in Outlook RSS subscription folder</td><td>Near-zero legitimate use today; #1 BEC hiding spot</td></tr>
+          <tr><td><code>Conversation History</code></td><td>Legacy Skype/Teams chat archive folder</td><td>Blends into folder tree near Inbox/Sent</td></tr>
+          <tr><td><code>Sync Issues / Conflicts</code></td><td>Outlook diagnostic hidden/low-visibility folder</td><td>Occasionally abused by advanced EWS kits</td></tr>
+          <tr><td><code>Deleted Items + MarkAsRead</code></td><td>Trash folder with unread badge suppressed</td><td>Stops employee noticing Trash item count spike</td></tr>
+          <tr><td><code>Archive / Junk Email</code></td><td>Low-attention default Exchange folders</td><td>Common fallback if RSS Feeds already monitored</td></tr>
+          <tr><td><code>CreateFolder event</code></td><td>Custom folder created by attacker</td><td>Watch for odd single-character folders in UAL</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Folder-Hiding Rule Parameters in UAL</h2>
-      <pre><code>{
-  &quot;Operation&quot;: &quot;New-InboxRule&quot;,
-  &quot;Parameters&quot;: [
-    { &quot;Name&quot;: &quot;Name&quot;, &quot;Value&quot;: &quot;Archive Sync&quot; },
-    { &quot;Name&quot;: &quot;From&quot;, &quot;Value&quot;: &quot;accounts@vendor-partner.invalid&quot; },
-    { &quot;Name&quot;: &quot;MoveToFolder&quot;, &quot;Value&quot;: &quot;Conversation History&quot; },
-    { &quot;Name&quot;: &quot;MarkAsRead&quot;, &quot;Value&quot;: &quot;True&quot; }
-  ]
-}</code></pre>
+      <h2 id="hunting">Audit Unexpected Folder Growth Across Compromised Mailboxes</h2>
+      <pre><code>Get-MailboxFolderStatistics -Identity &quot;ar.specialist@domain.com&quot; |
+  Where-Object { $_.FolderPath -match &quot;RSS|Conversation|Deleted|Archive|Sync Issues|Junk&quot; } |
+  Select-Object FolderPath, ItemsInFolder, FolderSize, @{N=&quot;Newest&quot;;E={$_.NewestItemReceivedDate}} | Format-Table -AutoSize</code></pre>
+      <h3>Sample Folder Statistics Output</h3><pre><code>FolderPath            ItemsInFolder FolderSize       Newest
+----------            ------------- ----------       ------
+/RSS Feeds                       22 4.8 MB           12/04/2026 09:42:11
+/Conversation History             0 0 B</code></pre>
 
-      <h2 id="hunting">4. Inspect Non-Standard Folder Item Counts via PowerShell</h2>
-      <pre><code>Get-MailboxFolderStatistics -Identity &quot;victim@domain.com&quot; |
-  Where-Object { $_.FolderPath -match &quot;RSS|Conversation|Deleted|Archive&quot; } |
-  Select-Object FolderPath, ItemsInFolder, FolderSize</code></pre>
+      <h2 id="comparison">Folder Hiding Targets &amp; Forensic Check Methods</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Target Folder</th><th>Why Attackers Choose It</th><th>How to Inspect Quickly</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>RSS Feeds</strong></td><td>Present in every mailbox; almost never opened</td><td>Get-MailboxFolderStatistics | match RSS</td></tr>
+          <tr><td><strong>Conversation History</strong></td><td>Looks like normal Microsoft Teams history</td><td>Inspect ItemsInFolder &amp; recent Item creation dates</td></tr>
+          <tr><td><strong>Deleted Items</strong></td><td>Users expect deleted junk there; blends in</td><td>Filter Purview MoveToDeletedItems &amp; SoftDelete</td></tr>
+          <tr><td><strong>Custom Hidden Folder</strong></td><td>Created silently via EWS/MAPI</td><td>Hunt FolderBind / Create events in UAL RecordType 2</td></tr>
+        </tbody>
+      </table>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Run Get-MailboxFolderStatistics to spot unexpected recent item growth in RSS Feeds or Conversation History.</li>
-        <li style="margin-bottom:8px;">Check AuditVane AV-001 detections for MoveToFolder targeting obscure folders.</li>
-        <li style="margin-bottom:8px;">Export and inspect emails inside those folders before deleting the attacker’s inbox rule.</li>
+        <li style="margin-bottom:10px;">Inspect AuditVane AV-001 alerts for MoveToFolder values referencing RSS Feeds, Conversation History, Deleted Items, Junk, or Archive.</li>
+        <li style="margin-bottom:10px;">Run Get-MailboxFolderStatistics on the compromised mailbox to spot recent items sitting in obscure folders.</li>
+        <li style="margin-bottom:10px;">Review and preserve every attacker-intercepted email inside those folders (via eDiscovery or OWA after session revocation) before clearing them.</li>
+        <li style="margin-bottom:10px;">Search Purview UAL for Create / CreateFolder operations from the attacker IP in case a custom hidden folder was created.</li>
+        <li style="margin-bottom:10px;">Delete the malicious Inbox Rule and move legitimate vendor/customer replies back into the Inbox.</li>
+        <li style="margin-bottom:10px;">Contact affected external partners by phone to verify no fraudulent payment instructions were acted upon.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">RSS Feeds, Conversation History, and Deleted Items inspected for hidden attacker threads.</li><li style="margin-bottom:6px;">Legitimate missed business emails exported/restored cleanly.</li><li style="margin-bottom:6px;">Zero unexpected custom folders present in Get-MailboxFolderStatistics.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Deleting a malicious rule does not automatically move hidden vendor emails back to the victim’s Inbox—preserve and restore legitimate missed correspondence first.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Never purge RSS Feeds or Conversation History blindly before checking their contents! Important legal, financial, and vendor warning emails frequently sit preserved inside those folders and provide critical evidence of who the attacker targeted.</p>
+      <p>Also note that localized non-English Exchange mailboxes use translated folder names (e.g., Flux RSS in French or RSS-Feeds in German)—check FolderPath patterns carefully in international tenants.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Does Microsoft Defender automatically block rules moving mail to RSS Feeds?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Not always by default; organizations must build custom Defender/Sentinel alerts or audit exports.</p>
+        <summary>Does Microsoft Defender automatically block rules moving email to RSS Feeds?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Not consistently by default; SOC teams should monitor New-InboxRule and UpdateInboxRules proactively via Sentinel or Purview alerts.</p>
       </details>
       <details class="faq-item">
-        <summary>Can attackers create a brand-new hidden folder?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, via CreateFolder in Exchange—watch for FolderBind or Create operations from suspicious IPs.</p>
+        <summary>Can attackers create a brand-new folder instead of using RSS Feeds?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—via CreateFolder in EWS/OWA. Monitor RecordType 2 Create operations alongside InboxRule changes.</p>
       </details>
       <details class="faq-item">
-        <summary>Does AuditVane flag RSS Feeds and Conversation History rules?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, rule AV-001 explicitly checks MoveToFolder values matching RSS, Conversation History, Deleted Items, and Junk.</p>
+        <summary>Does AuditVane flag RSS Feeds and Conversation History automatically?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Rule AV-001 explicitly checks MoveToFolder parameters matching RSS, Conversation History, Deleted Items, Junk, and Archive.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What happens if I delete the rule without checking RSS Feeds?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">New emails will land in the Inbox again, but all previously hidden vendor replies remain sitting unnoticed inside RSS Feeds.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -238,13 +301,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Attack Reconstruction Timeline</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">Folder Hiding Targets &amp; Forensic Check Methods</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

@@ -132,23 +132,50 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-25">2026-11-25</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Attackers with Exchange Admin rights frequently achieve silent persistence on high-value executive mailboxes by running Add-MailboxPermission -AccessRights FullAccess or Add-RecipientPermission -AccessRights SendAs for another compromised service account. Resetting the executive’s password alone does not remove delegated access.</p>
+        <p style="margin:0;">Attackers holding Exchange Admin or compromised mailbox rights gain stealth persistence by running Add-MailboxPermission -AccessRights FullAccess or Add-RecipientPermission -AccessRights SendAs for a secondary sleeper account. Because delegation lives on the mailbox ACL, resetting the target executive’s password does NOT revoke the attacker’s ongoing mailbox access.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>One of the classic containment failures in M365 incident response happens when the SOC resets the CEO’s password and revokes their tokens—only for the attacker to keep reading the CEO’s emails from a forgotten test account that was granted FullAccess two days earlier.</p>
-      <p>In Purview UAL (RecordType 1), watch for Add-MailboxPermission, Add-RecipientPermission, and Set-Mailbox -GrantSendOnBehalfTo. Even if a regular user uses Outlook desktop Delegate Access, Exchange emits delegate updates that expose the User/Trustee added.</p>
+      
+      <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
+      <p>One of the sneakiest post-compromise persistence traps in Exchange Online occurs when an attacker breaks into an Exchange Admin or executive account, quietly adds another compromised test or contractor account as a FullAccess delegate on the CEO’s mailbox, and steps back.</p>
+      <p>Days later, the SOC detects the initial phishing click on the CEO’s account, resets the CEO’s password, revokes the CEO’s sessions, and declares containment complete—completely unaware that the attacker continues opening every CEO email directly from the forgotten delegate mailbox.</p>
+      <p>In Purview UAL (RecordType 1), administrative delegation writes Add-MailboxPermission (FullAccess/ReadPermission) and Add-RecipientPermission (SendAs/SendOnBehalf), while user-configured Outlook Delegate Access records Add-MailboxFolderPermission or Set-Mailbox -GrantSendOnBehalfTo. Attackers frequently pass `-AutoMapping $false` so the executive mailbox does not automatically appear in the delegate’s desktop Outlook sidebar.</p>
+      <p>Even after delegation is planted, MailItemsAccessed logs expose it when MailboxOwnerUPN differs from the accessing UserId (with LogonType=2 Delegate).</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Add-MailboxPermission FullAccess Delegation Persistence Detection in M365 forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">BEC &amp; Exchange Forensics</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1098.002</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#dc2626" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Add-MailboxPermission audit log</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for Add-MailboxPermission audit log (T1098.002)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,53 +185,93 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Add-MailboxPermission</code></td><td>Grants read/write access to mailbox</td><td>Look for AccessRights=FullAccess</td></tr>
-          <tr><td><code>Add-RecipientPermission</code></td><td>Grants SendAs impersonation right</td><td>Look for AccessRights=SendAs</td></tr>
-          <tr><td><code>Set-Mailbox / GrantSendOnBehalfTo</code></td><td>Delegated sending permission</td><td>Reveals secondary account persistence</td></tr>
-          <tr><td><code>LogonType = Delegate (2)</code></td><td>Access via delegated account</td><td>ExternalActor or mismatched UserId vs MailboxOwnerUPN</td></tr>
+          <tr><td><code>Add-MailboxPermission</code></td><td>Grants mailbox read/write ACL rights</td><td>Watch Parameters.AccessRights = FullAccess</td></tr>
+          <tr><td><code>Add-RecipientPermission</code></td><td>Grants SendAs impersonation rights</td><td>Watch Parameters.AccessRights = SendAs</td></tr>
+          <tr><td><code>Add-MailboxFolderPermission</code></td><td>Folder-level delegate (Inbox/Calendar)</td><td>Can expose private executive calendars/folders</td></tr>
+          <tr><td><code>Parameters.AutoMapping = False</code></td><td>Prevents Outlook from auto-mounting mailbox</td><td>Common stealth evasion flag in PowerShell</td></tr>
+          <tr><td><code>LogonType = 2 (Delegate)</code></td><td>Mailbox opened by a delegated account</td><td>MailboxOwnerUPN != UserId in MailItemsAccessed</td></tr>
+          <tr><td><code>Parameters.User / Trustee</code></td><td>Account granted persistent access</td><td>Investigate trustee account for compromise</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Add-MailboxPermission FullAccess Event</h2>
+      <h2 id="hunting">Sweep All Non-Inherited FullAccess, SendAs &amp; Folder Delegations</h2>
+      <pre><code>Connect-ExchangeOnline
+# 1. All FullAccess delegations across tenant:
+Get-Mailbox -ResultSize Unlimited | Get-MailboxPermission |
+  Where-Object { ($_.IsInherited -eq $false) -and ($_.User -notmatch &quot;NT AUTHORITY\\SELF&quot;) } |
+  Select-Object Identity, User, AccessRights
+# 2. Check UAL for historical Add-MailboxPermission grants:
+Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-90) -EndDate (Get-Date) -Operations Add-MailboxPermission,Add-RecipientPermission -ResultSize 5000</code></pre>
+      <h3>Sample Unauthorized Delegation Discovery</h3><pre><code>Identity                    User                               AccessRights
+--------                    ----                               ------------
+ceo@contoso-demo.invalid    svc-legacy-sync@contoso.invalid    {FullAccess}</code></pre>
+
+      <h2 id="comparison">Password Reset vs. Mailbox Delegation Survival</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Persistence Mechanism</th><th>Stopped by Victim Password Reset?</th><th>Required Removal Command</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Victim Session Cookie</strong></td><td>Only with Revoke-MgUserSignInSession</td><td>Revoke-MgUserSignInSession -UserId victim</td></tr>
+          <tr><td><strong>FullAccess Delegation</strong></td><td>NO — Delegate logs in with own credentials</td><td>Remove-MailboxPermission -Identity victim -User delegate -AccessRights FullAccess</td></tr>
+          <tr><td><strong>SendAs Delegation</strong></td><td>NO — Delegate sends from own account</td><td>Remove-RecipientPermission -Identity victim -Trustee delegate -AccessRights SendAs</td></tr>
+          <tr><td><strong>Inbox Rule</strong></td><td>NO — Executes automatically on Exchange</td><td>Remove-InboxRule -Mailbox victim -Identity &lt;RuleId&gt;</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Add-MailboxPermission FullAccess Event in AuditData</h2>
       <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-01T09:30:11Z&quot;,
   &quot;Operation&quot;: &quot;Add-MailboxPermission&quot;,
+  &quot;RecordType&quot;: 1,
   &quot;Workload&quot;: &quot;Exchange&quot;,
   &quot;UserId&quot;: &quot;compromised.admin@contoso-demo.invalid&quot;,
+  &quot;ClientIP&quot;: &quot;185.220.101.45&quot;,
   &quot;Parameters&quot;: [
     { &quot;Name&quot;: &quot;Identity&quot;, &quot;Value&quot;: &quot;ceo@contoso-demo.invalid&quot; },
     { &quot;Name&quot;: &quot;User&quot;, &quot;Value&quot;: &quot;svc-legacy-sync@contoso-demo.invalid&quot; },
-    { &quot;Name&quot;: &quot;AccessRights&quot;, &quot;Value&quot;: &quot;FullAccess&quot; }
+    { &quot;Name&quot;: &quot;AccessRights&quot;, &quot;Value&quot;: &quot;FullAccess&quot; },
+    { &quot;Name&quot;: &quot;AutoMapping&quot;, &quot;Value&quot;: &quot;False&quot; }
   ]
 }</code></pre>
+      <p>Notice AutoMapping: False alongside FullAccess for svc-legacy-sync—a deliberate anti-detection parameter used to prevent desktop Outlook prompts while maintaining silent REST/OWA access.</p>
 
-      <h2 id="hunting">4. Enumerate All Non-Inherited Mailbox Delegations</h2>
-      <pre><code>Get-Mailbox -ResultSize Unlimited | Get-MailboxPermission |
-  Where-Object { ($_.IsInherited -eq $false) -and -not ($_.User -match &quot;NT AUTHORITY\\SELF&quot;) } |
-  Select-Object Identity, User, AccessRights</code></pre>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>Following a helpdesk account compromise, the intruder executes `Add-MailboxPermission -Identity ceo@company.com -User svc-legacy-sync@company.com -AccessRights FullAccess -AutoMapping $false`.</p>
+      <p>Three weeks later, the SOC audits `RecordType 1` exports inside AuditVane, catches `Add-MailboxPermission`, discovers `svc-legacy-sync` was reading the CEO’s mailbox cleanly via LogonType 2 Delegate sessions, and revokes both the ACL entry and the rogue service account.</p>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Search AuditVane exports for Add-MailboxPermission, Add-RecipientPermission, and GrantSendOnBehalfTo.</li>
-        <li style="margin-bottom:8px;">Run the full-tenant delegation audit script above on every executive and finance mailbox.</li>
-        <li style="margin-bottom:8px;">Revoke unauthorized trustees via Remove-MailboxPermission and investigate the trustee account separately.</li>
+        <li style="margin-bottom:10px;">Search Purview UAL exports inside AuditVane for Add-MailboxPermission, Add-RecipientPermission, and Add-MailboxFolderPermission.</li>
+        <li style="margin-bottom:10px;">Run the full-tenant Get-MailboxPermission sweep on every executive, finance, legal, and shared AP mailbox.</li>
+        <li style="margin-bottom:10px;">Flag any unexpected service accounts, dormant test users, or contractor identities listed as FullAccess or SendAs trustees.</li>
+        <li style="margin-bottom:10px;">Remove rogue delegations immediately using Remove-MailboxPermission and Remove-RecipientPermission.</li>
+        <li style="margin-bottom:10px;">Investigate the trustee account’s Entra Sign-In logs and reset/disable it immediately.</li>
+        <li style="margin-bottom:10px;">Inspect MailItemsAccessed logs where MailboxOwnerUPN differs from UserId to scope exposure.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Get-MailboxPermission shows only approved executive assistants and authorized apps.</li><li style="margin-bottom:6px;">Rogue trustee account disabled and sessions revoked.</li><li style="margin-bottom:6px;">All SendAs and Inbox folder permissions verified clean.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>AutoMapping ($true by default) automatically mounts the executive mailbox into the delegate’s Outlook—attackers sometimes pass -AutoMapping $false to avoid leaving traces on shared workstations.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Security teams frequently forget Add-MailboxFolderPermission (such as granting Reviewer/Editor directly on `executive@domain.com:\Inbox`). Check folder-level permissions as well as top-level mailbox FullAccess.</p>
+      <p>Shared mailboxes legitimately grant FullAccess to security groups—focus on newly added individual users or anomalous service accounts.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Does resetting the executive password stop FullAccess delegation?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">No! Delegation lives on the mailbox ACL and grants access to the trustee account independently.</p>
+        <summary>Does resetting the executive’s password remove FullAccess delegation?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No! The delegate signs in using their own account credentials and reads the executive’s mailbox via the ACL grant.</p>
       </details>
       <details class="faq-item">
         <summary>How does delegate access look in MailItemsAccessed?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">MailboxOwnerUPN shows the target executive while UserId (and ClientIPAddress) shows the delegated attacker account.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">MailboxOwnerUPN displays the executive’s address while UserId and ClientIPAddress show the delegated attacker account.</p>
       </details>
       <details class="faq-item">
-        <summary>Should I check SendAs permissions separately?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, SendAs is stored separately from FullAccess and queried via Get-RecipientPermission.</p>
+        <summary>Should I check SendAs permissions separately from FullAccess?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, FullAccess lets a delegate read mail while SendAs lets them impersonate the sender—audit both Get-MailboxPermission and Get-RecipientPermission.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What does AutoMapping False do?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">It suppresses automatic mounting of the delegated mailbox inside the delegate’s desktop Outlook profile, helping attackers stay hidden.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -239,13 +306,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Detection Objective &amp; Scope</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">Password Reset vs. Mailbox Delegation Survival</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

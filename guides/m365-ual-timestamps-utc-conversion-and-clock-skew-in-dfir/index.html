@@ -132,23 +132,50 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-26">2026-11-26</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>5 min read</span>
+        <span>8 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Always normalize Microsoft 365 incident timelines to AuditData.CreationTime (UTC ISO-8601) rather than the top-level CreationDate column when exported from the Purview web portal—because Purview UI exports may format CreationDate in the analyst’s browser timezone without an offset suffix, whereas CreationTime inside AuditData is always UTC.</p>
+        <p style="margin:0;">Always build Microsoft 365 incident timelines from AuditData.CreationTime (strict UTC ISO-8601) rather than the top-level CreationDate column when exported from the Purview web portal—because Purview UI exports often render CreationDate in the exporting analyst’s local browser timezone without an offset tag, whereas CreationTime inside AuditData is universally UTC.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>A classic rookie error in cloud incident response is comparing Entra ID timestamps (strictly UTC) against a Purview CSV exported by an analyst in EST or IST, causing attacker actions to look like they occurred five hours before the initial phishing click.</p>
-      <p>Purview CSVs also arrive out of chronological order because Search-UnifiedAuditLog collects records across distributed regional Exchange and SharePoint microservices with variable ingestion latency (typically 5–30 minutes, occasionally up to several hours for SharePoint/Teams).</p>
+      
+      <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
+      <p>One of the easiest ways to embarrass an incident response team in front of leadership or external counsel is presenting a timeline that claims an attacker created an inbox rule five hours before the victim even clicked the phishing link. Almost every time this happens, the culprit is an un-normalized timezone mismatch between Purview UI CSV exports and Entra ID logs.</p>
+      <p>Understanding how Microsoft Purview formats dates across the web portal vs. PowerShell, why Excel silently rewrites UTC strings, and how cloud microservice ingestion latency creates perceived delays keeps your forensic chronology rock-solid.</p>
+      <p>When an analyst clicks Export inside the Microsoft Purview web console, the browser UI frequently formats the top-level CreationDate CSV column using the browser’s local timezone (e.g., 12/01/2026 03:18:55 AM EST) with no timezone indicator—yet the nested AuditData JSON string inside that exact same row preserves CreationTime in strict UTC (&quot;2026-12-01T08:18:55Z&quot;). Meanwhile, Entra ID Sign-In JSON exports use strict UTC ISO-8601 exclusively.</p>
+      <p>Additionally, Purview UAL ingestion is asynchronous across globally distributed Exchange, SharePoint, and Teams shards. While Entra and Exchange Admin events typically appear within 5–15 minutes, SharePoint and MailItemsAccessed batches can lag 30–90 minutes (and occasionally several hours during service peaks).</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="M365 UAL Timestamps: UTC Conversion, Local Excel Traps, and Clock Skew in DFIR forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Purview UAL &amp; Parsing</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">Timeline Analysis</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">M365 audit log timestamps UTC</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for M365 audit log timestamps UTC (Timeline Analysis)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,45 +185,86 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>AuditData.CreationTime</code></td><td>Exact UTC event time (Z)</td><td>Authoritative timestamp for DFIR timelines</td></tr>
-          <tr><td><code>CSV CreationDate</code></td><td>Sometimes localized by browser UI</td><td>Never assume UTC without checking Z suffix</td></tr>
-          <tr><td><code>Entra createdDateTime</code></td><td>Strict UTC ISO-8601</td><td>Safe to correlate directly with CreationTime</td></tr>
-          <tr><td><code>Ingestion Delay</code></td><td>5 min – 90 min typical lag</td><td>Check recent gaps before declaring clean</td></tr>
+          <tr><td><code>AuditData.CreationTime</code></td><td>Strict ISO-8601 UTC inside JSON payload</td><td>Authoritative primary DFIR timestamp</td></tr>
+          <tr><td><code>CSV CreationDate (Purview UI)</code></td><td>May reflect analyst browser timezone without offset</td><td>Never rely on it when merging multi-region exports</td></tr>
+          <tr><td><code>CSV CreationDate (PowerShell)</code></td><td>Returned in UTC by Search-UnifiedAuditLog</td><td>Still cross-check against AuditData.CreationTime</td></tr>
+          <tr><td><code>Entra createdDateTime</code></td><td>Strict ISO-8601 UTC from Entra ID</td><td>Correlates 1:1 with AuditData.CreationTime</td></tr>
+          <tr><td><code>Ingestion Delay</code></td><td>5 min – 90 min cloud shard batching lag</td><td>Wait 60–90 min post-containment for final log sweep</td></tr>
+          <tr><td><code>Excel Auto-Reformat Risk</code></td><td>Strips seconds / Z suffix on Save</td><td>Keep unmodified raw CSV as read-only evidence</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. CreationTime vs. CreationDate Comparison</h2>
+      <h2 id="hunting">Force Clean UTC Extraction &amp; Sorting in PowerShell</h2>
+      <pre><code>$ual = Import-Csv .\Purview_UI_Export.csv
+$ual | ForEach-Object {
+  $ad = $_.AuditData | ConvertFrom-Json
+  [PSCustomObject]@{
+    CreationTimeUTC = [datetime]::Parse($ad.CreationTime).ToUniversalTime().ToString(&quot;yyyy-MM-ddTHH:mm:ssZ&quot;)
+    BrowserCol      = $_.CreationDate
+    Operation       = $ad.Operation
+    User            = $ad.UserId
+  }
+} | Sort-Object CreationTimeUTC | Format-Table -AutoSize</code></pre>
+      <h3>Sample Timezone Discrepancy Caught by PowerShell</h3><pre><code>CreationTimeUTC      BrowserCol              Operation     User
+---------------      ----------              ---------     ----
+2026-12-01T08:18:55Z 12/01/2026 03:18:55 AM  New-InboxRule finance.director@contoso.invalid</code></pre>
+
+      <h2 id="comparison">Timestamp Reliability Across Microsoft 365 Export Paths</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Export Source &amp; Column</th><th>Timezone Format</th><th>Safe for Multi-Source Correlation?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>AuditData.CreationTime (Any CSV/JSON)</strong></td><td>Strict UTC (Z)</td><td>Yes — Authoritative event time</td></tr>
+          <tr><td><strong>Entra Sign-In createdDateTime</strong></td><td>Strict UTC (Z)</td><td>Yes — Correlates cleanly with CreationTime</td></tr>
+          <tr><td><strong>Purview Portal CSV CreationDate</strong></td><td>Browser local time (often no offset)</td><td>No — Causes timezone shift errors</td></tr>
+          <tr><td><strong>Modified CSV re-saved in Excel</strong></td><td>Local Excel date string (seconds lost)</td><td>No — Corrupts forensic precision</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Side-by-Side Timestamp Mismatch Example</h2>
       <pre><code>{
-  &quot;CSV_CreationDate_BrowserLocal&quot;: &quot;12/01/2026 03:18:55 AM&quot;,
-  &quot;AuditData_CreationTime_UTC&quot;: &quot;2026-12-01T08:18:55Z&quot;
+  &quot;Purview_UI_CreationDate_Column&quot;: &quot;12/01/2026 03:18:55 AM&quot;,
+  &quot;AuditData_CreationTime_UTC&quot;: &quot;2026-12-01T08:18:55Z&quot;,
+  &quot;Entra_SignIn_createdDateTime&quot;: &quot;2026-12-01T08:12:04Z&quot;
 }</code></pre>
+      <p>Comparing Purview_UI_CreationDate_Column (03:18 AM) against Entra_SignIn_createdDateTime (08:12 AM) creates a false 5-hour inversion—whereas AuditData_CreationTime_UTC (08:18:55Z) places the inbox rule accurately 6 minutes and 51 seconds after login.</p>
 
-      <h2 id="hunting">4. Force Strict ISO-8601 UTC Formatting in PowerShell</h2>
-      <pre><code>$ual | Select-Object @{N=&quot;UTC&quot;;E={($_.AuditData | ConvertFrom-Json).CreationTime}}, Operation, UserIds | Sort-Object UTC</code></pre>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>An analyst in New York (UTC-5) exports a Purview CSV via the web portal while a colleague in London (UTC+0) exports Entra Sign-In JSON. Merging them using CreationDate makes the New-InboxRule appear 5 hours earlier than the Entra login that enabled it.</p>
+      <p>Dropping both raw exports into AuditVane eliminates the bug immediately: AuditVane always prioritizes AuditData.CreationTime (and Entra createdDateTime) over top-level CreationDate, sorting every merged event onto one unified UTC axis.</p>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Verify whether your CSV export originated from Search-UnifiedAuditLog (UTC) or the Purview web portal.</li>
-        <li style="margin-bottom:8px;">Prefer AuditData.CreationTime for every timeline merge; AuditVane automatically prioritizes AuditData.CreationTime and sorts ascending.</li>
-        <li style="margin-bottom:8px;">Wait at least 60–90 minutes after containment before running a final UAL sweep to catch delayed ingestion records.</li>
+        <li style="margin-bottom:10px;">Never overwrite or re-save original exported Purview CSV files inside Microsoft Excel.</li>
+        <li style="margin-bottom:10px;">Standardize every forensic spreadsheet and timeline explicitly on UTC (ISO-8601) derived from AuditData.CreationTime.</li>
+        <li style="margin-bottom:10px;">Drop raw exports directly into AuditVane, which prioritizes AuditData.CreationTime automatically across all charts and tables.</li>
+        <li style="margin-bottom:10px;">Remember ingestion lag: if containment happened 10 minutes ago, re-pull UAL logs 90 minutes later to verify delayed SharePoint or MailItemsAccessed records.</li>
+        <li style="margin-bottom:10px;">Document timezone UTC explicitly on every exported report, chart, and legal summary.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Every event timestamp in the incident report confirmed in UTC.</li><li style="margin-bottom:6px;">Original unmodified CSV/JSON exports preserved with SHA-256 hashes.</li><li style="margin-bottom:6px;">Post-containment log sweep repeated after 90-minute ingestion buffer.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Opening a Purview CSV in Microsoft Excel and hitting Save permanently strips seconds or rewrites timestamps into MM/DD/YYYY local format. Always analyze raw unmodified exports.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Excel’s default CSV double-click import strips trailing seconds and drops UTC Z suffixes, silently shifting rows into the analyst’s workstation clock. Always use raw CSVs in AuditVane or PowerShell Import-Csv.</p>
+      <p>Remember also that Search-UnifiedAuditLog -StartDate / -EndDate interprets unspecified DateTime strings in the local PowerShell session’s timezone unless .ToUniversalTime() is passed!</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Which timestamp does AuditVane use when sorting events?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">AuditVane prioritizes AuditData.CreationTime, followed by CreationTime, CreationDate, and createdDateTime, normalizing all charts to UTC.</p>
+        <summary>Which timestamp field does AuditVane use for sorting and charts?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">AuditVane prioritizes AuditData.CreationTime first, then CreationTime, CreationDate, createdDateTime, and activityDateTime, plotting everything in UTC.</p>
       </details>
       <details class="faq-item">
-        <summary>Why do Purview events sometimes appear hours late?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Microsoft 365 ingestion pipelines batch certain SharePoint, Teams, and MailItemsAccessed telemetry asynchronously.</p>
+        <summary>Why do Purview logs sometimes show up an hour after an event happened?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Microsoft Purview ingests events asynchronously from Exchange, SharePoint, and Teams shards—lag varies from 5 minutes up to ~90 minutes (and rarely longer).</p>
       </details>
       <details class="faq-item">
-        <summary>Can Excel corrupt Purview CSVs?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—re-saving in Excel alters date formats and can truncate long strings or execute formula payloads.</p>
+        <summary>Does opening a Purview CSV in Excel corrupt it?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Opening and viewing does not alter disk bytes, but clicking Save overwrites ISO timestamps and triggers Excel formula re-formatting.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Should PowerShell scripts always convert dates to UTC?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—always use (Get-Date).ToUniversalTime() or explicit UTC DateTime values when querying Search-UnifiedAuditLog.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -231,13 +299,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Detection Objective &amp; Scope</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">Timestamp Reliability Across Microsoft 365 Export Paths</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

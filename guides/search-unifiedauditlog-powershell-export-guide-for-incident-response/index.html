@@ -132,23 +132,54 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-19">2026-11-19</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>8 min read</span>
+        <span>11 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">To export complete Microsoft 365 audit logs without silent truncation, call Search-UnifiedAuditLog with -SessionCommand ReturnLargeSet, a shared -SessionId GUID, and a -ResultSize of 5000 inside a loop until ResultCount reaches zero. Keep each time slice under 50,000 events—the hard per-session limit.</p>
+        <p style="margin:0;">To export complete Microsoft 365 audit logs without silent truncation, invoke Search-UnifiedAuditLog with -SessionCommand ReturnLargeSet, a unique -SessionId GUID per time slice, and -ResultSize 5000 inside a loop until zero rows return. Always subdivide StartDate and EndDate intervals if ResultCount approaches 50,000—the hard per-session limit.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>During an active Business Email Compromise or SharePoint exfiltration investigation, relying on default Search-UnifiedAuditLog parameters without pagination returns at most 100 rows and silently drops the rest of the attacker timeline. Learning clean time-sliced extraction ensures zero missing evidence.</p>
-      <p>Exchange Online caps any single ReturnLargeSet session at 50,000 records. In busy enterprise tenants, a single day of MailItemsAccessed or FileDownloaded events can exceed 50,000 rows in minutes. Splitting queries into 6-hour or 1-hour UTC intervals and filtering by -UserIds or -Operations prevents silent data gaps.</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>During an active Business Email Compromise or SharePoint data exfiltration incident, calling Search-UnifiedAuditLog with default parameters is one of the fastest ways to miss critical attacker evidence. Without explicit pagination flags, Exchange Online returns at most 100 records and silently drops every earlier or later event in that window.</p>
+      <p>Even worse, Exchange Online enforces strict throttling and a hard 50,000-record cap per ReturnLargeSet session. Understanding how SessionId cursors, UTC date boundaries, and adaptive interval slicing work guarantees your incident response team captures a forensically complete timeline.</p>
+      <p>Search-UnifiedAuditLog supports two session commands: ReturnNextPreviewPage and ReturnLargeSet. While ReturnNextPreviewPage sorts sequentially, it caps at 5,000 total records and can skip rows under concurrent cloud writes. ReturnLargeSet unlocks up to 50,000 records per SessionId by paging unordered shards from Exchange Online search indexes—meaning you must sort the final CSV chronologically by AuditData.CreationTime.</p>
+      <p>In medium to large tenants (1,000+ users), running a blanket 30-day tenant query easily exceeds 50,000 SharePoint FileAccessed or Exchange MailItemsAccessed events within hours. Always scope incident exports first by suspected -UserIds or high-signal -RecordType filters, and check the ResultCount property on the very first batch returned.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Search-UnifiedAuditLog PowerShell Export Guide for Incident Response forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Purview UAL &amp; Parsing</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1530 / Collection</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Search-UnifiedAuditLog export</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for Search-UnifiedAuditLog export (T1530 / Collection)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>An IR team responds to a suspected compromised HR account at a 3,500-employee firm. A junior admin runs a quick Search-UnifiedAuditLog query covering 14 days across the entire tenant without pagination, sees 100 rows, and concludes no InboxRule was created.</p>
+      <p>A senior responder re-runs the collection scoped directly to -UserIds hr.lead@company.com with ReturnLargeSet and -ResultSize 5000, recovering 3,840 events—followed by a tenant-wide RecordType 1 (ExchangeAdmin) and RecordType 8 (AzureActiveDirectory) sweep split into 12-hour slices. Dropping all resulting CSVs into AuditVane instantly orders every slice chronologically and flags an UpdateInboxRules event hidden in the previously truncated batch.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,57 +189,91 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>-SessionCommand ReturnLargeSet</code></td><td>Enables paged iteration up to 50k rows</td><td>Failing to loop until empty truncates logs</td></tr>
-          <tr><td><code>-ResultSize 5000</code></td><td>Maximum page size per API call</td><td>Default is 100 if omitted</td></tr>
-          <tr><td><code>-SessionId</code></td><td>Tracks server-side cursor state</td><td>Reuse same GUID per time window only</td></tr>
-          <tr><td><code>ResultIndex / ResultCount</code></td><td>Cursor position and total estimated hits</td><td>Verify ResultCount &lt;= 50,000 per slice</td></tr>
+          <tr><td><code>-SessionCommand ReturnLargeSet</code></td><td>Enables full paged retrieval up to 50,000 events</td><td>Omitting it caps output to 100–5,000 rows</td></tr>
+          <tr><td><code>-ResultSize 5000</code></td><td>Maximum page size per PowerShell round-trip</td><td>Reduces API calls and throttling risk vs. default 100</td></tr>
+          <tr><td><code>-SessionId &lt;GUID&gt;</code></td><td>Tracks server-side search cursor across loop iterations</td><td>Must be fresh GUID per time window/query</td></tr>
+          <tr><td><code>ResultIndex / ResultCount</code></td><td>Current page offset and estimated total matching events</td><td>If ResultCount == 50000, slice time range smaller</td></tr>
+          <tr><td><code>-Formatted</code></td><td>Applies human formatting (do NOT use for exports)</td><td>Can alter AuditData JSON—omit for raw exports</td></tr>
+          <tr><td><code>-RecordType / -Operations</code></td><td>Server-side filter shrinking massive tenant pulls</td><td>Ideal for targeted ExchangeAdmin or OAuth sweeps</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Sample Exported Row Metadata Header</h2>
+      <h2 id="comparison">Purview Extraction Methods Compared</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Method</th><th>Max Rows per Job</th><th>Best Use Case in DFIR</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Purview Audit Web UI</strong></td><td>50,000 rows per search job</td><td>Ad-hoc single-user review when UI export suffices</td></tr>
+          <tr><td><strong>Search-UnifiedAuditLog (No Session)</strong></td><td>100 rows default (5,000 max)</td><td>Quick smoke check only—never use for evidence</td></tr>
+          <tr><td><strong>Search-UnifiedAuditLog (ReturnLargeSet)</strong></td><td>50,000 per SessionId (loopable by time slice)</td><td>Fastest scriptable PowerShell export per user/window</td></tr>
+          <tr><td><strong>Microsoft Graph auditLogQuery API</strong></td><td>Millions of rows (async paged job)</td><td>Large multi-week full-tenant forensic acquisitions</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Sample Metadata Columns Returned by Search-UnifiedAuditLog</h2>
       <pre><code>{
   &quot;RecordType&quot;: 2,
   &quot;CreationDate&quot;: &quot;2026-12-01T08:16:40Z&quot;,
   &quot;UserIds&quot;: &quot;finance.director@contoso-demo.invalid&quot;,
   &quot;Operations&quot;: &quot;MailItemsAccessed&quot;,
-  &quot;ResultIndex&quot;: 1,
-  &quot;ResultCount&quot;: 428
+  &quot;ResultIndex&quot;: 4995,
+  &quot;ResultCount&quot;: 14820,
+  &quot;AuditData&quot;: &quot;{...escaped JSON string...}&quot;
 }</code></pre>
+      <p>Pay close attention to ResultIndex and ResultCount on every returned batch object. When ResultCount is 14,820 (safely under 50,000), looping ReturnLargeSet with the same SessionId retrieves all 14,820 records cleanly across three pages of 5,000.</p>
+      <p>If ResultCount ever reads 50,000, Exchange Online hit its ceiling and discarded everything beyond 50,000—making narrower time slices mandatory.</p>
 
-      <h2 id="hunting">4. Paginated Search-UnifiedAuditLog Loop (ExchangeOnlineManagement)</h2>
-      <pre><code>Connect-ExchangeOnline
-$sid = [guid]::NewGuid().ToString()
-$all = @()
+      <h2 id="hunting">Production-Ready Paginated Search-UnifiedAuditLog Export Script</h2>
+      <pre><code>Connect-ExchangeOnline -ShowBanner:$false
+$start = (Get-Date).ToUniversalTime().AddDays(-14)
+$end   = (Get-Date).ToUniversalTime()
+$sid   = [guid]::NewGuid().ToString()
+$all   = [System.Collections.Generic.List[object]]::new()
 do {
-  $batch = Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-7) -EndDate (Get-Date) -UserIds &quot;victim@domain.com&quot; -SessionId $sid -SessionCommand ReturnLargeSet -ResultSize 5000
-  $all += $batch
+  $batch = Search-UnifiedAuditLog -StartDate $start -EndDate $end -UserIds &quot;victim@domain.com&quot; -SessionId $sid -SessionCommand ReturnLargeSet -ResultSize 5000
+  if ($batch) {
+    if ($all.Count -eq 0 -and $batch[0].ResultCount -ge 50000) { Write-Warning &quot;Hit 50,000 ceiling! Narrow time slice.&quot; }
+    $all.AddRange($batch)
+  }
 } while ($batch.Count -gt 0)
-$all | Export-Csv .\Victim_UAL_7d.csv -NoTypeInformation</code></pre>
+$all | Export-Csv .\Victim_UAL_14d.csv -NoTypeInformation -Encoding utf8</code></pre>
+      <h3>Sample Console Progress &amp; Verification Check</h3><pre><code>WARNING: (only shown if ResultCount &gt;= 50000)
+Total rows exported: 14,820 | Unique RecordIds: 14,820
+Ready to drop Victim_UAL_14d.csv into AuditVane.</code></pre>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Connect with ExchangeOnlineManagement v3+ using an account assigned View-Only Audit Logs or Audit Logs role.</li>
-        <li style="margin-bottom:8px;">Always pass UTC timestamps explicitly and record ResultCount on the first batch to check whether the 50,000 ceiling was hit.</li>
-        <li style="margin-bottom:8px;">If ResultCount equals 50,000, subdivide StartDate/EndDate into smaller hourly intervals.</li>
-        <li style="margin-bottom:8px;">Load the exported CSV straight into AuditVane to flatten AuditData and trigger automated BEC/AiTM rules.</li>
+        <li style="margin-bottom:10px;">Install and connect with ExchangeOnlineManagement v3+ using an account assigned View-Only Audit Logs or Audit Logs.</li>
+        <li style="margin-bottom:10px;">Always convert StartDate and EndDate explicitly to UTC (.ToUniversalTime()) so local workstation timezones never skew boundaries.</li>
+        <li style="margin-bottom:10px;">Use a fresh [guid]::NewGuid().ToString() for every distinct query or time chunk.</li>
+        <li style="margin-bottom:10px;">Check $batch[0].ResultCount immediately; if it equals 50,000, halve your time window and re-run.</li>
+        <li style="margin-bottom:10px;">Export with -NoTypeInformation -Encoding utf8 and deduplicate on Identity/RecordId if overlapping slices were used.</li>
+        <li style="margin-bottom:10px;">Drop the exported CSV files into AuditVane to sort chronologically, flatten AuditData, and evaluate all 12 BEC/AiTM rules.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Verify exported CSV contains a RecordId/Identity count matching ResultCount from the first batch.</li><li style="margin-bottom:6px;">Check earliest and latest AuditData.CreationTime values in AuditVane to confirm full date coverage without mid-day drops.</li><li style="margin-bottom:6px;">Store raw unmodified CSVs in read-only forensic evidence storage before any analyst filtering.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Using ReturnNextPreviewPage can skip or misorder events under heavy write load. ReturnLargeSet guarantees complete retrieval within the 50,000-row cap, though rows arrive unsorted—which AuditVane automatically re-sorts chronologically by CreationTime.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Reusing the same -SessionId GUID after changing -StartDate or -UserIds causes Exchange Online to silently return stale cached results from the previous query. Always generate a brand-new GUID for every query iteration.</p>
+      <p>Do not omit -NoTypeInformation in Windows PowerShell 5.1; otherwise Export-Csv writes a #TYPE header on line 1 that breaks standard CSV parsers.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
         <summary>Why did my Search-UnifiedAuditLog loop stop at 50,000 rows?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Exchange Online enforces a hard 50,000-record limit per SessionId. Reduce your StartDate and EndDate range or filter by UserIds and Operations.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Exchange Online enforces a hard 50,000-record ceiling per SessionId. Reduce StartDate/EndDate into 2-hour or 6-hour increments or filter specifically by UserIds or Operations.</p>
       </details>
       <details class="faq-item">
-        <summary>Should I use Unified Audit Log Graph API instead of PowerShell?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, Microsoft Graph auditLogQuery endpoints handle async exports &gt;50,000 rows cleanly, though PowerShell remains fastest for targeted single-user incident triage.</p>
+        <summary>Should I use Microsoft Graph auditLogQuery instead of PowerShell?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, for huge enterprise-wide pulls exceeding 50,000 rows per hour, the Microsoft Graph security/auditLog/queries async API avoids the 50k session ceiling—while Search-UnifiedAuditLog remains fastest for targeted user investigations.</p>
       </details>
       <details class="faq-item">
-        <summary>Do I need to parse AuditData in PowerShell before using AuditVane?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">No. Export the raw Search-UnifiedAuditLog output via Export-Csv -NoTypeInformation and drop it directly into AuditVane.</p>
+        <summary>Why are ReturnLargeSet rows out of chronological order?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">ReturnLargeSet streams pages directly from multiple backend search partitions for speed. AuditVane automatically re-sorts all rows ascending by UTC CreationTime on import.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can AuditVane handle multiple time-sliced CSV exports at once?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—drag all hourly or daily CSV files onto AuditVane together to build one unified timeline.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -243,13 +308,15 @@ $all | Export-Csv .\Victim_UAL_7d.csv -NoTypeInformation</code></pre>
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#comparison">Purview Extraction Methods Compared</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

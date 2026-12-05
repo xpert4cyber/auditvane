@@ -132,23 +132,50 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-21">2026-11-21</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>7 min read</span>
+        <span>10 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">While most users notice inbox rules, compromised administrators or mailbox owners can configure tenant-level or mailbox-level forwarding using Set-Mailbox (ForwardingSmtpAddress), New-TransportRule, or Set-HostedOutboundSpamFilterPolicy. AuditVane rule AV-008 automatically detects all four exfiltration paths.</p>
+        <p style="margin:0;">While regular users abuse Inbox Rules, compromised Exchange Admins or mailbox owners configure persistent external diversion using Set-Mailbox (ForwardingSmtpAddress), New-TransportRule (BlindCopyTo / RedirectMessageTo), or Set-HostedOutboundSpamFilterPolicy (AutoForwardingMode=On). AuditVane rule AV-008 flags all four external forwarding paths automatically.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Microsoft 365 disables automatic external email forwarding by default through the Outbound Spam Filter Policy—yet threat actors with Exchange Administrator privileges routinely bypass that guardrail by switching AutoForwardingMode to On or installing an Exchange Transport Rule (ETR) that silently BCCs executive correspondence externally.</p>
-      <p>Unlike Inbox Rules stored inside a user mailbox, Transport Rules apply organization-wide and never appear under Get-InboxRule. Monitoring RecordType 1 (ExchangeAdmin) for New-TransportRule, Set-TransportRule, Set-Mailbox, and Set-HostedOutboundSpamFilterPolicy is mandatory for complete BEC containment.</p>
+      
+      <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
+      <p>Microsoft Defender for Office 365 blocks automatic external email forwarding by default through the Outbound Spam Filter Policy. Unfortunately, when an adversary compromises an Exchange Administrator account—or targets a tenant where admins previously set AutoForwardingMode to On for a legacy workflow—they gain access to silent mailbox-level and tenant-level mail exfiltration.</p>
+      <p>Unlike Inbox Rules, Exchange Transport Rules (ETRs) and mailbox ForwardingSmtpAddress properties do NOT appear inside Outlook’s Rules menu and never show up under Get-InboxRule—meaning analysts who only audit inbox rules completely miss ongoing tenant-wide mail theft.</p>
+      <p>Inspecting RecordType 1 (ExchangeAdmin) in Purview UAL exposes four key exfiltration mutations: Set-Mailbox with ForwardingSmtpAddress or ForwardingAddress (especially paired with DeliverToMailboxAndForward=True so the victim notices zero missing mail), New-TransportRule / Set-TransportRule redirecting or blind-copying messages externally, and Set-HostedOutboundSpamFilterPolicy weakening tenant auto-forward blocks.</p>
+      <p>AuditVane rule AV-008 automatically detects all four cmdlets across Purview UAL exports and surfaces the exact external SMTP address inside the Event Inspector.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Investigating External Email Forwarding: Set-Mailbox and Transport Rules in UAL forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">BEC &amp; Exchange Forensics</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1114.003</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#dc2626" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Set-Mailbox ForwardingSmtpAddress </text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for Set-Mailbox ForwardingSmtpAddress audit log (T1114.003)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,52 +185,89 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Set-Mailbox / ForwardingSmtpAddress</code></td><td>Mailbox-level SMTP redirect</td><td>DeliverToMailboxAndForward=True keeps victim unaware</td></tr>
-          <tr><td><code>New-TransportRule / RedirectMessageTo</code></td><td>Org-wide Exchange mail flow rule</td><td>Can BCC every mail from CEO/CFO externally</td></tr>
-          <tr><td><code>Set-HostedOutboundSpamFilterPolicy</code></td><td>Enables external auto-forwarding</td><td>AutoForwardingMode = On overrides tenant block</td></tr>
-          <tr><td><code>New-InboxRule / ForwardAsAttachmentTo</code></td><td>Mailbox-level attachment forward</td><td>Check alongside SMTP forwarding</td></tr>
+          <tr><td><code>Set-Mailbox / ForwardingSmtpAddress</code></td><td>Mailbox-level SMTP redirect property</td><td>DeliverToMailboxAndForward=True hides theft from victim</td></tr>
+          <tr><td><code>Set-Mailbox / ForwardingAddress</code></td><td>Forwards via internal MailUser/Contact object</td><td>Stealthier if attacker created an external MailContact first</td></tr>
+          <tr><td><code>New-TransportRule / BlindCopyTo</code></td><td>Organization-wide Exchange mail flow rule</td><td>Can silently BCC entire departments externally</td></tr>
+          <tr><td><code>New-TransportRule / RedirectMessageTo</code></td><td>Diverts mail before reaching user inbox</td><td>Invisible to user InboxRule lists</td></tr>
+          <tr><td><code>Set-HostedOutboundSpamFilterPolicy</code></td><td>Tenant outbound auto-forward guardrail</td><td>AutoForwardingMode = On unlocks external exfiltration</td></tr>
+          <tr><td><code>New-MailContact / New-MailUser</code></td><td>External contact created in Exchange directory</td><td>Often paired with ForwardingAddress redirection</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Set-Mailbox External Forwarding AuditData</h2>
+      <h2 id="hunting">Audit Every Active Mailbox, Contact &amp; Transport Forwarding Path</h2>
+      <pre><code>Connect-ExchangeOnline
+Get-Mailbox -ResultSize Unlimited | Where-Object { $_.ForwardingSmtpAddress -ne $null -or $_.ForwardingAddress -ne $null } | Select-Object UserPrincipalName, ForwardingSmtpAddress, ForwardingAddress, DeliverToMailboxAndForward
+Get-TransportRule | Where-Object { $_.BlindCopyTo -or $_.RedirectMessageTo -or $_.CopyTo } | Format-Table Name, State, BlindCopyTo, RedirectMessageTo
+Get-HostedOutboundSpamFilterPolicy | Format-Table Name, AutoForwardingMode</code></pre>
+      <h3>Sample Forwarding Audit Discovery</h3><pre><code>UserPrincipalName                  ForwardingSmtpAddress                      DeliverToMailboxAndForward
+-----------------                  ---------------------                      --------------------------
+finance.director@contoso.invalid   smtp:accounting-audit@external-drop.invalid True</code></pre>
+
+      <h2 id="comparison">Inbox Rule Forwarding vs. Mailbox &amp; Transport Forwarding</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Forwarding Layer</th><th>Who Can Configure?</th><th>PowerShell Audit Cmdlet</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Inbox Rule (ForwardTo / RedirectTo)</strong></td><td>Mailbox Owner (OWA / Outlook)</td><td>Get-InboxRule -Mailbox &lt;UPN&gt; -IncludeHidden</td></tr>
+          <tr><td><strong>Mailbox ForwardingSmtpAddress</strong></td><td>Exchange Admin / Helpdesk</td><td>Get-Mailbox | Where ForwardingSmtpAddress -ne $null</td></tr>
+          <tr><td><strong>Exchange Transport Rule (ETR)</strong></td><td>Exchange / Org Management Admin</td><td>Get-TransportRule</td></tr>
+          <tr><td><strong>Outbound Spam Policy</strong></td><td>Exchange / Security Admin</td><td>Get-HostedOutboundSpamFilterPolicy</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Set-Mailbox External Forwarding AuditData Sample</h2>
       <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-01T08:21:11Z&quot;,
   &quot;Operation&quot;: &quot;Set-Mailbox&quot;,
+  &quot;RecordType&quot;: 1,
   &quot;Workload&quot;: &quot;Exchange&quot;,
   &quot;UserId&quot;: &quot;compromised.admin@contoso-demo.invalid&quot;,
+  &quot;ClientIP&quot;: &quot;185.220.101.45&quot;,
   &quot;Parameters&quot;: [
     { &quot;Name&quot;: &quot;Identity&quot;, &quot;Value&quot;: &quot;finance.director@contoso-demo.invalid&quot; },
-    { &quot;Name&quot;: &quot;ForwardingSmtpAddress&quot;, &quot;Value&quot;: &quot;smtp:backup@external-drop.invalid&quot; },
+    { &quot;Name&quot;: &quot;ForwardingSmtpAddress&quot;, &quot;Value&quot;: &quot;smtp:accounting-audit@external-drop.invalid&quot; },
     { &quot;Name&quot;: &quot;DeliverToMailboxAndForward&quot;, &quot;Value&quot;: &quot;True&quot; }
   ]
 }</code></pre>
+      <p>Look at UserId vs. Parameters.Identity: an administrator account altered the finance director’s mailbox properties, adding ForwardingSmtpAddress with DeliverToMailboxAndForward=True so nothing looks missing inside the victim’s Outlook.</p>
 
-      <h2 id="hunting">4. Audit All Active Mailbox &amp; Transport Forwarding Rules</h2>
-      <pre><code>Get-Mailbox -ResultSize Unlimited | Where-Object { $_.ForwardingSmtpAddress -ne $null -or $_.ForwardingAddress -ne $null } | Select-Object UserPrincipalName, ForwardingSmtpAddress, DeliverToMailboxAndForward
-Get-TransportRule | Format-Table Name, State, BlindCopyTo, RedirectMessageTo</code></pre>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>After compromising an IT helpdesk technician who holds Exchange Administrator rights, an attacker spends 90 seconds running Set-HostedOutboundSpamFilterPolicy to permit external forwarding, then runs Set-Mailbox on the CFO’s account adding ForwardingSmtpAddress=&quot;smtp:accounting-audit@external-drop.invalid&quot; with DeliverToMailboxAndForward=$true.</p>
+      <p>Even after the CFO resets their password three weeks later, every incoming M&amp;A contract continues forwarding silently externally until AuditVane flags AV-008 on a 30-day ExchangeAdmin UAL sweep.</p>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Filter Purview UAL logs in AuditVane for AV-008 hits (Set-Mailbox, TransportRule, OutboundSpamFilterPolicy).</li>
-        <li style="margin-bottom:8px;">Run the PowerShell sweep across ALL mailboxes—not just the originally alerted user—for ForwardingSmtpAddress.</li>
-        <li style="margin-bottom:8px;">Reset Set-HostedOutboundSpamFilterPolicy AutoForwardingMode back to Automatic or Off.</li>
+        <li style="margin-bottom:10px;">Filter Purview UAL logs inside AuditVane for AV-008 detections across the entire tenant (RecordType 1).</li>
+        <li style="margin-bottom:10px;">Run the PowerShell sweep across ALL mailboxes—not solely the alerted executive—looking for ForwardingSmtpAddress and ForwardingAddress.</li>
+        <li style="margin-bottom:10px;">Check Get-TransportRule for any BlindCopyTo, CopyTo, or RedirectMessageTo rules created or modified recently.</li>
+        <li style="margin-bottom:10px;">Check Get-MailContact for newly added external contacts that might mask ForwardingAddress targets.</li>
+        <li style="margin-bottom:10px;">Strip unauthorized forwarding via Set-Mailbox -Identity &lt;UPN&gt; -ForwardingSmtpAddress $null -ForwardingAddress $null and disable rogue Transport Rules.</li>
+        <li style="margin-bottom:10px;">Reset Set-HostedOutboundSpamFilterPolicy AutoForwardingMode back to Off (or Automatic).</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Zero unexpected ForwardingSmtpAddress or ForwardingAddress properties across all tenant mailboxes.</li><li style="margin-bottom:6px;">Zero unauthorized Transport Rules containing external email addresses.</li><li style="margin-bottom:6px;">Outbound Spam Filter Policy AutoForwardingMode verified Off or Automatic.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>DeliverToMailboxAndForward=True ensures the victim keeps receiving mail normally while a copy leaks to the attacker, extending dwell time indefinitely unless audited.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Remember that resetting the target executive’s password does NOT clear ForwardingSmtpAddress or an Exchange Transport Rule! Furthermore, the presence of New-TransportRule means an admin account was compromised—investigate the initiating UserId immediately.</p>
+      <p>Attackers sometimes create an internal MailContact pointing to Gmail/Proton first and then set Set-Mailbox -ForwardingAddress &lt;ContactName&gt;, bypassing naive hunts that only grep for ForwardingSmtpAddress.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Does Microsoft block external forwarding via ForwardingSmtpAddress by default?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">When AutoForwardingMode is Automatic (Off), Exchange blocks external auto-forwarding—unless an admin modifies Set-HostedOutboundSpamFilterPolicy or creates an explicit Transport Rule.</p>
+        <summary>Does Microsoft block external ForwardingSmtpAddress by default?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">When HostedOutboundSpamFilterPolicy AutoForwardingMode is set to Automatic (System-controlled), Microsoft blocks external auto-forwarding—unless overridden to On or bypassed via Transport Rule.</p>
       </details>
       <details class="faq-item">
-        <summary>Can standard users modify Transport Rules?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">No, Transport Rules require Exchange Administrator or Organization Management privileges—meaning an AV-008 TransportRule hit signals admin compromise.</p>
+        <summary>Can a normal employee modify Exchange Transport Rules?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No. Only Exchange Administrator or Organization Management roles can run New-TransportRule or Set-TransportRule.</p>
       </details>
       <details class="faq-item">
-        <summary>Does AuditVane catch both Set-Mailbox and TransportRule forwarding?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, rule AV-008 flags both.</p>
+        <summary>Does AuditVane detect both Set-Mailbox and TransportRule forwarding?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, AuditVane rule AV-008 detects New-TransportRule, Set-TransportRule, Set-HostedOutboundSpamFilterPolicy, and Set-Mailbox forwarding parameters.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What is DeliverToMailboxAndForward=True?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">It delivers a copy to the employee’s Inbox while silently forwarding a second copy externally—preventing victims from noticing lost mail.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -238,13 +302,15 @@ Get-TransportRule | Format-Table Name, State, BlindCopyTo, RedirectMessageTo</co
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Detection Objective &amp; Scope</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">Inbox Rule Forwarding vs. Mailbox &amp; Transport Forwarding</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

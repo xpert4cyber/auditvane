@@ -132,23 +132,54 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-24">2026-11-24</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">In Exchange Online logs, SoftDelete moves messages to Deleted Items or Recoverable Items\Deletions, while HardDelete (Shift+Delete or Empty Recoverable Items) purges items to Recoverable Items\Purges. Spikes of HardDelete from unfamiliar IPs immediately following Send events indicate an attacker erasing phishing evidence.</p>
+        <p style="margin:0;">In Exchange Online logs, SoftDelete moves messages into Recoverable Items\Deletions (or Deleted Items via MoveToDeletedItems), whereas HardDelete (Shift+Delete or Empty Recoverable Items) purges emails into Recoverable Items\Purges. Spikes of HardDelete on Sent Items from unfamiliar IPs reveal attackers erasing outbound phishing evidence—flagged automatically by AuditVane AV-012.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>When an intruder hijacks an employee’s mailbox to phish coworkers or send bogus invoices, they routinely delete every outbound message from Sent Items and then purge Deleted Items so the victim notices nothing on Monday morning.</p>
-      <p>Depending on SingleItemRecoveryEnabled and Litigation Hold status, HardDelete emails remain recoverable by administrators for 14 to 30 days inside Recoverable Items\Purges (via eDiscovery or Get-RecoverableItems). AuditVane rule AV-012 flags HardDelete operations automatically for immediate review.</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>When an intruder hijacks an employee mailbox to blast internal phishing links or send fraudulent banking updates to external customers, their very next move is wiping every trace from Sent Items and Deleted Items so the real mailbox owner sees nothing amiss.</p>
+      <p>Understanding Exchange Online’s multi-tier deletion pipeline—MoveToDeletedItems, SoftDelete, HardDelete, and Recoverable Items\Purges—lets defenders catch anti-forensic cleanup and actually recover the deleted attacker messages before the 14-to-30-day retention window closes.</p>
+      <p>Exchange Online logs deletion operations under RecordType 2 (single item) or RecordType 3 (ExchangeItemGroup batch deletions). Each record preserves the parent Folder.Path (for instance \Sent Items or \Deleted Items) and an AffectedItems array listing exact Subject lines and InternetMessageIds.</p>
+      <p>Crucially, HardDelete does NOT destroy emails immediately when SingleItemRecoveryEnabled is True (Microsoft’s modern default) or when Litigation Hold / Purview Retention is active. Instead, HardDeleted items shift into the hidden Recoverable Items\Purges (or DiscoveryHolds) folder, where administrators can inspect and export them.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Investigating SoftDelete and HardDelete Mailbox Tampering Events in M365 forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">BEC &amp; Exchange Forensics</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1070 / Indicator Removal</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#dc2626" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">SoftDelete HardDelete M365 audit l</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for SoftDelete HardDelete M365 audit log (T1070 / Indicator Removal)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>A compromised HR manager’s account sends 85 payroll phishing emails at 14:20 UTC, followed at 14:22 UTC by MoveToDeletedItems on \Sent Items and HardDelete on \Deleted Items from 194.26.135.210.</p>
+      <p>Even though Sent Items and Trash appear completely empty inside Outlook, loading the Purview CSV into AuditVane surfaces AV-012 HardDelete events showing every purged Subject line, and running Get-RecoverableItems -SourceFolder Purges recovers the full HTML body and phishing URL from Exchange’s backend store.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,51 +189,85 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>SoftDelete</code></td><td>Moved to Deleted Items / Deletions</td><td>Common normal cleanup; suspicious if automated on Sent Items</td></tr>
-          <tr><td><code>HardDelete</code></td><td>Purged past Deleted Items folder</td><td>High-signal anti-forensic cleanup (AV-012)</td></tr>
-          <tr><td><code>MoveToDeletedItems</code></td><td>Outlook UI delete button action</td><td>Inspect AffectedItems subjects</td></tr>
-          <tr><td><code>RecoverableItems\Purges</code></td><td>Backend hidden recovery store</td><td>Preserves deleted mail when SingleItemRecovery is True</td></tr>
+          <tr><td><code>MoveToDeletedItems</code></td><td>Standard Delete key moving mail to Trash</td><td>Normal day-to-day user behavior unless on Sent Items</td></tr>
+          <tr><td><code>SoftDelete</code></td><td>Moved out of Deleted Items into Recoverable Items\Deletions</td><td>Check Folder.Path and ClientIPAddress</td></tr>
+          <tr><td><code>HardDelete</code></td><td>Shift+Delete or purged from Recoverable Items</td><td>Flagged High by AuditVane AV-012; check Sent Items</td></tr>
+          <tr><td><code>AffectedItems[].Subject</code></td><td>Subjects of purged emails preserved in UAL</td><td>Reveals phishing lures even after deletion</td></tr>
+          <tr><td><code>SingleItemRecoveryEnabled</code></td><td>Exchange setting preserving Purges 14–30 days</td><td>Verify True across all enterprise mailboxes</td></tr>
+          <tr><td><code>LitigationHoldEnabled</code></td><td>Locks all modified/deleted copies in DiscoveryHolds</td><td>Prevents permanent attacker purging</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. HardDelete AffectedItems AuditData Sample</h2>
+      <h2 id="comparison">Exchange Online Deletion Stages &amp; Recovery Paths</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Audit Operation</th><th>Where Email Moves</th><th>How Admins Recover It</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>MoveToDeletedItems</strong></td><td>Visible Deleted Items folder</td><td>Restore directly in Outlook/OWA or Get-RecoverableItems</td></tr>
+          <tr><td><strong>SoftDelete</strong></td><td>Hidden Recoverable Items\Deletions</td><td>OWA &quot;Recover items deleted from this folder&quot; / Get-RecoverableItems</td></tr>
+          <tr><td><strong>HardDelete (SingleItemRecovery On)</strong></td><td>Hidden Recoverable Items\Purges (14–30d)</td><td>Get-RecoverableItems -SourceFolder Purges / eDiscovery</td></tr>
+          <tr><td><strong>HardDelete (Hold Active)</strong></td><td>Hidden DiscoveryHolds (per hold duration)</td><td>Microsoft Purview eDiscovery Content Search</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">HardDelete AffectedItems AuditData Sample</h2>
       <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-02T14:22:08Z&quot;,
   &quot;Operation&quot;: &quot;HardDelete&quot;,
   &quot;RecordType&quot;: 3,
   &quot;Workload&quot;: &quot;Exchange&quot;,
   &quot;UserId&quot;: &quot;hr.lead@contoso-demo.invalid&quot;,
   &quot;ClientIPAddress&quot;: &quot;194.26.135.210&quot;,
   &quot;Folder&quot;: { &quot;Path&quot;: &quot;\\Sent Items&quot; },
-  &quot;AffectedItems&quot;: [{ &quot;Subject&quot;: &quot;FW: Updated Payroll Direct Deposit Form&quot; }]
+  &quot;AffectedItems&quot;: [
+    { &quot;Subject&quot;: &quot;FW: Updated Payroll Direct Deposit Form&quot;, &quot;InternetMessageId&quot;: &quot;&lt;phish-102@contoso-demo.invalid&gt;&quot; }
+  ]
 }</code></pre>
+      <p>RecordType 3 (ExchangeItemGroup) groups batch deletion events together while still recording Folder.Path (\Sent Items) and every AffectedItems Subject and InternetMessageId.</p>
 
-      <h2 id="hunting">4. Recover Purged Attacker Emails &amp; Enable SingleItemRecovery</h2>
-      <pre><code>Get-Mailbox -Identity &quot;hr.lead@domain.com&quot; | Format-List SingleItemRecoveryEnabled, RetainDeletedItemsFor
-Get-RecoverableItems -Identity &quot;hr.lead@domain.com&quot; -SourceFolder Purges | Select-Object Subject, LastModifiedTime</code></pre>
+      <h2 id="hunting">Inspect Retention Window &amp; Recover Purged Attacker Emails</h2>
+      <pre><code>Connect-ExchangeOnline
+Get-Mailbox -Identity &quot;hr.lead@domain.com&quot; | Format-List SingleItemRecoveryEnabled, RetainDeletedItemsFor, LitigationHoldEnabled
+# Recover purged items within 14-30 day window:
+Get-RecoverableItems -Identity &quot;hr.lead@domain.com&quot; -SourceFolder Purges -FilterStartTime (Get-Date).AddDays(-7) |
+  Select-Object Subject, LastModifiedTime, SourceFolder</code></pre>
+      <h3>Sample Purged Item Recovery Output</h3><pre><code>Subject                                 LastModifiedTime     SourceFolder
+-------                                 ----------------     ------------
+FW: Updated Payroll Direct Deposit Form 12/02/2026 14:22:08  Purges</code></pre>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Inspect AV-012 HardDelete events in AuditVane and check the parent Folder path (especially \Sent Items).</li>
-        <li style="margin-bottom:8px;">Verify SingleItemRecoveryEnabled is True across mailboxes to protect evidence for 14–30 days.</li>
-        <li style="margin-bottom:8px;">Use Get-RecoverableItems or Purview eDiscovery to dump purged attacker messages.</li>
+        <li style="margin-bottom:10px;">Drop Purview UAL logs into AuditVane and click AV-012 findings to review HardDelete operations.</li>
+        <li style="margin-bottom:10px;">Check Folder.Path and ClientIPAddress on HardDelete events—prioritize deletions hitting \Sent Items from attacker IPs.</li>
+        <li style="margin-bottom:10px;">Extract AffectedItems subjects and InternetMessageIds from AuditVane’s Event Inspector.</li>
+        <li style="margin-bottom:10px;">Run Get-RecoverableItems -SourceFolder Purges (or Purview Content Search if on hold) immediately before the 14-day default expiration passes.</li>
+        <li style="margin-bottom:10px;">Set RetainDeletedItemsFor to 30 and SingleItemRecoveryEnabled to $true across sensitive mailboxes.</li>
+        <li style="margin-bottom:10px;">Consider enabling temporary Litigation Hold during active forensic investigations to freeze mailbox state.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Purged outbound phishing emails recovered from Purges or DiscoveryHolds.</li><li style="margin-bottom:6px;">SingleItemRecoveryEnabled confirmed True with RetainDeletedItemsFor raised to 30 days.</li><li style="margin-bottom:6px;">Recipients of purged messages contacted or messages purged internally.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Exchange Single Item Recovery retention defaults to 14 days unless raised up to 30 days with Set-Mailbox -RetainDeletedItemsFor 30—act quickly during containment.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Watch the clock: by default Exchange Online sets RetainDeletedItemsFor to just 14 days unless explicitly increased to 30 days—meaning HardDeleted emails without Litigation Hold permanently vanish after two weeks.</p>
+      <p>Users clearing spam from Junk Email using &quot;Empty Folder&quot; also emit SoftDelete/HardDelete events; always confirm Folder.Path (\Sent Items vs. \Junk Email) and ClientIP before escalating.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Can an attacker permanently bypass Litigation Hold via HardDelete?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">No. If Litigation Hold or a Purview Retention Policy applies to the mailbox, Exchange preserves copies in DiscoveryHolds even after user-initiated purges.</p>
+        <summary>Can an attacker permanently bypass Litigation Hold using HardDelete?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No. When Litigation Hold or a Purview Retention Policy covers the mailbox, Exchange copies every HardDeleted item into DiscoveryHolds transparently.</p>
       </details>
       <details class="faq-item">
-        <summary>Why does HardDelete show RecordType 3 instead of 2?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Batch item operations (deleting or moving multiple messages together) log under RecordType 3 (ExchangeItemGroup).</p>
+        <summary>Why does HardDelete emit RecordType 3 instead of 2?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Exchange logs batch item moves and deletions affecting multiple messages together under RecordType 3 (ExchangeItemGroup).</p>
       </details>
       <details class="faq-item">
         <summary>Does AuditVane show the subjects of purged emails?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, when present in AuditData.AffectedItems, AuditVane flattens and displays them in the Event Inspector.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Whenever AffectedItems is present in AuditData, AuditVane flattens and renders all subjects inside the Event Inspector.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How long do HardDeleted items survive by default?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">14 days with SingleItemRecoveryEnabled=True, expandable up to 30 days via Set-Mailbox -RetainDeletedItemsFor 30.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -237,13 +302,15 @@ Get-RecoverableItems -Identity &quot;hr.lead@domain.com&quot; -SourceFolder Purg
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#comparison">Exchange Online Deletion Stages &amp; Recovery Paths</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

@@ -132,23 +132,63 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-21">2026-11-21</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Microsoft Purview Audit (Standard) retains Unified Audit Log events for 180 days, while Purview Audit (Premium) retains core Exchange, SharePoint, OneDrive, and Entra audit records for 1 year by default and up to 10 years with an add-on license. Entra ID interactive sign-in logs retain only 30 days on P1/P2 unless streamed to Sentinel or Log Analytics.</p>
+        <p style="margin:0;">Microsoft Purview Audit (Standard) retains Unified Audit Log records for 180 days, while Purview Audit (Premium) retains core Exchange, SharePoint, OneDrive, and Entra audit records for 1 year by default and up to 10 years with an add-on license. Crucially, Entra ID Sign-In logs expire after just 30 days on P1/P2 (7 days on Entra Free) unless archived externally.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>One of the costliest surprises during a breach investigation is discovering that Microsoft Entra ID Sign-In logs only go back 30 days while Purview UAL holds 180 days. Understanding retention boundaries across every M365 log source prevents blind spots and helps SOC teams export evidence before roll-off.</p>
-      <p>Purview UAL stores Exchange, SharePoint, Teams, and Entra directory audit events, whereas detailed Entra ID interactive and non-interactive sign-in telemetry lives in Entra ID (7 days for Free, 30 days for P1/P2). Note that Purview Audit Standard raised retention from 90 days to 180 days starting in late 2023—making UAL your fallback source for UserLoggedIn events beyond day 30.</p>
+      
+      <h2 id="overview">Architecture &amp; Telemetry Context</h2>
+      <p>Nothing derails a breach investigation faster than discovering critical login telemetry vanished two weeks ago due to silent rolling retention cutoffs. Microsoft 365 stores security evidence across multiple independent pipelines—each governed by completely different licensing tiers and expiration windows.</p>
+      <p>Defenders investigating long-dwell intrusions (such as quiet forwarding rules planted 60 or 120 days prior to a wire fraud attempt) need an exact map of which artifact survives where, so Day-1 forensic collection prioritizes the shortest-lived logs first.</p>
+      <p>Microsoft increased Purview Audit (Standard) retention from 90 days to 180 days globally in late 2023—covering Exchange, SharePoint, OneDrive, Teams, and Entra directory audit logs inside Unified Audit Logs. Organizations licensed for E5 or Purview Audit (Premium) automatically receive a default 1-year retention policy for core workloads and can assign custom policies up to 10 years with the 10-Year Audit Log Retention add-on.</p>
+      <p>However, Entra ID’s dedicated Sign-In Logs blade (Interactive, Non-Interactive, Service Principal) is NOT governed by Purview Audit retention. Entra Sign-In logs purge strictly at 30 days (Entra ID P1/P2) or 7 days (Entra ID Free). When probing logins older than 30 days without a SIEM, Purview UAL UserLoggedIn and UserLoginFailed events become your primary fallback evidence.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Microsoft 365 Audit Log Retention Periods: Standard (180 Days) vs. Purview Premium forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Purview UAL &amp; Parsing</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1562.008</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Microsoft 365 audit log retention</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for Microsoft 365 audit log retention (T1562.008)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="comparison">Microsoft 365 Forensic Log Retention Comparison Matrix</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Log Source</th><th>Default Window</th><th>Extended Option &amp; Fallback Source</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Entra Interactive &amp; Non-Interactive Sign-Ins</strong></td><td>30 days (P1/P2) / 7 days (Free)</td><td>Sentinel / Log Analytics / Blob Archive; fallback: UAL UserLoggedIn (180d)</td></tr>
+          <tr><td><strong>Purview Unified Audit Log (UAL)</strong></td><td>180 days (Standard)</td><td>1 year (E5/Audit Premium) or 10 years (Add-on)</td></tr>
+          <tr><td><strong>Exchange Message Trace</strong></td><td>10 days instant / 90 days Extended</td><td>Export CSV before day 90; archive SMTP logs to SIEM</td></tr>
+          <tr><td><strong>Deleted Mailbox Items (Single Item Recovery)</strong></td><td>14 days default</td><td>Raise RetainDeletedItemsFor to 30 days or enable Litigation Hold</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,49 +198,76 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Purview Audit (Standard)</code></td><td>180 days</td><td>Included with E3 / Business Standard+</td></tr>
-          <tr><td><code>Purview Audit (Premium)</code></td><td>1 year default (10-year add-on)</td><td>Requires E5 or Audit Premium add-on</td></tr>
-          <tr><td><code>Entra ID Sign-In Logs</code></td><td>30 days (7 days Free)</td><td>Stream to Sentinel / Storage for longer</td></tr>
-          <tr><td><code>Exchange Message Trace</code></td><td>10 days live / 90 days historical CSV</td><td>Historical trace queued async</td></tr>
+          <tr><td><code>Purview Audit (Standard)</code></td><td>180 days rolling retention</td><td>E3 / Business Standard / Business Premium</td></tr>
+          <tr><td><code>Purview Audit (Premium)</code></td><td>1 year default (10 years w/ add-on)</td><td>Microsoft 365 E5 or Audit Premium add-on</td></tr>
+          <tr><td><code>Entra ID Sign-In Logs</code></td><td>30 days (7 days on Entra Free)</td><td>Stream Diagnostic Settings to Log Analytics/Storage</td></tr>
+          <tr><td><code>Entra Directory Audit Logs</code></td><td>30 days in Entra blade (180d in Purview UAL)</td><td>Always check Purview UAL RecordType 8 beyond 30d</td></tr>
+          <tr><td><code>Exchange Message Trace</code></td><td>10 days live / 90 days historical downloadable CSV</td><td>Historical trace queued async via Exchange Admin</td></tr>
+          <tr><td><code>Exchange Recoverable Items</code></td><td>14 days default (configurable up to 30 days)</td><td>Preserves Soft/HardDeleted emails unless Litigation Hold set</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Entra Sign-In vs. Purview UserLoggedIn Fields</h2>
+      <h2 id="payload">Purview UserLoggedIn Event Surviving Beyond Entra 30-Day Cutoff</h2>
       <pre><code>{
-  &quot;Source&quot;: &quot;Purview UAL (180d+)&quot;,
+  &quot;CreationTime&quot;: &quot;2026-10-14T11:22:08Z&quot;,
+  &quot;RecordType&quot;: 15,
+  &quot;Workload&quot;: &quot;AzureActiveDirectory&quot;,
   &quot;Operation&quot;: &quot;UserLoggedIn&quot;,
-  &quot;ClientIP&quot;: &quot;198.51.100.24&quot;,
-  &quot;ExtendedProperties&quot;: [{ &quot;Name&quot;: &quot;RequestType&quot;, &quot;Value&quot;: &quot;OAuth2:Token&quot; }]
+  &quot;ResultStatus&quot;: &quot;Success&quot;,
+  &quot;UserId&quot;: &quot;ap@contoso-demo.invalid&quot;,
+  &quot;ClientIP&quot;: &quot;185.220.101.45&quot;,
+  &quot;ExtendedProperties&quot;: [
+    { &quot;Name&quot;: &quot;RequestType&quot;, &quot;Value&quot;: &quot;OAuth2:Token&quot; },
+    { &quot;Name&quot;: &quot;UserAgent&quot;, &quot;Value&quot;: &quot;axios/1.7.7&quot; }
+  ]
 }</code></pre>
+      <p>Even 48 days after the intrusion—long after Entra Sign-In JSON expired—this Purview UAL record preserves CreationTime, ClientIP, ResultStatus, and UserAgent inside ExtendedProperties.</p>
+      <p>AuditVane normalizes RecordType 15 UserLoggedIn records seamlessly alongside newer Entra JSON exports so multi-month investigations stay unified.</p>
 
-      <h2 id="hunting">4. Verify Audit Policy &amp; Retention Configuration</h2>
+      <h2 id="hunting">Check Active Retention Policies &amp; Mailbox Deletion Retention</h2>
       <pre><code>Get-AdminAuditLogConfig | Format-List UnifiedAuditLogIngestionEnabled
-Get-UnifiedAuditLogRetentionPolicy | Format-Table Name, RecordTypes, RetentionDuration, Priority</code></pre>
+Get-UnifiedAuditLogRetentionPolicy | Format-Table Name, RecordTypes, Operations, RetentionDuration, Priority
+Get-Mailbox -ResultSize Unlimited | Select-Object UserPrincipalName, RetainDeletedItemsFor, SingleItemRecoveryEnabled, LitigationHoldEnabled</code></pre>
+      <h3>Sample Retention Policy Inspection Output</h3><pre><code>Name                  RecordTypes             RetentionDuration Priority
+----                  -----------             ----------------- --------
+Default-Audit-Policy  Exchange,AzureAD,SharePoint SixMonths        10000</code></pre>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>A mid-market manufacturer discovers on December 1 that a vendor payment was diverted in mid-October (48 days earlier). Opening the Entra ID Sign-In logs blade shows records only back to November 1—everything from October has already rolled off the 30-day Entra window.</p>
+      <p>Rather than declaring the root cause unknowable, the analyst exports 180 days of Purview Unified Audit Logs via Search-UnifiedAuditLog for the affected finance account. Loading the CSV into AuditVane surfaces UserLoggedIn (RecordType 15) and New-InboxRule events from October 14 complete with ClientIP and ExtendedProperties.UserAgent—recovering the exact attacker entry point.</p>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Immediately export Entra Sign-In JSON logs on Day 1 of an incident so the 30-day rolling window does not expire during investigation.</li>
-        <li style="margin-bottom:8px;">Check Get-UnifiedAuditLogRetentionPolicy to confirm custom retention policies cover Exchange, AzureActiveDirectory, and SharePoint.</li>
-        <li style="margin-bottom:8px;">Use Purview UAL UserLoggedIn events as historical fallback when probing compromises older than 30 days.</li>
-        <li style="margin-bottom:8px;">Archive immutable raw CSV/JSON exports in evidence storage and inspect subsets locally in AuditVane.</li>
+        <li style="margin-bottom:10px;">On Day 1 of any suspected compromise, export Entra Sign-In JSON logs and Extended Message Trace CSVs immediately—both expire fastest (30 and 90 days).</li>
+        <li style="margin-bottom:10px;">Check whether the tenant holds E3 (180-day UAL) or E5/Audit Premium (1-year/10-year UAL) using Get-UnifiedAuditLogRetentionPolicy.</li>
+        <li style="margin-bottom:10px;">For compromises older than 30 days, extract UserLoggedIn and UserLoginFailed operations from Purview UAL via Search-UnifiedAuditLog.</li>
+        <li style="margin-bottom:10px;">Raise RetainDeletedItemsFor to 30 days across sensitive finance/executive mailboxes to protect deleted email evidence.</li>
+        <li style="margin-bottom:10px;">Configure Entra ID Diagnostic Settings to stream SigninLogs, AADNonInteractiveUserSignInLogs, and AuditLogs to Log Analytics or immutable Azure Storage for future incidents.</li>
+        <li style="margin-bottom:10px;">Drop preserved CSV/JSON snapshots into AuditVane locally whenever revisiting historical case evidence.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Entra Sign-In logs exported locally before the 30-day rolling expiration window passes.</li><li style="margin-bottom:6px;">Extended Message Trace queued for up to 90 days on compromised senders.</li><li style="margin-bottom:6px;">Diagnostic Settings verified streaming Entra + OfficeActivity logs to long-term storage.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Enabling Purview Audit Premium only retains records generated after the license and retention policy are active—it does not retroactively resurrect purged events older than 180 days.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Upgrading a tenant to Microsoft 365 E5 or creating a 1-year Purview Retention Policy does NOT magically restore events that already aged past 180 days prior to the policy change. Retention clocks only apply forward from policy activation.</p>
+      <p>Another common surprise: non-interactive sign-ins and Risk Detections in Entra ID also follow the 30-day window (or shorter on Free tier), even if Purview UAL holds 180 days of UserLoggedIn events.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Why are Entra Sign-In logs missing from 45 days ago?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Entra ID Sign-In logs expire after 30 days on P1/P2 unless exported to Microsoft Sentinel, Log Analytics, or an archive Storage Account.</p>
+        <summary>Why did my Entra ID Sign-In logs stop showing data 31 days ago?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Entra ID Sign-In Logs retain 30 days on Entra P1/P2 (and only 7 days on Entra Free). Export them on Day 1 or check Purview UAL UserLoggedIn events up to 180 days back.</p>
       </details>
       <details class="faq-item">
-        <summary>Does AuditVane store any uploaded logs after the 180-day window?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">No. AuditVane runs completely inside your browser memory and retains zero data on any server.</p>
+        <summary>How long are Purview Unified Audit Logs kept on Business Premium or E3?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Purview Audit (Standard)—included in E3, E1, and Business Standard/Premium—retains logs for 180 days.</p>
       </details>
       <details class="faq-item">
-        <summary>Can I recover purged MailItemsAccessed events older than 180 days on E3?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Not from Purview directly if no SIEM export existed; check local endpoint logs or Exchange Recoverable Items.</p>
+        <summary>Does Purview Audit Premium extend Entra Sign-In blade retention?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No! Audit Premium extends Purview Unified Audit Log retention to 1 year (or 10 years with add-on), whereas the Entra Sign-In blade still requires Azure Monitor Diagnostic Settings for &gt;30-day archiving.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does AuditVane retain any logs I inspect past Microsoft’s window?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No. AuditVane stores zero logs on any server; keep raw exported CSV/JSON files safely in your own encrypted evidence vault.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -235,13 +302,15 @@ Get-UnifiedAuditLogRetentionPolicy | Format-Table Name, RecordTypes, RetentionDu
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Architecture &amp; Telemetry Context</a></li>
+          <li><a href="#comparison">Microsoft 365 Forensic Log Retention Comparison Matrix</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

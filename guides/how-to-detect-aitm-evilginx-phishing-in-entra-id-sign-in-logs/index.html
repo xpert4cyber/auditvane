@@ -132,23 +132,54 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-18">2026-11-18</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>9 min read</span>
+        <span>12 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">AiTM phishing kits like Evilginx and Tycoon 2FA capture valid session cookies even when MFA succeeds, leaving three signature clues in Entra ID Sign-In logs: anomalous proxy/hosting IPs (often paired with scripted user-agents like axios or python-requests), a sudden IP/ASN switch sharing the same SessionId, and immediate post-login My Sign-Ins MFA registrations.</p>
+        <p style="margin:0;">Adversary-in-the-Middle phishing kits (Evilginx, Tycoon 2FA, NakedPages) sit between the victim and Microsoft login pages, capturing valid session cookies even after MFA passes. In Entra ID Sign-In logs, spot AiTM compromises via anomalous proxy/hosting ASNs, scripted user-agents (axios, python-requests), a sudden IP hop sharing the same SessionId, and immediate My Sign-Ins MFA registrations.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Traditional MFA protects against password theft, not Adversary-in-the-Middle reverse proxies that sit transparently between your employee and login.microsoftonline.com. When the victim completes an Authenticator push, the attacker captures the resulting ESTSAUTH / ESTSAUTHPERSISTENT cookies and replays them straight into Exchange Online.</p>
-      <p>Look closely at the sequence across Entra Interactive Sign-In logs, Entra Audit logs, and Purview UAL: first a sign-in from a VPS/residential proxy ASN with high riskLevelDuringSignIn or unusual userAgent (like Linux/HeadlessChrome or python-requests), followed seconds or minutes later by My Sign-Ins registration and Exchange rule edits sharing the same sessionId.</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>Traditional push-notification and SMS Multi-Factor Authentication no longer stop modern Microsoft 365 credential phishing. Today’s dominant phishing-as-a-service toolkits—such as Evilginx, Tycoon 2FA, and Dadsec—act as live reverse proxies that relay the employee’s password and MFA prompt directly to login.microsoftonline.com in real time.</p>
+      <p>The moment the employee approves the Authenticator push or enters their 6-digit TOTP code, Microsoft issues valid `ESTSAUTH` and `ESTSAUTHPERSISTENT` session cookies back through the phishing server. The attacker saves those cookies and replays them directly into Outlook on the Web or My Sign-Ins without ever needing another MFA prompt.</p>
+      <p>Because the victim genuinely approved MFA during the reverse-proxy login, `conditionalAccessStatus` frequently reports `success` and `status.errorCode` reports `0`. That fools analysts who only hunt failed logins. Instead, detecting AiTM requires inspecting the surrounding behavioral telemetry across Entra Sign-Ins and Entra Directory Audits.</p>
+      <p>Look for three high-confidence indicators together: first, an unfamiliar hosting or residential proxy IP (`ipAddress` / `autonomousSystemNumber`) running an unmanaged browser or scripted `userAgent` (`python-requests`, `axios`, `HeadlessChrome`); second, an immediate hit to `My Sign-Ins` (`19db3b61-4251-459f-a8c5-222813d625a7` or `appDisplayName = My Sign-Ins`) followed by `User registered security info`; and third, identical `sessionId` GUIDs spanning two completely different locations or client browsers.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="How to Detect AiTM &amp; Evilginx Phishing in Microsoft Entra ID Sign-In Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Entra ID &amp; AiTM Detection</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1557 / T1550.004</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#d97706" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">detect AiTM Evilginx Entra ID logs</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for detect AiTM Evilginx Entra ID logs (T1557 / T1550.004)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>At 14:02 UTC, an HR Lead signs in normally from Austin, TX (`203.0.113.77`) using Edge on a compliant corporate Windows device. Seven minutes later, the HR Lead clicks a fake DocuSign link hosted behind Cloudflare Workers and completes MFA on an Evilginx proxy in Frankfurt (`194.26.135.210`).</p>
+      <p>At 14:09 UTC, Entra logs an initial MFA challenge (`errorCode 50074`, `riskLevelDuringSignIn = high`) from `python-requests/2.32.3` in Frankfurt, followed at 14:11 UTC by a successful `errorCode 0` sign-in to `My Sign-Ins`, at 14:12 UTC by `User registered security info` (Authenticator App - Pixel 8), and at 14:15 UTC by an illicit OAuth app consent. Loading the Entra JSON into AuditVane lights up rules `AV-003`, `AV-004`, `AV-005`, `AV-006`, and `AV-009` simultaneously.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,54 +189,90 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>ipAddress / ASN</code></td><td>VPS hosting or residential proxy egress</td><td>Mismatches victim’s corporate or home ISP</td></tr>
-          <tr><td><code>userAgent</code></td><td>python-requests, axios, HeadlessChrome, Edge/18</td><td>AiTM cookie-replay automation artifacts</td></tr>
-          <tr><td><code>appDisplayName = My Sign-Ins</code></td><td>Account security settings portal opened</td><td>Immediately precedes rogue MFA device registration</td></tr>
-          <tr><td><code>deviceDetail.isCompliant = false</code></td><td>Unmanaged Linux/Windows browser context</td><td>Bypasses weak CA rules lacking device compliance</td></tr>
+          <tr><td><code>ipAddress / ASN</code></td><td>VPS hosting or residential proxy exit node</td><td>Mismatches victim’s corporate egress or home ISP</td></tr>
+          <tr><td><code>userAgent</code></td><td>python-requests, axios, HeadlessChrome, Edge/18</td><td>AiTM cookie-replay automation fingerprint (AV-003)</td></tr>
+          <tr><td><code>appDisplayName = My Sign-Ins</code></td><td>Account security-info portal opened</td><td>Immediately precedes rogue MFA registration (AV-004)</td></tr>
+          <tr><td><code>riskLevelDuringSignIn = high</code></td><td>Identity Protection anomaly score</td><td>Often triggers anonymizedIPAddress / unfamiliarFeatures</td></tr>
+          <tr><td><code>deviceDetail.isCompliant = false</code></td><td>Unmanaged Linux/Windows browser context</td><td>Shows gap where compliant device was not required</td></tr>
+          <tr><td><code>sessionId across 2+ countries</code></td><td>Same Entra sessionId reused on foreign IP</td><td>Smoking-gun proof of cookie/token replay</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. AiTM Replay Indicators in Entra ID Sign-In Log</h2>
+      <h2 id="comparison">Standard MFA Phish Failure vs. Successful AiTM Reverse-Proxy Takeover</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Telemetry Field</th><th>Traditional Credential Phishing (Stopped by MFA)</th><th>Successful AiTM Reverse Proxy (Evilginx / Tycoon)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>status.errorCode</strong></td><td>50074 / 50076 (stalled at MFA)</td><td>0 (Success) after victim completes MFA on proxy</td></tr>
+          <tr><td><strong>conditionalAccessStatus</strong></td><td>failure (if MFA unsatisfied)</td><td>success (unless FIDO2 or compliant device enforced)</td></tr>
+          <tr><td><strong>Post-Login Target</strong></td><td>None (blocked)</td><td>My Sign-Ins + OAuth consent + Exchange OWA</td></tr>
+          <tr><td><strong>UserAgent / Device</strong></td><td>Attacker script hits MFA wall</td><td>Unmanaged browser or python-requests/axios replay</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">AiTM Replay Sign-In Record in Entra ID JSON</h2>
       <pre><code>{
+  &quot;id&quot;: &quot;signin-9003&quot;,
   &quot;createdDateTime&quot;: &quot;2026-12-02T14:11:18Z&quot;,
   &quot;userPrincipalName&quot;: &quot;hr.lead@contoso-demo.invalid&quot;,
   &quot;appDisplayName&quot;: &quot;My Sign-Ins&quot;,
+  &quot;resourceDisplayName&quot;: &quot;Microsoft Graph&quot;,
   &quot;ipAddress&quot;: &quot;194.26.135.210&quot;,
+  &quot;clientAppUsed&quot;: &quot;Browser&quot;,
   &quot;userAgent&quot;: &quot;python-requests/2.32.3&quot;,
-  &quot;riskLevelDuringSignIn&quot;: &quot;high&quot;,
   &quot;conditionalAccessStatus&quot;: &quot;success&quot;,
+  &quot;riskLevelDuringSignIn&quot;: &quot;high&quot;,
+  &quot;location&quot;: { &quot;city&quot;: &quot;Frankfurt&quot;, &quot;countryOrRegion&quot;: &quot;DE&quot; },
   &quot;status&quot;: { &quot;errorCode&quot;: 0 }
 }</code></pre>
+      <p>Notice the deceptive trap here: conditionalAccessStatus is &quot;success&quot; and errorCode is 0—yet userAgent (&quot;python-requests/2.32.3&quot;), appDisplayName (&quot;My Sign-Ins&quot;), and riskLevelDuringSignIn (&quot;high&quot;) from Frankfurt expose a clear AiTM session replay.</p>
 
-      <h2 id="hunting">4. Export Entra Sign-In &amp; Risk Events for AuditVane Analysis</h2>
-      <pre><code>Connect-MgGraph -Scopes &quot;AuditLog.Read.All&quot;
+      <h2 id="hunting">Export Entra Sign-In JSON for AuditVane &amp; KQL AiTM Hunt</h2>
+      <pre><code># Export Entra Sign-In JSON locally for AuditVane:
+Connect-MgGraph -Scopes &quot;AuditLog.Read.All&quot;
 $signins = Get-MgAuditLogSignIn -Filter &quot;userPrincipalName eq &#39;hr.lead@domain.com&#39;&quot; -Top 500
-@{ value = $signins } | ConvertTo-Json -Depth 10 | Out-File .\Entra_SignIns.json -Encoding utf8</code></pre>
+@{ value = $signins } | ConvertTo-Json -Depth 10 | Out-File .\Entra_SignIns.json -Encoding utf8
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+// Sentinel KQL AiTM Hunt:
+SigninLogs | where TimeGenerated &gt; ago(7d) and (RiskLevelDuringSignIn == &quot;high&quot; or AppDisplayName == &quot;My Sign-Ins&quot;)
+| join kind=inner (AuditLogs | where OperationName has &quot;security info&quot;) on CorrelationId</code></pre>
+      <h3>Sample KQL AiTM Detection Hit</h3><pre><code>TimeGenerated        UserPrincipalName             IPAddress       AppDisplayName RiskLevelDuringSignIn
+-------------        -----------------             ---------       -------------- ---------------------
+2026-12-02T14:11:18Z hr.lead@contoso-demo.invalid  194.26.135.210  My Sign-Ins    high</code></pre>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Export the affected user’s Entra ID Sign-In JSON and Entra Audit logs and drop them into AuditVane.</li>
-        <li style="margin-bottom:8px;">Check AV-003 (programmatic user-agents), AV-004 (MFA registration), AV-006 (risky sign-ins), and AV-009 (geo-velocity).</li>
-        <li style="margin-bottom:8px;">Revoke all active tokens with Revoke-MgUserSignInSession and remove unauthorized MFA devices.</li>
-        <li style="margin-bottom:8px;">Upgrade high-risk groups to phishing-resistant MFA (FIDO2 passkeys or Windows Hello for Business).</li>
+        <li style="margin-bottom:10px;">Export both Interactive and Non-Interactive Entra Sign-In JSON + Entra Directory Audit JSON + Purview UAL CSV immediately.</li>
+        <li style="margin-bottom:10px;">Drop all files into AuditVane to surface AV-003 (scripted user-agents), AV-004 (MFA changes), AV-006 (risky sign-ins), and AV-009 (geo-velocity).</li>
+        <li style="margin-bottom:10px;">Reset credentials and execute Revoke-MgUserSignInSession immediately to kill the stolen AiTM refresh token.</li>
+        <li style="margin-bottom:10px;">Inspect Get-MgUserAuthenticationMethod and delete any newly enrolled Authenticator app, phone number, or passkey.</li>
+        <li style="margin-bottom:10px;">Inspect Purview UAL for downstream Exchange inbox rules (AV-001), MailItemsAccessed (AV-007), and OAuth consents (AV-005).</li>
+        <li style="margin-bottom:10px;">Protect executives and admins permanently by enforcing Phishing-Resistant MFA (FIDO2 passkeys or Windows Hello for Business) via Conditional Access Authentication Strengths.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Stolen AiTM sessions terminated via Revoke-MgUserSignInSession.</li><li style="margin-bottom:6px;">All newly added MFA methods and OAuth consents verified and removed.</li><li style="margin-bottom:6px;">FIDO2 / Compliant Device Conditional Access enforced to stop future AiTM cookie capture.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Waiting for Identity Protection &quot;Unfamiliar sign-in properties&quot; alerts can miss fast AiTM replays by 15–60 minutes, whereas raw Sign-In JSON inspection exposes the anomaly immediately.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Never assume `conditionalAccessStatus == &quot;success&quot;` means the sign-in was legitimate! Conditional Access only measures whether your configured policies were satisfied—not whether the authentication happened through an attacker’s reverse proxy.</p>
+      <p>Also watch out for delayed Identity Protection risk verdicts: `riskLevelDuringSignIn` can read `none` in real time while `riskLevelAggregated` updates to `high` minutes later once token replay signals correlate.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Why does MFA show as Satisfied during an AiTM breach?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Because the victim genuinely approved the MFA prompt on their phone while proxied through the attacker’s AiTM server.</p>
+        <summary>Why does MFA show Satisfied during an Evilginx AiTM attack?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Because the victim completed a real MFA prompt on their phone while their browser session was transparently proxied through the attacker’s AiTM server.</p>
       </details>
       <details class="faq-item">
-        <summary>Does conditionalAccessStatus = success mean the login was safe?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">No! It only means the user satisfied existing Conditional Access policies (such as password + push MFA) without requiring compliant devices or FIDO2.</p>
+        <summary>Does Entra Conditional Access block AiTM phishing automatically?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Standard push/TOTP MFA does NOT stop AiTM. Only Phishing-Resistant MFA (FIDO2 / Passkeys / Windows Hello for Business) or compliant-device / Token Protection policies cryptographically bind the login to the real Microsoft origin.</p>
       </details>
       <details class="faq-item">
-        <summary>How does AuditVane detect AiTM activity?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">AuditVane correlates scripted user-agents (AV-003), MFA tampering (AV-004), CA/risk flags (AV-006), and multi-country IP hops (AV-009) across merged Entra and Purview files.</p>
+        <summary>How does AuditVane detect AiTM compromises?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">AuditVane correlates scripted user-agents (AV-003), rogue security-info changes (AV-004), CA/risk flags (AV-006), and multi-country IP hops (AV-009) across merged Entra and Purview files.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can attackers replay AiTM cookies days later?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, persistent ESTSAUTHPERSISTENT cookies and refresh tokens survive until expiration or explicit revocation via Revoke-MgUserSignInSession.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -240,13 +307,15 @@ $signins = Get-MgAuditLogSignIn -Filter &quot;userPrincipalName eq &#39;hr.lead@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#comparison">Standard MFA Phish Failure vs. Successful AiTM Reverse-Proxy Takeover</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

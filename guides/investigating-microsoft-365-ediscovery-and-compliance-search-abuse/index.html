@@ -132,23 +132,50 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-22">2026-11-22</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Compromised Global Admins or Compliance Administrators can search and export every mailbox, Teams chat, and SharePoint site in the entire tenant silently via Purview eDiscovery—generating New-ComplianceSearch, New-ComplianceSearchAction (Export), and SearchExportDownloaded under RecordType 50. AuditVane rule AV-012 alerts on ComplianceSearch tampering automatically.</p>
+        <p style="margin:0;">Compromised Compliance Administrators or Global Admins who elevate into eDiscovery Manager can query and export every mailbox, Teams chat, and SharePoint site across an entire tenant silently—emitting New-ComplianceSearch, New-ComplianceSearchAction (Export), and SearchExportDownloaded under Purview RecordType 50. AuditVane rule AV-012 flags ComplianceSearch tampering automatically.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Why hack ten separate executive accounts when one compromised Compliance Admin role lets an attacker run an eDiscovery Content Search across All Mailboxes + All SharePoint Sites and download a single PST archive containing years of company secrets?</p>
-      <p>Purview RecordType 50 (ComplianceSearch) tracks who created a compliance search, which target mailboxes or SharePoint locations were scoped, whether Export was triggered (`New-ComplianceSearchAction`), and when `SearchExportDownloaded` pulled the resulting PST/ZIP bundle.</p>
+      
+      <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
+      <p>Why compromise ten executive accounts one by one when stealing a single eDiscovery Manager or Compliance Administrator credential lets an attacker search *all* company mailboxes, SharePoint sites, and Teams chats in one query and download a unified PST/ZIP archive?</p>
+      <p>Worse, eDiscovery’s `-Purge` capability (`New-ComplianceSearchAction -Purge -PurgeType HardDelete`) has also been abused by attackers to silently delete security alerts or phishing warnings across hundreds of employee inboxes simultaneously.</p>
+      <p>Purview RecordType 50 (`ComplianceSearch`) captures the complete lifecycle of administrative content searches: `New-ComplianceSearch` / `Set-ComplianceSearch` (showing `ExchangeLocation`, `SharePointLocation`, and `ContentMatchQuery` keywords), `New-ComplianceSearchAction` (recording `-Export` or `-Purge`), `SearchExportDownloaded` (proving the admin actually pulled the PST/ZIP onto disk), and `Remove-MailboxSearch` (deleting the search afterward to hide traces).</p>
+      <p>AuditVane rule `AV-012` monitors `New-ComplianceSearchAction` and `Remove-MailboxSearch` so unauthorized bulk compliance exports surface immediately alongside `HardDelete` and `Set-AdminAuditLogConfig` tampering.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Investigating Microsoft 365 eDiscovery &amp; ComplianceSearch Abuse in Audit Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">SharePoint, Teams &amp; SOC Playbooks</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1114 / T1530</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0f766e" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">New-ComplianceSearchAction audit l</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for New-ComplianceSearchAction audit log abuse (T1114 / T1530)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,51 +185,90 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>New-ComplianceSearch</code></td><td>Created tenant-wide content query</td><td>Inspect ExchangeLocation &amp; ContentMatchQuery</td></tr>
-          <tr><td><code>New-ComplianceSearchAction</code></td><td>Executed Export or Purge action</td><td>Flagged by AuditVane AV-012</td></tr>
-          <tr><td><code>SearchExportDownloaded</code></td><td>PST/ZIP archive downloaded locally</td><td>Critical proof of mass exfiltration</td></tr>
-          <tr><td><code>Remove-MailboxSearch</code></td><td>Deleted search to cover tracks</td><td>Anti-forensic defense evasion</td></tr>
+          <tr><td><code>New-ComplianceSearch</code></td><td>Created tenant-wide content search query</td><td>Inspect ExchangeLocation &amp; ContentMatchQuery</td></tr>
+          <tr><td><code>New-ComplianceSearchAction</code></td><td>Executed Export or HardDelete Purge on results</td><td>Flagged High by AuditVane AV-012</td></tr>
+          <tr><td><code>SearchExportDownloaded</code></td><td>Downloaded exported PST / ZIP archive locally</td><td>Critical proof of mass tenant-wide data theft</td></tr>
+          <tr><td><code>Remove-MailboxSearch</code></td><td>Deleted compliance search to erase evidence</td><td>Anti-forensic defense evasion (AV-012)</td></tr>
+          <tr><td><code>Add-RoleGroupMember (eDiscovery)</code></td><td>Added attacker into eDiscovery Manager/Admin</td><td>Watch alongside RecordType 1/18 admin logs</td></tr>
+          <tr><td><code>PurgeType = HardDelete</code></td><td>Tenant-wide silent mailbox purge executed</td><td>Used to destroy phishing evidence across all users</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. ComplianceSearch Export Event in Purview UAL</h2>
+      <h2 id="hunting">Audit Active Compliance Searches, Exports &amp; eDiscovery Role Holders</h2>
+      <pre><code>Connect-IPPSSession
+# 1. List all existing eDiscovery / Content Searches:
+Get-ComplianceSearch | Format-Table Name, CreatedBy, LastModifiedTime, ExchangeLocation, SharePointLocation, Status
+# 2. List all pending/completed Export or Purge actions:
+Get-ComplianceSearchAction | Format-Table Name, SearchName, Action, CreatedBy, Status, JobEndTime
+# 3. Audit who currently holds eDiscovery Manager / Administrator permissions:
+Get-RoleGroupMember -Identity &quot;eDiscovery Manager&quot; | Select-Object Name, PrimarySmtpAddress, RecipientType</code></pre>
+      <h3>Sample Rogue Compliance Search Discovery</h3><pre><code>Name                     SearchName         Action CreatedBy                         Status
+----                     ----------         ------ ---------                         ------
+Board_Emails_Dump_Export Board_Emails_Dump  Export it.contractor@contoso.invalid      Completed</code></pre>
+
+      <h2 id="comparison">Standard User Mailbox Read vs. Purview eDiscovery Abuse</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Dimension</th><th>Single Compromised Mailbox</th><th>eDiscovery / ComplianceSearch Abuse</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Blast Radius</strong></td><td>One mailbox + delegated folders</td><td>ALL tenant mailboxes, Teams chats &amp; SharePoint sites</td></tr>
+          <tr><td><strong>Purview RecordType</strong></td><td>2 / 15 (`MailItemsAccessed`)</td><td>50 (`ComplianceSearch`) + 18 (`SecurityComplianceCenter`)</td></tr>
+          <tr><td><strong>Default Global Admin Access</strong></td><td>Must grant self FullAccess</td><td>Global Admin MUST add self to eDiscovery Manager first (leaves trace!)</td></tr>
+          <tr><td><strong>Silent Bulk Purge Capability</strong></td><td>Single mailbox only</td><td>`New-ComplianceSearchAction -Purge` wipes across ALL mailboxes</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">New-ComplianceSearchAction Export Event in Purview AuditData</h2>
       <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-03T19:08:02Z&quot;,
   &quot;Operation&quot;: &quot;New-ComplianceSearchAction&quot;,
   &quot;RecordType&quot;: 50,
   &quot;Workload&quot;: &quot;SecurityComplianceCenter&quot;,
   &quot;UserId&quot;: &quot;it.contractor@contoso-demo.invalid&quot;,
   &quot;ClientIP&quot;: &quot;104.28.221.14&quot;,
-  &quot;Parameters&quot;: [{ &quot;Name&quot;: &quot;SearchName&quot;, &quot;Value&quot;: &quot;Board_Emails_Dump&quot; }, { &quot;Name&quot;: &quot;Export&quot;, &quot;Value&quot;: &quot;True&quot; }]
+  &quot;Parameters&quot;: [
+    { &quot;Name&quot;: &quot;SearchName&quot;, &quot;Value&quot;: &quot;Board_Emails_Dump&quot; },
+    { &quot;Name&quot;: &quot;Export&quot;, &quot;Value&quot;: &quot;True&quot; }
+  ]
 }</code></pre>
+      <p>Notice `RecordType: 50` (`SecurityComplianceCenter`) and `Parameters.Export: True`—confirming an export job was launched against `Board_Emails_Dump` from `104.28.221.14`.</p>
 
-      <h2 id="hunting">4. Audit Active Compliance Searches &amp; Roles in Security &amp; Compliance PowerShell</h2>
-      <pre><code>Connect-IPPSSession
-Get-ComplianceSearch | Format-Table Name, CreatedBy, LastModifiedTime, ExchangeLocation, Status
-Get-RoleGroupMember -Identity &quot;eDiscovery Manager&quot;</code></pre>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>Following a contractor account takeover where the intruder escalated into Exchange/Compliance roles (`AV-011`), Purview RecordType 50 logs `New-ComplianceSearchAction` targeting `SearchName = &quot;Board_Emails_Dump&quot;` with `Export = True` from `104.28.221.14`.</p>
+      <p>AuditVane immediately triggers `AV-012`, allowing the SOC to cancel the queued export job in Security &amp; Compliance PowerShell and audit `Get-RoleGroupMember -Identity &quot;eDiscovery Manager&quot;` before PST extraction finishes.</p>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Inspect AV-012 alerts in AuditVane for any New-ComplianceSearchAction or Remove-MailboxSearch operations.</li>
-        <li style="margin-bottom:8px;">Audit all members of eDiscovery Manager, Organization Management, and Compliance Administrator.</li>
-        <li style="margin-bottom:8px;">Ensure Global Administrators do NOT hold standing eDiscovery export permissions without PIM approval.</li>
+        <li style="margin-bottom:10px;">Drop Purview UAL CSV exports (`RecordType 50` and `18`) into AuditVane and inspect all AV-012 findings.</li>
+        <li style="margin-bottom:10px;">Connect via `Connect-IPPSSession` and run `Get-ComplianceSearch` + `Get-ComplianceSearchAction` to identify any unauthorized queries, exports, or purges.</li>
+        <li style="margin-bottom:10px;">Immediately remove unauthorized searches (`Remove-ComplianceSearch`) and stop running export jobs.</li>
+        <li style="margin-bottom:10px;">Audit `Get-RoleGroupMember` on **eDiscovery Manager**, **Compliance Administrator**, and **Organization Management**—stripping permanent members and moving eDiscovery access strictly into Entra PIM.</li>
+        <li style="margin-bottom:10px;">Check `SearchExportDownloaded` in Purview UAL to verify whether the generated PST/ZIP archive was actually downloaded before cancellation.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Zero unauthorized Compliance Searches or active Export actions remaining.</li><li style="margin-bottom:6px;">eDiscovery Manager and Compliance Administrator groups stripped of non-essential accounts.</li><li style="margin-bottom:6px;">All eDiscovery exports audited against approved Legal/HR discovery tickets.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Note that Compliance Search also supports `-Purge -PurgeType HardDelete`, which attackers have abused to bulk-wipe security alerts across user mailboxes simultaneously.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Even Global Administrators cannot export eDiscovery Content Search results by default without first adding themselves into **eDiscovery Manager**—which creates a noisy audit footprint (`Add-RoleGroupMember` / `Update role`) right before `New-ComplianceSearch` if you monitor both.</p>
+      <p>If a legitimate SOC team uses `New-ComplianceSearchAction -Purge` to claw back phishing emails during an incident, document the exact search name and timestamp so future auditors don’t flag SOC remediation as attacker tampering.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Can Global Admins automatically run eDiscovery exports?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">No—by default even Global Admins must add themselves to eDiscovery Manager/Administrator first (leaving an Add member to role audit trail) before exporting.</p>
+        <summary>Can a Global Administrator run eDiscovery exports silently without extra role grants?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No! By default, Global Admins must add themselves to eDiscovery Manager/Administrator in Purview Permissions first, generating an audit trail before exporting.</p>
       </details>
       <details class="faq-item">
-        <summary>What RecordType holds eDiscovery actions?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">RecordType 50 (ComplianceSearch).</p>
+        <summary>Which Purview RecordType logs eDiscovery searches and exports?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">RecordType 50 (ComplianceSearch) logs New-ComplianceSearch, New-ComplianceSearchAction, SearchExportDownloaded, and Remove-MailboxSearch.</p>
       </details>
       <details class="faq-item">
         <summary>Does AuditVane flag ComplianceSearch abuse?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, rule AV-012 detects New-ComplianceSearchAction and Remove-MailboxSearch.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! AuditVane rule AV-012 alerts on New-ComplianceSearchAction and Remove-MailboxSearch operations.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What is SearchExportDownloaded?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">It proves that an admin or attacker actually clicked Download on the eDiscovery export tool and retrieved the PST/ZIP archive.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -237,13 +303,15 @@ Get-RoleGroupMember -Identity &quot;eDiscovery Manager&quot;</code></pre>
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Detection Objective &amp; Scope</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">Standard User Mailbox Read vs. Purview eDiscovery Abuse</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

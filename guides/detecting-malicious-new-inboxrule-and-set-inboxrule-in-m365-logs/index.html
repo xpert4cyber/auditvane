@@ -132,23 +132,54 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-18">2026-11-18</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>7 min read</span>
+        <span>11 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">When BEC attackers compromise an Exchange Online mailbox, they routinely run New-InboxRule or Set-InboxRule to mark messages as read, delete replies, move emails to RSS Feeds or Conversation History, or forward mail externally. In Purview AuditData, look at the Parameters array for MoveToFolder, DeleteMessage, MarkAsRead, ForwardTo, and RedirectTo.</p>
+        <p style="margin:0;">When Business Email Compromise attackers take over an Exchange Online mailbox, they routinely execute New-InboxRule or Set-InboxRule to mark replies read, delete phishing warnings, divert emails to RSS Feeds or Conversation History, or forward mail externally. Inspect AuditData.Parameters for MoveToFolder, DeleteMessage, MarkAsRead, ForwardTo, and RedirectTo—all flagged automatically by AuditVane rule AV-001.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Almost every Business Email Compromise follows a predictable post-access script: the intruder compromises credentials or replays a stolen cookie, verifies payment workflows, and immediately creates a stealth Inbox Rule so the victim never sees vendor warnings or &quot;Did you just send this wire?&quot; replies.</p>
-      <p>Threat actors commonly name malicious rules with single punctuation characters like &quot;.&quot;, &quot;..&quot;, or &quot;1&quot; so they blend into long rule lists, and target folders victims rarely open (RSS Feeds, Deleted Items, Junk Email, Archive, or Conversation History). AuditVane rule AV-001 flags these high-risk parameters automatically.</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>Nearly every successful Microsoft 365 Business Email Compromise follows an unmistakable post-exploitation playbook: within minutes of replaying a stolen AiTM session cookie or logging in via compromised credentials, the attacker opens Outlook settings or Exchange REST APIs to plant a stealth Inbox Rule before sending a single fraudulent wire request.</p>
+      <p>Why? Because the attacker needs uninterrupted control over the conversation. If an Accounts Payable clerk replies &quot;Wait—why did your banking routing number change?&quot; or a coworker asks &quot;Did you really send that shared document?&quot;, a well-placed rule intercepts the reply, marks it read, and sweeps it out of the Inbox before the victim ever spots it.</p>
+      <p>In Microsoft Purview Unified Audit Logs (RecordType 1: ExchangeAdmin), PowerShell, REST, and admin-portal rule changes emit New-InboxRule, Set-InboxRule, or Enable-InboxRule with a richly populated Parameters array inside AuditData JSON. Attackers deliberately disguise rule names using single punctuation symbols like &quot;.&quot;, &quot;..&quot;, &quot;-&quot;, or harmless-looking labels like &quot;Sync&quot; or &quot;Archive1&quot;.</p>
+      <p>Inspecting the flattened Parameters tells you the exact filter conditions (SubjectOrBodyContainsWords, From, SentOnlyToMe) and actions (MoveToFolder, MarkAsRead, DeleteMessage, ForwardTo, ForwardAsAttachmentTo, RedirectTo). AuditVane rule AV-001 automatically flattens Parameters and raises a Critical alert whenever stealth hiding folders or external diversion flags appear.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Detecting Malicious New-InboxRule and Set-InboxRule in Microsoft 365 Audit Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">BEC &amp; Exchange Forensics</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1114.003</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#dc2626" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">New-InboxRule audit log detection</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for New-InboxRule audit log detection (T1114.003)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>At 08:12 UTC, an attacker replays an Evilginx session cookie into a finance director’s account from 185.220.101.45 using axios/1.7.7. After searching Exchange for &quot;wire transfer OR invoice OR ACH&quot; at 08:14 UTC, the attacker runs New-InboxRule at 08:18 UTC named &quot;..&quot; targeting messages containing &quot;invoice;wire;payment&quot; with MoveToFolder=&quot;RSS Feeds&quot; and MarkAsRead=&quot;True&quot;.</p>
+      <p>Over the next 48 hours, three vendor confirmation emails land silently inside RSS Feeds marked as read while the finance director sees an ordinary empty Inbox—until AuditVane flags AV-001 on the Purview UAL export and reveals both the exact rule criteria and the attacker IP.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,20 +189,36 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Parameters.Name</code></td><td>Display name of the rule</td><td>Single symbols (., .., -) or generic names</td></tr>
-          <tr><td><code>Parameters.MoveToFolder</code></td><td>Destination folder for matching mail</td><td>RSS Feeds, Conversation History, Deleted Items</td></tr>
-          <tr><td><code>Parameters.MarkAsRead = True</code></td><td>Suppresses unread notification badge</td><td>Almost universal in stealth BEC rules</td></tr>
-          <tr><td><code>Parameters.DeleteMessage = True</code></td><td>Immediately deletes incoming replies</td><td>Used to silence phishing victims</td></tr>
-          <tr><td><code>Parameters.ForwardTo / RedirectTo</code></td><td>Auto-forwards matching threads</td><td>External attacker-controlled email address</td></tr>
+          <tr><td><code>Parameters.Name</code></td><td>Display label assigned to the inbox rule</td><td>Single characters (., .., -) or fake &quot;Sync&quot; names</td></tr>
+          <tr><td><code>Parameters.MoveToFolder</code></td><td>Destination folder where intercepted mail moves</td><td>RSS Feeds, Conversation History, Deleted Items, Junk</td></tr>
+          <tr><td><code>Parameters.MarkAsRead = True</code></td><td>Clears bold unread notification badge</td><td>Nearly universal in stealth BEC hiding rules</td></tr>
+          <tr><td><code>Parameters.DeleteMessage = True</code></td><td>Deletes matching messages immediately</td><td>Silences phishing replies and security alerts</td></tr>
+          <tr><td><code>Parameters.ForwardTo / RedirectTo</code></td><td>Forwards/redirects copies externally</td><td>Exposes attacker external drop mailbox</td></tr>
+          <tr><td><code>Parameters.SubjectOrBodyContainsWords</code></td><td>Keywords targeted by the attacker</td><td>invoice, wire, bank, ACH, payment, phishing, hacked</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Stealth BEC New-InboxRule AuditData Payload</h2>
+      <h2 id="comparison">Benign Employee Inbox Rules vs. Malicious BEC Rule Signatures</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Rule Attribute</th><th>Typical Employee Productivity Rule</th><th>BEC Attacker Stealth Rule</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Rule Name</strong></td><td>Descriptive (&quot;Newsletters&quot;, &quot;Jira Alerts&quot;)</td><td>Punctuation (&quot;.&quot;, &quot;..&quot;, &quot;1&quot;) or random characters</td></tr>
+          <tr><td><strong>Target Folder</strong></td><td>Custom named project folders</td><td>Built-in neglected folders (RSS Feeds, Conversation History, Trash)</td></tr>
+          <tr><td><strong>MarkAsRead + DeleteMessage</strong></td><td>Rarely combined with keyword traps</td><td>Almost always MarkAsRead=True or DeleteMessage=True</td></tr>
+          <tr><td><strong>Originating ClientIP</strong></td><td>Corporate office or home ISP</td><td>Foreign VPS, Tor exit, or residential proxy IP</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Stealth BEC New-InboxRule AuditData Payload</h2>
       <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-01T08:18:55Z&quot;,
   &quot;Operation&quot;: &quot;New-InboxRule&quot;,
+  &quot;RecordType&quot;: 1,
   &quot;Workload&quot;: &quot;Exchange&quot;,
-  &quot;UserId&quot;: &quot;ap.clerk@contoso-demo.invalid&quot;,
-  &quot;ClientIP&quot;: &quot;185.220.101.45&quot;,
+  &quot;UserId&quot;: &quot;finance.director@contoso-demo.invalid&quot;,
+  &quot;ClientIP&quot;: &quot;185.220.101.45:51422&quot;,
   &quot;Parameters&quot;: [
     { &quot;Name&quot;: &quot;Name&quot;, &quot;Value&quot;: &quot;..&quot; },
     { &quot;Name&quot;: &quot;SubjectOrBodyContainsWords&quot;, &quot;Value&quot;: &quot;invoice;wire;payment&quot; },
@@ -179,37 +226,52 @@
     { &quot;Name&quot;: &quot;MarkAsRead&quot;, &quot;Value&quot;: &quot;True&quot; }
   ]
 }</code></pre>
+      <p>Notice how every crucial IOC lives inside the nested Parameters array. Once AuditVane flattens the JSON, AuditData.Parameters.SubjectOrBodyContainsWords reveals the exact fraud keywords and AuditData.Parameters.MoveToFolder points responders directly to RSS Feeds to recover intercepted messages.</p>
 
-      <h2 id="hunting">4. Inspect &amp; Remove Malicious Mailbox Inbox Rules</h2>
-      <pre><code>Get-InboxRule -Mailbox &quot;ap.clerk@domain.com&quot; -IncludeHidden |
-  Format-List Name, Enabled, Priority, MoveToFolder, DeleteMessage, MarkAsRead, ForwardTo, RedirectTo
-# Remove confirmed malicious rule:
-Remove-InboxRule -Mailbox &quot;ap.clerk@domain.com&quot; -Identity &quot;..&quot;</code></pre>
+      <h2 id="hunting">Inspect, Export &amp; Remove Malicious Mailbox Inbox Rules via PowerShell</h2>
+      <pre><code>Connect-ExchangeOnline
+Get-InboxRule -Mailbox &quot;finance.director@domain.com&quot; -IncludeHidden |
+  Format-List Name, RuleIdentity, Enabled, Priority, SubjectOrBodyContainsWords, MoveToFolder, DeleteMessage, MarkAsRead, ForwardTo, RedirectTo
+# Remove confirmed attacker rule:
+Remove-InboxRule -Mailbox &quot;finance.director@domain.com&quot; -Identity &quot;..&quot; -Confirm:$false</code></pre>
+      <h3>Sample PowerShell Inbox Rule Audit Output</h3><pre><code>Name                       : ..
+Enabled                    : True
+SubjectOrBodyContainsWords : {invoice, wire, payment}
+MoveToFolder               : RSS Feeds
+MarkAsRead                 : True</code></pre>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Filter Purview UAL logs for New-InboxRule, Set-InboxRule, Enable-InboxRule, and UpdateInboxRules.</li>
-        <li style="margin-bottom:8px;">Inspect AuditVane’s AV-001 findings to review the exact keyword triggers (e.g., invoice, wire, bank) and target folders.</li>
-        <li style="margin-bottom:8px;">Run Get-InboxRule -IncludeHidden on the mailbox because attackers can also craft hidden MAPI rules.</li>
-        <li style="margin-bottom:8px;">Check Sent Items and Recoverable Items/Purges during the same timestamp window for intercepted vendor conversations.</li>
+        <li style="margin-bottom:10px;">Drop exported Purview UAL CSV files into AuditVane and click any AV-001 Critical card to filter all inbox rule mutations.</li>
+        <li style="margin-bottom:10px;">Run Get-InboxRule -Mailbox &lt;UPN&gt; -IncludeHidden immediately to inspect both visible and hidden MAPI rules on the live mailbox.</li>
+        <li style="margin-bottom:10px;">Before deleting the rule, check the destination folder (e.g., RSS Feeds, Conversation History, Deleted Items) for intercepted vendor or victim correspondence.</li>
+        <li style="margin-bottom:10px;">Remove the malicious rule via Remove-InboxRule and inspect Sent Items + Recoverable Items for outbound fraudulent emails.</li>
+        <li style="margin-bottom:10px;">Revoke all active user sessions (Revoke-MgUserSignInSession), reset the password, and audit Entra MFA methods (AV-004) and OAuth consents (AV-005).</li>
+        <li style="margin-bottom:10px;">Sweep all other tenant mailboxes via PowerShell to ensure the attacker did not pivot laterally and plant similar rules elsewhere.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Get-InboxRule -IncludeHidden confirms zero suspicious or unnamed rules remain.</li><li style="margin-bottom:6px;">All emails inside RSS Feeds / Conversation History / Deleted Items reviewed and restored if legitimate.</li><li style="margin-bottom:6px;">Session tokens revoked and MFA methods verified with the employee out-of-band.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Do not stop after deleting the rule! Attackers frequently add multiple fallback rules or pair an Inbox Rule with an OAuth app consent so they regain access after password reset.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Do not rely solely on New-InboxRule when searching audit logs! Outlook on the Web (OWA) and EWS clients routinely log UpdateInboxRules instead of New-InboxRule, and modifying an existing benign rule logs Set-InboxRule.</p>
+      <p>Simply deleting a malicious rule does NOT automatically move diverted vendor emails back to the Inbox, nor does it revoke the stolen refresh token the attacker used to create it.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Does New-InboxRule capture rules created inside Outlook on the Web (OWA)?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">OWA and modern clients frequently log UpdateInboxRules instead of New-InboxRule—so you must monitor both operations.</p>
+        <summary>Does New-InboxRule capture rules created in Outlook on the Web (OWA)?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">OWA often emits UpdateInboxRules rather than New-InboxRule—which is why AuditVane rule AV-001 monitors New-InboxRule, Set-InboxRule, and UpdateInboxRules together.</p>
       </details>
       <details class="faq-item">
-        <summary>Why do BEC attackers love RSS Feeds and Conversation History?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Both are legitimate built-in Exchange folders that most employees never check, letting attackers hide incoming replies quietly without triggering deletion alerts.</p>
+        <summary>Why do BEC attackers move mail to RSS Feeds or Conversation History?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Those are standard hidden-in-plain-sight Exchange folders employees almost never open, letting attackers read intercepted replies cleanly without generating unread counts.</p>
       </details>
       <details class="faq-item">
-        <summary>How does AuditVane detect stealth Inbox Rules?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Rule AV-001 inspects both rule creation operations and flattened Parameters for DeleteMessage, MarkAsRead, forwarding targets, or stealth folders.</p>
+        <summary>Can an attacker hide an inbox rule from Get-InboxRule?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Hidden MAPI rules vanish from standard Outlook UI and standard Get-InboxRule unless you explicitly include the -IncludeHidden parameter.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does AuditVane show the rule parameters without PowerShell?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—click any flagged AV-001 event row in AuditVane to view every flattened Parameters.* key in the Event Inspector.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -244,13 +306,15 @@ Remove-InboxRule -Mailbox &quot;ap.clerk@domain.com&quot; -Identity &quot;..&quo
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#comparison">Benign Employee Inbox Rules vs. Malicious BEC Rule Signatures</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

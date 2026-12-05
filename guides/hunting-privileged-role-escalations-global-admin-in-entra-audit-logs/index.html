@@ -132,23 +132,54 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-21">2026-11-21</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>10 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">When an intruder elevates a compromised user or service principal to Global Administrator, Exchange Administrator, or Application Administrator, Entra ID logs &quot;Add member to role&quot; (permanent) or &quot;Add eligible member to role&quot; (PIM). AuditVane rule AV-011 marks all directory role escalation events as Critical.</p>
+        <p style="margin:0;">When an intruder elevates a compromised user or service principal to Global Administrator, Exchange Administrator, or Application Administrator, Entra ID and Purview UAL emit &quot;Add member to role&quot; (permanent active grant) or &quot;Add eligible member to role&quot; (PIM eligibility grant). AuditVane rule AV-011 immediately flags all directory role mutations as Critical.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Privilege escalation in Microsoft 365 rarely needs software exploits—one compromised helpdesk or identity admin account can assign Exchange Administrator to a secondary backdoor account or elevate a dormant test user to Global Administrator.</p>
-      <p>Inspect ModifiedProperties on &quot;Add member to role&quot; events inside AuditVane’s Event Inspector to read Role.DisplayName (such as Global Administrator, Privileged Role Administrator, Exchange Administrator, or User Access Administrator) and verify who initiated the grant.</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>Privilege escalation in Microsoft 365 requires zero kernel exploits or malware. Compromising a single Privileged Role Administrator, Global Administrator, or misconfigured automation Service Principal lets an attacker grant Global Administrator or Exchange Administrator to a dormant test user or backdoor service principal in one API call.</p>
+      <p>Even more subtly, attackers operating inside PIM-enabled organizations grant themselves *eligible* (dormant) role assignments rather than permanent active assignments so they stay invisible in standard active Global Admin exports until they choose to activate.</p>
+      <p>Monitor both Entra Directory Audit Logs and Purview UAL (RecordType 8) for `Add member to role`, `Add eligible member to role`, `Add scoped member to role`, and `Add member to role outside of PIM`. Inside `ModifiedProperties` or `Target`, look for `Role.DisplayName`—specifically Tier-0 roles capable of escalating or capturing data across the tenant.</p>
+      <p>Tier-0 Entra roles aren’t limited to Global Administrator: Privileged Role Administrator can assign Global Admin, Exchange Administrator can grant FullAccess/Transport Rules across every mailbox, Application Administrator can inject secrets onto privileged apps, and Authentication Administrator can reset MFA/TAP on non-Tier-0 targets.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Hunting Privileged Role Escalations (Global Admin &amp; Exchange Admin) in Entra Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persistence</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1098.003</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Add member to role Global Admin En</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for Add member to role Global Admin Entra audit log (T1098.003)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>After hijacking a contractor’s Entra session (`104.28.221.14`), the attacker discovers the contractor holds an unguarded Privileged Role Administrator assignment. At 19:05 UTC, the attacker assigns Exchange Administrator permanently to `svc-backup-sync@contoso-demo.invalid`, then uses that service account four minutes later to trigger a tenant-wide eDiscovery search.</p>
+      <p>Dropping the Purview UAL CSV into AuditVane triggers `AV-011` (Critical: `Add member to role -&gt; Exchange Administrator`) and `AV-012` (`New-ComplianceSearchAction`) side by side, linking both steps cleanly to the same IP.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,48 +189,89 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Add member to role</code></td><td>Permanent active Entra directory role assignment</td><td>Critical if target is Global/Exchange/App Admin</td></tr>
-          <tr><td><code>Add eligible member to role</code></td><td>PIM eligibility backdoor assignment</td><td>Stealthier persistence—can activate later</td></tr>
-          <tr><td><code>Add scoped member to role</code></td><td>Administrative Unit role grant</td><td>Verify scope boundaries</td></tr>
-          <tr><td><code>Role.DisplayName</code></td><td>Exact elevated role granted</td><td>Highest risk: Global, Privileged Role, Exchange, App Admin</td></tr>
+          <tr><td><code>Add member to role</code></td><td>Permanent active Entra directory role assignment</td><td>Critical if target role is Tier-0 (AV-011)</td></tr>
+          <tr><td><code>Add eligible member to role</code></td><td>PIM eligibility backdoor assignment</td><td>Stealthier persistence—can activate later on demand</td></tr>
+          <tr><td><code>Add scoped member to role</code></td><td>Administrative Unit-scoped role grant</td><td>Verify scope boundaries (e.g., AU vs. &quot;/&quot; root)</td></tr>
+          <tr><td><code>ModifiedProperties -&gt; Role.DisplayName</code></td><td>Exact human name of granted Entra role</td><td>Watch Global, Priv Role, Exchange, App, Auth Admin</td></tr>
+          <tr><td><code>Target[].ID / userPrincipalName</code></td><td>Account or Service Principal receiving privilege</td><td>Investigate recipient account immediately</td></tr>
+          <tr><td><code>DirectoryScopeId = &quot;/&quot;</code></td><td>Tenant-wide directory scope</td><td>Indicates unrestricted cross-tenant authority</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Privileged Role Grant in Purview UAL</h2>
+      <h2 id="comparison">High-Impact Entra Directory Roles &amp; Attack Capabilities</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Entra Role Name</th><th>What an Attacker Gains Immediately</th><th>AuditVane Detection</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Global Administrator</strong></td><td>Complete control over Entra, M365, Azure &amp; eDiscovery</td><td>AV-011 Critical (`Add member to role`)</td></tr>
+          <tr><td><strong>Privileged Role Administrator</strong></td><td>Can promote any user/SP to Global Administrator</td><td>AV-011 Critical + PIM setting alerts</td></tr>
+          <tr><td><strong>Exchange Administrator</strong></td><td>FullAccess to all mailboxes, Transport Rules &amp; Forwarding</td><td>AV-011 Critical + AV-008 forwarding</td></tr>
+          <tr><td><strong>Application / Cloud App Admin</strong></td><td>Inject secrets onto existing apps &amp; grant OAuth consent</td><td>AV-011 Critical + AV-005 app alerts</td></tr>
+          <tr><td><strong>Authentication Administrator</strong></td><td>Reset passwords, clear MFA, issue Temporary Access Passes</td><td>AV-011 Critical + AV-004 MFA alerts</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Privileged Role Grant in Purview UAL AuditData</h2>
       <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-03T19:05:44Z&quot;,
   &quot;Operation&quot;: &quot;Add member to role&quot;,
+  &quot;RecordType&quot;: 8,
   &quot;Workload&quot;: &quot;AzureActiveDirectory&quot;,
-  &quot;UserId&quot;: &quot;compromised.admin@contoso-demo.invalid&quot;,
+  &quot;UserId&quot;: &quot;it.contractor@contoso-demo.invalid&quot;,
+  &quot;ClientIP&quot;: &quot;104.28.221.14&quot;,
   &quot;Target&quot;: [{ &quot;ID&quot;: &quot;svc-backup-sync@contoso-demo.invalid&quot; }],
   &quot;ModifiedProperties&quot;: [{ &quot;Name&quot;: &quot;Role.DisplayName&quot;, &quot;NewValue&quot;: &quot;Exchange Administrator&quot; }]
 }</code></pre>
+      <p>Here `UserId` (`it.contractor`) granted `Exchange Administrator` (`ModifiedProperties.Role.DisplayName`) to a completely different service account (`svc-backup-sync`)—classic lateral privilege persistence.</p>
 
-      <h2 id="hunting">4. Audit Current Active Privileged Role Assignments</h2>
-      <pre><code>Get-MgRoleManagementDirectoryRoleAssignment -All | Format-Table RoleDefinitionId, PrincipalId, DirectoryScopeId</code></pre>
+      <h2 id="hunting">Audit All Permanent &amp; PIM-Eligible Entra Role Assignments via Graph</h2>
+      <pre><code>Connect-MgGraph -Scopes &quot;RoleManagement.Read.Directory&quot;
+# 1. Active / Permanent role assignments:
+Get-MgRoleManagementDirectoryRoleAssignment -All | ForEach-Object {
+  $role = (Get-MgRoleManagementDirectoryRoleDefinition -UnifiedRoleDefinitionId $_.RoleDefinitionId).DisplayName
+  [PSCustomObject]@{ Role = $role; PrincipalId = $_.PrincipalId; Scope = $_.DirectoryScopeId }
+} | Sort-Object Role
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+# 2. PIM Eligible role assignments (catches dormant backdoors!):
+Get-MgRoleManagementDirectoryRoleEligibilitySchedule -All | Format-Table PrincipalId, RoleDefinitionId, Status, DirectoryScopeId</code></pre>
+      <h3>Sample Active Directory Role Audit Output</h3><pre><code>Role                   PrincipalId                          Scope
+----                   -----------                          -----
+Exchange Administrator svc-backup-sync-guid                 /   &lt;-- VERIFY!
+Global Administrator   bg-emerg-9941-guid                   /</code></pre>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Filter AuditVane for AV-011 Critical findings across merged Entra Audit and Purview UAL exports.</li>
-        <li style="margin-bottom:8px;">Verify every permanent AND PIM-eligible assignment against approved IAM tickets.</li>
-        <li style="margin-bottom:8px;">Remove unauthorized assignments, inspect actions taken by the elevated principal, and rotate admin credentials.</li>
+        <li style="margin-bottom:10px;">Drop Entra Directory Audit JSON or Purview UAL CSV into AuditVane and click AV-011 Critical findings.</li>
+        <li style="margin-bottom:10px;">Inspect `Role.DisplayName`, `Target`, and `UserId` inside AuditVane’s Event Inspector.</li>
+        <li style="margin-bottom:10px;">Sweep BOTH active role assignments (`Get-MgRoleManagementDirectoryRoleAssignment`) AND PIM eligible assignments (`Get-MgRoleManagementDirectoryRoleEligibilitySchedule`).</li>
+        <li style="margin-bottom:10px;">Also audit Role-Assignable Security Groups (`isAssignableToRole eq true`), because adding a user into a role-assignable group logs `Add member to group` rather than `Add member to role`!</li>
+        <li style="margin-bottom:10px;">Remove unauthorized permanent/eligible assignments immediately and reset + revoke tokens on BOTH the initiating admin and the newly elevated account.</li>
+        <li style="margin-bottom:10px;">Audit Azure Subscription IAM (`User Access Administrator` toggle in Entra Properties) to confirm the compromised Global Admin did not elevate into Azure cloud VMs or Sentinel.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Active and PIM-eligible Global/Privileged/Exchange/App Admin lists reconciled 100% against approved IAM records.</li><li style="margin-bottom:6px;">Role-assignable Entra groups audited for unauthorized memberships.</li><li style="margin-bottom:6px;">Entra Azure-subscription &quot;Access management for Azure resources&quot; switch verified disabled.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Don’t forget Azure Subscription RBAC (&quot;User Access Administrator&quot;)—a compromised Global Administrator can elevate themselves to manage Azure VMs, Key Vaults, and Sentinel workspaces.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>A classic detection blind spot: **Role-Assignable Groups**! If an organization grants Global Admin or Exchange Admin to an Entra group (`isAssignableToRole = true`), adding an attacker to that group emits `Add member to group` rather than `Add member to role`—always include role-assignable group IDs in your SIEM monitoring.</p>
+      <p>Also remember that a Global Administrator can flip &quot;Access management for Azure resources&quot; on inside Entra Properties to grant themselves `User Access Administrator` over every Azure subscription.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Why watch Add eligible member to role as closely as active assignments?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Attackers add themselves to PIM eligibility so they don’t show up in active Global Admin lists until they activate the role mid-attack.</p>
+        <summary>Why watch Add eligible member to role as closely as permanent assignments?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Because attackers add themselves as PIM Eligible to hide from standard active-admin checks and activate Global Admin only when ready to strike.</p>
       </details>
       <details class="faq-item">
-        <summary>Does Purview UAL capture Entra role changes?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, RecordType 8 logs Entra role additions inside Purview UAL for up to 180 days.</p>
+        <summary>Does Purview UAL log Entra role escalations?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, RecordType 8 (AzureActiveDirectory) retains Entra role additions and removals in Purview UAL for 180 days.</p>
       </details>
       <details class="faq-item">
-        <summary>Which roles let an attacker read every mailbox or add app secrets?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Global Administrator, Exchange Administrator (mailboxes/transport rules), Application Administrator, and Privileged Role Administrator.</p>
+        <summary>Can adding someone to an Entra group grant Global Admin?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, if the group has isAssignableToRole enabled and holds a directory role—so monitor membership changes on all role-assignable groups.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does AuditVane catch role escalations automatically?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Rule AV-011 triggers Critical on Add member to role, Add eligible member to role, Update role setting, and Reset user password.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -234,13 +306,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#comparison">High-Impact Entra Directory Roles &amp; Attack Capabilities</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

@@ -132,23 +132,54 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-27">2026-11-27</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Microsoft 365 Unified Audit Logs contain sensitive corporate PII, internal executive email search queries, confidential SharePoint file names, and employee home IP addresses. Client-side browser analyzers run parsing and rule evaluation strictly in local browser memory with zero network transmission—eliminating third-party breach exposure and NDA violations.</p>
+        <p style="margin:0;">Microsoft 365 Unified Audit Logs expose sensitive employee UPNs, executive email search queries, confidential SharePoint file names, and home IP addresses. Client-side browser analyzers execute CSV parsing, JSON flattening, and detection rules solely inside your browser’s local RAM with zero outbound network transmission—protecting NDAs, GDPR obligations, and air-gapped IR workflows.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>During an active incident, SOC analysts and consultants frequently need to flatten a 20 MB Purview CSV quickly without spinning up an entire SIEM or writing custom Python on a locked-down jump host. Pasting those logs into random server-side web converters creates a secondary data breach risk.</p>
-      <p>Modern browsers execute CSV parsing, recursive JSON flattening, Web Workers, and WebCrypto directly on the analyst’s workstation CPU. You can verify zero-upload behavior yourself in seconds by opening Browser DevTools -&gt; Network tab before dropping a log file: zero XHR or fetch requests occur during parsing or export.</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>When an incident responder receives a 15 MB Purview CSV export from a client or HR team on Friday night, convenience tempts many people to search &quot;online JSON flattener&quot; or &quot;CSV parser online&quot; and paste confidential rows into a random web utility. That single shortcut can create a reportable secondary data exposure.</p>
+      <p>Unlike synthetic dummy payloads, real M365 and Entra logs contain rich corporate intelligence: who works in M&amp;A, what legal search terms executives type, every external vendor email domain, employee home IP addresses, and exact SharePoint document names.</p>
+      <p>Server-side &quot;free online analyzers&quot; typically POST uploaded files to backend containers or third-party cloud functions—leaving your client’s breach evidence sitting in temporary disk caches, analytics logs, or AI training pipelines outside your control. True client-side tools hosted statically on GitHub Pages work on a completely different security model: the browser downloads static HTML/JS once, and every parsing instruction executes locally via JavaScript and Web Workers.</p>
+      <p>Even better, analysts can verify zero-upload behavior empirically in seconds: open Browser DevTools (F12) -&gt; Network tab, clear history, and drop a multi-megabyte log file into AuditVane. Zero fetch, XHR, or WebSocket requests leave your machine during parsing, rule evaluation, chart rendering, or CSV/Markdown export.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Why Client-Side M365 Log Analysis Matters for SOC Privacy &amp; Zero-Upload DFIR forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Purview UAL &amp; Parsing</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">DFIR Governance</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">offline client-side M365 log analy</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for offline client-side M365 log analyzer (DFIR Governance)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>An external DFIR consultant operates inside a tightly locked-down client VDI jump box with no Python installed and strict outbound firewall filtering. Using an approved static browser tool like AuditVane, they load the Purview UAL CSV and Entra Sign-In JSON exports directly inside Edge, disconnect outbound access if required by engagement policy, run all 12 BEC/AiTM rules locally, and export a sanitized Markdown report straight into the client’s case folder.</p>
+      <p>No third-party SaaS contract, no SIEM onboarding delay, and zero unvetted data egress.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,50 +189,79 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>UserId / UPNs</code></td><td>Employee directory &amp; executive identities</td><td>High-value spear-phishing target list</td></tr>
-          <tr><td><code>QueryText</code></td><td>Internal mailbox search terms</td><td>May expose M&amp;A, legal, or financial terms</td></tr>
-          <tr><td><code>SourceFileName / SiteUrl</code></td><td>Confidential SharePoint document titles</td><td>Trade secret &amp; intellectual property risk</td></tr>
-          <tr><td><code>ClientIP &amp; Location</code></td><td>Employee home IPs &amp; travel patterns</td><td>GDPR / privacy regulation exposure</td></tr>
+          <tr><td><code>UserId / userPrincipalName</code></td><td>Full employee &amp; executive directory</td><td>High-value spear-phishing target intelligence</td></tr>
+          <tr><td><code>QueryText</code></td><td>Internal SearchQueryInitiated keywords</td><td>Exposes confidential M&amp;A, HR, or legal terms</td></tr>
+          <tr><td><code>SourceFileName / SiteUrl</code></td><td>Confidential SharePoint &amp; OneDrive paths</td><td>Trade secret, financial &amp; IP leakage risk</td></tr>
+          <tr><td><code>ClientIP &amp; Location</code></td><td>Employee home IPs and travel patterns</td><td>Regulated PII under GDPR / privacy statutes</td></tr>
+          <tr><td><code>AuditData.Item.Subject</code></td><td>Email subject lines sent or purged</td><td>Reveals active business negotiations &amp; wire fraud</td></tr>
+          <tr><td><code>Browser DevTools Proof</code></td><td>0 outbound XHR/Fetch bytes during parse</td><td>Empirically verifiable zero-upload architecture</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Sensitive Fields Present in Standard Purview Exports</h2>
+      <h2 id="comparison">Server-Side Web Parsers vs. Client-Side Static Workbench</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Security Dimension</th><th>Typical Server-Backed Converter</th><th>AuditVane (Client-Side GitHub Pages)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Where CSV/JSON Is Parsed</strong></td><td>Uploaded over HTTPS to remote backend</td><td>Parsed 100% locally inside browser Web Worker RAM</td></tr>
+          <tr><td><strong>Server Log / Retention Risk</strong></td><td>Depends on vendor promise &amp; logs</td><td>Impossible—no backend server or database exists</td></tr>
+          <tr><td><strong>Works Offline / Air-Gapped?</strong></td><td>No — breaks without backend API</td><td>Yes — works offline once page finishes loading</td></tr>
+          <tr><td><strong>CSV Formula Injection Defense</strong></td><td>Rarely escapes leading =, +, -, @</td><td>Automatically neutralizes formula prefixes on export</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Examples of Confidential Corporate Data Inside Standard UAL Records</h2>
       <pre><code>{
   &quot;UserId&quot;: &quot;legal.counsel@company.invalid&quot;,
   &quot;ClientIP&quot;: &quot;203.0.113.77&quot;,
-  &quot;SourceFileName&quot;: &quot;2026_Acquisition_Term_Sheet_FINAL.pdf&quot;,
+  &quot;Workload&quot;: &quot;SharePoint&quot;,
+  &quot;SourceFileName&quot;: &quot;2026_Project_Apex_Acquisition_Term_Sheet_FINAL.pdf&quot;,
   &quot;QueryText&quot;: &quot;wire instructions&quot;
 }</code></pre>
+      <p>Just one ordinary log entry reveals legal counsel’s identity, home/office IP, a confidential acquisition filename, and financial keywords—demonstrating why M365 logs must never be sent to unverified online servers.</p>
 
-      <h2 id="hunting">4. Verify Zero Network Upload in Browser DevTools</h2>
-      <pre><code># 1. Open AuditVane in Chrome/Edge/Firefox
-# 2. Press F12 -&gt; Network Tab -&gt; Clear &amp; Filter Fetch/XHR
-# 3. Drop your Purview CSV or Entra JSON file
-# Result: 0 outbound bytes transmitted during parsing, rule matching, or export.</code></pre>
+      <h2 id="hunting">How to Independently Verify Zero-Upload Processing in Your Browser</h2>
+      <pre><code># 1. Open AuditVane in Chrome, Edge, or Firefox
+# 2. Press F12 -&gt; select Network Tab -&gt; filter by Fetch/XHR
+# 3. Click Clear Network Log, then drop your CSV/JSON file
+# 4. Observe: 0 requests sent, 0 bytes uploaded across parse &amp; export
+# 5. (Optional) Toggle Airplane Mode / Offline in DevTools and re-test!</code></pre>
+      <h3>Expected DevTools Network Observation</h3><pre><code>Requests transmitted after file drop: 0
+Bytes uploaded: 0 B
+Parsed local records: 100% in browser RAM</code></pre>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Review company NDA and GDPR rules before ever uploading IR logs to external web utilities.</li>
-        <li style="margin-bottom:8px;">Use zero-upload static tools like AuditVane on air-gapped or restricted triage VMs (can even run after page load with Wi-Fi disabled).</li>
-        <li style="margin-bottom:8px;">Sanitize IOCs and redact UPNs before sharing Markdown incident summaries outside your IR team.</li>
+        <li style="margin-bottom:10px;">Never upload raw unredacted client M365 logs to server-hosted file conversion websites.</li>
+        <li style="margin-bottom:10px;">Inspect open-source static tools (or verify via F12 DevTools Network tab) before using any browser-based parser in an incident.</li>
+        <li style="margin-bottom:10px;">Ensure raw exports are cleared by refreshing/closing the browser tab after saving your sanitized reports.</li>
+        <li style="margin-bottom:10px;">Use AuditVane’s Export Flattened CSV (which neutralizes =, +, -, @ formula cells) before sharing tables with non-technical stakeholders.</li>
+        <li style="margin-bottom:10px;">Redact internal UPNs and corporate domains before sharing sample snippets externally or in bug reports.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Verified 0 outbound requests in browser DevTools Network tab during log ingestion.</li><li style="margin-bottom:6px;">No parsed log data stored in persistent browser localStorage or cookies.</li><li style="margin-bottom:6px;">Extracted IOCs and Markdown reports stored securely in authorized case management.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Be wary of websites claiming &quot;private upload&quot; while still sending your file via POST to a cloud backend for &quot;30-minute temporary processing.&quot; True client-side processing makes zero network requests once the static page finishes loading.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Watch out for websites that advertise &quot;privacy-first&quot; while still posting your file to a cloud API endpoint &quot;for parsing and auto-deletion after 1 hour.&quot; True client-side processing makes zero network calls during analysis.</p>
+      <p>Also remember that while AuditVane keeps log data purely in volatile RAM, your browser’s download folder will hold any Flattened CSV or Markdown report you explicitly click to export—manage those local evidence files securely.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Does AuditVane ever transmit my CSV or JSON logs to a server?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Never. AuditVane is hosted as static files on GitHub Pages with no backend database or API; all parsing happens inside your browser RAM via a local Web Worker.</p>
+        <summary>Does AuditVane transmit or log any file I drop into the workbench?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Never. AuditVane is a static HTML/JS site with no backend server, API, or database; all CSV and JSON parsing happens exclusively in your browser’s local RAM.</p>
       </details>
       <details class="faq-item">
-        <summary>Can I use AuditVane offline once loaded?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes. Once the page loads, you can disconnect from the internet completely and continue analyzing files and exporting CSV/Markdown reports.</p>
+        <summary>Can AuditVane run completely offline once loaded?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes. Once the static page loads in your browser, you can disable Wi-Fi or turn on DevTools Offline mode and continue parsing files and exporting reports.</p>
       </details>
       <details class="faq-item">
-        <summary>Does AuditVane save logs in browser localStorage?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">No. Only your Light/Dark UI theme preference is saved in localStorage; parsed log records stay strictly in volatile memory and clear on refresh.</p>
+        <summary>Does AuditVane store my logs in cookies or localStorage?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No. Only your Light/Dark SOC theme preference (auditvane_theme) is stored in localStorage; parsed logs vanish the moment you close or refresh the tab.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why does AuditVane escape =, +, -, @ characters in CSV exports?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">To defend analysts against CSV Formula Injection (CWE-1236) in case an attacker planted spreadsheet formulas inside an email subject or inbox rule name.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -236,13 +296,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#comparison">Server-Side Web Parsers vs. Client-Side Static Workbench</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

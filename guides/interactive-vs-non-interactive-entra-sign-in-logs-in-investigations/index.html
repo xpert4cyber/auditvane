@@ -132,23 +132,69 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-20">2026-11-20</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>7 min read</span>
+        <span>10 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Entra Interactive Sign-In logs record moments when a user actively enters credentials or approves MFA, whereas Non-Interactive Sign-In logs capture silent OAuth refresh-token renewals by desktop apps, scripts, and stolen AiTM sessions. Checking only Interactive logs often hides weeks of silent attacker mailbox access.</p>
+        <p style="margin:0;">Entra Interactive Sign-In logs record moments when a user actively enters a password or completes MFA, whereas Non-Interactive Sign-In logs capture silent OAuth refresh-token renewals by apps, scripts, and stolen AiTM sessions. Checking only Interactive logs often hides weeks of silent attacker mailbox access after an initial cookie replay.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>A recurring blind spot during cloud triage is opening the default Entra Sign-in logs blade, seeing only one clean interactive login from the corporate office, and closing the ticket—while the attacker silently mints new Exchange and Graph access tokens every hour inside the Non-Interactive tab.</p>
-      <p>When you export Non-Interactive sign-in logs via Microsoft Graph (signInEventTypes eq &#39;nonInteractiveUser&#39;) or Sentinel AADNonInteractiveUserSignInLogs, you catch silent token replays, desktop app token theft, and automated script renewals.</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>One of the sharpest investigative traps in Microsoft Entra ID happens when a SOC analyst opens Entra ID -&gt; Monitoring &amp; health -&gt; Sign-in logs, filters by the suspected employee over the past 7 days, sees only clean corporate office logins on the default Interactive tab, and closes the incident as a false positive.</p>
+      <p>Meanwhile, on the very next tab over—&quot;User sign-ins (non-interactive)&quot;—the attacker’s stolen refresh token is quietly minting fresh Exchange Online and Microsoft Graph access tokens every 60 minutes from a foreign VPS.</p>
+      <p>Whenever an OAuth client (Outlook, Teams, a browser with ESTSAUTHPERSISTENT, or an attacker script holding a stolen refresh token) trades an existing refresh token for a new short-lived access token, Entra ID logs that event exclusively in Non-Interactive User Sign-Ins (`isInteractive: false` in JSON, `AADNonInteractiveUserSignInLogs` in Sentinel).</p>
+      <p>Because Interactive sign-ins only happen when refresh tokens expire or Conditional Access forces re-authentication, an attacker who hijacked a long-lived session on Day 1 can operate for weeks entirely inside Non-Interactive telemetry—leaving zero Interactive footprint.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Interactive vs. Non-Interactive Entra ID Sign-In Logs in Breach Investigations forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Entra ID &amp; AiTM Detection</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1550.001 / T1528</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#d97706" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">interactive vs non-interactive Ent</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for interactive vs non-interactive Entra sign-in logs (T1550.001 / T1528)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Step-by-Step Attack Reconstruction Timeline</h2>
+      <p>Two weeks after a phishing campaign hit a sales organization, one rep’s account sends fraudulent invoices. Checking Interactive Sign-Ins over the past 7 days shows zero anomalies—the initial AiTM phishing happened 16 days prior.</p>
+      <p>When the DFIR responder exports both Interactive AND Non-Interactive Sign-In JSON via Microsoft Graph and drops them together into AuditVane, `isInteractive: false` rows immediately reveal silent hourly token refreshes from `194.26.135.210` (`axios/1.7.7`) running uninterrupted for 16 straight days.</p>
+
+      <h2 id="payload">Non-Interactive Token Refresh JSON Record from Stolen AiTM Session</h2>
+      <pre><code>{
+  &quot;id&quot;: &quot;nonint-7741&quot;,
+  &quot;isInteractive&quot;: false,
+  &quot;createdDateTime&quot;: &quot;2026-12-08T03:40:12Z&quot;,
+  &quot;userPrincipalName&quot;: &quot;hr.lead@contoso-demo.invalid&quot;,
+  &quot;appDisplayName&quot;: &quot;Office 365 Exchange Online&quot;,
+  &quot;resourceDisplayName&quot;: &quot;Office 365 Exchange Online&quot;,
+  &quot;ipAddress&quot;: &quot;194.26.135.210&quot;,
+  &quot;userAgent&quot;: &quot;axios/1.7.7&quot;,
+  &quot;sessionId&quot;: &quot;d91c4e12-8b30-4f88-a2b1-901234abcdef&quot;,
+  &quot;status&quot;: { &quot;errorCode&quot;: 0 }
+}</code></pre>
+      <p>Notice `&quot;isInteractive&quot;: false` and the 03:40 AM timestamp days after the original login—showing silent refresh-token renewal by `axios/1.7.7` reusing the same `sessionId`.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,50 +204,68 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Interactive Sign-Ins</code></td><td>Password, FIDO2, or MFA UI prompt</td><td>Initial compromise or AiTM lure capture</td></tr>
-          <tr><td><code>Non-Interactive User Sign-Ins</code></td><td>Silent refresh token -&gt; new access token</td><td>Shows post-compromise dwell time &amp; replays</td></tr>
-          <tr><td><code>Service Principal Sign-Ins</code></td><td>App-only client secret / cert auth</td><td>Tracks daemon &amp; compromised app usage</td></tr>
-          <tr><td><code>Managed Identity Sign-Ins</code></td><td>Azure VM/Function token requests</td><td>Cloud lateral movement hunting</td></tr>
+          <tr><td><code>isInteractive = true (SigninLogs)</code></td><td>User actively typed password, FIDO2, or MFA prompt</td><td>Captures initial breach, AiTM lure &amp; password sprays</td></tr>
+          <tr><td><code>isInteractive = false (Non-Interactive)</code></td><td>Silent refresh token exchanged for access token</td><td>Reveals multi-day/week dwell time &amp; cookie replay</td></tr>
+          <tr><td><code>Service Principal Sign-Ins</code></td><td>Daemon app-only secret/certificate auth</td><td>Tracks compromised Enterprise Apps &amp; Automation</td></tr>
+          <tr><td><code>Managed Identity Sign-Ins</code></td><td>Azure VM/Function identity token fetches</td><td>Detects cloud VM pivot &amp; lateral movement</td></tr>
+          <tr><td><code>sessionId across both tabs</code></td><td>Shared session GUID linking Interactive -&gt; Non-Interactive</td><td>Traces silent refreshes back to exact origin login</td></tr>
+          <tr><td><code>status.errorCode = 70043 / 700082</code></td><td>Token rejected due to CA frequency or revocation</td><td>Shows attacker retrying a killed stolen token</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Non-Interactive Token Refresh JSON Record</h2>
-      <pre><code>{
-  &quot;isInteractive&quot;: false,
-  &quot;createdDateTime&quot;: &quot;2026-12-02T16:40:12Z&quot;,
-  &quot;userPrincipalName&quot;: &quot;hr.lead@contoso-demo.invalid&quot;,
-  &quot;appDisplayName&quot;: &quot;Office 365 Exchange Online&quot;,
-  &quot;ipAddress&quot;: &quot;194.26.135.210&quot;,
-  &quot;userAgent&quot;: &quot;axios/1.7.7&quot;,
-  &quot;status&quot;: { &quot;errorCode&quot;: 0 }
-}</code></pre>
+      <h2 id="hunting">Export Both Interactive &amp; Non-Interactive Entra Sign-Ins via Microsoft Graph</h2>
+      <pre><code>Connect-MgGraph -Scopes &quot;AuditLog.Read.All&quot;
+$upn = &quot;hr.lead@domain.com&quot;
+$allSignIns = Get-MgAuditLogSignIn -Filter &quot;userPrincipalName eq &#39;$upn&#39; and (signInEventTypes/any(t: t eq &#39;interactiveUser&#39;) or signInEventTypes/any(t: t eq &#39;nonInteractiveUser&#39;))&quot; -Top 1000
+@{ value = $allSignIns } | ConvertTo-Json -Depth 10 | Out-File .\Entra_Interactive_Plus_NonInteractive.json -Encoding utf8</code></pre>
+      <h3>Sample Graph Query Breakdown</h3><pre><code>Interactive records exported:     42
+Non-Interactive records exported: 618
+Combined Entra JSON ready for AuditVane multi-rule triage.</code></pre>
 
-      <h2 id="hunting">4. Export Both Interactive &amp; Non-Interactive Sign-Ins via Graph</h2>
-      <pre><code>Get-MgAuditLogSignIn -Filter &quot;userPrincipalName eq &#39;victim@domain.com&#39; and (signInEventTypes/any(t: t eq &#39;interactiveUser&#39;) or signInEventTypes/any(t: t eq &#39;nonInteractiveUser&#39;))&quot; -Top 500</code></pre>
+      <h2 id="comparison">Entra ID Sign-In Log Streams Compared</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Entra Sign-In Stream</th><th>Portal Tab / Sentinel Table</th><th>Why You Must Export It</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Interactive User Sign-Ins</strong></td><td>User sign-ins (interactive) / SigninLogs</td><td>Shows initial login, MFA prompt &amp; phishing capture</td></tr>
+          <tr><td><strong>Non-Interactive User Sign-Ins</strong></td><td>User sign-ins (non-interactive) / AADNonInteractiveUserSignInLogs</td><td>Proves ongoing stolen cookie / refresh token reuse</td></tr>
+          <tr><td><strong>Service Principal Sign-Ins</strong></td><td>Service principal sign-ins / AADServicePrincipalSignInLogs</td><td>Catches rogue OAuth app secret usage (AV-005)</td></tr>
+          <tr><td><strong>Managed Identity Sign-Ins</strong></td><td>Managed identities / AADManagedIdentitySignInLogs</td><td>Catches Azure compute resource token abuse</td></tr>
+        </tbody>
+      </table>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Always export both Interactive and Non-Interactive Entra sign-in logs during account compromise checks.</li>
-        <li style="margin-bottom:8px;">Merge both JSON exports into AuditVane to reveal silent hourly token refreshes from suspicious IPs.</li>
-        <li style="margin-bottom:8px;">Pivot on sessionId from any suspicious Non-Interactive record back to the original Interactive authentication.</li>
+        <li style="margin-bottom:10px;">Never rely solely on the default Interactive Sign-ins blade when investigating suspected breaches.</li>
+        <li style="margin-bottom:10px;">Use Microsoft Graph `Get-MgAuditLogSignIn` (filtering for both `interactiveUser` and `nonInteractiveUser`) or download both tabs in Entra Portal.</li>
+        <li style="margin-bottom:10px;">Load all exported JSON files together into AuditVane so `AV-003`, `AV-006`, and `AV-009` evaluate Non-Interactive refreshes automatically.</li>
+        <li style="margin-bottom:10px;">Check `isInteractive: false` rows in the Event Inspector and pivot on `sessionId` back to the original interactive login.</li>
+        <li style="margin-bottom:10px;">Configure Azure Monitor Diagnostic Settings to archive `NonInteractiveUserSignInLogs` alongside `SigninLogs` into Sentinel or Storage.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Both Interactive and Non-Interactive sign-in tabs exported for the full 30-day Entra window.</li><li style="margin-bottom:6px;">Every suspicious Non-Interactive IP correlated by sessionId.</li><li style="margin-bottom:6px;">Zero active Non-Interactive errorCode 0 refreshes after Revoke-MgUserSignInSession.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Entra Portal hides Non-Interactive sign-ins behind a separate tab (&quot;User sign-ins (non-interactive)&quot;), causing analysts who only click Download on the first tab to miss half the evidence.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Remember that in Microsoft Graph v1.0, calling `Get-MgAuditLogSignIn` without explicitly filtering `signInEventTypes` returns Interactive sign-ins ONLY! Always include `nonInteractiveUser` in your `$filter` string.</p>
+      <p>Because Outlook and Teams refresh tokens constantly in the background, Non-Interactive logs can be 10x larger than Interactive logs—filter by target user or suspicious IPs when exporting.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
         <summary>Does AuditVane parse Non-Interactive Entra Sign-In JSON exports?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! AuditVane parses Interactive, Non-Interactive, and Service Principal Entra sign-in JSON arrays identically.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! AuditVane accepts Interactive, Non-Interactive, and Service Principal Entra JSON exports identically and merges them with Purview CSVs.</p>
       </details>
       <details class="faq-item">
-        <summary>Why do Non-Interactive logs have huge volume?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Outlook, Teams, OneDrive, and Office silently refresh tokens in the background dozens of times per day per employee.</p>
+        <summary>Why does Get-MgAuditLogSignIn skip Non-Interactive logs by default?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Microsoft Graph defaults to interactiveUser unless you explicitly specify `signInEventTypes/any(t: t eq &#39;nonInteractiveUser&#39;)` in the OData filter.</p>
       </details>
       <details class="faq-item">
-        <summary>Can Conditional Access block Non-Interactive refresh tokens?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—Continuous Access Evaluation (CAE) and sign-in frequency policies force re-evaluation when risk or IP/location policies trigger.</p>
+        <summary>Can Conditional Access stop a stolen Non-Interactive refresh token?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—Continuous Access Evaluation (CAE) and Sign-In Frequency Conditional Access rules force token re-evaluation when IP location, risk, or session revocation changes.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How long are Non-Interactive Sign-In logs retained?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">30 days on Entra ID P1/P2 (same as Interactive logs) unless streamed to Sentinel or Storage.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -236,13 +300,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Attack Reconstruction Timeline</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">Entra ID Sign-In Log Streams Compared</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

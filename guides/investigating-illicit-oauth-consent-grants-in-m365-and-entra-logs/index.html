@@ -132,23 +132,54 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-18">2026-11-18</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>8 min read</span>
+        <span>11 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Illicit OAuth consent phishing tricks employees into granting a malicious cloud application delegated Graph permissions like Mail.Read or Files.Read.All—generating &quot;Consent to application&quot; and &quot;Add OAuth2PermissionGrant&quot; in Entra and Purview logs. Because tokens belong to the app, password resets and MFA changes do NOT remove attacker access.</p>
+        <p style="margin:0;">Illicit OAuth consent phishing tricks employees into approving a malicious multi-tenant cloud app requesting delegated Graph API permissions like Mail.Read, Mail.Send, or Files.Read.All—generating &quot;Consent to application&quot; and &quot;Add OAuth2PermissionGrant&quot; in Entra and Purview logs. Because tokens belong to the application, resetting the user’s password or MFA does NOT revoke attacker access.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Passwordless OAuth consent phishing bypasses credential theft completely: the victim clicks an official Microsoft consent prompt for a fake &quot;Adobe PDF Sync&quot; app, giving the attacker’s external tenant persistent API access to read email and SharePoint indefinitely.</p>
-      <p>AuditVane rule AV-005 flags every OAuth consent, permission grant, and service principal credential event automatically. Check ModifiedProperties inside the event to inspect exact Scope strings (Mail.Read, Mail.Send, Files.ReadWrite.All, offline_access).</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>Illicit OAuth consent phishing—sometimes called &quot;consent phishing&quot; or &quot;rogue app attacks&quot;—is one of the most resilient access techniques against passwordless and MFA-hardened tenants. Instead of stealing passwords on a lookalike login domain, the attacker redirects the employee to Microsoft’s genuine consent prompt for an external app named something plausible like &quot;Adobe Document Cloud Sync&quot; or &quot;DocuSign PDF Viewer&quot;.</p>
+      <p>When the employee clicks Accept, Entra ID grants the attacker’s external app an independent refresh token carrying permissions (`Mail.Read`, `Files.ReadWrite.All`, `offline_access`) to access emails and SharePoint continuously via Microsoft Graph—completely bypassing subsequent user password resets and MFA changes.</p>
+      <p>Whenever an OAuth consent completes, Microsoft Entra ID writes directory audit records across both the Entra Audit blade and Purview UAL (RecordType 8): `Add service principal` (registering the external app inside your tenant), `Consent to application` (logging the consenting user and IP), and `Add OAuth2PermissionGrant` (persisting the granted API scopes).</p>
+      <p>AuditVane rule `AV-005` automatically catches `Consent to application`, `Add OAuth2PermissionGrant`, `Add app role assignment to service principal`, and `Add service principal credentials`—surfacing both user-consented phishing apps and admin-consented backdoors inside one triage panel.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Investigating Illicit OAuth Consent Grants in Microsoft 365 &amp; Entra Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persistence</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1528 / T1550.001</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">illicit OAuth consent grant M365 l</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for illicit OAuth consent grant M365 logs (T1528 / T1550.001)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>During an AiTM compromise—or standalone consent phish—an HR Lead receives a shared-file link and clicks Accept on &quot;DocuSign PDF Viewer Sync (Rogue App)&quot; at 14:15 UTC. Even though no Inbox Rule is created, the attacker’s remote server immediately begins calling Graph `/me/messages` using `Mail.Read` and `offline_access`.</p>
+      <p>Two days later, IT resets the HR Lead’s password after spotting an unfamiliar sign-in, yet confidential resumes continue leaking until the SOC drops Entra Audit JSON into AuditVane, catches `AV-005 Consent to application`, and deletes both the `OAuth2PermissionGrant` and the malicious `ServicePrincipal`.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,53 +189,89 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Consent to application</code></td><td>User/Admin approved OAuth permissions</td><td>Inspect Scope for Mail.Read / offline_access</td></tr>
-          <tr><td><code>Add OAuth2PermissionGrant</code></td><td>Delegated permission written to directory</td><td>Record ServicePrincipal &amp; ClientId</td></tr>
-          <tr><td><code>Add app role assignment to SP</code></td><td>Application-wide permission granted</td><td>Tenant-wide access without user context</td></tr>
-          <tr><td><code>offline_access</code></td><td>Issues long-lived refresh token</td><td>Lets app access data continuously</td></tr>
+          <tr><td><code>Consent to application</code></td><td>User or Admin clicked Accept on OAuth prompt</td><td>Inspect IP &amp; targetResources.displayName (AV-005)</td></tr>
+          <tr><td><code>Add OAuth2PermissionGrant</code></td><td>Delegated OAuth grant written to Entra directory</td><td>Check Scope string for Mail.*, Files.*, offline_access</td></tr>
+          <tr><td><code>Add service principal</code></td><td>First time an external multi-tenant AppId enters tenant</td><td>Verify Publisher Verification &amp; AppId reputation</td></tr>
+          <tr><td><code>ConsentContext.IsAdminConsent = True</code></td><td>Privileged admin granted tenant-wide consent</td><td>App can access ALL employees—not just one victim!</td></tr>
+          <tr><td><code>offline_access scope</code></td><td>Issues refresh token for long-lived background access</td><td>Lets rogue app poll mailboxes continuously</td></tr>
+          <tr><td><code>AppAccessContext.ClientAppId</code></td><td>App GUID appearing inside Purview MailItemsAccessed</td><td>Proves exact mailboxes read by the illicit app</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Illicit OAuth Consent Audit Record</h2>
+      <h2 id="comparison">Standard Password Compromise vs. Illicit OAuth Consent Compromise</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Security Aspect</th><th>Stolen Password / AiTM Cookie</th><th>Illicit OAuth App Consent</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Credential Stolen?</strong></td><td>User password / ESTSAUTH cookie</td><td>None — victim approves official Microsoft consent screen</td></tr>
+          <tr><td><strong>Stopped by Password Reset?</strong></td><td>Partially (with Revoke-MgUserSignInSession)</td><td>NO — OAuth2PermissionGrant stays valid independently</td></tr>
+          <tr><td><strong>Access Channel</strong></td><td>OWA, Outlook, IMAP, Graph interactive</td><td>Silent Microsoft Graph REST API (`Mail.Read`, `Files.Read`)</td></tr>
+          <tr><td><strong>Required Cleanup Command</strong></td><td>Reset Password + Revoke Sessions</td><td>Remove-MgOauth2PermissionGrant + Remove-MgServicePrincipal</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">Illicit OAuth Consent Audit Record in Entra JSON</h2>
       <pre><code>{
+  &quot;id&quot;: &quot;audit-9005&quot;,
+  &quot;activityDateTime&quot;: &quot;2026-12-02T14:15:09Z&quot;,
   &quot;activityDisplayName&quot;: &quot;Consent to application&quot;,
   &quot;category&quot;: &quot;ApplicationManagement&quot;,
+  &quot;result&quot;: &quot;success&quot;,
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;hr.lead@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;194.26.135.210&quot; } },
   &quot;targetResources&quot;: [{
-    &quot;displayName&quot;: &quot;DocuSign PDF Viewer Sync&quot;,
+    &quot;displayName&quot;: &quot;DocuSign PDF Viewer Sync (Rogue App)&quot;,
     &quot;modifiedProperties&quot;: [{ &quot;displayName&quot;: &quot;ConsentContext.Scope&quot;, &quot;newValue&quot;: &quot;Mail.Read Mail.Send offline_access&quot; }]
   }]
 }</code></pre>
+      <p>Notice the dangerous combination inside `ConsentContext.Scope`: `Mail.Read`, `Mail.Send`, and `offline_access`—allowing the rogue app to both read every email AND send internal phishing indefinitely without ever logging in as the user interactively again.</p>
 
-      <h2 id="hunting">4. List &amp; Revoke Suspicious OAuth Permission Grants</h2>
-      <pre><code>Get-MgOauth2PermissionGrant -All | Format-Table ClientId, ConsentType, PrincipalId, Scope
-# Revoke compromised grant:
-Remove-MgOauth2PermissionGrant -OAuth2PermissionGrantId &quot;&lt;GrantId&gt;&quot;</code></pre>
+      <h2 id="hunting">Audit, Scope &amp; Purge Illicit OAuth Grants via Microsoft Graph</h2>
+      <pre><code>Connect-MgGraph -Scopes &quot;DelegatedPermissionGrant.ReadWrite.All&quot;,&quot;Application.ReadWrite.All&quot;
+# 1. List all delegated OAuth grants containing Mail, Files, or offline_access:
+Get-MgOauth2PermissionGrant -All | Where-Object { $_.Scope -match &quot;Mail|Files|ReadWrite|offline_access&quot; } |
+  Select-Object Id, ClientId, ConsentType, PrincipalId, Scope
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+# 2. Remove malicious grant AND enterprise service principal:
+Remove-MgOauth2PermissionGrant -OAuth2PermissionGrantId &quot;&lt;GrantId&gt;&quot;
+Remove-MgServicePrincipal -ServicePrincipalId &quot;&lt;ClientId&gt;&quot;</code></pre>
+      <h3>Sample Delegated Grant Discovery Output</h3><pre><code>Id                        ClientId                             ConsentType PrincipalId   Scope
+--                        --------                             ----------- -----------   -----
+xyz987654321              sp-rogue-app-object-id               Principal   hr-lead-guid  Mail.Read Mail.Send offline_access</code></pre>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Filter logs in AuditVane for AV-005 (Consent to application, Add OAuth2PermissionGrant).</li>
-        <li style="margin-bottom:8px;">Extract the AppId / ClientId and verify publisher verification status inside Entra Enterprise Applications.</li>
-        <li style="margin-bottom:8px;">Delete both the OAuth2PermissionGrant AND the malicious Enterprise Application ServicePrincipal.</li>
-        <li style="margin-bottom:8px;">Configure Entra User Consent Settings to &quot;Do not allow user consent&quot; (or verified-publisher low-risk only) with Admin Consent Workflow.</li>
+        <li style="margin-bottom:10px;">Drop Entra Directory Audit JSON or Purview UAL CSV (RecordType 8) into AuditVane and click AV-005 findings.</li>
+        <li style="margin-bottom:10px;">Inspect `ConsentContext.Scope` and `Target` AppId inside AuditVane’s Event Inspector.</li>
+        <li style="margin-bottom:10px;">Check `ConsentContext.IsAdminConsent` (`AllPrincipals`): if True, treat the entire tenant—not just one user—as exposed.</li>
+        <li style="margin-bottom:10px;">Run `Get-MgOauth2PermissionGrant` and delete the rogue grant via `Remove-MgOauth2PermissionGrant`.</li>
+        <li style="margin-bottom:10px;">Delete or disable (`AccountEnabled = $false`) the Enterprise Application ServicePrincipal so no user can re-consent silently.</li>
+        <li style="margin-bottom:10px;">Pivot on the rogue `ClientAppId` inside Purview `MailItemsAccessed` and `FileDownloaded` logs to scope every email and document fetched by the app.</li>
+        <li style="margin-bottom:10px;">Lock down Entra Enterprise Applications -&gt; Consent and permissions -&gt; set User Consent to **Do not allow user consent** (or **Allow user consent for apps from verified publishers, for selected permissions** with Mail/Files excluded) and enable **Admin Consent Workflow**.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Malicious OAuth2PermissionGrant and ServicePrincipal completely removed from Entra ID.</li><li style="margin-bottom:6px;">Purview MailItemsAccessed swept for AppAccessContext.ClientAppId matching the rogue app.</li><li style="margin-bottom:6px;">Tenant-wide User OAuth Consent locked down so regular employees cannot approve Mail.Read or Files.Read.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Simply deleting a user’s sign-in sessions or resetting their password leaves an approved OAuth2PermissionGrant untouched—you must revoke the grant and Enterprise App explicitly.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Disabling a user account temporarily or resetting their password leaves an approved OAuth2PermissionGrant untouched—the app will resume calling Graph API the instant the account is re-enabled unless you delete the OAuth grant explicitly.</p>
+      <p>Watch out for `AllPrincipals` grants: if a compromised Global Admin or Cloud App Admin consented to an app, it gains permissions across ALL mailboxes simultaneously.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Does Revoke-MgUserSignInSession revoke an illicit third-party OAuth app?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">It revokes user refresh tokens, yet if Admin Consent or application permissions exist—or the app re-authenticates—the grant stays active until removed via Remove-MgOauth2PermissionGrant.</p>
+        <summary>Does Revoke-MgUserSignInSession revoke an approved third-party OAuth app?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">It revokes user refresh tokens, yet if the app holds Admin Consent, application permissions, or can silently re-request tokens, the grant persists until explicitly removed with Remove-MgOauth2PermissionGrant.</p>
       </details>
       <details class="faq-item">
-        <summary>Why do attackers love Mail.Read + offline_access?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Because offline_access enables silent continuous token renewal without ever interacting with the victim again.</p>
+        <summary>Why do OAuth phishing kits request Mail.Read + offline_access?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Mail.Read grants full email retrieval while offline_access supplies a long-lived refresh token for continuous background access.</p>
       </details>
       <details class="faq-item">
-        <summary>How does AuditVane catch illicit OAuth apps?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Rule AV-005 triggers High severity on all Consent, OAuth2PermissionGrant, AppRoleAssignment, and Service Principal credential mutations.</p>
+        <summary>Does AuditVane catch OAuth consent grants automatically?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Rule AV-005 triggers High severity on Consent to application, Add OAuth2PermissionGrant, Add app role assignment, and Add service principal credentials.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do I stop employees from falling for OAuth consent phishing?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Restrict User Consent in Entra ID to Admin-Consent-Only (or low-risk verified apps excluding Mail/Files scopes) so consent requests route to IT review.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -239,13 +306,15 @@ Remove-MgOauth2PermissionGrant -OAuth2PermissionGrantId &quot;&lt;GrantId&gt;&qu
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#comparison">Standard Password Compromise vs. Illicit OAuth Consent Compromise</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

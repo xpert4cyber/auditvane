@@ -615,6 +615,49 @@ function buildGuidesHub() {
   writeOut('guides/index.html', html);
 }
 
+function renderParagraphs(val) {
+  if (!val) return '';
+  const items = Array.isArray(val) ? val : [val];
+  return items.map((p) => `<p>${esc(p)}</p>`).join('\n      ');
+}
+
+function renderGuideDiagramSvg(post) {
+  const pillarColors = {
+    'purview-ual': ['#0284c7', '#38bdf8'],
+    'bec-exchange': ['#dc2626', '#f87171'],
+    'entra-aitm': ['#d97706', '#fbbf24'],
+    'oauth-identity': ['#7c3aed', '#a78bfa'],
+    'sharepoint-soc': ['#0f766e', '#2dd4bf']
+  };
+  const [c1, c2] = pillarColors[post.pillar] || ['#0284c7', '#38bdf8'];
+  const kwShort = (post.primaryKeyword || post.pillarLabel).slice(0, 34);
+  const mitreShort = (post.mitreId || 'M365 Telemetry').slice(0, 28);
+
+  return `<figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="${esc(post.title)} forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="${c2}" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="${c2}" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="${c2}" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">${esc(post.pillarLabel)}</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">${esc(mitreShort)}</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="${c1}" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="${c2}" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">${esc(kwShort)}</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for ${esc(post.primaryKeyword)} (${esc(post.mitreId)})</figcaption>
+  </figure>`;
+}
+
 function buildPostPage(post) {
   const postUrl = `${BASE_URL}/guides/${post.slug}/`;
   const related = (post.relatedSlugs || [])
@@ -654,6 +697,119 @@ function buildPostPage(post) {
     ]
   };
 
+  const variant = post.layoutVariant || 'playbook';
+
+  const blockOverview = {
+    id: 'overview',
+    toc: variant === 'hunting' ? 'Detection Objective & Scope' : (variant === 'reference' ? 'Architecture & Telemetry Context' : 'Why This Artifact Matters in M365 IR'),
+    html: `
+      <h2 id="overview">${variant === 'hunting' ? 'Detection Objective &amp; Threat Scope' : (variant === 'reference' ? 'Architecture &amp; Telemetry Context' : 'Why This Artifact Matters in M365 Incident Response')}</h2>
+      ${renderParagraphs(post.intro)}
+      ${renderParagraphs(post.deepDive)}
+      ${renderGuideDiagramSvg(post)}`
+  };
+
+  const blockScenario = post.scenario ? {
+    id: 'scenario',
+    toc: variant === 'walkthrough' ? 'Attack Reconstruction Timeline' : 'Real-World Incident Walkthrough',
+    html: `
+      <h2 id="scenario">${variant === 'walkthrough' ? 'Step-by-Step Attack Reconstruction Timeline' : 'Real-World Incident Walkthrough'}</h2>
+      ${renderParagraphs(post.scenario)}`
+  } : null;
+
+  const blockFields = {
+    id: 'fields',
+    toc: 'Forensic Telemetry Field Reference',
+    html: `
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
+      <table class="doc-table">
+        <thead>
+          <tr>
+            <th>Telemetry Field / Pattern</th>
+            <th>Meaning in M365 / Entra</th>
+            <th>High-Signal Threat Indicator</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${post.fieldTable.map((row) => `<tr><td><code>${esc(row[0])}</code></td><td>${esc(row[1])}</td><td>${esc(row[2])}</td></tr>`).join('\n          ')}
+        </tbody>
+      </table>`
+  };
+
+  const blockComparison = post.comparisonRows ? {
+    id: 'comparison',
+    toc: post.comparisonTitle || 'Forensic Comparison Matrix',
+    html: `
+      <h2 id="comparison">${esc(post.comparisonTitle || 'Forensic Comparison Matrix')}</h2>
+      <table class="doc-table">
+        <thead>
+          <tr>${(post.comparisonHeaders || ['Dimension', 'Normal / Baseline', 'Compromised / Malicious']).map((h) => `<th>${esc(h)}</th>`).join('')}</tr>
+        </thead>
+        <tbody>
+          ${post.comparisonRows.map((row) => `<tr>${row.map((cell, idx) => idx === 0 ? `<td><strong>${esc(cell)}</strong></td>` : `<td>${esc(cell)}</td>`).join('')}</tr>`).join('\n          ')}
+        </tbody>
+      </table>`
+  } : null;
+
+  const blockPayload = {
+    id: 'payload',
+    toc: 'Sample Log Payload Anatomy',
+    html: `
+      <h2 id="payload">${esc(post.jsonTitle)}</h2>
+      <pre><code>${esc(post.jsonSample)}</code></pre>
+      ${post.jsonWalkthrough ? renderParagraphs(post.jsonWalkthrough) : ''}`
+  };
+
+  const blockHunting = {
+    id: 'hunting',
+    toc: 'PowerShell & KQL Hunting Commands',
+    html: `
+      <h2 id="hunting">${esc(post.commandTitle)}</h2>
+      <pre><code>${esc(post.commandSample)}</code></pre>
+      ${post.commandOutputSample ? `<h3>${esc(post.commandOutputTitle || 'Expected Output & Interpretation')}</h3><pre><code>${esc(post.commandOutputSample)}</code></pre>` : ''}`
+  };
+
+  const blockTriage = {
+    id: 'triage',
+    toc: 'Containment & Verification Steps',
+    html: `
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
+      <ol>
+        ${post.triageSteps.map((step) => `<li style="margin-bottom:10px;">${esc(step)}</li>`).join('\n        ')}
+      </ol>
+      ${post.verificationChecklist ? `<h3>How to Verify Containment Completed Cleanly</h3><ul>${post.verificationChecklist.map((v) => `<li style="margin-bottom:6px;">${esc(v)}</li>`).join('')}</ul>` : ''}`
+  };
+
+  const blockPitfalls = {
+    id: 'pitfalls',
+    toc: 'False Positives & Blind Spots',
+    html: `
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      ${renderParagraphs(post.pitfalls)}`
+  };
+
+  const blockFaq = {
+    id: 'faq',
+    toc: 'Technical FAQ',
+    html: `
+      <h2 id="faq">Frequently Asked Questions</h2>
+      ${post.faqs.map((f) => `
+      <details class="faq-item">
+        <summary>${esc(f.q)}</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">${esc(f.a)}</p>
+      </details>`).join('')}`
+  };
+
+  const orderByVariant = {
+    playbook: [blockOverview, blockScenario, blockFields, blockComparison, blockPayload, blockHunting, blockTriage, blockPitfalls, blockFaq],
+    reference: [blockOverview, blockComparison, blockFields, blockPayload, blockHunting, blockScenario, blockTriage, blockPitfalls, blockFaq],
+    walkthrough: [blockOverview, blockScenario, blockPayload, blockFields, blockHunting, blockComparison, blockTriage, blockPitfalls, blockFaq],
+    hunting: [blockOverview, blockFields, blockHunting, blockComparison, blockPayload, blockScenario, blockTriage, blockPitfalls, blockFaq]
+  };
+
+  const orderedSections = (orderByVariant[variant] || orderByVariant.playbook).filter(Boolean);
+  const tocItemsHtml = orderedSections.map((sec) => `<li><a href="#${sec.id}">${esc(sec.toc)}</a></li>`).join('\n          ');
+
   const body = `
   <div class="container article-shell">
     <article class="article-main">
@@ -674,48 +830,13 @@ function buildPostPage(post) {
         <p style="margin:0;">${esc(post.directAnswer)}</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>${esc(post.intro)}</p>
-      <p>${esc(post.deepDive)}</p>
+      ${orderedSections[0].html}
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Telemetry Field / Pattern</th>
-            <th>Meaning in M365 / Entra</th>
-            <th>High-Signal Threat Indicator</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${post.fieldTable.map((row) => `<tr><td><code>${esc(row[0])}</code></td><td>${esc(row[1])}</td><td>${esc(row[2])}</td></tr>`).join('\n          ')}
-        </tbody>
-      </table>
-
-      <h2 id="payload">3. ${esc(post.jsonTitle)}</h2>
-      <pre><code>${esc(post.jsonSample)}</code></pre>
-
-      <h2 id="hunting">4. ${esc(post.commandTitle)}</h2>
-      <pre><code>${esc(post.commandSample)}</code></pre>
-
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
-      <ol>
-        ${post.triageSteps.map((step) => `<li style="margin-bottom:8px;">${esc(step)}</li>`).join('\n        ')}
-      </ol>
-
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>${esc(post.pitfalls)}</p>
-
-      <h2 id="faq">7. Frequently Asked Questions</h2>
-      ${post.faqs.map((f) => `
-      <details class="faq-item">
-        <summary>${esc(f.q)}</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">${esc(f.a)}</p>
-      </details>`).join('')}
+      ${orderedSections.slice(1).map((s) => s.html).join('\n')}
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
         <h3 style="margin-top:0;">Related Forensics Guides</h3>
@@ -741,13 +862,7 @@ function buildPostPage(post) {
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          ${tocItemsHtml}
         </ul>
       </nav>
 

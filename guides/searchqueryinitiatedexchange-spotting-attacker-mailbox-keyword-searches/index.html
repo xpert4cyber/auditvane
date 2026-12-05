@@ -132,23 +132,50 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-23">2026-11-23</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">When attackers search a compromised Outlook or SharePoint account for high-value targets, Purview logs SearchQueryInitiatedExchange and SearchQueryInitiatedSharePoint containing the exact QueryText string. Terms like &quot;wire&quot;, &quot;invoice&quot;, &quot;bank&quot;, &quot;ACH&quot;, &quot;password&quot;, or &quot;MFA&quot; from unfamiliar IPs provide smoking-gun proof of active reconnaissance.</p>
+        <p style="margin:0;">When attackers search a compromised Exchange mailbox or SharePoint site for lucrative fraud targets, Microsoft Purview records SearchQueryInitiatedExchange and SearchQueryInitiatedSharePoint containing the exact QueryText string typed. Keywords like &quot;wire&quot;, &quot;invoice&quot;, &quot;bank&quot;, &quot;ACH&quot;, &quot;IBAN&quot;, &quot;password&quot;, or &quot;MFA&quot; from unfamiliar IPs trigger AuditVane rule AV-007 automatically.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Rather than reading thousands of emails chronologically, financially motivated threat actors jump straight to the Outlook or OWA search bar and type financial or credential keywords within minutes of gaining access.</p>
-      <p>AuditVane rule AV-007 automatically inspects SearchQueryInitiatedExchange and SearchQueryInitiatedSharePoint events for classic BEC and credential-harvesting keywords (wire, invoice, bank, ach, iban, routing, password, credential, mfa, payroll, payment). Even a single search query helps pinpoint the exact second attacker dwell time shifted from access to targeting.</p>
+      
+      <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
+      <p>A compromised executive mailbox often holds ten years of emails—far too noisy for a human attacker or BEC script to read chronologically. Instead, within two to five minutes of initial login, threat actors click straight into the OWA or SharePoint search bar and search for keywords pointing directly to cash flow or credentials.</p>
+      <p>Because SearchQueryInitiatedExchange and SearchQueryInitiatedSharePoint record the literal QueryText parameter in Purview UAL, hunting these search events gives defenders a real-time window into the attacker’s exact intent.</p>
+      <p>Both Outlook on the Web (OWA), New Outlook, and SharePoint search emit SearchQueryInitiated telemetry under RecordType 2 and SharePoint workloads. Inside AuditData, QueryText contains the raw query terms, QuerySource shows whether OWA or REST/Substrate originated the query, and ClientIP pins down the search location.</p>
+      <p>AuditVane rule AV-007 scans every SearchQueryInitiatedExchange and SearchQueryInitiatedSharePoint event against curated BEC financial keywords (wire, invoice, bank, ach, iban, routing, payment, remittance) and credential-harvesting keywords (password, credential, mfa, recovery, payroll), cutting out everyday benign employee search noise.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="SearchQueryInitiatedExchange: Spotting Attacker Mailbox Keyword Searches forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">BEC &amp; Exchange Forensics</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1114.002 / Discovery</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#dc2626" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">SearchQueryInitiatedExchange Query</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for SearchQueryInitiatedExchange QueryText (T1114.002 / Discovery)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,49 +185,89 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>QueryText (Financial)</code></td><td>wire, invoice, bank, ACH, IBAN, remittance</td><td>Classic vendor-fraud BEC targeting</td></tr>
-          <tr><td><code>QueryText (Credentials)</code></td><td>password, VPN, MFA, secret, recovery, SSH</td><td>Lateral movement &amp; cloud key hunting</td></tr>
-          <tr><td><code>QuerySource</code></td><td>Outlook, OWA, REST, SharePoint</td><td>Compare against user’s legitimate client</td></tr>
-          <tr><td><code>ScenarioName</code></td><td>Search surface identifier</td><td>MailSearch vs. PeopleSearch</td></tr>
+          <tr><td><code>QueryText (Financial BEC)</code></td><td>wire, invoice, bank, ACH, IBAN, routing, payment</td><td>Classic payment-diversion targeting</td></tr>
+          <tr><td><code>QueryText (Credential Recon)</code></td><td>password, VPN, MFA, secret, ssh, recovery</td><td>Lateral movement &amp; cloud key hunting</td></tr>
+          <tr><td><code>QuerySource</code></td><td>OWA, Outlook, REST, SharePoint</td><td>Compare against employee’s daily client</td></tr>
+          <tr><td><code>ScenarioName</code></td><td>MailSearch vs. PeopleSearch vs. FileSearch</td><td>Shows whether attacker searched mail or org chart</td></tr>
+          <tr><td><code>ClientIP / SessionId</code></td><td>Network origin &amp; session of search call</td><td>Correlates search straight to AiTM login</td></tr>
+          <tr><td><code>TimeDelta from Login</code></td><td>Typically 1–5 minutes post-compromise</td><td>Classic automated or hands-on-keyboard BEC pacing</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. SearchQueryInitiatedExchange Recon Event</h2>
+      <h2 id="hunting">Hunt High-Signal Financial &amp; Credential Searches via PowerShell &amp; KQL</h2>
+      <pre><code># PowerShell Purview UAL pull:
+Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-14) -EndDate (Get-Date) -Operations SearchQueryInitiatedExchange,SearchQueryInitiatedSharePoint -SessionId ([guid]::NewGuid()) -SessionCommand ReturnLargeSet -ResultSize 5000 |
+  Export-Csv .\M365_Searches.csv -NoTypeInformation
+
+# Microsoft Sentinel KQL equivalent:
+OfficeActivity | where Operation in (&quot;SearchQueryInitiatedExchange&quot;,&quot;SearchQueryInitiatedSharePoint&quot;)
+| extend QueryText = tostring(parse_json(RawEventData).QueryText)
+| where QueryText matches regex &quot;(?i)(wire|invoice|bank|ach|iban|password|credential|payroll)&quot;</code></pre>
+      <h3>Sample Suspicious QueryText Discovery</h3><pre><code>CreationTime         UserId                            ClientIP        QueryText
+------------         ------                            --------        ---------
+2026-12-01T08:14:19Z finance.director@contoso.invalid  185.220.101.45  wire transfer OR invoice OR ACH</code></pre>
+
+      <h2 id="comparison">Normal Employee Search Behavior vs. Attacker Reconnaissance</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Characteristic</th><th>Normal Employee Search</th><th>Attacker BEC / Lateral Recon</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Query Terms</strong></td><td>Specific colleague names, project codes, ticket IDs</td><td>Broad Boolean OR queries (&quot;wire OR invoice OR ACH&quot;)</td></tr>
+          <tr><td><strong>Timing Pattern</strong></td><td>Spread across business hours</td><td>Burst within minutes of anomalous login</td></tr>
+          <tr><td><strong>Client Origin</strong></td><td>Usual Outlook Desktop (MSExchangeRPC)</td><td>Unexpected OWA or REST API from foreign IP</td></tr>
+          <tr><td><strong>Follow-Up Action</strong></td><td>Opens 1–2 historical threads</td><td>Immediately followed by New-InboxRule or MailItemsAccessed burst</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="payload">SearchQueryInitiatedExchange AuditData Payload</h2>
       <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-01T08:14:19Z&quot;,
   &quot;Operation&quot;: &quot;SearchQueryInitiatedExchange&quot;,
+  &quot;RecordType&quot;: 2,
   &quot;Workload&quot;: &quot;Exchange&quot;,
   &quot;UserId&quot;: &quot;finance.director@contoso-demo.invalid&quot;,
   &quot;ClientIP&quot;: &quot;185.220.101.45&quot;,
-  &quot;QueryText&quot;: &quot;wire transfer OR invoice OR ACH&quot;
+  &quot;QueryText&quot;: &quot;wire transfer OR invoice OR ACH&quot;,
+  &quot;ClientInfoString&quot;: &quot;Client=OWA;Action=Search&quot;
 }</code></pre>
+      <p>Notice the Boolean syntax (&quot;wire transfer OR invoice OR ACH&quot;)—a telltale signature of BEC scripts and experienced fraud operators hunting active receivables threads rapidly in OWA.</p>
 
-      <h2 id="hunting">4. Dump Recent Mailbox Searches in PowerShell</h2>
-      <pre><code>Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-14) -EndDate (Get-Date) -Operations SearchQueryInitiatedExchange,SearchQueryInitiatedSharePoint -ResultSize 5000 |
-  Export-Csv .\M365_Search_Queries.csv -NoTypeInformation</code></pre>
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>During an incident affecting a CFO account, initial alerts only flagged an impossible-travel login—making it unclear whether an employee merely used an unapproved VPN or a real intruder entered the mailbox.</p>
+      <p>Loading the Purview UAL CSV into AuditVane instantly fires AV-007 on SearchQueryInitiatedExchange at 08:14 UTC: QueryText = &quot;wire transfer OR invoice OR ACH&quot; coming from 185.220.101.45 (`Client=OWA;Action=Search`). That single keyword search removes all ambiguity and confirms active financial BEC targeting.</p>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Drop UAL exports into AuditVane and review AV-007 alerts for suspicious QueryText entries.</li>
-        <li style="margin-bottom:8px;">Re-run the attacker’s exact keyword query inside eDiscovery to see which sensitive threads appeared in their search results.</li>
-        <li style="margin-bottom:8px;">Check MailItemsAccessed timestamps immediately following SearchQueryInitiatedExchange.</li>
+        <li style="margin-bottom:10px;">Load the victim’s Purview UAL export into AuditVane and review any AV-007 alerts.</li>
+        <li style="margin-bottom:10px;">Inspect every QueryText executed during the compromise window (not just flagged financial terms—check for client/vendor names too).</li>
+        <li style="margin-bottom:10px;">Re-run the attacker’s exact QueryText inside Purview eDiscovery scoped to the target mailbox to see the exact emails their search surfaced.</li>
+        <li style="margin-bottom:10px;">Cross-reference timestamps immediately following the search for MailItemsAccessed Bind events and New-InboxRule creation.</li>
+        <li style="margin-bottom:10px;">Notify internal finance/payroll stakeholders and any vendors named in the attacker’s search queries.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">All SearchQueryInitiatedExchange and SearchQueryInitiatedSharePoint records audited.</li><li style="margin-bottom:6px;">Sensitive files or threads matching attacker QueryText inventoried for exposure risk.</li><li style="margin-bottom:6px;">Vendor fraud alerts issued where invoice/wire terms appeared.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Remember that SearchQueryInitiatedExchange contains the literal search words typed—treat exported QueryText fields as confidential because legitimate employee searches can include HR or legal topics.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Accountants, HR managers, and procurement specialists legitimately search &quot;invoice&quot;, &quot;wire&quot;, and &quot;payroll&quot; every single day! Always evaluate QueryText alongside ClientIP, UserAgent, SessionId, and timing relative to anomalous logins rather than alerting on keywords in isolation.</p>
+      <p>Remember that SearchQueryInitiated logs can expose sensitive internal searches (like HR investigations or M&amp;A code names)—handle exports strictly inside zero-upload tools like AuditVane.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Does SearchQueryInitiatedExchange log searches made in New Outlook and OWA?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, both OWA and modern Outlook desktop search backends emit SearchQueryInitiatedExchange telemetry.</p>
+        <summary>Does SearchQueryInitiatedExchange log Outlook Desktop and OWA searches?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, modern Outlook search (Microsoft Search / Substrate), OWA, and SharePoint search emit SearchQueryInitiated telemetry.</p>
       </details>
       <details class="faq-item">
-        <summary>Does AuditVane flag all search queries?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">No—AV-007 specifically flags SearchQueryInitiated events matching high-signal financial/credential keywords to cut noise.</p>
+        <summary>Does AuditVane flag every single search query?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No—to keep noise low, AuditVane AV-007 filters SearchQueryInitiated events for high-signal BEC financial and credential keywords.</p>
       </details>
       <details class="faq-item">
-        <summary>Can attackers clear their search history?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Clearing recent UI searches in Outlook only removes client history; it does not delete the Purview audit event.</p>
+        <summary>Can an attacker erase their Purview search trail by clearing Outlook search history?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No. Clearing recent UI suggestions in Outlook only removes local UI history and never deletes Purview audit logs.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why do attackers search SharePoint too?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Using SearchQueryInitiatedSharePoint lets attackers quickly locate shared Excel vendor sheets, password spreadsheets, and AWS/VPN documentation.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -235,13 +302,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Detection Objective &amp; Scope</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">Normal Employee Search Behavior vs. Attacker Reconnaissance</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

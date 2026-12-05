@@ -132,23 +132,63 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-26">2026-11-26</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">Microsoft Entra Sign-In logs store automated threat intelligence flags inside riskLevelDuringSignIn, riskLevelAggregated, and riskEventTypes_v2—capturing anonymousIPAddress, unfamiliarFeatures, impossibleTravel, and anonymizedTokenIssuer detections. AuditVane rule AV-006 automatically elevates medium and high risk sign-ins for immediate review.</p>
+        <p style="margin:0;">Microsoft Entra ID embeds automated threat intelligence verdicts directly inside Sign-In JSON exports via riskLevelDuringSignIn, riskLevelAggregated, and riskEventTypes_v2—surfacing anonymousIPAddress, unfamiliarFeatures, impossibleTravel, and AiTM token anomalies. AuditVane rule AV-006 automatically elevates medium and high risk sign-ins for immediate review.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>Even before you run external threat-intel lookups on IP addresses, Microsoft Entra ID embeds its own risk engine verdicts directly inside exported Sign-In JSON records—giving P2 (and partial P1/Standard) tenants high-signal alerts baked right into the raw log.</p>
-      <p>Note the distinction between riskLevelDuringSignIn (real-time score evaluated at the moment of login) and riskLevelAggregated (which can escalate later to high once Microsoft’s offline models detect leaked credentials or token replay anomalies hours after the session started).</p>
+      
+      <h2 id="overview">Architecture &amp; Telemetry Context</h2>
+      <p>Before running a single external IP reputation lookup, check what Microsoft’s own threat intelligence already flagged inside your exported Entra Sign-In JSON. Entra ID Identity Protection continuously scores authentications against Tor/proxy exits, leaked credential dumps, and AiTM phishing fingerprints—storing those risk flags right inside each sign-in event.</p>
+      <p>Knowing how to read `riskLevelDuringSignIn` vs. `riskLevelAggregated`, `riskState`, and `riskEventTypes_v2` separates noisy low-confidence alerts from urgent live takeovers.</p>
+      <p>Pay close attention to the distinction between `riskLevelDuringSignIn` (computed synchronously in real time at the millisecond of login) and `riskLevelAggregated` (which merges real-time risk with asynchronous offline detections computed minutes or hours later, such as impossible travel, malware-linked IPs, or confirmed AiTM token anomalies).</p>
+      <p>Even in tenants holding Entra ID P1 (which lacks automated risk-based Conditional Access blocking included in P2), Entra still logs many risk detections in JSON—meaning P1 organizations often show `riskLevelDuringSignIn: &quot;high&quot;` alongside `status.errorCode: 0` unless an analyst checks the logs!</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Entra ID Identity Protection Risk Levels &amp; Risk Detections in Sign-In Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Entra ID &amp; AiTM Detection</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1078 / Identity Risk</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#d97706" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">riskLevelDuringSignIn riskEventTyp</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for riskLevelDuringSignIn riskEventTypes_v2 Entra (T1078 / Identity Risk)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="comparison">Real-Time vs. Offline Entra Risk Detections</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Risk Field / Timing</th><th>When It Updates</th><th>Key Forensic Consideration</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>riskLevelDuringSignIn</strong></td><td>Synchronously at login time</td><td>Can read &quot;none&quot; on brand-new proxy before offline models score it</td></tr>
+          <tr><td><strong>riskLevelAggregated</strong></td><td>Real-time + offline (minutes to hours later)</td><td>Always re-export logs slightly later if initial risk was &quot;none&quot;</td></tr>
+          <tr><td><strong>riskState = confirmedCompromised</strong></td><td>Admin or automated Identity Protection verdict</td><td>Password + token revocation mandatory</td></tr>
+          <tr><td><strong>Entra P1 vs. Entra P2</strong></td><td>P1 logs basic detections; P2 adds full offline + Risk CA</td><td>P1 tenants MUST actively monitor logs since CA cannot auto-block by Risk</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,47 +198,75 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>anonymousIPAddress</code></td><td>Tor, anonymous VPN, or residential proxy</td><td>High risk in AiTM &amp; BEC logins</td></tr>
-          <tr><td><code>unfamiliarFeatures</code></td><td>Unusual IP + device + ASN combination</td><td>Classic post-phish session anomaly</td></tr>
-          <tr><td><code>mcasImpossibleTravel</code></td><td>Defender for Cloud Apps geo-velocity flag</td><td>Check ASN before dismissing as VPN</td></tr>
-          <tr><td><code>tokenIssuerAnomaly / AiTM</code></td><td>Suspicious token characteristics</td><td>Treat as critical account takeover</td></tr>
+          <tr><td><code>riskLevelDuringSignIn</code></td><td>Real-time risk score evaluated at login</td><td>Flagged High by AuditVane AV-006 if medium/high</td></tr>
+          <tr><td><code>riskLevelAggregated</code></td><td>Combined real-time + offline delayed score</td><td>Often rises to high after offline AiTM correlation</td></tr>
+          <tr><td><code>riskState</code></td><td>atRisk, confirmedCompromised, dismissed, remediated</td><td>atRisk requires immediate analyst review</td></tr>
+          <tr><td><code>riskEventTypes_v2: anonymizedIPAddress</code></td><td>Tor, anonymous VPN, or proxy exit IP</td><td>Strong AiTM &amp; credential-stuffing indicator</td></tr>
+          <tr><td><code>riskEventTypes_v2: unfamiliarFeatures</code></td><td>Anomalous IP, ASN, browser, &amp; device mix</td><td>Classic post-phish session replay signature</td></tr>
+          <tr><td><code>riskEventTypes_v2: mcasImpossibleTravel</code></td><td>Defender for Cloud Apps rapid geo-velocity</td><td>Cross-check ASN &amp; UserAgent (AV-003/AV-009)</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Entra Risk Detections Inside Sign-In JSON</h2>
+      <h2 id="payload">Entra Sign-In Risk Detections Array</h2>
       <pre><code>{
+  &quot;createdDateTime&quot;: &quot;2026-12-02T14:11:18Z&quot;,
+  &quot;userPrincipalName&quot;: &quot;hr.lead@contoso-demo.invalid&quot;,
+  &quot;ipAddress&quot;: &quot;194.26.135.210&quot;,
   &quot;riskLevelDuringSignIn&quot;: &quot;high&quot;,
   &quot;riskLevelAggregated&quot;: &quot;high&quot;,
   &quot;riskState&quot;: &quot;atRisk&quot;,
-  &quot;riskEventTypes_v2&quot;: [&quot;anonymizedIPAddress&quot;, &quot;unfamiliarFeatures&quot;]
+  &quot;riskEventTypes_v2&quot;: [&quot;anonymizedIPAddress&quot;, &quot;unfamiliarFeatures&quot;],
+  &quot;status&quot;: { &quot;errorCode&quot;: 0 }
 }</code></pre>
+      <p>Both real-time and aggregated risk read high, riskState sits atRisk, and riskEventTypes_v2 specifies anonymizedIPAddress + unfamiliarFeatures—yet errorCode is 0 because existing CA policies did not block medium/high sign-in risk.</p>
 
-      <h2 id="hunting">4. Query Risky Users &amp; Detections via Microsoft Graph</h2>
-      <pre><code>Get-MgRiskDetection -Filter &quot;riskLevel eq &#39;high&#39;&quot; -Top 100 | Format-Table ActivityDateTime, UserPrincipalName, RiskEventType, IpAddress, DetectionTimingType</code></pre>
+      <h2 id="hunting">Query Risky Users &amp; Detections via Microsoft Graph &amp; KQL</h2>
+      <pre><code>Connect-MgGraph -Scopes &quot;IdentityRiskEvent.Read.All&quot;,&quot;IdentityRiskyUser.Read.All&quot;
+Get-MgRiskDetection -Filter &quot;riskLevel eq &#39;high&#39;&quot; -Top 100 | Format-Table ActivityDateTime, UserPrincipalName, RiskEventType, IpAddress, DetectionTimingType
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+// Sentinel KQL:
+SigninLogs | where RiskLevelDuringSignIn in (&quot;high&quot;,&quot;medium&quot;) or RiskLevelAggregated in (&quot;high&quot;,&quot;medium&quot;)
+| project TimeGenerated, UserPrincipalName, IPAddress, RiskLevelDuringSignIn, RiskLevelAggregated, RiskEventTypes_V2, ResultType</code></pre>
+      <h3>Sample Risk Detection Query Output</h3><pre><code>ActivityDateTime     UserPrincipalName             RiskEventType        IpAddress       DetectionTimingType
+----------------     -----------------             -------------        ---------       -------------------
+2026-12-02T14:11:18Z hr.lead@contoso-demo.invalid  anonymizedIPAddress  194.26.135.210  realtime</code></pre>
+
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>An organization licensed on Microsoft 365 Business Premium (Entra ID P1) exports Sign-In JSON during an email fraud investigation. Because P1 doesn’t auto-remediate high-risk sign-ins via Conditional Access, the attacker logged straight in with `errorCode: 0`.</p>
+      <p>Loading the JSON into AuditVane triggers `AV-006` immediately on three rows carrying `riskLevelDuringSignIn: &quot;high&quot;` and `riskEventTypes_v2: [&quot;anonymizedIPAddress&quot;, &quot;unfamiliarFeatures&quot;]`—pinpointing the exact compromise window in one click.</p>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Filter Entra JSON in AuditVane by AV-006 to isolate every medium/high risk sign-in.</li>
-        <li style="margin-bottom:8px;">Check riskEventTypes_v2 in the Event Inspector to see whether anonymizedIPAddress or unfamiliarFeatures triggered.</li>
-        <li style="margin-bottom:8px;">Confirm risky user state in Entra Protection and dismiss only after verified out-of-band confirmation.</li>
+        <li style="margin-bottom:10px;">Drop Entra Sign-In JSON exports into AuditVane and click AV-006 detections to isolate medium and high risk authentications.</li>
+        <li style="margin-bottom:10px;">Open the Event Inspector to inspect `riskEventTypes_v2` and `riskState` alongside `userAgent` and `deviceDetail`.</li>
+        <li style="margin-bottom:10px;">Prioritize any `riskLevelDuringSignIn: high` or `confirmedCompromised` event that returned `errorCode: 0`.</li>
+        <li style="margin-bottom:10px;">Revoke user sessions (`Revoke-MgUserSignInSession`), reset credentials, and inspect Exchange/SharePoint UAL logs.</li>
+        <li style="margin-bottom:10px;">Only click &quot;Dismiss user risk&quot; or &quot;Confirm user safe&quot; in Entra Protection after verbally verifying the sign-in with the employee—dismissing resets Identity Protection risk scores.</li>
+        <li style="margin-bottom:10px;">On Entra ID P2 tenants, configure Risk-Based Conditional Access requiring Password Change + MFA on High User Risk and Phishing-Resistant MFA on Medium/High Sign-In Risk.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">All atRisk and high riskLevelDuringSignIn users triaged and confirmed.</li><li style="margin-bottom:6px;">Compromised accounts explicitly marked Confirm compromised (or remediated) rather than dismissed prematurely.</li><li style="margin-bottom:6px;">Sign-in risk Conditional Access policies enabled where Entra P2 is licensed.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>Tenants with Entra ID P1 only receive limited risk detections without automated risk-based Conditional Access remediation—meaning high-risk logins may still show status.errorCode 0 (Success) unless manually blocked.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Clicking &quot;Confirm user safe&quot; prematurely in Entra ID Identity Protection clears `atRisk` status and tells Microsoft’s ML models that the attacker IP/behavior was benign—always confirm with the real employee first.</p>
+      <p>Remember that `Entra ID P1` / Business Premium tenants do NOT support Risk-Based Conditional Access policies, making active log inspection via Sentinel or AuditVane essential.</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>Why does riskLevelAggregated differ from riskLevelDuringSignIn?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Offline risk signals (such as delayed AiTM correlation or leaked credential feeds) update riskLevelAggregated after the initial real-time login completed.</p>
+        <summary>Why does riskLevelAggregated sometimes differ from riskLevelDuringSignIn?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Offline threat intelligence detections (such as delayed AiTM correlation, impossible travel, or leaked credential matches) update riskLevelAggregated asynchronously after login.</p>
       </details>
       <details class="faq-item">
         <summary>What does riskState = confirmedCompromised mean?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Either an admin or Identity Protection automation explicitly flagged the identity as breached—requiring full password + token revocation.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Either an analyst or Identity Protection marked the identity confirmed breached—requiring credential reset and token revocation before resuming access.</p>
       </details>
       <details class="faq-item">
-        <summary>Does AuditVane flag riskLevelDuringSignIn automatically?</summary>
+        <summary>Does AuditVane flag Identity Protection risk levels automatically?</summary>
         <p style="margin:8px 0 0;color:var(--text-muted);">Yes, rule AV-006 flags both medium and high riskLevelDuringSignIn and riskLevelAggregated entries.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What triggers anonymizedIPAddress?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Microsoft detects known Tor nodes, commercial anonymous VPN endpoints, and abused proxy infrastructure.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -233,13 +301,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Architecture &amp; Telemetry Context</a></li>
+          <li><a href="#comparison">Real-Time vs. Offline Entra Risk Detections</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 

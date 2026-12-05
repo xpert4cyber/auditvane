@@ -132,23 +132,70 @@
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
         <span>Published: <time datetime="2026-11-22">2026-11-22</time></span>
         <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
-        <span>6 min read</span>
+        <span>9 min read</span>
       </div>
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">When an intruder sends internal phishing or fraudulent wire requests from a compromised mailbox or delegated shared mailbox, Exchange logs Send (owner), SendAs (delegated impersonation), or SendOnBehalf inside Purview UAL. Inspecting Item.Subject, ClientIPAddress, and LogonUserSid confirms whether the true owner or an attacker sent each message.</p>
+        <p style="margin:0;">When an intruder sends internal spear-phishing or fake wire emails from a compromised mailbox or delegated shared mailbox, Purview UAL logs Send (mailbox owner), SendAs (delegated impersonation), or SendOnBehalf. Reviewing Item.Subject, Item.InternetMessageId, and ClientIPAddress proves who sent each message even after the attacker purges Sent Items.</p>
       </section>
 
-      <h2 id="overview">1. Operational Context &amp; Why This Matters</h2>
-      <p>After gaining access, attackers frequently pivot outward—sending internal phishing links from a trusted HR or finance address to dozens of coworkers and external vendors, then immediately purging Sent Items so the owner has no idea messages left their mailbox.</p>
-      <p>Purview’s Send audit action captures Item.InternetMessageId and Item.Subject even after the attacker deletes the email from Sent Items. Combining Send events with Add-RecipientPermission reveals when an attacker grants themselves SendAs rights to an executive or Accounts Payable shared mailbox.</p>
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>Once an attacker lands inside an employee’s M365 session, internal lateral phishing is one of their highest-ROI moves: emails arriving from a real internal colleague (such as HR, Payroll, or Finance) pass every SPF, DKIM, and DMARC check and carry high employee trust.</p>
+      <p>To hide their tracks, attackers routinely empty Sent Items and Deleted Items immediately after firing off 200 phishing lures. Fortunately, Exchange Online preserves Send, SendAs, and SendOnBehalf records inside Purview UAL independently of Sent Items.</p>
+      <p>Distinguishing the three Exchange sending events clarifies exactly how the email left the tenant: Send indicates the mailbox owner (or stolen session token belonging to the owner) sent the message directly. SendAs indicates a delegate holding Add-RecipientPermission -AccessRights SendAs impersonated another mailbox (often a shared AP@ or HR@ address) seamlessly. SendOnBehalf indicates delegated sending via GrantSendOnBehalfTo.</p>
+      <p>Every Send/SendAs/SendOnBehalf record embeds Item.Subject and Item.InternetMessageId inside AuditData—giving you the exact message identifier needed to pull full recipient lists from Exchange Message Trace.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Exchange Online Send, SendAs, and SendOnBehalf Abuse in Audit Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">BEC &amp; Exchange Forensics</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1534 / T1566</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#dc2626" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Exchange Online SendAs SendOnBehal</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for Exchange Online SendAs SendOnBehalf audit log (T1534 / T1566)</figcaption>
+  </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
         <span>AdSense-Ready In-Article Placement</span>
       </div>
 
-      <h2 id="fields">2. Forensic Telemetry Fields &amp; Signals</h2>
+      
+      <h2 id="scenario">Step-by-Step Attack Reconstruction Timeline</h2>
+      <p>Employees report receiving an internal &quot;2026 Bonus Adjustment PDF&quot; email from `payroll@company.com`, yet the Payroll manager insists her Sent Items folder is empty. Exporting Purview UAL reveals zero Send events from the Payroll manager’s own IP—instead, SendAs events fire from 194.26.135.210 under UserId `helpdesk.intern@company.com`.</p>
+      <p>Pivoting back 12 hours surfaces `Add-RecipientPermission` granting `helpdesk.intern` SendAs rights over `payroll@company.com`, while `Get-MessageTrace` lists all 142 internal recipients who received the phishing message.</p>
+
+      <h2 id="payload">Exchange Send Event Preserved After Sent Items Deletion</h2>
+      <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-01T08:44:12Z&quot;,
+  &quot;Operation&quot;: &quot;SendAs&quot;,
+  &quot;RecordType&quot;: 2,
+  &quot;Workload&quot;: &quot;Exchange&quot;,
+  &quot;MailboxOwnerUPN&quot;: &quot;ap@contoso-demo.invalid&quot;,
+  &quot;UserId&quot;: &quot;compromised.user@contoso-demo.invalid&quot;,
+  &quot;ClientIPAddress&quot;: &quot;185.220.101.45&quot;,
+  &quot;Item&quot;: {
+    &quot;Subject&quot;: &quot;Urgent Updated Remittance Instructions&quot;,
+    &quot;InternetMessageId&quot;: &quot;&lt;msg-991@contoso-demo.invalid&gt;&quot;
+  }
+}</code></pre>
+      <p>Observe the mismatch between MailboxOwnerUPN (ap@contoso-demo.invalid) and UserId (compromised.user@contoso-demo.invalid)—proving compromised.user abused delegated SendAs rights from 185.220.101.45 to spoof Accounts Payable.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <table class="doc-table">
         <thead>
           <tr>
@@ -158,50 +205,71 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>Operation = Send</code></td><td>Mailbox owner sent message</td><td>Verify ClientIPAddress and SessionId</td></tr>
-          <tr><td><code>Operation = SendAs</code></td><td>Delegate sent directly as target mailbox</td><td>Check Add-RecipientPermission prior to SendAs</td></tr>
-          <tr><td><code>Operation = SendOnBehalf</code></td><td>Delegate sent on behalf of owner</td><td>Check GrantSendOnBehalfTo property</td></tr>
-          <tr><td><code>Item.InternetMessageId</code></td><td>Unique RFC message identifier</td><td>Query Exchange Message Trace for all recipients</td></tr>
+          <tr><td><code>Operation = Send</code></td><td>Mailbox owner (or stolen owner token) sent mail</td><td>Verify ClientIPAddress &amp; SessionId against baseline</td></tr>
+          <tr><td><code>Operation = SendAs</code></td><td>Delegate sent identically as another mailbox</td><td>Check prior Add-RecipientPermission -AccessRights SendAs</td></tr>
+          <tr><td><code>Operation = SendOnBehalf</code></td><td>Delegate sent &quot;on behalf of&quot; mailbox owner</td><td>Inspect GrantSendOnBehalfTo mailbox setting</td></tr>
+          <tr><td><code>MailboxOwnerUPN vs. UserId</code></td><td>Target mailbox vs. actual sending identity</td><td>Mismatch proves delegated or admin impersonation</td></tr>
+          <tr><td><code>Item.InternetMessageId</code></td><td>Unique RFC 5322 Message-ID header</td><td>Pass to Get-MessageTrace to recover full recipient list</td></tr>
+          <tr><td><code>Item.Subject</code></td><td>Email subject line even after Sent purge</td><td>Confirms lure topic (wire, invoice, SharePoint link)</td></tr>
         </tbody>
       </table>
 
-      <h2 id="payload">3. Exchange Send Event in Purview AuditData</h2>
-      <pre><code>{
-  &quot;Operation&quot;: &quot;Send&quot;,
-  &quot;RecordType&quot;: 2,
-  &quot;MailboxOwnerUPN&quot;: &quot;ap@contoso-demo.invalid&quot;,
-  &quot;UserId&quot;: &quot;compromised.user@contoso-demo.invalid&quot;,
-  &quot;ClientIPAddress&quot;: &quot;185.220.101.45&quot;,
-  &quot;Item&quot;: { &quot;Subject&quot;: &quot;Urgent Updated Remittance Instructions&quot;, &quot;InternetMessageId&quot;: &quot;&lt;msg-991@contoso-demo.invalid&gt;&quot; }
-}</code></pre>
+      <h2 id="hunting">Recover All Recipients of Attacker-Sent Messages &amp; Audit SendAs Rights</h2>
+      <pre><code>Connect-ExchangeOnline
+# 1. Recover recipients from Exchange Message Trace (10d live):
+Get-MessageTrace -SenderAddress &quot;ap@domain.com&quot; -StartDate (Get-Date).AddDays(-7) -EndDate (Get-Date) |
+  Where-Object { $_.Subject -like &quot;*Remittance*&quot; } | Select-Object Received, RecipientAddress, Subject, Status
+# 2. List all non-self SendAs grants across tenant:
+Get-RecipientPermission -ResultSize Unlimited | Where-Object { $_.Trustee -ne &quot;NT AUTHORITY\SELF&quot; -and $_.AccessRights -contains &quot;SendAs&quot; }</code></pre>
+      <h3>Sample Message Trace Recipient Discovery</h3><pre><code>Received             RecipientAddress                 Subject                                Status
+--------             ----------------                 -------                                ------
+12/01/2026 08:44:15  controller@vendor-partner.com    Urgent Updated Remittance Instructions Delivered
+12/01/2026 08:44:16  ap.lead@vendor-partner.com       Urgent Updated Remittance Instructions Delivered</code></pre>
 
-      <h2 id="hunting">4. Retrieve Recipients of Attacker-Sent Messages</h2>
-      <pre><code>Get-MessageTrace -SenderAddress &quot;ap@domain.com&quot; -StartDate (Get-Date).AddDays(-7) -EndDate (Get-Date) |
-  Select-Object Received, RecipientAddress, Subject, Status</code></pre>
+      <h2 id="comparison">Send vs. SendAs vs. SendOnBehalf Forensic Differences</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Audit Operation</th><th>How Recipient Sees From Header</th><th>Permission Enabling It</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Send</strong></td><td>From: Victim &lt;victim@company.com&gt;</td><td>Mailbox Owner session / stolen cookie</td></tr>
+          <tr><td><strong>SendAs</strong></td><td>From: Shared &lt;ap@company.com&gt; (no indication of delegate)</td><td>Add-RecipientPermission -AccessRights SendAs</td></tr>
+          <tr><td><strong>SendOnBehalf</strong></td><td>From: Attacker on behalf of Victim</td><td>Set-Mailbox -GrantSendOnBehalfTo</td></tr>
+        </tbody>
+      </table>
 
-      <h2 id="triage">5. Step-by-Step Triage &amp; Containment Checklist</h2>
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
       <ol>
-        <li style="margin-bottom:8px;">Filter UAL for Send, SendAs, and SendOnBehalf matching the attacker ClientIP or compromise window.</li>
-        <li style="margin-bottom:8px;">Copy Item.InternetMessageId values and pass them into Get-MessageTrace to build a complete list of external and internal phishing recipients.</li>
-        <li style="margin-bottom:8px;">Notify impacted vendors/coworkers immediately to halt fraudulent wire or credential replies.</li>
+        <li style="margin-bottom:10px;">Filter Purview UAL logs in AuditVane for Send, SendAs, and SendOnBehalf during the attacker’s active session window.</li>
+        <li style="margin-bottom:10px;">Check MailboxOwnerUPN vs. UserId inside AuditVane’s Event Inspector to spot delegate impersonation.</li>
+        <li style="margin-bottom:10px;">Extract Item.Subject and Item.InternetMessageId from every malicious send event.</li>
+        <li style="margin-bottom:10px;">Query Get-MessageTrace (or Start-HistoricalSearch beyond 10 days) to capture every internal and external recipient address.</li>
+        <li style="margin-bottom:10px;">Run Defender / Exchange Threat Explorer or Search-Mailbox / ComplianceSearch -Purge to claw back internal phishing emails from coworkers’ inboxes.</li>
+        <li style="margin-bottom:10px;">Audit Get-RecipientPermission and Remove-RecipientPermission to strip unauthorized SendAs delegations.</li>
       </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Complete list of phishing and BEC recipients extracted from Message Trace.</li><li style="margin-bottom:6px;">Malicious internal phishing emails purged from employee inboxes.</li><li style="margin-bottom:6px;">Unauthorized SendAs and GrantSendOnBehalfTo permissions removed.</li></ul>
 
-      <h2 id="pitfalls">6. Common Analyst Blind Spots &amp; False Positives</h2>
-      <p>In older tenants, Send logging might not be enabled on shared mailboxes unless DefaultAuditSet includes Send/SendAs—always verify Get-Mailbox -Identity shared@domain.com | Select AuditOwner, AuditDelegate.</p>
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Older mailboxes occasionally lack Send inside their AuditOwner or AuditDelegate configuration—verify `Get-Mailbox | Select AuditOwner, AuditDelegate` if Send events appear mysteriously absent while Message Trace shows outbound mail.</p>
+      <p>Remember that Get-MessageTrace returns at most 10 days immediately; messages sent 11–90 days ago require Start-HistoricalSearch (Extended Message Trace CSV).</p>
 
-      <h2 id="faq">7. Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
-        <summary>If the attacker empties Sent Items, is the email gone from audit logs?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">No. The Send UAL record and Exchange Message Trace both retain sender, subject, and recipient metadata regardless of Sent Items deletion.</p>
+        <summary>If the attacker deletes Sent Items and empties Trash, is the Send log lost?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No! Purview Send/SendAs/SendOnBehalf logs and Exchange Message Trace remain intact regardless of Sent Items deletion.</p>
       </details>
       <details class="faq-item">
         <summary>How do attackers abuse SendAs on shared mailboxes?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">An attacker with Exchange Admin or mailbox ownership grants Add-RecipientPermission -AccessRights SendAs to another compromised account.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">With Exchange Admin or compromised mailbox ownership, they grant Add-RecipientPermission -AccessRights SendAs to a secondary compromised account so resetting the shared mailbox doesn’t stop them.</p>
       </details>
       <details class="faq-item">
-        <summary>Can AuditVane show Item.Subject for Send events?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—click any Send row in AuditVane to view flattened AuditData.Item.Subject and InternetMessageId.</p>
+        <summary>Can AuditVane display Item.Subject for Send events?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—click any Send/SendAs row in AuditVane to view flattened AuditData.Item.Subject and InternetMessageId.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What is the difference between Message Trace and UAL Send events?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">UAL Send shows the user ClientIP and UserId who submitted the mail; Message Trace shows the complete recipient delivery outcome.</p>
       </details>
 
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
@@ -236,13 +304,15 @@
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">1. Operational Context</a></li>
-          <li><a href="#fields">2. Forensic Telemetry Fields</a></li>
-          <li><a href="#payload">3. Sample Log Payload</a></li>
-          <li><a href="#hunting">4. PowerShell / KQL Query</a></li>
-          <li><a href="#triage">5. Triage Checklist</a></li>
-          <li><a href="#pitfalls">6. Analyst Blind Spots</a></li>
-          <li><a href="#faq">7. Technical FAQ</a></li>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Attack Reconstruction Timeline</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#comparison">Send vs. SendAs vs. SendOnBehalf Forensic Differences</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
         </ul>
       </nav>
 
