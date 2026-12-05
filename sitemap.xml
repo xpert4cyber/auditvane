@@ -1,243 +1,243 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://auditvane.github.io/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/methodology/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/methodology/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/about/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/about/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/author/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/author/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/editorial-policy/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/editorial-policy/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/privacy-policy/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/privacy-policy/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/terms-of-service/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/terms-of-service/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/disclaimer/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/disclaimer/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/contact/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/contact/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/how-to-flatten-auditdata-json-in-microsoft-365-unified-audit-log-csv/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/how-to-flatten-auditdata-json-in-microsoft-365-unified-audit-log-csv/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/search-unifiedauditlog-powershell-export-guide-for-incident-response/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/search-unifiedauditlog-powershell-export-guide-for-incident-response/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/mailitemsaccessed-forensic-analysis-bind-vs-sync-explained/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/mailitemsaccessed-forensic-analysis-bind-vs-sync-explained/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/microsoft-365-audit-log-retention-periods-standard-vs-premium/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/microsoft-365-audit-log-retention-periods-standard-vs-premium/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/how-to-check-if-unified-audit-logging-was-disabled-or-tampered/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/how-to-check-if-unified-audit-logging-was-disabled-or-tampered/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/understanding-recordtype-numbers-in-m365-unified-audit-log/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/understanding-recordtype-numbers-in-m365-unified-audit-log/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/clientinfostring-values-in-exchange-online-audit-logs-explained/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/clientinfostring-values-in-exchange-online-audit-logs-explained/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/decoding-sessionid-and-correlationid-across-purview-and-entra-logs/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/decoding-sessionid-and-correlationid-across-purview-and-entra-logs/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/m365-ual-timestamps-utc-conversion-and-clock-skew-in-dfir/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/m365-ual-timestamps-utc-conversion-and-clock-skew-in-dfir/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/offline-client-side-m365-log-analysis-privacy-and-zero-upload-dfir/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/offline-client-side-m365-log-analysis-privacy-and-zero-upload-dfir/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/detecting-malicious-new-inboxrule-and-set-inboxrule-in-m365-logs/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/detecting-malicious-new-inboxrule-and-set-inboxrule-in-m365-logs/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/updateinboxrules-vs-new-inboxrule-hidden-ews-and-mapi-rules/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/updateinboxrules-vs-new-inboxrule-hidden-ews-and-mapi-rules/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/how-attackers-hide-phishing-emails-in-rss-feeds-and-conversation-history/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/how-attackers-hide-phishing-emails-in-rss-feeds-and-conversation-history/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/investigating-external-email-forwarding-set-mailbox-and-transport-rules/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/investigating-external-email-forwarding-set-mailbox-and-transport-rules/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/exchange-online-sendas-and-sendonbehalf-abuse-in-audit-logs/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/exchange-online-sendas-and-sendonbehalf-abuse-in-audit-logs/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/searchqueryinitiatedexchange-spotting-attacker-mailbox-keyword-searches/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/searchqueryinitiatedexchange-spotting-attacker-mailbox-keyword-searches/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/investigating-softdelete-and-harddelete-mailbox-tampering-events/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/investigating-softdelete-and-harddelete-mailbox-tampering-events/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/add-mailboxpermission-fullaccess-delegation-persistence-detection/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/add-mailboxpermission-fullaccess-delegation-persistence-detection/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/complete-bec-incident-response-playbook-from-first-alert-to-containment/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/complete-bec-incident-response-playbook-from-first-alert-to-containment/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/legacy-exchange-protocols-imap-pop3-smtp-auth-audit-log-hunting/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/legacy-exchange-protocols-imap-pop3-smtp-auth-audit-log-hunting/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/how-to-detect-aitm-evilginx-phishing-in-entra-id-sign-in-logs/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/how-to-detect-aitm-evilginx-phishing-in-entra-id-sign-in-logs/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/entra-id-sign-in-error-codes-50126-50074-50076-53003-cheat-sheet/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/entra-id-sign-in-error-codes-50126-50074-50076-53003-cheat-sheet/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/interactive-vs-non-interactive-entra-sign-in-logs-in-investigations/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/interactive-vs-non-interactive-entra-sign-in-logs-in-investigations/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/spotting-suspicious-user-agents-python-axios-curl-in-entra-logs/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/spotting-suspicious-user-agents-python-axios-curl-in-entra-logs/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/investigating-unauthorized-mfa-registration-security-info-changes/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/investigating-unauthorized-mfa-registration-security-info-changes/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/primary-refresh-token-prt-and-session-cookie-replay-indicators/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/primary-refresh-token-prt-and-session-cookie-replay-indicators/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/device-code-phishing-detection-in-entra-id-sign-in-logs/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/device-code-phishing-detection-in-entra-id-sign-in-logs/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/conditional-access-status-failure-success-notapplied-forensic-guide/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/conditional-access-status-failure-success-notapplied-forensic-guide/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/entra-id-identity-protection-risk-levels-and-risk-detections-explained/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/entra-id-identity-protection-risk-levels-and-risk-detections-explained/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/impossible-travel-vs-vpn-false-positives-asn-and-ip-triage-in-entra/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/impossible-travel-vs-vpn-false-positives-asn-and-ip-triage-in-entra/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/investigating-illicit-oauth-consent-grants-in-m365-and-entra-logs/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/investigating-illicit-oauth-consent-grants-in-m365-and-entra-logs/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/consent-to-application-vs-add-oauth2permissiongrant-log-analysis/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/consent-to-application-vs-add-oauth2permissiongrant-log-analysis/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/detecting-rogue-service-principal-secrets-and-certificate-additions/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/detecting-rogue-service-principal-secrets-and-certificate-additions/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/hunting-privileged-role-escalations-global-admin-in-entra-audit-logs/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/hunting-privileged-role-escalations-global-admin-in-entra-audit-logs/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/pim-privileged-identity-management-activation-forensics-and-anomalies/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/pim-privileged-identity-management-activation-forensics-and-anomalies/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/break-glass-emergency-account-monitoring-in-entra-sign-in-logs/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/break-glass-emergency-account-monitoring-in-entra-sign-in-logs/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/enterprise-application-enterprise-app-backdoor-persistence-checklist/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/enterprise-application-enterprise-app-backdoor-persistence-checklist/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/microsoft-graph-powershell-and-app-only-token-abuse-detection/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/microsoft-graph-powershell-and-app-only-token-abuse-detection/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/federated-identity-and-saml-golden-ticket-indicators-in-entra-logs/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/federated-identity-and-saml-golden-ticket-indicators-in-entra-logs/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/entra-id-password-reset-and-sspr-abuse-audit-trail-investigation/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/entra-id-password-reset-and-sspr-abuse-audit-trail-investigation/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/detecting-mass-sharepoint-and-onedrive-filedownloaded-exfiltration/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/detecting-mass-sharepoint-and-onedrive-filedownloaded-exfiltration/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/anonymous-link-created-and-external-sharing-audit-log-investigation/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/anonymous-link-created-and-external-sharing-audit-log-investigation/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/microsoft-teams-audit-log-events-for-phishing-and-external-chat-abuse/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/microsoft-teams-audit-log-events-for-phishing-and-external-chat-abuse/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/onedrive-sync-client-filesyncdownloadedfull-forensic-interpretation/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/onedrive-sync-client-filesyncdownloadedfull-forensic-interpretation/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/investigating-microsoft-365-ediscovery-and-compliance-search-abuse/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/investigating-microsoft-365-ediscovery-and-compliance-search-abuse/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/kql-queries-for-microsoft-sentinel-m365-and-entra-threat-hunting/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/kql-queries-for-microsoft-sentinel-m365-and-entra-threat-hunting/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/mitre-attck-mapping-for-microsoft-365-and-entra-id-audit-events/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/mitre-attck-mapping-for-microsoft-365-and-entra-id-audit-events/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/exporting-m365-unified-audit-logs-when-purview-ui-hits-50000-row-limit/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/exporting-m365-unified-audit-logs-when-purview-ui-hits-50000-row-limit/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/building-a-clean-ioc-list-from-m365-incident-logs-for-firewall-blocks/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/building-a-clean-ioc-list-from-m365-incident-logs-for-firewall-blocks/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://auditvane.github.io/guides/post-incident-m365-tenant-hardening-checklist-after-account-takeover/</loc>
+    <loc>https://xpert4cyber.github.io/auditvane/guides/post-incident-m365-tenant-hardening-checklist-after-account-takeover/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
 </urlset>

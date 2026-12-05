@@ -1033,6 +1033,7 @@ function buildStaticPages() {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Page Not Found (404) | AuditVane</title>
   <meta name="robots" content="noindex, follow">
+  <link rel="icon" type="image/svg+xml" href="${BASE_URL}/assets/images/favicon.svg">
   <style>
     body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#0b1120;color:#f1f5f9;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;text-align:center}
     .card{max-width:540px;background:#111827;border:1px solid #1e293b;border-radius:16px;padding:36px}
@@ -1046,8 +1047,8 @@ function buildStaticPages() {
     <h1 style="margin:0 0 12px;">Forensic Page Not Found</h1>
     <p style="color:#94a3b8;margin:0 0 22px;">The requested guide or URL could not be located on AuditVane. Jump straight back to the client-side workbench or browse all 50 M365 guides.</p>
     <div>
-      <a class="btn" href="/">Open Workbench</a>
-      <a class="btn sec" href="/guides/">Browse 50 Guides</a>
+      <a class="btn" href="${BASE_URL}/">Open Workbench</a>
+      <a class="btn sec" href="${BASE_URL}/guides/">Browse 50 Guides</a>
     </div>
   </div>
 </body>
@@ -1085,6 +1086,7 @@ ${urls.map((u) => `  <url>\n    <loc>${esc(BASE_URL + u.path)}</loc>\n    <lastm
   writeOut('sitemap.xml', sitemapXml);
 
   // Robots.txt explicitly welcoming Search & AI Search citation crawlers while keeping _src/scripts unindexed
+  const basePath = new URL(BASE_URL).pathname.replace(/\/+$/, '');
   const robotsTxt = `User-agent: Googlebot
 Allow: /
 
@@ -1105,8 +1107,8 @@ Allow: /
 
 User-agent: *
 Allow: /
-Disallow: /_src/
-Disallow: /scripts/
+Disallow: ${basePath}/_src/
+Disallow: ${basePath}/scripts/
 
 Sitemap: ${BASE_URL}/sitemap.xml
 `;

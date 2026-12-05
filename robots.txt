@@ -18,7 +18,7 @@ Allow: /
 
 User-agent: *
 Allow: /
-Disallow: /_src/
-Disallow: /scripts/
+Disallow: /auditvane/_src/
+Disallow: /auditvane/scripts/
 
-Sitemap: https://auditvane.github.io/sitemap.xml
+Sitemap: https://xpert4cyber.github.io/auditvane/sitemap.xml

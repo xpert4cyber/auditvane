@@ -124,6 +124,9 @@ for (const file of htmlFiles) {
     assert.ok(!serialized.includes('TO CONFIRM'), `Placeholder token found in JSON-LD in ${rel}`);
   }
 
+  // Validate canonical and verify no stale auditvane.github.io URLs exist
+  assert.ok(!content.includes('auditvane.github.io'), `Stale auditvane.github.io URL found in ${rel}`);
+
   // Validate internal links & assets (for non-404 pages using relative paths)
   if (rel !== '404.html') {
     const attrMatches = [...content.matchAll(/(?:href|src)="([^"]+)"/g)];

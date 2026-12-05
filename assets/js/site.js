@@ -98,12 +98,12 @@
         const topic = (document.getElementById('contact-topic') || {}).value || 'AuditVane Feedback';
         const message = (document.getElementById('contact-message') || {}).value || '';
         const statusEl = document.getElementById('contact-status');
-        const mailto = 'mailto:security@auditvane.github.io?subject=' +
+        const mailto = 'mailto:security@xpert4cyber.github.io?subject=' +
           encodeURIComponent('[AuditVane] ' + topic) +
           '&body=' +
           encodeURIComponent('From: ' + name + ' (' + email + ')\n\n' + message);
         if (statusEl) {
-          statusEl.textContent = 'Opening your email client to send directly to security@auditvane.github.io (no third-party form tracking).';
+          statusEl.textContent = 'Opening your email client to send directly to security@xpert4cyber.github.io (no third-party form tracking).';
         }
         window.location.href = mailto;
       });
