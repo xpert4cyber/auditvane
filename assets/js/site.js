@@ -152,5 +152,54 @@
         statusEl.textContent = 'Submitting message to xpert4cyber@gmail.com via FormSubmit...';
       });
     }
+
+    // Circular Go-To-Top button with live scroll percentage & outline SVG progress ring
+    const scrollTopBtn = document.getElementById('scroll-top-btn');
+    if (scrollTopBtn) {
+      const progressCircle = scrollTopBtn.querySelector('.scroll-top-progress');
+      const pctEl = document.getElementById('scroll-top-pct');
+      const radius = progressCircle ? (Number(progressCircle.getAttribute('r')) || 24) : 24;
+      const circumference = 2 * Math.PI * radius;
+      if (progressCircle) {
+        progressCircle.style.strokeDasharray = circumference.toFixed(3);
+      }
+
+      let rafPending = false;
+      function updateScrollProgress() {
+        rafPending = false;
+        const docEl = document.documentElement;
+        const maxScroll = Math.max(0, docEl.scrollHeight - window.innerHeight);
+        const scrollTop = Math.max(0, window.pageYOffset || docEl.scrollTop || 0);
+        const ratio = maxScroll > 0 ? Math.min(1, scrollTop / maxScroll) : 0;
+        const pct = Math.round(ratio * 100);
+
+        if (progressCircle) {
+          progressCircle.style.strokeDashoffset = (circumference * (1 - ratio)).toFixed(3);
+        }
+        if (pctEl) {
+          pctEl.textContent = pct + '%';
+        }
+        scrollTopBtn.setAttribute('aria-label', 'Scroll back to top (' + pct + '%)');
+        scrollTopBtn.classList.toggle('is-visible', maxScroll > 0 && scrollTop > 120);
+      }
+
+      function scheduleScrollUpdate() {
+        if (rafPending) return;
+        rafPending = true;
+        window.requestAnimationFrame(updateScrollProgress);
+      }
+
+      window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
+      window.addEventListener('resize', scheduleScrollUpdate, { passive: true });
+      if (typeof ResizeObserver === 'function' && document.body) {
+        new ResizeObserver(scheduleScrollUpdate).observe(document.body);
+      }
+      updateScrollProgress();
+
+      scrollTopBtn.addEventListener('click', function () {
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      });
+    }
   });
 })();

@@ -13,6 +13,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'site.config.json'), 'utf8'));
 const BASE_URL = config.baseUrl.replace(/\/+$/, '');
+const DONATE_URL = config.donateUrl || 'https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G';
 
 const ALL_POSTS = [
   ...PILLAR_1_POSTS,
@@ -67,6 +68,13 @@ function inlineLogoSvg(darkModeText) {
   </svg>`;
 }
 
+function renderDonateButton(variant, label = 'Donate') {
+  return `<a class="donate-btn donate-btn-${variant}" href="${esc(DONATE_URL)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)} via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>${esc(label)}</span>
+        </a>`;
+}
+
 function renderHeader(prefix, activeNav) {
   const nav = [
     { key: 'home', label: 'Workbench', href: `${prefix}index.html` },
@@ -93,6 +101,7 @@ function renderHeader(prefix, activeNav) {
       </a>
       <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
           ${linksHtml}
+          ${renderDonateButton('nav', 'Donate')}
       </nav>
       <div class="header-actions">
         <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
@@ -125,6 +134,9 @@ function renderFooter(prefix) {
           <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
             Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM incident workbench built for SOC teams and DFIR practitioners.
           </p>
+          <div class="footer-donate-wrap">
+            ${renderDonateButton('footer', 'Donate via PayPal')}
+          </div>
         </div>
         <div class="footer-col">
           <h4>Platform</h4>
@@ -196,6 +208,25 @@ function renderHead({ title, description, canonicalUrl, prefix, ogType = 'websit
 </head>`;
 }
 
+function renderScrollTopButton() {
+  return `<button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Scroll back to top (0%)" title="Back to top">
+    <svg class="scroll-top-ring" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+      <defs>
+        <linearGradient id="av-scroll-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop class="scroll-grad-start" offset="0%" stop-color="#0284c7"/>
+          <stop class="scroll-grad-end" offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+      <circle class="scroll-top-track" cx="28" cy="28" r="24" fill="none" stroke-width="3.5"/>
+      <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <span class="scroll-top-center" aria-hidden="true">
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
+    </span>
+  </button>`;
+}
+
 function wrapPage(opts, bodyContent) {
   return `${renderHead(opts)}
 <body>
@@ -204,6 +235,7 @@ function wrapPage(opts, bodyContent) {
     ${bodyContent}
   </main>
   ${renderFooter(opts.prefix)}
+  ${renderScrollTopButton()}
   <script src="${opts.prefix}assets/js/site.js" defer></script>
   ${opts.pageScripts || ''}
 </body>

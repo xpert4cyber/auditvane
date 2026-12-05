@@ -1144,7 +1144,269 @@ img, svg {
   color: #0b1120;
 }
 
+/* Circular Go-To-Top Button with Scroll Percentage & Outline Progress Ring */
+.scroll-top-btn {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 95;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--text);
+  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(14px) scale(0.9);
+  transition: opacity 0.22s ease, visibility 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+[data-theme="dark"] .scroll-top-btn {
+  background: rgba(17, 24, 39, 0.92);
+  box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.65), 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.scroll-top-btn.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.scroll-top-btn:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: var(--shadow-lg);
+}
+
+.scroll-top-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.scroll-top-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.scroll-grad-start {
+  stop-color: var(--primary);
+}
+
+.scroll-grad-end {
+  stop-color: var(--teal);
+}
+
+.scroll-top-track {
+  stroke: var(--border-strong);
+  opacity: 0.45;
+}
+
+[data-theme="dark"] .scroll-top-track {
+  stroke: rgba(148, 163, 184, 0.25);
+  opacity: 1;
+}
+
+.scroll-top-progress {
+  stroke-dasharray: 150.796;
+  stroke-dashoffset: 150.796;
+  transition: stroke-dashoffset 0.08s linear;
+}
+
+.scroll-top-center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.scroll-top-arrow {
+  width: 11px;
+  height: 11px;
+  color: var(--text-muted);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.scroll-top-pct {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  transition: color 0.2s ease;
+}
+
+.scroll-top-btn:hover .scroll-top-arrow {
+  transform: translateY(-2px);
+  color: var(--primary);
+}
+
+.scroll-top-btn:hover .scroll-top-pct {
+  color: var(--primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-top-btn,
+  .scroll-top-progress,
+  .scroll-top-arrow {
+    transition: none;
+  }
+}
+
+@media print {
+  .scroll-top-btn,
+  .donate-btn {
+    display: none !important;
+  }
+}
+
+/* Animated PayPal Donate Button (Top Bar & Footer) */
+@keyframes av-donate-gradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes av-donate-shimmer {
+  0% { transform: translateX(-150%) skewX(-22deg); }
+  36%, 100% { transform: translateX(260%) skewX(-22deg); }
+}
+
+@keyframes av-heart-beat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.22); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.16); }
+  56%, 100% { transform: scale(1); }
+}
+
+@keyframes av-donate-glow {
+  0%, 100% { box-shadow: 0 4px 14px -2px rgba(2, 132, 199, 0.36), 0 0 0 0 rgba(56, 189, 248, 0.38); }
+  50% { box-shadow: 0 6px 20px -2px rgba(37, 99, 235, 0.5), 0 0 0 5px rgba(56, 189, 248, 0); }
+}
+
+.donate-btn,
+.main-nav a.donate-btn-nav,
+.site-footer a.donate-btn-footer {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #0070ba, #2563eb, #0f766e, #0070ba);
+  background-size: 220% 220%;
+  color: #ffffff;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  animation: av-donate-gradient 5.5s ease infinite, av-donate-glow 2.8s ease-in-out infinite;
+  transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.2s ease;
+}
+
+.donate-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 42%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.36), transparent);
+  pointer-events: none;
+  animation: av-donate-shimmer 4s ease-in-out infinite;
+}
+
+.main-nav a.donate-btn-nav {
+  padding: 7px 14px;
+  min-height: 36px;
+  font-size: 0.86rem;
+  margin-left: 4px;
+}
+
+.site-footer a.donate-btn-footer {
+  padding: 10px 18px;
+  min-height: 40px;
+  font-size: 0.9rem;
+}
+
+.footer-donate-wrap {
+  margin-top: 16px;
+}
+
+.donate-heart {
+  flex-shrink: 0;
+  color: #fda4af;
+  animation: av-heart-beat 2.2s ease-in-out infinite;
+  transition: color 0.18s ease;
+}
+
+.donate-btn:hover,
+.main-nav a.donate-btn-nav:hover,
+.site-footer a.donate-btn-footer:hover {
+  background: linear-gradient(120deg, #0070ba, #2563eb, #0f766e, #0070ba);
+  background-size: 220% 220%;
+  color: #ffffff;
+  text-decoration: none;
+  transform: translateY(-1.5px) scale(1.03);
+  filter: brightness(1.07);
+}
+
+.donate-btn:hover .donate-heart {
+  color: #ffe4e6;
+}
+
+.donate-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .donate-btn,
+  .main-nav a.donate-btn-nav,
+  .site-footer a.donate-btn-footer,
+  .donate-btn::after,
+  .donate-heart {
+    animation: none !important;
+  }
+}
+
 /* Responsive Breakpoints */
+@media (max-width: 1120px) {
+  .zero-pill {
+    display: none;
+  }
+  .main-nav a {
+    padding: 8px 9px;
+    font-size: 0.86rem;
+  }
+  .main-nav a.donate-btn-nav {
+    padding: 7px 12px;
+    font-size: 0.84rem;
+    min-height: 36px;
+  }
+}
+
 @media (max-width: 1024px) {
   .hero-grid,
   .analytics-grid,
@@ -1196,5 +1458,18 @@ img, svg {
   }
   .article-main {
     padding: 22px 18px;
+  }
+  .scroll-top-btn {
+    width: 50px;
+    height: 50px;
+    right: 16px;
+    bottom: 16px;
+  }
+  .scroll-top-pct {
+    font-size: 0.64rem;
+  }
+  .main-nav a.donate-btn-nav {
+    margin: 6px 0 2px;
+    padding: 10px 16px;
   }
 }

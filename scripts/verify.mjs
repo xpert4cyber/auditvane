@@ -169,5 +169,10 @@ for (const pid of ['purview-ual', 'bec-exchange', 'entra-aitm', 'oauth-identity'
 }
 const siteJs = fs.readFileSync(path.join(ROOT_DIR, 'assets', 'js', 'site.js'), 'utf8');
 assert.ok(siteJs.includes('hashchange') && siteJs.includes('syncFromHash'), 'Hash-based pillar filtering missing in site.js');
+assert.ok(siteJs.includes('scroll-top-btn') && siteJs.includes('strokeDashoffset'), 'Scroll-to-top progress logic missing in site.js');
+
+const homeHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+assert.ok(homeHtml.includes('id="scroll-top-btn"') && homeHtml.includes('id="scroll-top-pct"') && homeHtml.includes('scroll-top-progress'), 'Go-to-top button missing in built HTML');
+assert.ok(homeHtml.includes('href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G"') && homeHtml.includes('donate-btn-nav') && homeHtml.includes('donate-btn-footer'), 'PayPal Donate buttons missing in built HTML');
 
 console.log(`Site validation passed: ${htmlFiles.length} HTML files, 50 unique guides, ${urlCount} sitemap URLs, 0 broken links, 0 invalid JSON-LD blocks.`);
