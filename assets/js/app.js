@@ -351,22 +351,47 @@
 
     if (!dropzone) return;
 
+    const selectFilesBtn = document.getElementById('btn-select-files');
+    let pickerOpening = false;
+
+    function openFilePickerSafe() {
+      if (!fileInput || pickerOpening) return;
+      pickerOpening = true;
+      setTimeout(function () {
+        pickerOpening = false;
+      }, 350);
+      fileInput.click();
+    }
+
     function handleFiles(fileList) {
       const files = Array.from(fileList || []);
       if (files.length === 0) return;
+      const statusBanner = document.getElementById('parse-status');
+      if (statusBanner) statusBanner.textContent = 'Reading ' + files.length + ' local file(s) from disk...';
       Promise.all(files.map((f) => f.text())).then(function (contents) {
         loadAndAnalyze(contents, files.map((f) => f.name).join(', '));
+      }).catch(function () {
+        if (statusBanner) statusBanner.textContent = 'Could not read selected file(s) from local disk.';
       });
     }
 
-    dropzone.addEventListener('click', function () {
-      if (fileInput) fileInput.click();
+    if (selectFilesBtn) {
+      selectFilesBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+      });
+    }
+
+    dropzone.addEventListener('click', function (e) {
+      if (e.target === fileInput || (e.target && e.target.closest && e.target.closest('label[for="log-file-input"]'))) {
+        return;
+      }
+      openFilePickerSafe();
     });
 
     dropzone.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        if (fileInput) fileInput.click();
+        openFilePickerSafe();
       }
     });
 
@@ -389,7 +414,9 @@
 
     if (fileInput) {
       fileInput.addEventListener('change', function () {
-        handleFiles(fileInput.files);
+        const selected = fileInput.files ? Array.from(fileInput.files) : [];
+        fileInput.value = '';
+        handleFiles(selected);
       });
     }
 

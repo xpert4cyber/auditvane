@@ -1,12 +1,12 @@
 {
   "siteName": "AuditVane",
   "siteTagline": "Zero-Upload Microsoft 365 & Entra ID Incident Forensics Workbench",
-  "baseUrl": "https://xpert4cyber.github.io/auditvane",
+  "baseUrl": "https://www.auditvane.org",
   "publisherName": "AuditVane Security Research",
   "author": {
     "name": "AuditVane Threat Research Team",
     "role": "Microsoft 365 & Cloud Identity Forensics",
-    "url": "https://xpert4cyber.github.io/auditvane/author/"
+    "url": "https://www.auditvane.org/author/"
   },
   "contactEmail": "xpert4cyber@gmail.com",
   "githubRepo": "https://github.com/xpert4cyber/auditvane",

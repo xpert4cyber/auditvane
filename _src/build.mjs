@@ -397,10 +397,10 @@ function buildHomePage() {
           <div id="log-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop Purview UAL CSV or Entra Sign-In JSON files">
             <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             <h2>Drop Microsoft Purview UAL CSV / JSON or Entra Sign-In JSON Files Here</h2>
-            <p>Supports multi-file merge, RFC 4180 escaped <code>AuditData</code> JSON, Entra <code>value[]</code> arrays, and JSONL exports. Runs locally in a Web Worker.</p>
-            <span class="btn-secondary">Select Local Log Files</span>
-            <input id="log-file-input" type="file" multiple accept=".csv,.json,.jsonl,.txt,.log" hidden>
+            <p>Supports multi-file merge, RFC 4180 escaped <code>AuditData</code> JSON, Entra <code>value[]</code> arrays, and <code>.csv</code> / <code>.json</code> / <code>.jsonl</code> / <code>.txt</code> / <code>.log</code> exports. Runs locally in a Web Worker.</p>
+            <label id="btn-select-files" for="log-file-input" class="btn-secondary">Select Local Log Files</label>
           </div>
+          <input id="log-file-input" class="sr-file-input" type="file" multiple aria-label="Select local M365 or Entra log files">
 
           <details class="paste-panel">
             <summary style="cursor:pointer;font-weight:600;font-size:0.9rem;color:var(--primary);">Or paste raw CSV / AuditData JSON / Entra JSON snippet directly</summary>

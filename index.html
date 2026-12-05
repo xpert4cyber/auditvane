@@ -6,7 +6,7 @@
   <title>AuditVane — Client-Side M365 Unified Audit Log &amp; Entra Sign-In BEC/AiTM Analyzer</title>
   <meta name="description" content="Free zero-upload browser workbench to flatten Purview AuditData JSON CSVs, correlate Entra Sign-In logs, detect BEC inbox rules &amp; AiTM phishing, and export IOCs.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-  <link rel="canonical" href="https://xpert4cyber.github.io/auditvane/">
+  <link rel="canonical" href="https://www.auditvane.org/">
   <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0284c7">
@@ -14,19 +14,19 @@
   <meta property="og:site_name" content="AuditVane">
   <meta property="og:title" content="AuditVane — Client-Side M365 Unified Audit Log &amp; Entra Sign-In BEC/AiTM Analyzer">
   <meta property="og:description" content="Free zero-upload browser workbench to flatten Purview AuditData JSON CSVs, correlate Entra Sign-In logs, detect BEC inbox rules &amp; AiTM phishing, and export IOCs.">
-  <meta property="og:url" content="https://xpert4cyber.github.io/auditvane/">
-  <meta property="og:image" content="https://xpert4cyber.github.io/auditvane/assets/images/og-cover.svg">
+  <meta property="og:url" content="https://www.auditvane.org/">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.svg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="AuditVane — Client-Side M365 Unified Audit Log &amp; Entra Sign-In BEC/AiTM Analyzer">
   <meta name="twitter:description" content="Free zero-upload browser workbench to flatten Purview AuditData JSON CSVs, correlate Entra Sign-In logs, detect BEC inbox rules &amp; AiTM phishing, and export IOCs.">
-  <meta name="twitter:image" content="https://xpert4cyber.github.io/auditvane/assets/images/og-cover.svg">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.svg">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "AuditVane",
-  "url": "https://xpert4cyber.github.io/auditvane/",
+  "url": "https://www.auditvane.org/",
   "applicationCategory": "SecurityApplication",
   "operatingSystem": "Any (Browser-Based)",
   "browserRequirements": "Requires JavaScript and Web Workers",
@@ -39,10 +39,10 @@
   "publisher": {
     "@type": "Organization",
     "name": "AuditVane Security Research",
-    "url": "https://xpert4cyber.github.io/auditvane/about/",
+    "url": "https://www.auditvane.org/about/",
     "logo": {
       "@type": "ImageObject",
-      "url": "https://xpert4cyber.github.io/auditvane/assets/images/favicon.svg"
+      "url": "https://www.auditvane.org/assets/images/favicon.svg"
     }
   }
 }
@@ -52,7 +52,7 @@
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "AuditVane",
-  "url": "https://xpert4cyber.github.io/auditvane/"
+  "url": "https://www.auditvane.org/"
 }
 </script>
   
@@ -209,10 +209,10 @@
           <div id="log-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop Purview UAL CSV or Entra Sign-In JSON files">
             <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             <h2>Drop Microsoft Purview UAL CSV / JSON or Entra Sign-In JSON Files Here</h2>
-            <p>Supports multi-file merge, RFC 4180 escaped <code>AuditData</code> JSON, Entra <code>value[]</code> arrays, and JSONL exports. Runs locally in a Web Worker.</p>
-            <span class="btn-secondary">Select Local Log Files</span>
-            <input id="log-file-input" type="file" multiple accept=".csv,.json,.jsonl,.txt,.log" hidden>
+            <p>Supports multi-file merge, RFC 4180 escaped <code>AuditData</code> JSON, Entra <code>value[]</code> arrays, and <code>.csv</code> / <code>.json</code> / <code>.jsonl</code> / <code>.txt</code> / <code>.log</code> exports. Runs locally in a Web Worker.</p>
+            <label id="btn-select-files" for="log-file-input" class="btn-secondary">Select Local Log Files</label>
           </div>
+          <input id="log-file-input" class="sr-file-input" type="file" multiple aria-label="Select local M365 or Entra log files">
 
           <details class="paste-panel">
             <summary style="cursor:pointer;font-weight:600;font-size:0.9rem;color:var(--primary);">Or paste raw CSV / AuditData JSON / Entra JSON snippet directly</summary>

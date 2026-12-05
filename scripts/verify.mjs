@@ -175,5 +175,6 @@ const homeHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
 assert.ok(homeHtml.includes('id="scroll-top-btn"') && homeHtml.includes('id="scroll-top-pct"') && homeHtml.includes('scroll-top-progress'), 'Go-to-top button missing in built HTML');
 assert.ok(homeHtml.includes('href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G"') && homeHtml.includes('donate-btn-nav') && homeHtml.includes('donate-btn-footer'), 'PayPal Donate buttons missing in built HTML');
 assert.ok(homeHtml.includes('href="https://github.com/xpert4cyber"') && homeHtml.includes('Developed by') && homeHtml.includes('Xpert4Cyber'), 'Developer credit footer missing in built HTML');
+assert.ok(homeHtml.includes('<label id="btn-select-files" for="log-file-input"') && !homeHtml.includes('accept=".csv,.json,.jsonl'), 'Native file input label or non-blocking picker attribute missing');
 
 console.log(`Site validation passed: ${htmlFiles.length} HTML files, 50 unique guides, ${urlCount} sitemap URLs, 0 broken links, 0 invalid JSON-LD blocks.`);

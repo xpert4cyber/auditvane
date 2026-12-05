@@ -1,6 +1,6 @@
 # AuditVane — Zero-Upload Microsoft 365 & Entra ID Incident Forensics Workbench
 
-**Live Website:** [https://xpert4cyber.github.io/auditvane/](https://xpert4cyber.github.io/auditvane/)
+**Live Website:** [https://www.auditvane.org/](https://www.auditvane.org/)
 
 **AuditVane** is a 100% static, client-side cybersecurity workbench hosted on GitHub Pages. It unpacks Microsoft Purview Unified Audit Log (`AuditData` JSON inside CSV/JSON exports), merges Microsoft Entra ID Interactive/Non-Interactive Sign-In & Directory Audit logs chronologically in UTC, runs **12 MITRE ATT&CK detection rules (`AV-001`–`AV-012`)** in a browser Web Worker, and exports sanitized CSVs, IOC JSON bundles, and Markdown incident reports—with **0 bytes uploaded**.
 
@@ -19,7 +19,7 @@
 ## Search Console & AdSense Launch Checklist
 
 1. **Google Search Console & Bing Webmaster Tools:**
-   - Verify `https://xpert4cyber.github.io/auditvane/` and submit `https://xpert4cyber.github.io/auditvane/sitemap.xml` (`60` indexed URLs: tool workbench, 50 technical guides, guides hub, methodology, and trust/legal pages).
+   - Verify `https://www.auditvane.org/` and submit `https://www.auditvane.org/sitemap.xml` (`60` indexed URLs: tool workbench, 50 technical guides, guides hub, methodology, and trust/legal pages).
 2. **FormSubmit Contact Form:**
    - Submit one test message on `/contact/` and click the confirmation email sent to `xpert4cyber@gmail.com` to activate deliveries.
 3. **Google AdSense Onboarding:**
