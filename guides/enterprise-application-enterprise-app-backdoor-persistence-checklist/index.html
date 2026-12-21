@@ -3,76 +3,139 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Enterprise Application Backdoor Persistence Checklist for Microsoft 365 | AuditVane</title>
+  <title>Enterprise App Backdoor Checklist | AuditVane</title>
   <meta name="description" content="Audit malicious Azure AD / Entra ID Enterprise Applications, Graph API permissions, and hidden tenant backdoors during M365 breach containment.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <link rel="canonical" href="https://www.auditvane.org/guides/enterprise-application-enterprise-app-backdoor-persistence-checklist/">
   <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="theme-color" content="#0284c7">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="AuditVane">
-  <meta property="og:title" content="Enterprise Application Backdoor Persistence Checklist for Microsoft 365 | AuditVane">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Enterprise App Backdoor Checklist | AuditVane">
   <meta property="og:description" content="Audit malicious Azure AD / Entra ID Enterprise Applications, Graph API permissions, and hidden tenant backdoors during M365 breach containment.">
   <meta property="og:url" content="https://www.auditvane.org/guides/enterprise-application-enterprise-app-backdoor-persistence-checklist/">
-  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.svg">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AuditVane client-side M365 Unified Audit Log and Entra Sign-In forensics workbench">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Enterprise Application Backdoor Persistence Checklist for Microsoft 365 | AuditVane">
+  <meta name="twitter:title" content="Enterprise App Backdoor Checklist | AuditVane">
   <meta name="twitter:description" content="Audit malicious Azure AD / Entra ID Enterprise Applications, Graph API permissions, and hidden tenant backdoors during M365 breach containment.">
-  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.svg">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.png">
   <link rel="stylesheet" href="../../assets/css/styles.css">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "TechArticle",
-  "headline": "Enterprise Application Backdoor Persistence Checklist for Microsoft 365",
-  "description": "Audit malicious Azure AD / Entra ID Enterprise Applications, Graph API permissions, and hidden tenant backdoors during M365 breach containment.",
-  "url": "https://www.auditvane.org/guides/enterprise-application-enterprise-app-backdoor-persistence-checklist/",
-  "datePublished": "2026-11-24",
-  "dateModified": "2026-12-05",
-  "image": "https://www.auditvane.org/assets/images/og-cover.svg",
-  "author": {
-    "@type": "Person",
-    "name": "AuditVane Threat Research Team",
-    "url": "https://www.auditvane.org/author/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "AuditVane Security Research",
-    "url": "https://www.auditvane.org/about/",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://www.auditvane.org/assets/images/favicon.svg"
-    }
-  },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://www.auditvane.org/guides/enterprise-application-enterprise-app-backdoor-persistence-checklist/"
-  }
-}
-</script>
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
+  "@graph": [
     {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Workbench",
-      "item": "https://www.auditvane.org/"
+      "@type": "Organization",
+      "@id": "https://www.auditvane.org/#org",
+      "name": "AuditVane Security Research",
+      "url": "https://www.auditvane.org/",
+      "sameAs": [
+        "https://github.com/xpert4cyber/auditvane",
+        "https://github.com/xpert4cyber"
+      ],
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/logo-512.png",
+        "width": 512,
+        "height": 512
+      }
     },
     {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Guides",
-      "item": "https://www.auditvane.org/guides/"
+      "@type": "WebSite",
+      "@id": "https://www.auditvane.org/#website",
+      "name": "AuditVane",
+      "url": "https://www.auditvane.org/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      }
     },
     {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "Enterprise Application Backdoor Persistence Checklist for Microsoft 365",
-      "item": "https://www.auditvane.org/guides/enterprise-application-enterprise-app-backdoor-persistence-checklist/"
+      "@type": "TechArticle",
+      "@id": "https://www.auditvane.org/guides/enterprise-application-enterprise-app-backdoor-persistence-checklist/#article",
+      "headline": "Enterprise Application Backdoor Persistence Checklist for Microsoft 365",
+      "description": "Audit malicious Azure AD / Entra ID Enterprise Applications, Graph API permissions, and hidden tenant backdoors during M365 breach containment.",
+      "url": "https://www.auditvane.org/guides/enterprise-application-enterprise-app-backdoor-persistence-checklist/",
+      "inLanguage": "en",
+      "wordCount": 905,
+      "articleSection": "OAuth & Identity Persistence",
+      "keywords": "Entra Enterprise Application backdoor checklist, T1098.001 / T1136.003, OAuth & Identity Persistence, Microsoft 365 Forensics, Entra ID",
+      "datePublished": "2026-11-24",
+      "dateModified": "2026-12-05",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/og-cover.png",
+        "width": 1200,
+        "height": 630
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "AuditVane Threat Research Team",
+        "url": "https://www.auditvane.org/author/"
+      },
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      },
+      "isPartOf": {
+        "@id": "https://www.auditvane.org/guides/oauth-identity/#collection"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://www.auditvane.org/guides/enterprise-application-enterprise-app-backdoor-persistence-checklist/"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Entra Enterprise Application backdoor checklist"
+        },
+        {
+          "@type": "Thing",
+          "name": "MITRE ATT&CK T1098.001",
+          "sameAs": "https://attack.mitre.org/techniques/T1098/001/"
+        },
+        {
+          "@type": "Thing",
+          "name": "MITRE ATT&CK T1136.003",
+          "sameAs": "https://attack.mitre.org/techniques/T1136/003/"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Workbench",
+          "item": "https://www.auditvane.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://www.auditvane.org/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "OAuth & Identity Persistence",
+          "item": "https://www.auditvane.org/guides/oauth-identity/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Enterprise Application Backdoor Persistence Checklist for Microsoft 365",
+          "item": "https://www.auditvane.org/guides/enterprise-application-enterprise-app-backdoor-persistence-checklist/"
+        }
+      ]
     }
   ]
 }
@@ -83,7 +146,7 @@
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-link" href="../../index.html" aria-label="AuditVane Home">
+      <a class="brand-link" href="../../" aria-label="AuditVane Home">
         <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
     <defs>
       <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
@@ -99,8 +162,8 @@
         </span>
       </a>
       <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
-          <a href="../../index.html">Workbench</a>
-          <a href="../../guides/" aria-current="page">50 Guides</a>
+          <a href="../../">Workbench</a>
+          <a href="../../guides/" aria-current="page">525 Guides</a>
           <a href="../../methodology/">Detection Rules</a>
           <a href="../../about/">About</a>
           <a href="../../contact/">Contact</a>
@@ -128,7 +191,7 @@
   <div class="container article-shell">
     <article class="article-main">
       <div class="breadcrumbs">
-        <a href="../../index.html">Workbench</a> / <a href="../index.html">Guides</a> / <span>OAuth &amp; Identity Persistence</span>
+        <a href="../../">Workbench</a> / <a href="../">Guides</a> / <a href="../oauth-identity/">OAuth &amp; Identity Persistence</a>
       </div>
       <span class="pillar-tag" style="margin-bottom:12px;">OAuth &amp; Identity Persistence · T1098.001 / T1136.003</span>
       <h1>Enterprise Application Backdoor Persistence Checklist for Microsoft 365</h1>
@@ -157,7 +220,7 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persistence</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1098.001 / T1136.003</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
@@ -188,9 +251,9 @@
         <table class="doc-table">
           <thead>
             <tr>
-              <th>Telemetry Field / Pattern</th>
-              <th>Meaning in M365 / Entra</th>
-              <th>High-Signal Threat Indicator</th>
+              <th scope="col">Telemetry Field / Pattern</th>
+              <th scope="col">Meaning in M365 / Entra</th>
+              <th scope="col">High-Signal Threat Indicator</th>
             </tr>
           </thead>
           <tbody>
@@ -208,7 +271,7 @@
       <div class="table-scroll">
         <table class="doc-table">
           <thead>
-            <tr><th>Artifact to Check</th><th>PowerShell / Portal Location</th><th>What Signals a Backdoor</th></tr>
+            <tr><th scope="col">Artifact to Check</th><th scope="col">PowerShell / Portal Location</th><th scope="col">What Signals a Backdoor</th></tr>
           </thead>
           <tbody>
             <tr><td><strong>Recent Apps Created</strong></td><td>Entra -&gt; App Registrations &amp; Enterprise Apps</td><td>Unverified publishers or suspicious names (&quot;Sync&quot;, &quot;PDF&quot;)</td></tr>
@@ -251,7 +314,7 @@ Get-MgServicePrincipal -All | Where-Object { $_.AppOwnerOrganizationId -ne &quot
 -------               -----                                ----------                      -------
 TenantBackupSyncTool  a8812f10-1122-3344-5566-778899aabbcc Mail.Read                       12/02/2026 14:25:11</code></pre>
 
-      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
+      <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
         <li style="margin-bottom:10px;">Drop Entra Directory Audit JSON and Purview UAL CSV (RecordType 8) into AuditVane and review all AV-005 alerts.</li>
         <li style="margin-bottom:10px;">Run the Graph App Role audit script above across the entire tenant to list every third-party Service Principal holding Mail, Files, RoleManagement, or Directory write permissions.</li>
@@ -260,7 +323,7 @@ TenantBackupSyncTool  a8812f10-1122-3344-5566-778899aabbcc Mail.Read            
         <li style="margin-bottom:10px;">Disable (`Update-MgServicePrincipal -AccountEnabled:$false`) and remove unauthorized apps (`Remove-MgServicePrincipal` / `Remove-MgApplication`).</li>
         <li style="margin-bottom:10px;">Inspect `AADServicePrincipalSignInLogs` for the suspicious `AppId` to track every IP and timestamp when the backdoor executed.</li>
       </ol>
-      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">100% of third-party Enterprise Apps holding Mail.*, Files.*, or RoleManagement.* permissions verified with business owners.</li><li style="margin-bottom:6px;">Unauthorized Service Principals disabled and deleted cleanly.</li><li style="margin-bottom:6px;">Workload Identity Conditional Access (or Microsoft Entra Workload ID controls) evaluated for high-privilege apps.</li></ul>
+      <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">100% of third-party Enterprise Apps holding Mail.*, Files.*, or RoleManagement.* permissions verified with business owners.</li><li style="margin-bottom:6px;">Unauthorized Service Principals disabled and deleted cleanly.</li><li style="margin-bottom:6px;">Workload Identity Conditional Access (or Microsoft Entra Workload ID controls) evaluated for high-privilege apps.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
       <p>Remember Microsoft’s first-party tenant GUID (`f8cdef31-a31e-4b4a-93e4-5f571e91255a`) owns native Microsoft services—excluding it cleans out noisy Microsoft platform apps while exposing every custom and third-party multi-tenant app clearly.</p>
@@ -285,6 +348,18 @@ TenantBackupSyncTool  a8812f10-1122-3344-5566-778899aabbcc Mail.Read            
         <p style="margin:8px 0 0;color:var(--text-muted);">Yes—Microsoft Entra Workload Identities (with Workload ID Premium licensing) lets you apply Conditional Access IP restrictions directly to Service Principals!</p>
       </details>
 
+      <section class="references-box" aria-label="Primary Sources and References">
+        <h2>Primary Sources &amp; Official Documentation</h2>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference" target="_blank" rel="noopener noreferrer">Microsoft Learn: Entra Built-In Roles &amp; Permissions</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1528/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Steal Application Access Token (T1528)</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1098/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Account Manipulation (T1098)</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1098/001/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK Technique T1098.001</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1136/003/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK Technique T1136.003</a></li>
+          <li><a href="../oauth-identity/">More OAuth &amp; Identity Persistence Guides</a></li>
+        </ul>
+      </section>
+
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
         <h3 style="margin-top:0;">Related Forensics Guides</h3>
         <div class="card-grid-3">
@@ -292,14 +367,32 @@ TenantBackupSyncTool  a8812f10-1122-3344-5566-778899aabbcc Mail.Read            
           <div class="info-card" style="padding:14px;">
             <span class="pillar-tag">OAuth &amp; Identity Persistence</span>
             <h4 style="margin:4px 0;"><a href="../detecting-rogue-service-principal-secrets-and-certificate-additions/">Detecting Rogue Service Principal Secrets &amp; Certificate Additions in Entra Logs</a></h4>
+            <span class="related-meta">T1098.001</span>
           </div>
           <div class="info-card" style="padding:14px;">
             <span class="pillar-tag">OAuth &amp; Identity Persistence</span>
             <h4 style="margin:4px 0;"><a href="../investigating-illicit-oauth-consent-grants-in-m365-and-entra-logs/">Investigating Illicit OAuth Consent Grants in Microsoft 365 &amp; Entra Logs</a></h4>
+            <span class="related-meta">T1528 / T1550.001</span>
           </div>
           <div class="info-card" style="padding:14px;">
             <span class="pillar-tag">OAuth &amp; Identity Persistence</span>
             <h4 style="margin:4px 0;"><a href="../microsoft-graph-powershell-and-app-only-token-abuse-detection/">Microsoft Graph PowerShell &amp; App-Only Token Abuse Detection in Audit Logs</a></h4>
+            <span class="related-meta">T1059.009 / T1087.004</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">OAuth &amp; Identity Persistence</span>
+            <h4 style="margin:4px 0;"><a href="../consent-to-application-vs-add-oauth2permissiongrant-log-analysis/">Consent to Application vs. Add OAuth2PermissionGrant: Log Correlation Guide</a></h4>
+            <span class="related-meta">T1528 / T1098.001</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Entra Roles &amp; Governance</span>
+            <h4 style="margin:4px 0;"><a href="../entra-role-application-admin-forensics/">Application Administrator Forensics and Service Principal Credential Audit</a></h4>
+            <span class="related-meta">TA0003 / T1098</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">OAuth &amp; Identity Persistence</span>
+            <h4 style="margin:4px 0;"><a href="../entra-id-password-reset-and-sspr-abuse-audit-trail-investigation/">Entra ID Password Reset &amp; SSPR Abuse Audit Trail Investigation</a></h4>
+            <span class="related-meta">T1098</span>
           </div>
         </div>
       </div>
@@ -311,19 +404,19 @@ TenantBackupSyncTool  a8812f10-1122-3344-5566-778899aabbcc Mail.Read            
         <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 12px;">
           Drop your Purview UAL CSV or Entra ID Sign-In JSON into AuditVane to flatten <code>AuditData</code> and run all 12 rules in browser memory.
         </p>
-        <a class="btn-primary" href="../../index.html#workbench" style="width:100%;">Open AuditVane Workbench</a>
+        <a class="btn-primary" href="../../#workbench" style="width:100%;">Open AuditVane Workbench</a>
       </div>
 
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
-          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
-          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#overview">Why This Artifact Matters</a></li>
+          <li><a href="#scenario">Incident Walkthrough</a></li>
+          <li><a href="#fields">Telemetry Field Reference</a></li>
           <li><a href="#comparison">5-Point Enterprise App Persistence Audit Checklist</a></li>
-          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
-          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
-          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#payload">Sample Log Payload</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Queries</a></li>
+          <li><a href="#triage">Containment &amp; Verification</a></li>
           <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
           <li><a href="#faq">Technical FAQ</a></li>
         </ul>
@@ -333,7 +426,7 @@ TenantBackupSyncTool  a8812f10-1122-3344-5566-778899aabbcc Mail.Read            
         <div style="font-size:0.74rem;font-family:var(--font-mono);color:var(--primary);font-weight:700;margin-bottom:4px;">AUTHOR &amp; REVIEWER</div>
         <strong><a href="../../author/">AuditVane Threat Research Team</a></strong>
         <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 0;">
-          Verified against Microsoft Purview UAL &amp; Entra ID JSON schemas. Read our <a href="../../editorial-policy/">Editorial Policy</a>.
+          Verified against Microsoft Purview UAL &amp; Entra ID telemetry schemas. Read our <a href="../../editorial-policy/">Editorial Policy</a>.
         </p>
       </div>
     </aside>
@@ -343,13 +436,13 @@ TenantBackupSyncTool  a8812f10-1122-3344-5566-778899aabbcc Mail.Read            
     <div class="container">
       <div class="footer-grid">
         <div class="footer-col">
-          <a class="brand-link" href="../../index.html" style="margin-bottom:12px;">
+          <a class="brand-link" href="../../" style="margin-bottom:12px;">
             <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
     <defs>
-      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+      <linearGradient id="ftr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
     </defs>
     <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
-    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#ftr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
     <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
     <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
   </svg>
@@ -359,7 +452,7 @@ TenantBackupSyncTool  a8812f10-1122-3344-5566-778899aabbcc Mail.Read            
             </span>
           </a>
           <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
-            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM incident workbench built for SOC teams and DFIR practitioners.
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM workbench backed by 525 technical DFIR guides.
           </p>
           <div class="footer-donate-wrap">
             <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
@@ -371,21 +464,27 @@ TenantBackupSyncTool  a8812f10-1122-3344-5566-778899aabbcc Mail.Read            
         <div class="footer-col">
           <h4>Platform</h4>
           <ul>
-            <li><a href="../../index.html">Live Log Workbench</a></li>
-            <li><a href="../../guides/">50 DFIR Guides Hub</a></li>
+            <li><a href="../../">Live Log Workbench</a></li>
+            <li><a href="../../guides/">525 DFIR Guides Hub</a></li>
             <li><a href="../../methodology/">12 Detection Rules</a></li>
             <li><a href="../../author/">Research Team</a></li>
             <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+            <li><a href="../../llms.txt">llms.txt Index</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h4>Guide Pillars</h4>
           <ul>
-            <li><a href="../../guides/#purview-ual">Purview UAL &amp; Parsing</a></li>
-            <li><a href="../../guides/#bec-exchange">BEC &amp; Exchange Forensics</a></li>
-            <li><a href="../../guides/#entra-aitm">Entra ID &amp; AiTM Detection</a></li>
-            <li><a href="../../guides/#oauth-identity">OAuth &amp; Identity Persistence</a></li>
-            <li><a href="../../guides/#sharepoint-soc">SharePoint, Teams &amp; SOC</a></li>
+            <li><a href="../../guides/purview-ual/">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/entra-aitm/">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a></li>
+            <li><a href="../../guides/entra-roles-pim/">Entra Roles &amp; Governance</a></li>
+            <li><a href="../../guides/purview-dlp-compliance/">Purview DLP &amp; eDiscovery</a></li>
+            <li><a href="../../guides/defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a></li>
+            <li><a href="../../guides/power-platform-intune/">Power Platform, Intune &amp; Copilot</a></li>
+            <li><a href="../../guides/mitre-ir-playbooks/">MITRE ATT&amp;CK &amp; IR Playbooks</a></li>
           </ul>
         </div>
         <div class="footer-col">

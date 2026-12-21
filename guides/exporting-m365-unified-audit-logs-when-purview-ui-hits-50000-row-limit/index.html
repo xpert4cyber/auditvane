@@ -3,76 +3,129 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Exporting M365 Unified Audit Logs When Purview UI Hits the 50,000-Row Limit | AuditVane</title>
+  <title>Fix Purview 50,000-Row Export Limit | AuditVane</title>
   <meta name="description" content="Work around the Microsoft Purview Audit Search 50,000-row export ceiling using PowerShell time-chunking and Microsoft Graph auditLogQuery.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <link rel="canonical" href="https://www.auditvane.org/guides/exporting-m365-unified-audit-logs-when-purview-ui-hits-50000-row-limit/">
   <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="theme-color" content="#0284c7">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="AuditVane">
-  <meta property="og:title" content="Exporting M365 Unified Audit Logs When Purview UI Hits the 50,000-Row Limit | AuditVane">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Fix Purview 50,000-Row Export Limit | AuditVane">
   <meta property="og:description" content="Work around the Microsoft Purview Audit Search 50,000-row export ceiling using PowerShell time-chunking and Microsoft Graph auditLogQuery.">
   <meta property="og:url" content="https://www.auditvane.org/guides/exporting-m365-unified-audit-logs-when-purview-ui-hits-50000-row-limit/">
-  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.svg">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AuditVane client-side M365 Unified Audit Log and Entra Sign-In forensics workbench">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Exporting M365 Unified Audit Logs When Purview UI Hits the 50,000-Row Limit | AuditVane">
+  <meta name="twitter:title" content="Fix Purview 50,000-Row Export Limit | AuditVane">
   <meta name="twitter:description" content="Work around the Microsoft Purview Audit Search 50,000-row export ceiling using PowerShell time-chunking and Microsoft Graph auditLogQuery.">
-  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.svg">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.png">
   <link rel="stylesheet" href="../../assets/css/styles.css">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "TechArticle",
-  "headline": "Exporting M365 Unified Audit Logs When Purview UI Hits the 50,000-Row Limit",
-  "description": "Work around the Microsoft Purview Audit Search 50,000-row export ceiling using PowerShell time-chunking and Microsoft Graph auditLogQuery.",
-  "url": "https://www.auditvane.org/guides/exporting-m365-unified-audit-logs-when-purview-ui-hits-50000-row-limit/",
-  "datePublished": "2026-11-25",
-  "dateModified": "2026-12-05",
-  "image": "https://www.auditvane.org/assets/images/og-cover.svg",
-  "author": {
-    "@type": "Person",
-    "name": "AuditVane Threat Research Team",
-    "url": "https://www.auditvane.org/author/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "AuditVane Security Research",
-    "url": "https://www.auditvane.org/about/",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://www.auditvane.org/assets/images/favicon.svg"
-    }
-  },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://www.auditvane.org/guides/exporting-m365-unified-audit-logs-when-purview-ui-hits-50000-row-limit/"
-  }
-}
-</script>
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
+  "@graph": [
     {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Workbench",
-      "item": "https://www.auditvane.org/"
+      "@type": "Organization",
+      "@id": "https://www.auditvane.org/#org",
+      "name": "AuditVane Security Research",
+      "url": "https://www.auditvane.org/",
+      "sameAs": [
+        "https://github.com/xpert4cyber/auditvane",
+        "https://github.com/xpert4cyber"
+      ],
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/logo-512.png",
+        "width": 512,
+        "height": 512
+      }
     },
     {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Guides",
-      "item": "https://www.auditvane.org/guides/"
+      "@type": "WebSite",
+      "@id": "https://www.auditvane.org/#website",
+      "name": "AuditVane",
+      "url": "https://www.auditvane.org/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      }
     },
     {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "Exporting M365 Unified Audit Logs When Purview UI Hits the 50,000-Row Limit",
-      "item": "https://www.auditvane.org/guides/exporting-m365-unified-audit-logs-when-purview-ui-hits-50000-row-limit/"
+      "@type": "TechArticle",
+      "@id": "https://www.auditvane.org/guides/exporting-m365-unified-audit-logs-when-purview-ui-hits-50000-row-limit/#article",
+      "headline": "Exporting M365 Unified Audit Logs When Purview UI Hits the 50,000-Row Limit",
+      "description": "Work around the Microsoft Purview Audit Search 50,000-row export ceiling using PowerShell time-chunking and Microsoft Graph auditLogQuery.",
+      "url": "https://www.auditvane.org/guides/exporting-m365-unified-audit-logs-when-purview-ui-hits-50000-row-limit/",
+      "inLanguage": "en",
+      "wordCount": 923,
+      "articleSection": "SharePoint, OneDrive & Teams",
+      "keywords": "Purview 50000 row limit export audit log, DFIR Collection, SharePoint, OneDrive & Teams, Microsoft 365 Forensics, Entra ID",
+      "datePublished": "2026-11-25",
+      "dateModified": "2026-12-05",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/og-cover.png",
+        "width": 1200,
+        "height": 630
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "AuditVane Threat Research Team",
+        "url": "https://www.auditvane.org/author/"
+      },
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      },
+      "isPartOf": {
+        "@id": "https://www.auditvane.org/guides/sharepoint-soc/#collection"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://www.auditvane.org/guides/exporting-m365-unified-audit-logs-when-purview-ui-hits-50000-row-limit/"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Purview 50000 row limit export audit log"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Workbench",
+          "item": "https://www.auditvane.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://www.auditvane.org/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "SharePoint, OneDrive & Teams",
+          "item": "https://www.auditvane.org/guides/sharepoint-soc/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Exporting M365 Unified Audit Logs When Purview UI Hits the 50,000-Row Limit",
+          "item": "https://www.auditvane.org/guides/exporting-m365-unified-audit-logs-when-purview-ui-hits-50000-row-limit/"
+        }
+      ]
     }
   ]
 }
@@ -83,7 +136,7 @@
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-link" href="../../index.html" aria-label="AuditVane Home">
+      <a class="brand-link" href="../../" aria-label="AuditVane Home">
         <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
     <defs>
       <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
@@ -99,8 +152,8 @@
         </span>
       </a>
       <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
-          <a href="../../index.html">Workbench</a>
-          <a href="../../guides/" aria-current="page">50 Guides</a>
+          <a href="../../">Workbench</a>
+          <a href="../../guides/" aria-current="page">525 Guides</a>
           <a href="../../methodology/">Detection Rules</a>
           <a href="../../about/">About</a>
           <a href="../../contact/">Contact</a>
@@ -128,9 +181,9 @@
   <div class="container article-shell">
     <article class="article-main">
       <div class="breadcrumbs">
-        <a href="../../index.html">Workbench</a> / <a href="../index.html">Guides</a> / <span>SharePoint, Teams &amp; SOC Playbooks</span>
+        <a href="../../">Workbench</a> / <a href="../">Guides</a> / <a href="../sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a>
       </div>
-      <span class="pillar-tag" style="margin-bottom:12px;">SharePoint, Teams &amp; SOC Playbooks · DFIR Collection</span>
+      <span class="pillar-tag" style="margin-bottom:12px;">SharePoint, OneDrive &amp; Teams · DFIR Collection</span>
       <h1>Exporting M365 Unified Audit Logs When Purview UI Hits the 50,000-Row Limit</h1>
       <div class="article-meta">
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
@@ -157,7 +210,7 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">SharePoint, Teams &amp; SOC Playbooks</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">SharePoint, OneDrive &amp; T</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">DFIR Collection</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0f766e" stroke-width="2"/>
@@ -197,9 +250,9 @@
         <table class="doc-table">
           <thead>
             <tr>
-              <th>Telemetry Field / Pattern</th>
-              <th>Meaning in M365 / Entra</th>
-              <th>High-Signal Threat Indicator</th>
+              <th scope="col">Telemetry Field / Pattern</th>
+              <th scope="col">Meaning in M365 / Entra</th>
+              <th scope="col">High-Signal Threat Indicator</th>
             </tr>
           </thead>
           <tbody>
@@ -244,7 +297,7 @@ UAL_20261203_0000.csv (22,900 rows)
       <div class="table-scroll">
         <table class="doc-table">
           <thead>
-            <tr><th>Approach</th><th>Max Rows Retrieved</th><th>Best Situation to Use</th></tr>
+            <tr><th scope="col">Approach</th><th scope="col">Max Rows Retrieved</th><th scope="col">Best Situation to Use</th></tr>
           </thead>
           <tbody>
             <tr><td><strong>Scoped -UserIds / -RecordType Filter</strong></td><td>Up to 50k per focused query</td><td>Single-user BEC or tenant ExchangeAdmin/Entra sweeps</td></tr>
@@ -254,14 +307,14 @@ UAL_20261203_0000.csv (22,900 rows)
         </table>
       </div>
 
-      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
+      <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
         <li style="margin-bottom:10px;">Check the line count of any Purview CSV handed to you—if it is exactly 50,000 data rows, flag it immediately as potentially truncated.</li>
         <li style="margin-bottom:10px;">Re-export dense periods using the adaptive recursive PowerShell time-slicer above (or scope by `-RecordType ExchangeAdmin,AzureActiveDirectory`).</li>
         <li style="margin-bottom:10px;">Select all resulting chunk CSVs and drop them simultaneously onto AuditVane’s dropzone to merge and sort everything chronologically in UTC.</li>
         <li style="margin-bottom:10px;">For future large-scale forensics, register an app or Graph PowerShell workflow using `/security/auditLog/queries` (`AuditLogsQuery.Read.All`).</li>
       </ol>
-      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Every exported CSV slice confirmed strictly below 50,000 rows (ResultCount &lt; 50000).</li><li style="margin-bottom:6px;">Continuous UTC coverage verified across the start and end of the incident window.</li><li style="margin-bottom:6px;">All slices merged cleanly in AuditVane.</li></ul>
+      <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Every exported CSV slice confirmed strictly below 50,000 rows (ResultCount &lt; 50000).</li><li style="margin-bottom:6px;">Continuous UTC coverage verified across the start and end of the incident window.</li><li style="margin-bottom:6px;">All slices merged cleanly in AuditVane.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
       <p>Never reuse the same `SessionId` when stepping into the next time window! Each recursive slice in the script above generates `[guid]::NewGuid()` fresh before querying.</p>
@@ -286,21 +339,49 @@ UAL_20261203_0000.csv (22,900 rows)
         <p style="margin:8px 0 0;color:var(--text-muted);">Because ordinary browser thumbnail previews and SharePoint page loads emit huge volumes of FileAccessed events—filtering by RecordType 1, 2, 3, 8, 9, 14, 15, 50 cuts noise by 80%+.</p>
       </details>
 
+      <section class="references-box" aria-label="Primary Sources and References">
+        <h2>Primary Sources &amp; Official Documentation</h2>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/purview/audit-log-activities" target="_blank" rel="noopener noreferrer">Microsoft Learn: Purview Audit Log Activities</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1530/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Data from Cloud Storage (T1530)</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1567/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Exfiltration Over Web Service (T1567)</a></li>
+          <li><a href="../sharepoint-soc/">More SharePoint, OneDrive &amp; Teams Guides</a></li>
+        </ul>
+      </section>
+
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
         <h3 style="margin-top:0;">Related Forensics Guides</h3>
         <div class="card-grid-3">
           
           <div class="info-card" style="padding:14px;">
-            <span class="pillar-tag">Purview UAL &amp; Parsing</span>
-            <h4 style="margin:4px 0;"><a href="../search-unifiedauditlog-powershell-export-guide-for-incident-response/">Search-UnifiedAuditLog PowerShell Export Guide for Incident Response</a></h4>
+            <span class="pillar-tag">SharePoint, OneDrive &amp; Teams</span>
+            <h4 style="margin:4px 0;"><a href="../fileaccessedextended-appcontext-forensics/">FileAccessedExtended &amp; AppAccessContext Correlation in Purview UAL</a></h4>
+            <span class="related-meta">T1528</span>
           </div>
           <div class="info-card" style="padding:14px;">
-            <span class="pillar-tag">Purview UAL &amp; Parsing</span>
-            <h4 style="margin:4px 0;"><a href="../how-to-flatten-auditdata-json-in-microsoft-365-unified-audit-log-csv/">How to Flatten AuditData JSON in Microsoft 365 Unified Audit Log CSV Exports</a></h4>
+            <span class="pillar-tag">SharePoint, OneDrive &amp; Teams</span>
+            <h4 style="margin:4px 0;"><a href="../mitre-attck-mapping-for-microsoft-365-and-entra-id-audit-events/">MITRE ATT&amp;CK Mapping for Microsoft 365 &amp; Entra ID Audit Events</a></h4>
+            <span class="related-meta">Cloud Matrix Reference</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">SharePoint, OneDrive &amp; Teams</span>
+            <h4 style="margin:4px 0;"><a href="../filedeletedsecondstagerecyclebin-purge-logs/">FileDeletedSecondStageRecycleBin: Detecting Permanent Evidence Purges</a></h4>
+            <span class="related-meta">T1485</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">SharePoint, OneDrive &amp; Teams</span>
+            <h4 style="margin:4px 0;"><a href="../securelinkused-sharepoint-download-tracking/">SecureLinkUsed Forensics: Tracking External Recipient Link Redemption</a></h4>
+            <span class="related-meta">T1530</span>
           </div>
           <div class="info-card" style="padding:14px;">
             <span class="pillar-tag">Purview UAL &amp; Parsing</span>
             <h4 style="margin:4px 0;"><a href="../microsoft-365-audit-log-retention-periods-standard-vs-premium/">Microsoft 365 Audit Log Retention Periods: Standard (180 Days) vs. Purview Premium</a></h4>
+            <span class="related-meta">T1562.008</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Purview UAL &amp; Parsing</span>
+            <h4 style="margin:4px 0;"><a href="../search-unifiedauditlog-powershell-export-guide-for-incident-response/">Search-UnifiedAuditLog PowerShell Export Guide for Incident Response</a></h4>
+            <span class="related-meta">T1530 / Collection</span>
           </div>
         </div>
       </div>
@@ -312,19 +393,19 @@ UAL_20261203_0000.csv (22,900 rows)
         <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 12px;">
           Drop your Purview UAL CSV or Entra ID Sign-In JSON into AuditVane to flatten <code>AuditData</code> and run all 12 rules in browser memory.
         </p>
-        <a class="btn-primary" href="../../index.html#workbench" style="width:100%;">Open AuditVane Workbench</a>
+        <a class="btn-primary" href="../../#workbench" style="width:100%;">Open AuditVane Workbench</a>
       </div>
 
       <nav class="toc-box" aria-label="Table of Contents">
         <h3>On This Page</h3>
         <ul>
-          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#overview">Why This Artifact Matters</a></li>
           <li><a href="#scenario">Attack Reconstruction Timeline</a></li>
-          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
-          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
-          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#payload">Sample Log Payload</a></li>
+          <li><a href="#fields">Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Queries</a></li>
           <li><a href="#comparison">Methods to Bypass Microsoft’s 50,000-Row Purview Cap</a></li>
-          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#triage">Containment &amp; Verification</a></li>
           <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
           <li><a href="#faq">Technical FAQ</a></li>
         </ul>
@@ -334,7 +415,7 @@ UAL_20261203_0000.csv (22,900 rows)
         <div style="font-size:0.74rem;font-family:var(--font-mono);color:var(--primary);font-weight:700;margin-bottom:4px;">AUTHOR &amp; REVIEWER</div>
         <strong><a href="../../author/">AuditVane Threat Research Team</a></strong>
         <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 0;">
-          Verified against Microsoft Purview UAL &amp; Entra ID JSON schemas. Read our <a href="../../editorial-policy/">Editorial Policy</a>.
+          Verified against Microsoft Purview UAL &amp; Entra ID telemetry schemas. Read our <a href="../../editorial-policy/">Editorial Policy</a>.
         </p>
       </div>
     </aside>
@@ -344,13 +425,13 @@ UAL_20261203_0000.csv (22,900 rows)
     <div class="container">
       <div class="footer-grid">
         <div class="footer-col">
-          <a class="brand-link" href="../../index.html" style="margin-bottom:12px;">
+          <a class="brand-link" href="../../" style="margin-bottom:12px;">
             <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
     <defs>
-      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+      <linearGradient id="ftr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
     </defs>
     <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
-    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#ftr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
     <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
     <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
   </svg>
@@ -360,7 +441,7 @@ UAL_20261203_0000.csv (22,900 rows)
             </span>
           </a>
           <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
-            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM incident workbench built for SOC teams and DFIR practitioners.
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM workbench backed by 525 technical DFIR guides.
           </p>
           <div class="footer-donate-wrap">
             <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
@@ -372,21 +453,27 @@ UAL_20261203_0000.csv (22,900 rows)
         <div class="footer-col">
           <h4>Platform</h4>
           <ul>
-            <li><a href="../../index.html">Live Log Workbench</a></li>
-            <li><a href="../../guides/">50 DFIR Guides Hub</a></li>
+            <li><a href="../../">Live Log Workbench</a></li>
+            <li><a href="../../guides/">525 DFIR Guides Hub</a></li>
             <li><a href="../../methodology/">12 Detection Rules</a></li>
             <li><a href="../../author/">Research Team</a></li>
             <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+            <li><a href="../../llms.txt">llms.txt Index</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h4>Guide Pillars</h4>
           <ul>
-            <li><a href="../../guides/#purview-ual">Purview UAL &amp; Parsing</a></li>
-            <li><a href="../../guides/#bec-exchange">BEC &amp; Exchange Forensics</a></li>
-            <li><a href="../../guides/#entra-aitm">Entra ID &amp; AiTM Detection</a></li>
-            <li><a href="../../guides/#oauth-identity">OAuth &amp; Identity Persistence</a></li>
-            <li><a href="../../guides/#sharepoint-soc">SharePoint, Teams &amp; SOC</a></li>
+            <li><a href="../../guides/purview-ual/">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/entra-aitm/">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a></li>
+            <li><a href="../../guides/entra-roles-pim/">Entra Roles &amp; Governance</a></li>
+            <li><a href="../../guides/purview-dlp-compliance/">Purview DLP &amp; eDiscovery</a></li>
+            <li><a href="../../guides/defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a></li>
+            <li><a href="../../guides/power-platform-intune/">Power Platform, Intune &amp; Copilot</a></li>
+            <li><a href="../../guides/mitre-ir-playbooks/">MITRE ATT&amp;CK &amp; IR Playbooks</a></li>
           </ul>
         </div>
         <div class="footer-col">
