@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">AuditVane — Zero-Upload Microsoft 365 &amp; Entra ID Incident Forensics Workbench</title>
+  <desc id="hero-desc">Animated banner showing Microsoft Purview UAL CSV and Entra ID Sign-In JSON logs processed inside the client-side AuditVane browser shield with zero bytes uploaded, 12 MITRE ATT&amp;CK rules, and 525 technical DFIR guides across 10 pillars.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060c18"/>
+      <stop offset="55%" stop-color="#0b1326"/>
+      <stop offset="100%" stop-color="#082f49"/>
+    </linearGradient>
+    <linearGradient id="accent-flow" x1="0%" y1="0%" x2="200%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="35%" stop-color="#2dd4bf"/>
+      <stop offset="65%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+      <animateTransform attributeName="gradientTransform" type="translate" from="-0.5 0" to="0.5 0" dur="6s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="shield-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0f766e" stop-opacity="0.22"/>
+    </linearGradient>
+    <radialGradient id="core-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+      <stop offset="70%" stop-color="#0f766e" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0b1326" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .flow { stroke-dasharray: 8 7; animation: dash 1.8s linear infinite; }
+      .flow-slow { stroke-dasharray: 6 8; animation: dash 2.8s linear infinite; }
+      .radar { transform-origin: 960px 176px; animation: spin 18s linear infinite; }
+      .pulse-dot { animation: blink 2s ease-in-out infinite; }
+      .float-a { animation: bob 4.2s ease-in-out infinite; }
+      .float-b { animation: bob 4.8s ease-in-out 0.9s infinite; }
+      .float-c { animation: bob 5.1s ease-in-out 1.6s infinite; }
+      .scanline { animation: scan 5.5s ease-in-out infinite; }
+      @keyframes dash { to { stroke-dashoffset: -30; } }
+      @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+      @keyframes bob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
+      @keyframes scan { 0% { transform: translateY(0px); opacity: 0; } 12% { opacity: 0.35; } 88% { opacity: 0.35; } 100% { transform: translateY(360px); opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        .flow, .flow-slow, .radar, .pulse-dot, .float-a, .float-b, .float-c, .scanline { animation: none; }
+      }
+    </style>
+  </defs>
+
+  <!-- Card Background & Grid -->
+  <rect width="1200" height="360" rx="18" fill="url(#bg)"/>
+  <g stroke="#1e293b" stroke-opacity="0.7" stroke-width="1">
+    <line x1="0" y1="72" x2="1200" y2="72"/><line x1="0" y1="144" x2="1200" y2="144"/>
+    <line x1="0" y1="216" x2="1200" y2="216"/><line x1="0" y1="288" x2="1200" y2="288"/>
+    <line x1="150" y1="0" x2="150" y2="360"/><line x1="300" y1="0" x2="300" y2="360"/>
+    <line x1="450" y1="0" x2="450" y2="360"/><line x1="600" y1="0" x2="600" y2="360"/>
+    <line x1="750" y1="0" x2="750" y2="360"/><line x1="900" y1="0" x2="900" y2="360"/>
+    <line x1="1050" y1="0" x2="1050" y2="360"/>
+  </g>
+  <rect class="scanline" x="0" y="0" width="1200" height="2" fill="url(#accent-flow)" opacity="0.25"/>
+
+  <!-- Left Content -->
+  <g transform="translate(56, 46)">
+    <rect x="0" y="0" width="322" height="32" rx="16" fill="#064e3b" fill-opacity="0.55" stroke="#10b981" stroke-width="1.3"/>
+    <circle class="pulse-dot" cx="18" cy="16" r="5" fill="#34d399"/>
+    <text x="32" y="21" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="12.5" font-weight="700" letter-spacing="0.6" fill="#a7f3d0">100% CLIENT-SIDE · 0 BYTES UPLOADED</text>
+
+    <text x="0" y="96" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="60" font-weight="800" letter-spacing="-1.2" fill="#f8fafc">Audit<tspan fill="url(#accent-flow)">Vane</tspan></text>
+
+    <text x="0" y="136" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="600" fill="#cbd5e1">Microsoft 365 Unified Audit Log &amp; Entra ID Sign-In</text>
+    <text x="0" y="166" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="600" fill="#94a3b8">BEC / AiTM Incident Forensics Workbench</text>
+
+    <rect x="0" y="186" width="220" height="4" rx="2" fill="url(#accent-flow)"/>
+
+    <!-- Stat Pills -->
+    <g transform="translate(0, 212)" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="13">
+      <rect x="0" y="0" width="142" height="38" rx="9" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+      <text x="71" y="24" text-anchor="middle" fill="#38bdf8" font-weight="700">525 DFIR Guides</text>
+
+      <rect x="154" y="0" width="116" height="38" rx="9" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+      <text x="212" y="24" text-anchor="middle" fill="#2dd4bf" font-weight="700">10 Pillars</text>
+
+      <rect x="282" y="0" width="150" height="38" rx="9" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+      <text x="357" y="24" text-anchor="middle" fill="#fbbf24" font-weight="700">12 ATT&amp;CK Rules</text>
+
+      <rect x="444" y="0" width="144" height="38" rx="9" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+      <text x="516" y="24" text-anchor="middle" fill="#34d399" font-weight="700">CSV + JSON/L</text>
+    </g>
+
+    <text x="0" y="282" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="13" fill="#64748b">www.auditvane.org  ·  Purview  ·  Exchange  ·  Entra AADSTS  ·  Defender XDR KQL</text>
+  </g>
+
+  <!-- Right Animated Forensics Core -->
+  <circle cx="960" cy="176" r="145" fill="url(#core-glow)"/>
+
+  <!-- Flow Connectors -->
+  <path class="flow" d="M812 102 C855 102, 868 176, 902 176" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+  <path class="flow-slow" d="M812 176 L902 176" fill="none" stroke="#2dd4bf" stroke-width="2.2"/>
+  <path class="flow" d="M812 250 C855 250, 868 176, 902 176" fill="none" stroke="#60a5fa" stroke-width="2.2"/>
+
+  <path class="flow" d="M1018 176 C1050 176, 1054 96, 1072 96" fill="none" stroke="#f87171" stroke-width="2"/>
+  <path class="flow-slow" d="M1018 176 L1072 176" fill="none" stroke="#fbbf24" stroke-width="2"/>
+  <path class="flow" d="M1018 176 C1050 176, 1054 256, 1072 256" fill="none" stroke="#34d399" stroke-width="2"/>
+
+  <!-- Left Input Chips -->
+  <g font-family="ui-monospace, Consolas, Menlo, monospace">
+    <g class="float-a">
+      <rect x="698" y="80" width="114" height="44" rx="9" fill="#0f172a" stroke="#334155" stroke-width="1.3"/>
+      <text x="710" y="99" font-size="11" font-weight="700" fill="#38bdf8">Purview UAL</text>
+      <text x="710" y="114" font-size="9.5" fill="#94a3b8">AuditData.csv</text>
+    </g>
+    <g class="float-b">
+      <rect x="698" y="154" width="114" height="44" rx="9" fill="#0f172a" stroke="#334155" stroke-width="1.3"/>
+      <text x="710" y="173" font-size="11" font-weight="700" fill="#2dd4bf">Entra Sign-In</text>
+      <text x="710" y="188" font-size="9.5" fill="#94a3b8">Interactive.json</text>
+    </g>
+    <g class="float-c">
+      <rect x="698" y="228" width="114" height="44" rx="9" fill="#0f172a" stroke="#334155" stroke-width="1.3"/>
+      <text x="710" y="247" font-size="11" font-weight="700" fill="#60a5fa">Entra Audit</text>
+      <text x="710" y="262" font-size="9.5" fill="#94a3b8">Directory.json</text>
+    </g>
+  </g>
+
+  <!-- Central Radar & Shield -->
+  <g class="radar">
+    <circle cx="960" cy="176" r="76" fill="none" stroke="#38bdf8" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="10 8"/>
+    <circle cx="960" cy="100" r="3.5" fill="#38bdf8"/>
+    <circle cx="960" cy="252" r="2.8" fill="#2dd4bf"/>
+  </g>
+  <g filter="url(#soft-glow)">
+    <path d="M960 116 L1008 137 V178 C1008 209 988 231 960 240 C932 231 912 209 912 178 V137 L960 116 Z" fill="url(#shield-fill)" stroke="#38bdf8" stroke-width="2.6"/>
+  </g>
+  <path d="M940 201 L960 147 L980 201 L960 189 L940 201 Z" fill="#f8fafc"/>
+  <circle cx="960" cy="180" r="4.5" fill="#060c18" stroke="#38bdf8" stroke-width="1.8"/>
+
+  <!-- Zero Upload Tag Below Shield -->
+  <rect x="903" y="266" width="114" height="24" rx="12" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
+  <text x="960" y="282" text-anchor="middle" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="10.5" font-weight="700" fill="#6ee7b7">LOCAL MEMORY</text>
+
+  <!-- Right Alert Chips -->
+  <g font-family="ui-monospace, Consolas, Menlo, monospace">
+    <g class="float-b">
+      <rect x="1072" y="74" width="106" height="44" rx="9" fill="#1e1522" stroke="#ef4444" stroke-width="1.3"/>
+      <text x="1082" y="93" font-size="10.5" font-weight="700" fill="#fca5a5">AV-001 CRIT</text>
+      <text x="1082" y="108" font-size="9.5" fill="#cbd5e1">InboxRule</text>
+    </g>
+    <g class="float-c">
+      <rect x="1072" y="154" width="106" height="44" rx="9" fill="#1f1912" stroke="#f59e0b" stroke-width="1.3"/>
+      <text x="1082" y="173" font-size="10.5" font-weight="700" fill="#fcd34d">AV-003 / 004</text>
+      <text x="1082" y="188" font-size="9.5" fill="#cbd5e1">AiTM + MFA</text>
+    </g>
+    <g class="float-a">
+      <rect x="1072" y="234" width="106" height="44" rx="9" fill="#0c2620" stroke="#10b981" stroke-width="1.3"/>
+      <text x="1082" y="253" font-size="10.5" font-weight="700" fill="#6ee7b7">CLEAN EXPORT</text>
+      <text x="1082" y="268" font-size="9.5" fill="#cbd5e1">CSV · IOC · MD</text>
+    </g>
+  </g>
+
+  <!-- Subtle outer frame -->
+  <rect x="1" y="1" width="1198" height="358" rx="17" fill="none" stroke="#1e293b" stroke-width="2"/>
+</svg>

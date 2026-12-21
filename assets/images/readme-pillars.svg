@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 326" width="1200" height="326" role="img" aria-labelledby="pil-title pil-desc">
+  <title id="pil-title">AuditVane Knowledge Hub: 525 Technical DFIR Guides Across 10 Pillars</title>
+  <desc id="pil-desc">Proportional bar chart showing exact guide counts across all 10 AuditVane pillars: Entra ID &amp; AiTM (70), BEC &amp; Exchange (60), OAuth &amp; Identity (60), SharePoint &amp; Teams (60), Purview UAL (50), Defender XDR &amp; KQL (50), Entra Roles &amp; PIM (45), Purview DLP &amp; eDiscovery (45), Power Platform &amp; Intune (45), and MITRE &amp; IR Playbooks (40). Total 525 guides.</desc>
+  <defs>
+    <linearGradient id="hbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070d1a"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="bars-clip">
+      <rect x="340" y="62" width="770" height="18" rx="9"/>
+      <rect x="340" y="86" width="660" height="18" rx="9"/>
+      <rect x="340" y="110" width="660" height="18" rx="9"/>
+      <rect x="340" y="134" width="660" height="18" rx="9"/>
+      <rect x="340" y="158" width="550" height="18" rx="9"/>
+      <rect x="340" y="182" width="550" height="18" rx="9"/>
+      <rect x="340" y="206" width="495" height="18" rx="9"/>
+      <rect x="340" y="230" width="495" height="18" rx="9"/>
+      <rect x="340" y="254" width="495" height="18" rx="9"/>
+      <rect x="340" y="278" width="440" height="18" rx="9"/>
+    </clipPath>
+    <style>
+      .shimmer { animation: sweep 3.8s ease-in-out infinite; }
+      .pulse-num { animation: pnum 3.8s ease-in-out infinite; }
+      @keyframes sweep { 0% { transform: translateX(-220px); } 100% { transform: translateX(920px); } }
+      @keyframes pnum { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) {
+        .shimmer, .pulse-num { animation: none; opacity: 1; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="326" rx="16" fill="url(#hbg)" stroke="#1e293b" stroke-width="2"/>
+  <text x="40" y="40" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="12" font-weight="700" letter-spacing="1.2" fill="#2dd4bf">KNOWLEDGE ARCHITECTURE  ·  525 GUIDES  ·  10 PILLAR HUBS  ·  545 SITEMAP URLS</text>
+  <text x="1160" y="40" text-anchor="end" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="12" fill="#94a3b8">Max: 70 guides / pillar</text>
+
+  <!-- Grid ticks -->
+  <g stroke="#1e293b" stroke-width="1" stroke-dasharray="3 4">
+    <line x1="340" y1="56" x2="340" y2="302"/>
+    <line x1="560" y1="56" x2="560" y2="302"/>
+    <line x1="780" y1="56" x2="780" y2="302"/>
+    <line x1="1000" y1="56" x2="1000" y2="302"/>
+    <line x1="1110" y1="56" x2="1110" y2="302"/>
+  </g>
+
+  <!-- Scale: 70 guides = 770px (11px per guide) starting at x=340 — always accurate proportions from frame 0 -->
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="600" fill="#e2e8f0">
+    <text x="40" y="76">Entra ID Error Codes &amp; AiTM</text>
+    <rect x="340" y="62" width="770" height="18" rx="9" fill="#1e293b"/>
+    <rect x="340" y="62" width="770" height="18" rx="9" fill="#d97706"/>
+    <text class="pulse-num" x="1124" y="76" font-family="ui-monospace, Consolas, monospace" font-size="13" fill="#fbbf24">70</text>
+
+    <text x="40" y="100">BEC &amp; Exchange Forensics</text>
+    <rect x="340" y="86" width="770" height="18" rx="9" fill="#1e293b"/>
+    <rect x="340" y="86" width="660" height="18" rx="9" fill="#dc2626"/>
+    <text class="pulse-num" x="1124" y="100" font-family="ui-monospace, Consolas, monospace" font-size="13" fill="#f87171">60</text>
+
+    <text x="40" y="124">OAuth &amp; Identity Persistence</text>
+    <rect x="340" y="110" width="770" height="18" rx="9" fill="#1e293b"/>
+    <rect x="340" y="110" width="660" height="18" rx="9" fill="#7c3aed"/>
+    <text class="pulse-num" x="1124" y="124" font-family="ui-monospace, Consolas, monospace" font-size="13" fill="#a78bfa">60</text>
+
+    <text x="40" y="148">SharePoint, OneDrive &amp; Teams</text>
+    <rect x="340" y="134" width="770" height="18" rx="9" fill="#1e293b"/>
+    <rect x="340" y="134" width="660" height="18" rx="9" fill="#0f766e"/>
+    <text class="pulse-num" x="1124" y="148" font-family="ui-monospace, Consolas, monospace" font-size="13" fill="#2dd4bf">60</text>
+
+    <text x="40" y="172">Purview UAL &amp; Parsing</text>
+    <rect x="340" y="158" width="770" height="18" rx="9" fill="#1e293b"/>
+    <rect x="340" y="158" width="550" height="18" rx="9" fill="#0284c7"/>
+    <text class="pulse-num" x="1124" y="172" font-family="ui-monospace, Consolas, monospace" font-size="13" fill="#38bdf8">50</text>
+
+    <text x="40" y="196">Defender XDR &amp; Sentinel KQL</text>
+    <rect x="340" y="182" width="770" height="18" rx="9" fill="#1e293b"/>
+    <rect x="340" y="182" width="550" height="18" rx="9" fill="#0369a1"/>
+    <text class="pulse-num" x="1124" y="196" font-family="ui-monospace, Consolas, monospace" font-size="13" fill="#7dd3fc">50</text>
+
+    <text x="40" y="220">Entra Roles &amp; Governance</text>
+    <rect x="340" y="206" width="770" height="18" rx="9" fill="#1e293b"/>
+    <rect x="340" y="206" width="495" height="18" rx="9" fill="#4f46e5"/>
+    <text class="pulse-num" x="1124" y="220" font-family="ui-monospace, Consolas, monospace" font-size="13" fill="#818cf8">45</text>
+
+    <text x="40" y="244">Purview DLP &amp; eDiscovery</text>
+    <rect x="340" y="230" width="770" height="18" rx="9" fill="#1e293b"/>
+    <rect x="340" y="230" width="495" height="18" rx="9" fill="#be185d"/>
+    <text class="pulse-num" x="1124" y="244" font-family="ui-monospace, Consolas, monospace" font-size="13" fill="#f472b6">45</text>
+
+    <text x="40" y="268">Power Platform, Intune &amp; Copilot</text>
+    <rect x="340" y="254" width="770" height="18" rx="9" fill="#1e293b"/>
+    <rect x="340" y="254" width="495" height="18" rx="9" fill="#0d9488"/>
+    <text class="pulse-num" x="1124" y="268" font-family="ui-monospace, Consolas, monospace" font-size="13" fill="#5eead4">45</text>
+
+    <text x="40" y="292">MITRE ATT&amp;CK &amp; IR Playbooks</text>
+    <rect x="340" y="278" width="770" height="18" rx="9" fill="#1e293b"/>
+    <rect x="340" y="278" width="440" height="18" rx="9" fill="#b45309"/>
+    <text class="pulse-num" x="1124" y="292" font-family="ui-monospace, Consolas, monospace" font-size="13" fill="#fcd34d">40</text>
+  </g>
+
+  <!-- Animated light sheen sweeping across all bars -->
+  <g clip-path="url(#bars-clip)">
+    <rect class="shimmer" x="340" y="58" width="200" height="244" fill="url(#sheen)"/>
+  </g>
+</svg>

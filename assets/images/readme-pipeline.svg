@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 250" width="1200" height="250" role="img" aria-labelledby="pipe-title pipe-desc">
+  <title id="pipe-title">AuditVane Zero-Upload Client-Side Forensics Pipeline</title>
+  <desc id="pipe-desc">Four-stage local browser pipeline: drop Purview CSV and Entra JSON logs, flatten AuditData JSON inside a Web Worker, run 12 MITRE ATT&amp;CK detection rules, and export sanitized CSV, IOC JSON, and Markdown reports with zero server requests.</desc>
+  <defs>
+    <linearGradient id="pbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070d1a"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="pline" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <style>
+      .seg { stroke-dasharray: 6 6; animation: move 1.6s linear infinite; }
+      .pulse-border { animation: glow 3.6s ease-in-out infinite; }
+      .p1 { animation-delay: 0s; }
+      .p2 { animation-delay: 0.9s; }
+      .p3 { animation-delay: 1.8s; }
+      .p4 { animation-delay: 2.7s; }
+      @keyframes move { to { stroke-dashoffset: -24; } }
+      @keyframes glow { 0%, 100% { stroke-opacity: 0.45; } 35% { stroke-opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) {
+        .seg, .pulse-border { animation: none; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="250" rx="16" fill="url(#pbg)" stroke="#1e293b" stroke-width="2"/>
+  <text x="44" y="38" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="12" font-weight="700" letter-spacing="1.2" fill="#38bdf8">ZERO-UPLOAD CLIENT-SIDE PIPELINE  ·  BROWSER WEB WORKER ARCHITECTURE</text>
+
+  <!-- Connectors -->
+  <line class="seg" x1="274" y1="122" x2="322" y2="122" stroke="#38bdf8" stroke-width="2.5"/>
+  <line class="seg" x1="566" y1="122" x2="614" y2="122" stroke="#2dd4bf" stroke-width="2.5"/>
+  <line class="seg" x1="858" y1="122" x2="906" y2="122" stroke="#34d399" stroke-width="2.5"/>
+
+  <!-- Traveling Signal Dots -->
+  <circle r="4.5" fill="#38bdf8">
+    <animateMotion dur="1.8s" repeatCount="indefinite" path="M274,122 L322,122"/>
+  </circle>
+  <circle r="4.5" fill="#2dd4bf">
+    <animateMotion dur="1.8s" begin="0.4s" repeatCount="indefinite" path="M566,122 L614,122"/>
+  </circle>
+  <circle r="4.5" fill="#34d399">
+    <animateMotion dur="1.8s" begin="0.8s" repeatCount="indefinite" path="M858,122 L906,122"/>
+  </circle>
+
+  <!-- Stage 1 -->
+  <g transform="translate(30, 62)">
+    <rect width="244" height="120" rx="12" fill="#111827" stroke="#38bdf8" stroke-width="1.8" class="pulse-border p1"/>
+    <rect x="16" y="16" width="68" height="22" rx="6" fill="#082f49"/>
+    <text x="50" y="31" text-anchor="middle" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="10.5" font-weight="700" fill="#7dd3fc">STEP 01</text>
+    <text x="16" y="62" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#f8fafc">Drop Local Logs</text>
+    <text x="16" y="84" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#94a3b8">Purview UAL CSV · JSON / JSONL</text>
+    <text x="16" y="102" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="11" fill="#64748b">Entra Sign-In + Directory Audit</text>
+  </g>
+
+  <!-- Stage 2 -->
+  <g transform="translate(322, 62)">
+    <rect width="244" height="120" rx="12" fill="#111827" stroke="#2dd4bf" stroke-width="1.8" class="pulse-border p2"/>
+    <rect x="16" y="16" width="68" height="22" rx="6" fill="#042f2e"/>
+    <text x="50" y="31" text-anchor="middle" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="10.5" font-weight="700" fill="#5eead4">STEP 02</text>
+    <text x="16" y="62" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#f8fafc">Flatten &amp; Merge</text>
+    <text x="16" y="84" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#94a3b8">RFC 4180 unescape + recursive</text>
+    <text x="16" y="102" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="11" fill="#64748b">Name/Value collapse · UTC sort</text>
+  </g>
+
+  <!-- Stage 3 -->
+  <g transform="translate(614, 62)">
+    <rect width="244" height="120" rx="12" fill="#111827" stroke="#f59e0b" stroke-width="1.8" class="pulse-border p3"/>
+    <rect x="16" y="16" width="68" height="22" rx="6" fill="#451a03"/>
+    <text x="50" y="31" text-anchor="middle" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="10.5" font-weight="700" fill="#fcd34d">STEP 03</text>
+    <text x="16" y="62" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#f8fafc">Run 12 ATT&amp;CK Rules</text>
+    <text x="16" y="84" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#94a3b8">AV-001 through AV-012 heuristics</text>
+    <text x="16" y="102" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="11" fill="#64748b">BEC · AiTM · OAuth · Exfil · Tamper</text>
+  </g>
+
+  <!-- Stage 4 -->
+  <g transform="translate(906, 62)">
+    <rect width="264" height="120" rx="12" fill="#111827" stroke="#10b981" stroke-width="1.8" class="pulse-border p4"/>
+    <rect x="16" y="16" width="68" height="22" rx="6" fill="#022c22"/>
+    <text x="50" y="31" text-anchor="middle" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="10.5" font-weight="700" fill="#6ee7b7">STEP 04</text>
+    <text x="16" y="62" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#f8fafc">Export Clean Evidence</text>
+    <text x="16" y="84" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#94a3b8">Formula-safe CSV · IOCs JSON</text>
+    <text x="16" y="102" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="11" fill="#64748b">Markdown incident report (local)</text>
+  </g>
+
+  <!-- Browser Sandbox Boundary -->
+  <rect x="30" y="198" width="1140" height="32" rx="10" fill="#064e3b" fill-opacity="0.28" stroke="#10b981" stroke-dasharray="6 4" stroke-width="1.2"/>
+  <text x="600" y="219" text-anchor="middle" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#6ee7b7">BROWSER MEMORY SANDBOX  ·  ZERO SERVER UPLOADS  ·  NDA &amp; AIR-GAP FRIENDLY</text>
+</svg>

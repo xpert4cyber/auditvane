@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 100" width="1200" height="100" role="img" aria-labelledby="wave-title">
+  <title id="wave-title">AuditVane — Built by Xpert4Cyber</title>
+  <defs>
+    <linearGradient id="wgrad" x1="0%" y1="0%" x2="200%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="50%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+      <animateTransform attributeName="gradientTransform" type="translate" from="-0.5 0" to="0.5 0" dur="8s" repeatCount="indefinite"/>
+    </linearGradient>
+    <clipPath id="wave-clip">
+      <rect width="1200" height="100" rx="14"/>
+    </clipPath>
+    <style>
+      .w1 { animation: drift 7s ease-in-out infinite alternate; }
+      .w2 { animation: drift 9s ease-in-out infinite alternate-reverse; }
+      @keyframes drift { from { transform: translateX(-18px); } to { transform: translateX(18px); } }
+      @media (prefers-reduced-motion: reduce) {
+        .w1, .w2 { animation: none; }
+      }
+    </style>
+  </defs>
+  <g clip-path="url(#wave-clip)">
+    <rect width="1200" height="100" fill="#070d1a"/>
+    <g transform="translate(0, 6)">
+      <path class="w1" d="M-40,56 C220,16 420,86 640,46 C860,6 1060,76 1260,36 L1260,110 L-40,110 Z" fill="url(#wgrad)" opacity="0.32"/>
+      <path class="w2" d="M-40,66 C260,26 480,82 720,48 C960,14 1080,68 1260,44 L1260,110 L-40,110 Z" fill="url(#wgrad)" opacity="0.5"/>
+    </g>
+    <text x="600" y="42" text-anchor="middle" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="13" font-weight="700" letter-spacing="0.8" fill="#e2e8f0">AuditVane · Zero-Upload Cloud DFIR · Independent Open-Source Project</text>
+    <text x="600" y="64" text-anchor="middle" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="11.5" fill="#94a3b8">Developed by Xpert4Cyber · All parsing runs 100% locally in your browser</text>
+  </g>
+  <rect x="1" y="1" width="1198" height="98" rx="13" fill="none" stroke="#1e293b" stroke-width="2"/>
+</svg>
