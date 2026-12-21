@@ -1,0 +1,36 @@
+User-agent: Googlebot
+Allow: /
+Disallow: /_src/
+Disallow: /scripts/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /_src/
+Disallow: /scripts/
+
+User-agent: Applebot
+Allow: /
+Disallow: /_src/
+Disallow: /scripts/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /_src/
+Disallow: /scripts/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /_src/
+Disallow: /scripts/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /_src/
+Disallow: /scripts/
+
+User-agent: *
+Allow: /
+Disallow: /_src/
+Disallow: /scripts/
+
+Sitemap: https://www.auditvane.org/sitemap.xml

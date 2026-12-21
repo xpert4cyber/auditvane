@@ -1,0 +1,45 @@
+# AuditVane
+
+> Free, 100% client-side Microsoft 365 Unified Audit Log (UAL) flattener, Entra ID Sign-In BEC/AiTM incident workbench, and 525-guide DFIR knowledge base. Zero bytes uploaded to any server.
+
+## Core Pages
+- [Live Log Workbench](https://www.auditvane.org/): Browser-based Purview UAL CSV/JSON and Entra Sign-In analyzer with 12 MITRE ATT&CK rules.
+- [All 525 DFIR Guides](https://www.auditvane.org/guides/): Complete hub organized across 10 topical pillars.
+- [Detection Rules (AV-001 to AV-012)](https://www.auditvane.org/methodology/): Trigger logic, MITRE ATT&CK mappings, and Sentinel KQL queries.
+- [Search Index JSON](https://www.auditvane.org/guides/search-index.json): Machine-readable index of all 525 guide URLs, titles, descriptions, keywords, and MITRE IDs.
+- [About AuditVane](https://www.auditvane.org/about/): Architecture, privacy guarantees, and open-source mission.
+- [Editorial Policy](https://www.auditvane.org/editorial-policy/): Technical verification and accuracy standards.
+
+## Guide Pillars (10)
+- [Purview UAL & Parsing (50 guides)](https://www.auditvane.org/guides/purview-ual/): Master Microsoft Purview UAL exports, RecordType schemas, AuditData JSON flattening, Management Activity API streaming, and offline CSV forensics.
+- [BEC & Exchange Forensics (60 guides)](https://www.auditvane.org/guides/bec-exchange/): Investigate stealth inbox rules, hidden EWS/MAPI persistence, transport forwarding, MailItemsAccessed access proofs, and BEC payment fraud in Exchange logs.
+- [Entra ID & AiTM Detection (70 guides)](https://www.auditvane.org/guides/entra-aitm/): Decode Entra ID AADSTS error codes, detect Evilginx/Tycoon/Mamba AiTM cookie replay, hunt suspicious User-Agents, and triage MFA bypass attempts.
+- [OAuth & Identity Persistence (60 guides)](https://www.auditvane.org/guides/oauth-identity/): Audit Entra Directory Logs for illicit OAuth consent grants, rogue app secrets, Conditional Access tampering, hybrid sync attacks, and B2B backdoors.
+- [SharePoint, OneDrive & Teams (60 guides)](https://www.auditvane.org/guides/sharepoint-soc/): Detect mass FileDownloaded exfiltration, anonymous sharing links, OneDrive sync abuse, Teams external phishing, malicious bots, and ransomware staging.
+- [Entra Roles & Governance (45 guides)](https://www.auditvane.org/guides/entra-roles-pim/): Audit 45+ Entra ID built-in roles, escalation paths, PIM activations, custom roles, role-assignable groups, and access review drift in Directory Logs.
+- [Purview DLP & eDiscovery (45 guides)](https://www.auditvane.org/guides/purview-dlp-compliance/): Investigate DLP overrides, sensitivity label downgrades, RMS decryption, litigation hold tampering, covert eDiscovery searches, and retention lock audits.
+- [Defender XDR & Sentinel KQL (50 guides)](https://www.auditvane.org/guides/defender-xdr-kql/): Master KQL hunting queries across EmailEvents, SigninLogs, OfficeActivity, CloudAppEvents, IdentityLogonEvents, and Sentinel DCR cost engineering.
+- [Power Platform, Intune & Copilot (45 guides)](https://www.auditvane.org/guides/power-platform-intune/): Audit CopilotInteraction logs, Power Automate exfil flows, Power BI exports, Intune malicious script pushes, BitLocker key reads, and Graph API scraping.
+- [MITRE ATT&CK & IR Playbooks (40 guides)](https://www.auditvane.org/guides/mitre-ir-playbooks/): Deep-dive guides for AuditVane rules AV-001 to AV-012, MITRE ATT&CK Microsoft 365 techniques, cyber insurance evidence packs, and executive breach briefings.
+
+## Key Flagship Guides
+- [How to Flatten AuditData JSON in Microsoft 365 Unified Audit Log CSV Exports](https://www.auditvane.org/guides/how-to-flatten-auditdata-json-in-microsoft-365-unified-audit-log-csv/): Unpack nested AuditData JSON inside Microsoft Purview UAL CSV exports locally in your browser without PowerShell timeouts or server uploads.
+- [Office 365 Management API: DLP.All Content Type Setup & Parsing](https://www.auditvane.org/guides/management-api-dlp-all-content-type-guide/): Configure ActivityFeed.ReadDlp and parse DLP.All content blobs for Exchange, SharePoint, OneDrive, and Endpoint DLP policy matches.
+- [Detecting New-TransportRule Mail Hijacking Persistence in Exchange Online](https://www.auditvane.org/guides/new-transportrule-persistence-exchange-ual/): Catch tenant-wide mail redirection, hidden BCC copies, and spam bypasses created via New-TransportRule in Microsoft Purview Unified Audit Logs.
+- [Reconstructing a Vendor Payment Fraud BEC Timeline in M365 Logs](https://www.auditvane.org/guides/vendor-payment-fraud-bec-m365-timeline/): Build an end-to-end forensic timeline for invoice and ACH diversion fraud across Entra SigninLogs, Exchange UAL, and Message Trace.
+- [AADSTS500011 Forensics: Resource Principal Not Found Errors in Entra Logs](https://www.auditvane.org/guides/aadsts500011-resource-principal-not-found/): Diagnose AADSTS500011 resource principal not found logs in Entra ID to spot disabled SaaS targets, misconfigured APIs, and cross-tenant probing.
+- [FIDO2 Passkey Registration Anomaly Hunting in Entra ID Audit & Sign-In Logs](https://www.auditvane.org/guides/fido2-passkey-registration-anomaly-hunting/): Hunt rogue FIDO2 passkey and WebAuthn registrations in Entra ID AuditLogs and Sign-In logs to catch persistent attacker backdoors post-AiTM.
+- [Auditing Update Cross-Tenant Access Policy Events in Entra ID](https://www.auditvane.org/guides/update-cross-tenant-access-policy-abuse/): Monitor Entra ID cross-tenant access policy edits to verify B2B trust settings, MFA claim acceptance, and external tenant scopes.
+- [10 Essential KQL Queries for Microsoft Sentinel M365 & Entra Threat Hunting](https://www.auditvane.org/guides/kql-queries-for-microsoft-sentinel-m365-and-entra-threat-hunting/): Production-ready KQL hunting queries for SigninLogs, AuditLogs, and OfficeActivity covering AiTM, BEC inbox rules, OAuth grants, and exfiltration.
+- [SearchQueryInitiatedSharePoint: Hunting Keyword Recon in SharePoint UAL](https://www.auditvane.org/guides/searchqueryinitiatedsharepoint-keyword-recon/): Detect attackers and insiders searching for passwords, wire instructions, and payroll spreadsheets via SearchQueryInitiatedSharePoint and QueryText.
+- [Cloud Device Administrator Forensics and Device Trust Auditing](https://www.auditvane.org/guides/entra-role-cloud-device-admin-forensics/): Audit Microsoft Entra Cloud Device Administrator activity, device deletions, and BitLocker key views to safeguard device trust and Conditional Access.
+- [Analyzing Microsoft Teams DLP Chat and Channel Leak Events in Purview](https://www.auditvane.org/guides/teams-dlp-chat-leak-event-analysis/): Audit Microsoft Teams DLPRuleMatch events for sensitive chat text, shared file links, guest exposure, and external federation leaks.
+- [Verifying Microsoft Purview Audit Premium Licensing and Telemetry Signals](https://www.auditvane.org/guides/purview-audit-premium-add-on-verification/): Confirm Microsoft Purview Audit Premium add-on provisioning, MailItemsAccessed availability, and 1-year retention coverage across M365 users.
+- [Multi-Stage Business Email Compromise Chain Detection in Sentinel KQL](https://www.auditvane.org/guides/kql-multi-stage-bec-chain-detection/): Correlate risky Entra logins, mailbox searches, inbox rules, and forwarding into one high-conviction multi-stage BEC detection rule using KQL.
+- [Power BI ShareDashboard Audits: Tracking External & Over-Broad Report Shares](https://www.auditvane.org/guides/power-bi-sharedashboard-external-audit/): Audit Power BI ShareDashboard and ShareReport events in Purview UAL to uncover external recipients, unintended link shares, and stale B2B access.
+- [AuditVane Rule AV-006 Reference: High-Risk Sign-In and CA Anomaly Tuning](https://www.auditvane.org/guides/auditvane-rule-av-006-risk-ca-anomaly/): Reference guide for AuditVane rule AV-006 covering Entra ID riskLevelDuringSignIn, Conditional Access failures, and authentication challenge errors.
+
+## Contact & Attribution
+- Publisher: AuditVane Security Research (https://github.com/xpert4cyber/auditvane)
+- Contact: xpert4cyber@gmail.com
+- Last Updated: 2026-12-20
