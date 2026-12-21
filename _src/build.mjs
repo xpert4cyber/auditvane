@@ -71,7 +71,7 @@ const ALL_POSTS = RAW_POSTS.map((raw) => {
   const ov = EXISTING_SEO_OVERRIDES[raw.slug];
   const pillarMeta = PILLAR_MAP.get(raw.pillar);
   const seoTitle = (ov && ov.seoTitle) || raw.seoTitle || raw.title;
-  const description = (ov && ov.description) || raw.description;
+  const description = String((ov && ov.description) || raw.description || '').replace(/`/g, '');
   return {
     ...raw,
     pillarLabel: (pillarMeta && pillarMeta.label) || raw.pillarLabel,
@@ -116,6 +116,20 @@ function esc(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function escRich(str) {
+  return esc(str)
+    .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+}
+
+function truncateWord(str, maxLen) {
+  const s = String(str || '').trim();
+  if (s.length <= maxLen) return s;
+  const cut = s.slice(0, maxLen);
+  const lastSpace = cut.lastIndexOf(' ');
+  return (lastSpace > maxLen * 0.5 ? cut.slice(0, lastSpace) : cut).trim() + '…';
 }
 
 function writeOut(relPath, content) {
@@ -488,7 +502,7 @@ function renderScrollTopButton() {
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>`;
@@ -615,10 +629,10 @@ function buildHomePage() {
           <a class="btn-ghost" href="guides/">Explore ${TOTAL_GUIDES} DFIR Guides &rarr;</a>
         </div>
         <div class="hero-metrics">
-          <span><strong>0 Bytes</strong> Network Upload</span>
-          <span><strong>12 Rules</strong> MITRE ATT&amp;CK Mapped</span>
-          <span><strong>CSV + JSON</strong> Multi-File Merge</span>
-          <span><strong>${TOTAL_GUIDES} Guides</strong> 10 DFIR Pillars</span>
+          <span><strong>0 Bytes</strong> Uploaded</span>
+          <span><strong>12 Rules</strong> ATT&amp;CK Mapped</span>
+          <span><strong>CSV + JSON</strong> Multi-Merge</span>
+          <span><strong>${TOTAL_GUIDES} Guides</strong> ${PILLARS.length} Pillars</span>
         </div>
       </div>
       <div class="hero-visual-card">
@@ -1046,7 +1060,7 @@ function buildPillarHubs() {
         <article class="info-card guide-card">
           <span class="pillar-tag">${esc(post.mitreId)}</span>
           <h3><a href="../${esc(post.slug)}/">${esc(post.title)}</a></h3>
-          <p>${esc(post.description)}</p>
+          <p>${escRich(post.description)}</p>
           <span class="related-meta">${esc(post.readTime)} · Updated ${esc(post.updated)}</span>
         </article>`).join('')}
       </div>
@@ -1055,8 +1069,8 @@ function buildPillarHubs() {
         <h2>Frequently Asked Questions</h2>
         ${pillar.faqs.map((f) => `
         <details class="faq-item">
-          <summary>${esc(f.q)}</summary>
-          <p style="margin:8px 0 0;color:var(--text-muted);">${esc(f.a)}</p>
+          <summary>${escRich(f.q)}</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">${escRich(f.a)}</p>
         </details>`).join('')}
       </section>
 
@@ -1085,7 +1099,7 @@ function buildPillarHubs() {
 function renderParagraphs(val) {
   if (!val) return '';
   const items = Array.isArray(val) ? val : [val];
-  return items.map((p) => `<p>${esc(p)}</p>`).join('\n      ');
+  return items.map((p) => `<p>${escRich(p)}</p>`).join('\n      ');
 }
 
 function renderGuideDiagramSvg(post) {
@@ -1102,8 +1116,10 @@ function renderGuideDiagramSvg(post) {
     'mitre-ir-playbooks': ['#b45309', '#fbbf24']
   };
   const [c1, c2] = pillarColors[post.pillar] || ['#0284c7', '#38bdf8'];
-  const kwShort = (post.primaryKeyword || post.pillarLabel).slice(0, 34);
-  const mitreShort = (post.mitreId || 'M365 Telemetry').slice(0, 28);
+  const pMeta = PILLAR_MAP.get(post.pillar);
+  const shortPillar = (pMeta && pMeta.shortLabel) || truncateWord(post.pillarLabel, 22);
+  const kwShort = truncateWord(post.primaryKeyword || post.pillarLabel, 26);
+  const mitreShort = truncateWord(post.mitreId || 'M365 Telemetry', 24);
 
   return `<figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="${esc(post.title)} forensic pipeline diagram">
@@ -1112,7 +1128,7 @@ function renderGuideDiagramSvg(post) {
       <line x1="452" y1="75" x2="524" y2="75" stroke="${c2}" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="${c2}" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">${esc(post.pillarLabel.slice(0, 24))}</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">${esc(shortPillar)}</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">${esc(mitreShort)}</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="${c1}" stroke-width="2"/>
@@ -1234,7 +1250,7 @@ function buildPostPage(post) {
             </tr>
           </thead>
           <tbody>
-            ${post.fieldTable.map((row) => `<tr><td><code>${esc(row[0])}</code></td><td>${esc(row[1])}</td><td>${esc(row[2])}</td></tr>`).join('\n            ')}
+            ${post.fieldTable.map((row) => `<tr><td><code>${esc(String(row[0] || '').replace(/`/g, ''))}</code></td><td>${escRich(row[1])}</td><td>${escRich(row[2])}</td></tr>`).join('\n            ')}
           </tbody>
         </table>
       </div>`
@@ -1244,14 +1260,14 @@ function buildPostPage(post) {
     id: 'comparison',
     toc: post.comparisonTitle || 'Comparison Matrix',
     html: `
-      <h2 id="comparison">${esc(post.comparisonTitle || 'Forensic Comparison Matrix')}</h2>
+      <h2 id="comparison">${escRich(post.comparisonTitle || 'Forensic Comparison Matrix')}</h2>
       <div class="table-scroll">
         <table class="doc-table">
           <thead>
             <tr>${(post.comparisonHeaders || ['Dimension', 'Normal / Baseline', 'Compromised / Malicious']).map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr>
           </thead>
           <tbody>
-            ${post.comparisonRows.map((row) => `<tr>${row.map((cell, idx) => idx === 0 ? `<td><strong>${esc(cell)}</strong></td>` : `<td>${esc(cell)}</td>`).join('')}</tr>`).join('\n            ')}
+            ${post.comparisonRows.map((row) => `<tr>${row.map((cell, idx) => idx === 0 ? `<td><strong>${escRich(cell)}</strong></td>` : `<td>${escRich(cell)}</td>`).join('')}</tr>`).join('\n            ')}
           </tbody>
         </table>
       </div>`
@@ -1261,7 +1277,7 @@ function buildPostPage(post) {
     id: 'payload',
     toc: 'Sample Log Payload',
     html: `
-      <h2 id="payload">${esc(post.jsonTitle)}</h2>
+      <h2 id="payload">${escRich(post.jsonTitle)}</h2>
       <pre><code>${esc(post.jsonSample)}</code></pre>
       ${post.jsonWalkthrough ? renderParagraphs(post.jsonWalkthrough) : ''}`
   };
@@ -1270,7 +1286,7 @@ function buildPostPage(post) {
     id: 'hunting',
     toc: 'PowerShell & KQL Queries',
     html: `
-      <h2 id="hunting">${esc(post.commandTitle)}</h2>
+      <h2 id="hunting">${escRich(post.commandTitle)}</h2>
       <pre><code>${esc(post.commandSample)}</code></pre>
       ${post.commandOutputSample ? `<h3>${esc(post.commandOutputTitle || 'Expected Output & Interpretation')}</h3><pre><code>${esc(post.commandOutputSample)}</code></pre>` : ''}`
   };
@@ -1281,9 +1297,9 @@ function buildPostPage(post) {
     html: `
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
-        ${post.triageSteps.map((step) => `<li style="margin-bottom:10px;">${esc(step)}</li>`).join('\n        ')}
+        ${post.triageSteps.map((step) => `<li style="margin-bottom:10px;">${escRich(step)}</li>`).join('\n        ')}
       </ol>
-      ${post.verificationChecklist ? `<h3>Post-Containment Verification Checklist</h3><ul>${post.verificationChecklist.map((v) => `<li style="margin-bottom:6px;">${esc(v)}</li>`).join('')}</ul>` : ''}`
+      ${post.verificationChecklist ? `<h3>Post-Containment Verification Checklist</h3><ul>${post.verificationChecklist.map((v) => `<li style="margin-bottom:6px;">${escRich(v)}</li>`).join('')}</ul>` : ''}`
   };
 
   const blockPitfalls = {
@@ -1301,8 +1317,8 @@ function buildPostPage(post) {
       <h2 id="faq">Frequently Asked Questions</h2>
       ${post.faqs.map((f) => `
       <details class="faq-item">
-        <summary>${esc(f.q)}</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">${esc(f.a)}</p>
+        <summary>${escRich(f.q)}</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">${escRich(f.a)}</p>
       </details>`).join('')}`
   };
 
@@ -1335,7 +1351,7 @@ function buildPostPage(post) {
 
       <section class="answer-box" aria-label="Quick Answer">
         <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
-        <p style="margin:0;">${esc(post.directAnswer)}</p>
+        <p style="margin:0;">${escRich(post.directAnswer)}</p>
       </section>
 
       ${orderedSections[0].html}
@@ -1658,7 +1674,7 @@ function buildStaticPages() {
 
   writeOut('disclaimer/index.html', wrapPage({
     title: 'Security Disclaimer | AuditVane',
-    description: 'Important defensive scope and evidentiary verification disclaimer for AuditVane M365 and Entra forensics users.',
+    description: 'Defensive scope, evidentiary verification guidelines, and automated heuristic limitations for AuditVane M365 and Entra ID incident forensics users.',
     canonicalUrl: `${BASE_URL}/disclaimer/`,
     prefix: '../',
     activeNav: 'about'

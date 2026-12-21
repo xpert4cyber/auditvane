@@ -276,11 +276,36 @@ for (const bot of ['Googlebot', 'Bingbot', 'Applebot', 'OAI-SearchBot', 'Claude-
 }
 
 // Validate llms.txt & PNG assets
-assert.ok(fs.existsSync(path.join(ROOT_DIR, 'llms.txt')), 'Missing llms.txt');
+const llmsTxt = fs.readFileSync(path.join(ROOT_DIR, 'llms.txt'), 'utf8');
+for (const lm of llmsTxt.matchAll(/\(https:\/\/www\.auditvane\.org([^)]*)\)/g)) {
+  const lp = lm[1].replace(/^\//, '');
+  let lf = lp === '' ? path.join(ROOT_DIR, 'index.html') : path.join(ROOT_DIR, lp);
+  if (fs.existsSync(lf) && fs.statSync(lf).isDirectory()) lf = path.join(lf, 'index.html');
+  assert.ok(fs.existsSync(lf), `Broken URL in llms.txt: ${lm[1]}`);
+}
 assert.ok(fs.existsSync(path.join(ROOT_DIR, 'assets', 'images', 'og-cover.png')), 'Missing og-cover.png');
 assert.ok(fs.existsSync(path.join(ROOT_DIR, 'assets', 'images', 'logo-512.png')), 'Missing logo-512.png');
 assert.ok(fs.existsSync(path.join(ROOT_DIR, 'assets', 'images', 'apple-touch-icon.png')), 'Missing apple-touch-icon.png');
 assert.ok(fs.existsSync(path.join(ROOT_DIR, 'assets', 'images', 'favicon-192.png')), 'Missing favicon-192.png');
+
+// Validate zero raw markdown leaks, duplicate DOM IDs, and SVG aria hygiene across all non-404 pages
+for (const file of htmlFiles) {
+  const rel = path.relative(ROOT_DIR, file).replace(/\\/g, '/');
+  if (rel === '404.html') continue;
+  const html = fs.readFileSync(file, 'utf8');
+  const noSS = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ');
+  const ids = new Set();
+  for (const m of noSS.matchAll(/\bid="([^"]+)"/g)) {
+    assert.ok(!ids.has(m[1]), `Duplicate DOM id "${m[1]}" in ${rel}`);
+    ids.add(m[1]);
+  }
+  const proseNoCode = noSS.replace(/<pre[\s\S]*?<\/pre>/gi, ' ').replace(/<code[\s\S]*?<\/code>/gi, ' ').replace(/<[^>]+>/g, ' ');
+  assert.ok(!/`[^`]+`/.test(proseNoCode), `Raw backtick markdown leaked into HTML prose in ${rel}`);
+  assert.ok(!/\*\*[^*]+\*\*/.test(proseNoCode), `Raw **bold** markdown leaked into HTML prose in ${rel}`);
+  for (const m of noSS.matchAll(/<svg\b[^>]*>/gi)) {
+    assert.ok(/aria-hidden="true"|aria-label="/i.test(m[0]), `SVG missing aria attribute in ${rel}`);
+  }
+}
 
 // Validate Contact FormSubmit & Guides Hub pillar tabs & UI controls
 const contactHtml = fs.readFileSync(path.join(ROOT_DIR, 'contact', 'index.html'), 'utf8');

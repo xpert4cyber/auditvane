@@ -190,8 +190,13 @@
         const basePrefix = guideSearch ? (guideSearch.getAttribute('data-link-prefix') || '') : '';
 
         if (resultsPanel && resultsGrid && query.length > 0 && guideSearch.getAttribute('data-index-url')) {
-          dirSections.forEach(function (sec) { sec.style.display = 'none'; });
           ensureSearchIndex(function (items) {
+            if (!items || items.length === 0) {
+              if (resultsPanel) resultsPanel.hidden = true;
+              filterDirectoryFallback(query);
+              return;
+            }
+            dirSections.forEach(function (sec) { sec.style.display = 'none'; });
             const terms = query.split(/\s+/).filter(Boolean);
             currentMatches = items.filter(function (g) {
               if (activePillar !== 'all' && g.p !== activePillar) return false;
