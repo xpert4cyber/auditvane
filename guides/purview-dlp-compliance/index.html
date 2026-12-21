@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Purview DLP, Labels &amp; eDiscovery Guides | AuditVane</title>
+  <meta name="description" content="Investigate DLP overrides, sensitivity label downgrades, RMS decryption, litigation hold tampering, covert eDiscovery searches, and retention lock audits.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://www.auditvane.org/guides/purview-dlp-compliance/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Purview DLP, Labels &amp; eDiscovery Guides | AuditVane">
+  <meta property="og:description" content="Investigate DLP overrides, sensitivity label downgrades, RMS decryption, litigation hold tampering, covert eDiscovery searches, and retention lock audits.">
+  <meta property="og:url" content="https://www.auditvane.org/guides/purview-dlp-compliance/">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AuditVane client-side M365 Unified Audit Log and Entra Sign-In forensics workbench">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Purview DLP, Labels &amp; eDiscovery Guides | AuditVane">
+  <meta name="twitter:description" content="Investigate DLP overrides, sensitivity label downgrades, RMS decryption, litigation hold tampering, covert eDiscovery searches, and retention lock audits.">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.auditvane.org/#org",
+      "name": "AuditVane Security Research",
+      "url": "https://www.auditvane.org/",
+      "sameAs": [
+        "https://github.com/xpert4cyber/auditvane",
+        "https://github.com/xpert4cyber"
+      ],
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/logo-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.auditvane.org/#website",
+      "name": "AuditVane",
+      "url": "https://www.auditvane.org/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      }
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://www.auditvane.org/guides/purview-dlp-compliance/#collection",
+      "name": "Microsoft Purview DLP, Sensitivity Labels, Retention & eDiscovery Guides",
+      "description": "Investigate DLP overrides, sensitivity label downgrades, RMS decryption, litigation hold tampering, covert eDiscovery searches, and retention lock audits.",
+      "url": "https://www.auditvane.org/guides/purview-dlp-compliance/",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://www.auditvane.org/guides/#collection"
+      },
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      },
+      "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": 45,
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "DLPRuleMatch Event Forensic Analysis in Microsoft Purview Audit Logs",
+            "url": "https://www.auditvane.org/guides/purview-dlp-rule-match-forensic-analysis/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Hunting DLPRuleUndo User Overrides and False-Positive Justifications",
+            "url": "https://www.auditvane.org/guides/purview-dlp-rule-undo-override-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Auditing Purview DLPInfo Telemetry and Policy Tip Delivery Signals",
+            "url": "https://www.auditvane.org/guides/purview-dlpinfo-telemetry-audit-guide/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "Investigating Exchange Online DLP Email Exfiltration Events End to End",
+            "url": "https://www.auditvane.org/guides/exchange-dlp-email-exfil-investigation/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "name": "SharePoint and OneDrive DLP Policy Match Forensics and Link Containment",
+            "url": "https://www.auditvane.org/guides/sharepoint-dlp-policy-match-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 6,
+            "name": "Analyzing Microsoft Teams DLP Chat and Channel Leak Events in Purview",
+            "url": "https://www.auditvane.org/guides/teams-dlp-chat-leak-event-analysis/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 7,
+            "name": "Endpoint DLP Removable Media Exfiltration Forensics in Microsoft Purview",
+            "url": "https://www.auditvane.org/guides/endpoint-dlp-removable-media-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 8,
+            "name": "Hunting Endpoint DLP FilePrinted Events for Physical Data Leakage",
+            "url": "https://www.auditvane.org/guides/endpoint-dlp-fileprinted-exfil-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 9,
+            "name": "Investigating Endpoint DLP Cloud Upload Audit Events to Shadow SaaS",
+            "url": "https://www.auditvane.org/guides/endpoint-dlp-cloud-upload-audit-events/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 10,
+            "name": "Auditing SensitivityLabelApplied Events Across Microsoft 365 Workloads",
+            "url": "https://www.auditvane.org/guides/purview-sensitivity-label-applied-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 11,
+            "name": "Hunting SensitivityLabelRemoved Events for Protection Stripping and Tampering",
+            "url": "https://www.auditvane.org/guides/purview-sensitivity-label-removed-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 12,
+            "name": "Tracking SensitivityLabelUpdated Events and Label Metadata Changes",
+            "url": "https://www.auditvane.org/guides/purview-sensitivity-label-updated-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 13,
+            "name": "Investigating Anomalous Sensitivity Label Downgrade Spikes in Microsoft 365",
+            "url": "https://www.auditvane.org/guides/purview-label-downgrade-anomaly-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 14,
+            "name": "FileSensitivityLabelChanged SharePoint Unified Audit Log Forensic Guide",
+            "url": "https://www.auditvane.org/guides/filesensitivitylabelchanged-sharepoint-ual/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 15,
+            "name": "Hunting AIP and MIP SuperUserAccess Decryption Abuse in Audit Logs",
+            "url": "https://www.auditvane.org/guides/mip-superuseraccess-decryption-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 16,
+            "name": "Analyzing RMS and Rights-Protected File Access Logs in Microsoft Purview",
+            "url": "https://www.auditvane.org/guides/purview-rms-protected-file-access-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 17,
+            "name": "Auditing Microsoft Purview Auto-Labeling Policies for Scope Drift and Gaps",
+            "url": "https://www.auditvane.org/guides/purview-auto-labeling-policy-audit-drift/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 18,
+            "name": "Hunting Purview Retention Policy Deletion and Weakening in Audit Logs",
+            "url": "https://www.auditvane.org/guides/purview-retention-policy-deletion-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 19,
+            "name": "Auditing Retention Label Removal and Tag Tampering in SharePoint and Exchange",
+            "url": "https://www.auditvane.org/guides/purview-retention-label-removal-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 20,
+            "name": "Verifying Microsoft Purview Preservation Lock State and Bypass Attempts",
+            "url": "https://www.auditvane.org/guides/purview-preservation-lock-audit-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 21,
+            "name": "Hunting Exchange LitigationHoldEnabled Tampering and Shortened Hold Windows",
+            "url": "https://www.auditvane.org/guides/exchange-litigation-hold-tampering-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 22,
+            "name": "Decoding Exchange DelayHoldApplied and InPlaceHolds Attributes in Forensics",
+            "url": "https://www.auditvane.org/guides/exchange-delayhold-inplacehold-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 23,
+            "name": "Auditing SingleItemRecoveryEnabled Settings for Mailbox Deletion Resilience",
+            "url": "https://www.auditvane.org/guides/single-item-recovery-audit-verification/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 24,
+            "name": "Hunting Unauthorized New-ComplianceCase Shadow eDiscovery Cases in M365",
+            "url": "https://www.auditvane.org/guides/new-compliancecase-shadow-case-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 25,
+            "name": "Auditing Set-ComplianceCase and eDiscovery Case Permission Escalations",
+            "url": "https://www.auditvane.org/guides/set-compliancecase-permission-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 26,
+            "name": "Hunting Covert New-ComplianceSearch Tenant Reconnaissance in Purview Logs",
+            "url": "https://www.auditvane.org/guides/new-compliancesearch-covert-recon-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 27,
+            "name": "Forensic Analysis of Start-ComplianceSearch Executions and Query Keywords",
+            "url": "https://www.auditvane.org/guides/start-compliancesearch-keyword-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 28,
+            "name": "Investigating New-ComplianceSearchAction Purge Abuse and Evidence Destruction",
+            "url": "https://www.auditvane.org/guides/new-compliancesearchaction-purge-abuse/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 29,
+            "name": "Detecting New-ComplianceSearchAction Export Exfiltration in Purview Logs",
+            "url": "https://www.auditvane.org/guides/new-compliancesearchaction-export-exfil/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 30,
+            "name": "Tracking Compliance Search Progress with Get-ComplianceSearchAction Logs",
+            "url": "https://www.auditvane.org/guides/get-compliancesearchaction-audit-tracking/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 31,
+            "name": "Hunting Remove-ComplianceSearch and Case Deletion Cover-Ups in M365",
+            "url": "https://www.auditvane.org/guides/remove-compliancesearch-coverup-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 32,
+            "name": "Auditing eDiscovery Premium Custodian Additions, Holds, and Removals",
+            "url": "https://www.auditvane.org/guides/ediscovery-premium-custodian-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 33,
+            "name": "Investigating eDiscovery Premium Review Set Exports and Access Logs",
+            "url": "https://www.auditvane.org/guides/ediscovery-review-set-export-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 34,
+            "name": "Auditing New-UnifiedAuditLogRetentionPolicy Policies for Forensic Coverage",
+            "url": "https://www.auditvane.org/guides/new-unifiedauditlogretentionpolicy-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 35,
+            "name": "Hunting Set-UnifiedAuditLogRetentionPolicy Downgrades and Blind Spots",
+            "url": "https://www.auditvane.org/guides/set-unifiedauditlogretentionpolicy-risks/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 36,
+            "name": "Detecting Remove-UnifiedAuditLogRetentionPolicy Deletion in Purview Logs",
+            "url": "https://www.auditvane.org/guides/remove-unifiedauditlogretentionpolicy-ual/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 37,
+            "name": "Auditing Microsoft Purview Insider Risk Management Alerts and Case Access",
+            "url": "https://www.auditvane.org/guides/purview-insider-risk-alert-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 38,
+            "name": "Auditing Microsoft Purview Communication Compliance Policies and Events",
+            "url": "https://www.auditvane.org/guides/purview-communication-compliance-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 39,
+            "name": "Checking Default Exchange Online Mailbox Audit Actions Set for Forensics",
+            "url": "https://www.auditvane.org/guides/exchange-default-mailbox-audit-actions/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 40,
+            "name": "Customizing Exchange Mailbox Audit Actions Without Breaking Default Sets",
+            "url": "https://www.auditvane.org/guides/exchange-custom-mailbox-audit-actions-guide/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 41,
+            "name": "Verifying Microsoft Purview Audit Premium Licensing and Telemetry Signals",
+            "url": "https://www.auditvane.org/guides/purview-audit-premium-add-on-verification/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 42,
+            "name": "Auditing Microsoft Purview Content Explorer Access to Sensitive Files",
+            "url": "https://www.auditvane.org/guides/purview-content-explorer-access-auditing/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 43,
+            "name": "Auditing Purview Activity Explorer Exports and 30-Day Telemetry Limits",
+            "url": "https://www.auditvane.org/guides/purview-activity-explorer-export-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 44,
+            "name": "Auditing Data Lifecycle Disposition Reviews and Permanent Deletion Approvals",
+            "url": "https://www.auditvane.org/guides/purview-disposition-review-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 45,
+            "name": "Preserving a Defensible Legal Evidence Chain in Microsoft 365 Forensics",
+            "url": "https://www.auditvane.org/guides/m365-ediscovery-legal-evidence-chain/"
+          }
+        ]
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Workbench",
+          "item": "https://www.auditvane.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://www.auditvane.org/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Purview DLP & eDiscovery",
+          "item": "https://www.auditvane.org/guides/purview-dlp-compliance/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../../" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../../">Workbench</a>
+          <a href="../../guides/" aria-current="page">525 Guides</a>
+          <a href="../../methodology/">Detection Rules</a>
+          <a href="../../about/">About</a>
+          <a href="../../contact/">Contact</a>
+          <a class="donate-btn donate-btn-nav" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate</span>
+        </a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <section class="section-block">
+    <div class="container">
+      <div class="breadcrumbs">
+        <a href="../../">Workbench</a> / <a href="../">Guides</a> / <span>Purview DLP &amp; eDiscovery</span>
+      </div>
+      <span class="pillar-tag" style="margin-bottom:12px;">45 Technical Guides</span>
+      <h1 style="margin:0 0 12px;font-size:clamp(1.75rem,3vw,2.35rem);">Microsoft Purview DLP, Sensitivity Labels, Retention &amp; eDiscovery Guides</h1>
+
+      <section class="answer-box" aria-label="Pillar Overview" style="max-width:960px;">
+        <div class="answer-box-label">Pillar Forensic Summary</div>
+        <p style="margin:0;">Microsoft Purview DLP, Information Protection, Retention, and eDiscovery telemetry exposes both insider data leaks and defense-evasion tampering during breaches. Auditing DLPRuleUndo overrides, label removals, LitigationHold disabling, covert ComplianceSearch exports, and audit retention policy changes protects evidentiary integrity across Microsoft 365.</p>
+      </section>
+
+      <nav class="pillar-nav-strip" aria-label="Browse All Guide Pillars">
+        <a class="pillar-nav-chip" href="../purview-ual/">Purview UAL</a>
+        <a class="pillar-nav-chip" href="../bec-exchange/">BEC &amp; Exchange</a>
+        <a class="pillar-nav-chip" href="../entra-aitm/">Entra &amp; AiTM</a>
+        <a class="pillar-nav-chip" href="../oauth-identity/">OAuth &amp; Identity</a>
+        <a class="pillar-nav-chip" href="../sharepoint-soc/">SharePoint &amp; Teams</a>
+        <a class="pillar-nav-chip" href="../entra-roles-pim/">Roles &amp; PIM</a>
+        <a class="pillar-nav-chip" href="../purview-dlp-compliance/" aria-current="page">DLP &amp; eDiscovery</a>
+        <a class="pillar-nav-chip" href="../defender-xdr-kql/">Defender &amp; KQL</a>
+        <a class="pillar-nav-chip" href="../power-platform-intune/">Power Platform &amp; Intune</a>
+        <a class="pillar-nav-chip" href="../mitre-ir-playbooks/">MITRE &amp; Playbooks</a>
+      </nav>
+
+      <div class="table-scroll" style="max-width:980px;">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">Focus Area</th>
+              <th scope="col">Operational &amp; Forensic Guidance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>DLP &amp; Endpoint Leaks</strong></td><td>Track DLPRuleMatch, DLPRuleUndo overrides, removable media copies, print events, and unapproved cloud uploads.</td></tr>
+            <tr><td><strong>Label &amp; Crypto Abuse</strong></td><td>Monitor SensitivityLabelRemoved, label downgrades, and MIP SuperUserAccess decryption spikes on sensitive files.</td></tr>
+            <tr><td><strong>Hold &amp; Evidence Integrity</strong></td><td>Alert immediately on New-ComplianceSearchAction -Purge/-Export, LitigationHold disabling, and retention policy deletion.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="margin:30px 0 14px;">All 45 Purview DLP &amp; eDiscovery Guides</h2>
+      <div class="card-grid-3">
+        
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567</span>
+          <h3><a href="../purview-dlp-rule-match-forensic-analysis/">DLPRuleMatch Event Forensic Analysis in Microsoft Purview Audit Logs</a></h3>
+          <p>Analyze Microsoft Purview DLPRuleMatch audit events across Exchange, SharePoint, and Teams to separate policy noise from real sensitive data exfiltration.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../purview-dlp-rule-undo-override-hunting/">Hunting DLPRuleUndo User Overrides and False-Positive Justifications</a></h3>
+          <p>Hunt Microsoft Purview DLPRuleUndo events to detect suspicious DLP bypasses, weak justification strings, and repeated overrides by compromised accounts.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../purview-dlpinfo-telemetry-audit-guide/">Auditing Purview DLPInfo Telemetry and Policy Tip Delivery Signals</a></h3>
+          <p>Interpret Microsoft Purview DLPInfo audit events, policy tip notifications, and suppression gaps to verify DLP visibility during incident reviews.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1048</span>
+          <h3><a href="../exchange-dlp-email-exfil-investigation/">Investigating Exchange Online DLP Email Exfiltration Events End to End</a></h3>
+          <p>Trace outbound email exfiltration using Exchange Online DLP audit logs, recipient metadata, attachment classifiers, and correlation with transport rules.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../sharepoint-dlp-policy-match-forensics/">SharePoint and OneDrive DLP Policy Match Forensics and Link Containment</a></h3>
+          <p>Investigate SharePoint and OneDrive DLPRuleMatch records, sharing link exposures, external guest access, and file provenance in Microsoft Purview.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567</span>
+          <h3><a href="../teams-dlp-chat-leak-event-analysis/">Analyzing Microsoft Teams DLP Chat and Channel Leak Events in Purview</a></h3>
+          <p>Audit Microsoft Teams DLPRuleMatch events for sensitive chat text, shared file links, guest exposure, and external federation leaks.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1052</span>
+          <h3><a href="../endpoint-dlp-removable-media-forensics/">Endpoint DLP Removable Media Exfiltration Forensics in Microsoft Purview</a></h3>
+          <p>Investigate Endpoint DLP FileCopiedToRemovableMedia events, USB volume metadata, bypass actions, and staging on managed Windows and macOS devices.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1005</span>
+          <h3><a href="../endpoint-dlp-fileprinted-exfil-hunting/">Hunting Endpoint DLP FilePrinted Events for Physical Data Leakage</a></h3>
+          <p>Detect sensitive physical printing and print-to-PDF evasion using Microsoft Purview Endpoint DLP FilePrinted telemetry and volume baselines.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567</span>
+          <h3><a href="../endpoint-dlp-cloud-upload-audit-events/">Investigating Endpoint DLP Cloud Upload Audit Events to Shadow SaaS</a></h3>
+          <p>Trace browser-based exfiltration to personal cloud storage and shadow AI tools using Purview Endpoint DLP FileUploadedToCloud audit logs.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../purview-sensitivity-label-applied-audit/">Auditing SensitivityLabelApplied Events Across Microsoft 365 Workloads</a></h3>
+          <p>Understand Microsoft Purview SensitivityLabelApplied audit logs to verify classification coverage, encryption activation, and auto-labeling accuracy.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../purview-sensitivity-label-removed-hunting/">Hunting SensitivityLabelRemoved Events for Protection Stripping and Tampering</a></h3>
+          <p>Detect unauthorized removal of Microsoft Purview sensitivity labels and encryption protections prior to data exfiltration in M365 audit logs.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../purview-sensitivity-label-updated-forensics/">Tracking SensitivityLabelUpdated Events and Label Metadata Changes</a></h3>
+          <p>Audit Microsoft Purview SensitivityLabelUpdated records to track label transitions, policy re-classifications, and protection changes across files.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../purview-label-downgrade-anomaly-hunting/">Investigating Anomalous Sensitivity Label Downgrade Spikes in Microsoft 365</a></h3>
+          <p>Hunt statistical spikes in sensitivity label downgrades, mass reclassification bursts, and repeat offenders using Purview Activity and Audit logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../filesensitivitylabelchanged-sharepoint-ual/">FileSensitivityLabelChanged SharePoint Unified Audit Log Forensic Guide</a></h3>
+          <p>Interpret SharePoint and OneDrive FileSensitivityLabelChanged UAL records, web-client label edits, and site-level classification drift.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1552</span>
+          <h3><a href="../mip-superuseraccess-decryption-audit-logs/">Hunting AIP and MIP SuperUserAccess Decryption Abuse in Audit Logs</a></h3>
+          <p>Monitor Microsoft Purview Information Protection SuperUserAccess events to detect privileged decryption of RMS-protected files across your tenant.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../purview-rms-protected-file-access-logs/">Analyzing RMS and Rights-Protected File Access Logs in Microsoft Purview</a></h3>
+          <p>Audit Purview Information Protection access events on encrypted files to detect unauthorized open attempts, denied decryptions, and leaked copies.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../purview-auto-labeling-policy-audit-drift/">Auditing Microsoft Purview Auto-Labeling Policies for Scope Drift and Gaps</a></h3>
+          <p>Track configuration edits, simulation stalls, and coverage drift in Microsoft Purview auto-labeling policies to keep sensitive data protected.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1485</span>
+          <h3><a href="../purview-retention-policy-deletion-hunting/">Hunting Purview Retention Policy Deletion and Weakening in Audit Logs</a></h3>
+          <p>Detect unauthorized Remove-RetentionCompliancePolicy and shortened retention windows used to destroy evidence before incident response.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1485</span>
+          <h3><a href="../purview-retention-label-removal-audit/">Auditing Retention Label Removal and Tag Tampering in SharePoint and Exchange</a></h3>
+          <p>Detect unauthorized removal of Microsoft Purview retention labels and record tags using Unified Audit Log telemetry and label-change checks.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1490</span>
+          <h3><a href="../purview-preservation-lock-audit-forensics/">Verifying Microsoft Purview Preservation Lock State and Bypass Attempts</a></h3>
+          <p>Audit Preservation Lock status on Purview retention policies, monitor failed modification attempts, and confirm tamper-proof legal preservation.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1485</span>
+          <h3><a href="../exchange-litigation-hold-tampering-logs/">Hunting Exchange LitigationHoldEnabled Tampering and Shortened Hold Windows</a></h3>
+          <p>Detect unauthorized disabling or shortening of Exchange Online LitigationHoldEnabled flags to prevent email evidence destruction during breaches.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1485</span>
+          <h3><a href="../exchange-delayhold-inplacehold-forensics/">Decoding Exchange DelayHoldApplied and InPlaceHolds Attributes in Forensics</a></h3>
+          <p>Interpret DelayHoldApplied, DelayReleaseHoldApplied, and InPlaceHolds GUID prefixes to diagnose hidden mailbox holds and release tampering.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1485</span>
+          <h3><a href="../single-item-recovery-audit-verification/">Auditing SingleItemRecoveryEnabled Settings for Mailbox Deletion Resilience</a></h3>
+          <p>Verify Exchange Online SingleItemRecoveryEnabled posture, spot tampering via Set-Mailbox, and validate short-term deletion recovery windows.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../new-compliancecase-shadow-case-hunting/">Hunting Unauthorized New-ComplianceCase Shadow eDiscovery Cases in M365</a></h3>
+          <p>Detect covert shadow eDiscovery cases created via New-ComplianceCase in Microsoft Purview Unified Audit Logs to stop unauthorized tenant-wide data access.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../set-compliancecase-permission-audit-logs/">Auditing Set-ComplianceCase and eDiscovery Case Permission Escalations</a></h3>
+          <p>Monitor Set-ComplianceCase and Add-ComplianceCaseMember events to detect unauthorized access to sensitive legal holds and eDiscovery searches.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1213</span>
+          <h3><a href="../new-compliancesearch-covert-recon-logs/">Hunting Covert New-ComplianceSearch Tenant Reconnaissance in Purview Logs</a></h3>
+          <p>Detect attackers creating tenant-wide Exchange, SharePoint, and Teams content searches via New-ComplianceSearch for secret and credential discovery.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1213</span>
+          <h3><a href="../start-compliancesearch-keyword-forensics/">Forensic Analysis of Start-ComplianceSearch Executions and Query Keywords</a></h3>
+          <p>Correlate Start-ComplianceSearch runs with prior search definitions to verify when tenant-wide discovery executed and quantify data exposure.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1485</span>
+          <h3><a href="../new-compliancesearchaction-purge-abuse/">Investigating New-ComplianceSearchAction Purge Abuse and Evidence Destruction</a></h3>
+          <p>Detect malicious SoftDelete and HardDelete mail purges via New-ComplianceSearchAction in Microsoft Purview Unified Audit Logs.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567</span>
+          <h3><a href="../new-compliancesearchaction-export-exfil/">Detecting New-ComplianceSearchAction Export Exfiltration in Purview Logs</a></h3>
+          <p>Hunt unauthorized bulk PST and SharePoint exports triggered by New-ComplianceSearchAction -Export in Microsoft Purview audit logs.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1213</span>
+          <h3><a href="../get-compliancesearchaction-audit-tracking/">Tracking Compliance Search Progress with Get-ComplianceSearchAction Logs</a></h3>
+          <p>Audit Get-ComplianceSearchAction polling, preview checks, and export readiness tracking to reconstruct attacker timing during eDiscovery abuse.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1070</span>
+          <h3><a href="../remove-compliancesearch-coverup-hunting/">Hunting Remove-ComplianceSearch and Case Deletion Cover-Ups in M365</a></h3>
+          <p>Detect anti-forensic deletion of Purview searches, actions, and eDiscovery cases via Remove-ComplianceSearch and Remove-ComplianceCase logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../ediscovery-premium-custodian-audit-logs/">Auditing eDiscovery Premium Custodian Additions, Holds, and Removals</a></h3>
+          <p>Track custodian additions, hold releases, case-level legal scoping, and data-source expansions in Microsoft Purview eDiscovery Premium audit logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567</span>
+          <h3><a href="../ediscovery-review-set-export-forensics/">Investigating eDiscovery Premium Review Set Exports and Access Logs</a></h3>
+          <p>Audit Microsoft Purview eDiscovery Premium review set exports, query filters, and Azure staging downloads to protect sensitive legal bundles.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../new-unifiedauditlogretentionpolicy-audit/">Auditing New-UnifiedAuditLogRetentionPolicy Policies for Forensic Coverage</a></h3>
+          <p>Inspect New-UnifiedAuditLogRetentionPolicy creations in Microsoft Purview to ensure critical security workloads retain logs for 1 year or longer.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../set-unifiedauditlogretentionpolicy-risks/">Hunting Set-UnifiedAuditLogRetentionPolicy Downgrades and Blind Spots</a></h3>
+          <p>Detect unauthorized edits to Purview audit log retention rules that shorten RetentionDuration or exclude sensitive accounts from logging history.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../remove-unifiedauditlogretentionpolicy-ual/">Detecting Remove-UnifiedAuditLogRetentionPolicy Deletion in Purview Logs</a></h3>
+          <p>Catch unauthorized deletion of Microsoft Purview audit log retention policies to stop early expiry of critical forensic evidence.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../purview-insider-risk-alert-audit-logs/">Auditing Microsoft Purview Insider Risk Management Alerts and Case Access</a></h3>
+          <p>Review Insider Risk Management alert triage, anonymization toggles, and case-view audit records in Microsoft Purview for governance integrity.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../purview-communication-compliance-audit/">Auditing Microsoft Purview Communication Compliance Policies and Events</a></h3>
+          <p>Monitor Communication Compliance policy changes, reviewer accesses, and remediation actions in Microsoft Purview Unified Audit Logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../exchange-default-mailbox-audit-actions/">Checking Default Exchange Online Mailbox Audit Actions Set for Forensics</a></h3>
+          <p>Verify Exchange Online default AuditAdmin, AuditDelegate, and AuditOwner actions so MailItemsAccessed and deletions always log during BEC.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../exchange-custom-mailbox-audit-actions-guide/">Customizing Exchange Mailbox Audit Actions Without Breaking Default Sets</a></h3>
+          <p>Safely customize Exchange Online AuditOwner, AuditDelegate, and AuditAdmin action sets while preserving forensic MailItemsAccessed coverage.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../purview-audit-premium-add-on-verification/">Verifying Microsoft Purview Audit Premium Licensing and Telemetry Signals</a></h3>
+          <p>Confirm Microsoft Purview Audit Premium add-on provisioning, MailItemsAccessed availability, and 1-year retention coverage across M365 users.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../purview-content-explorer-access-auditing/">Auditing Microsoft Purview Content Explorer Access to Sensitive Files</a></h3>
+          <p>Monitor Purview Content Explorer view and preview audit events to prevent insider browsing or admin abuse of tenant-wide regulated data.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../purview-activity-explorer-export-forensics/">Auditing Purview Activity Explorer Exports and 30-Day Telemetry Limits</a></h3>
+          <p>Understand Microsoft Purview Activity Explorer CSV exports, retention limits, and audit trails for monitoring sensitive label and DLP events.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1485</span>
+          <h3><a href="../purview-disposition-review-audit-logs/">Auditing Data Lifecycle Disposition Reviews and Permanent Deletion Approvals</a></h3>
+          <p>Track Microsoft Purview disposition review approvals, forced deletions, and reviewer overrides to prevent premature destruction of regulated records.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../m365-ediscovery-legal-evidence-chain/">Preserving a Defensible Legal Evidence Chain in Microsoft 365 Forensics</a></h3>
+          <p>Build a court-defensible Microsoft 365 chain of custody across Purview holds, immutable UAL exports, cryptographic hashes, and offline analysis.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-20</span>
+        </article>
+      </div>
+
+      <section style="max-width:920px;margin-top:38px;">
+        <h2>Frequently Asked Questions</h2>
+        
+        <details class="faq-item">
+          <summary>Why do attackers target eDiscovery and Compliance Search permissions?</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">eDiscovery Manager and Administrator roles allow searching, previewing, exporting, or purging emails across any mailbox in the tenant without logging in as the victim or triggering user inbox alerts.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What preserves deleted mail if an attacker runs HardDelete?</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">Litigation Hold, In-Place Hold, Microsoft 365 retention policies with Preservation Lock, and Single Item Recovery prevent permanent purge from Recoverable Items until the hold period expires.</p>
+        </details>
+      </section>
+
+      <section class="references-box" style="max-width:920px;">
+        <h2>Primary Documentation &amp; References</h2>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/purview/audit-log-activities" target="_blank" rel="noopener noreferrer">Microsoft Learn: Purview Audit Log Activities</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/purview/audit-search" target="_blank" rel="noopener noreferrer">Microsoft Learn: Search the Audit Log in Purview</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1562/008/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Disable Cloud Logs (T1562.008)</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../../" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="ftr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#ftr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM workbench backed by 525 technical DFIR guides.
+          </p>
+          <div class="footer-donate-wrap">
+            <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate via PayPal</span>
+        </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../../">Live Log Workbench</a></li>
+            <li><a href="../../guides/">525 DFIR Guides Hub</a></li>
+            <li><a href="../../methodology/">12 Detection Rules</a></li>
+            <li><a href="../../author/">Research Team</a></li>
+            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+            <li><a href="../../llms.txt">llms.txt Index</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../../guides/purview-ual/">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/entra-aitm/">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a></li>
+            <li><a href="../../guides/entra-roles-pim/">Entra Roles &amp; Governance</a></li>
+            <li><a href="../../guides/purview-dlp-compliance/">Purview DLP &amp; eDiscovery</a></li>
+            <li><a href="../../guides/defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a></li>
+            <li><a href="../../guides/power-platform-intune/">Power Platform, Intune &amp; Copilot</a></li>
+            <li><a href="../../guides/mitre-ir-playbooks/">MITRE ATT&amp;CK &amp; IR Playbooks</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../../about/">About AuditVane</a></li>
+            <li><a href="../../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+      <div class="footer-credit">
+        <span class="footer-credit-inner">
+          <span>Developed by</span>
+          <a class="dev-badge-link" href="https://github.com/xpert4cyber" target="_blank" rel="noopener noreferrer" aria-label="Developed by Xpert4Cyber on GitHub (opens in new tab)" title="Visit Xpert4Cyber on GitHub">
+            <svg class="dev-gh-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <span class="dev-badge-name">Xpert4Cyber</span>
+          </a>
+        </span>
+      </div>
+    </div>
+  </footer>
+  <button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Scroll back to top (0%)" title="Back to top">
+    <svg class="scroll-top-ring" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+      <defs>
+        <linearGradient id="av-scroll-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop class="scroll-grad-start" offset="0%" stop-color="#0284c7"/>
+          <stop class="scroll-grad-end" offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+      <circle class="scroll-top-track" cx="28" cy="28" r="24" fill="none" stroke-width="3.5"/>
+      <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <span class="scroll-top-center" aria-hidden="true">
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
+    </span>
+  </button>
+  <script src="../../assets/js/site.js" defer></script>
+  
+</body>
+</html>

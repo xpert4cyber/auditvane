@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SharePoint, OneDrive &amp; Teams Audit Guides | AuditVane</title>
+  <meta name="description" content="Detect mass FileDownloaded exfiltration, anonymous sharing links, OneDrive sync abuse, Teams external phishing, malicious bots, and ransomware staging.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://www.auditvane.org/guides/sharepoint-soc/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="SharePoint, OneDrive &amp; Teams Audit Guides | AuditVane">
+  <meta property="og:description" content="Detect mass FileDownloaded exfiltration, anonymous sharing links, OneDrive sync abuse, Teams external phishing, malicious bots, and ransomware staging.">
+  <meta property="og:url" content="https://www.auditvane.org/guides/sharepoint-soc/">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AuditVane client-side M365 Unified Audit Log and Entra Sign-In forensics workbench">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SharePoint, OneDrive &amp; Teams Audit Guides | AuditVane">
+  <meta name="twitter:description" content="Detect mass FileDownloaded exfiltration, anonymous sharing links, OneDrive sync abuse, Teams external phishing, malicious bots, and ransomware staging.">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.auditvane.org/#org",
+      "name": "AuditVane Security Research",
+      "url": "https://www.auditvane.org/",
+      "sameAs": [
+        "https://github.com/xpert4cyber/auditvane",
+        "https://github.com/xpert4cyber"
+      ],
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/logo-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.auditvane.org/#website",
+      "name": "AuditVane",
+      "url": "https://www.auditvane.org/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      }
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://www.auditvane.org/guides/sharepoint-soc/#collection",
+      "name": "SharePoint Online, OneDrive & Microsoft Teams Forensics Guides",
+      "description": "Detect mass FileDownloaded exfiltration, anonymous sharing links, OneDrive sync abuse, Teams external phishing, malicious bots, and ransomware staging.",
+      "url": "https://www.auditvane.org/guides/sharepoint-soc/",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://www.auditvane.org/guides/#collection"
+      },
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      },
+      "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": 60,
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Detecting Mass SharePoint & OneDrive FileDownloaded Exfiltration in UAL",
+            "url": "https://www.auditvane.org/guides/detecting-mass-sharepoint-and-onedrive-filedownloaded-exfiltration/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "AnonymousLinkCreated & External Sharing Audit Log Investigation in M365",
+            "url": "https://www.auditvane.org/guides/anonymous-link-created-and-external-sharing-audit-log-investigation/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Microsoft Teams Audit Log Events for Phishing, External Chat & Malware Delivery",
+            "url": "https://www.auditvane.org/guides/microsoft-teams-audit-log-events-for-phishing-and-external-chat-abuse/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "OneDrive Sync Client FileSyncDownloadedFull: Forensic Interpretation Guide",
+            "url": "https://www.auditvane.org/guides/onedrive-sync-client-filesyncdownloadedfull-forensic-interpretation/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "name": "Investigating Microsoft 365 eDiscovery & ComplianceSearch Abuse in Audit Logs",
+            "url": "https://www.auditvane.org/guides/investigating-microsoft-365-ediscovery-and-compliance-search-abuse/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 6,
+            "name": "10 Essential KQL Queries for Microsoft Sentinel M365 & Entra Threat Hunting",
+            "url": "https://www.auditvane.org/guides/kql-queries-for-microsoft-sentinel-m365-and-entra-threat-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 7,
+            "name": "MITRE ATT&CK Mapping for Microsoft 365 & Entra ID Audit Events",
+            "url": "https://www.auditvane.org/guides/mitre-attck-mapping-for-microsoft-365-and-entra-id-audit-events/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 8,
+            "name": "Exporting M365 Unified Audit Logs When Purview UI Hits the 50,000-Row Limit",
+            "url": "https://www.auditvane.org/guides/exporting-m365-unified-audit-logs-when-purview-ui-hits-50000-row-limit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 9,
+            "name": "Building a Clean IOC List from M365 Incident Logs for Firewall & CA Blocks",
+            "url": "https://www.auditvane.org/guides/building-a-clean-ioc-list-from-m365-incident-logs-for-firewall-blocks/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 10,
+            "name": "Post-Incident Microsoft 365 Tenant Hardening Checklist After Account Takeover",
+            "url": "https://www.auditvane.org/guides/post-incident-m365-tenant-hardening-checklist-after-account-takeover/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 11,
+            "name": "FileAccessed Audit Forensics for Read-Only SharePoint & OneDrive Recon",
+            "url": "https://www.auditvane.org/guides/fileaccessed-sharepoint-onedrive-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 12,
+            "name": "FileAccessedExtended & AppAccessContext Correlation in Purview UAL",
+            "url": "https://www.auditvane.org/guides/fileaccessedextended-appcontext-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 13,
+            "name": "FilePreviewed Audit Logs: Detecting Silent SharePoint Reconnaissance",
+            "url": "https://www.auditvane.org/guides/filepreviewed-sharepoint-silent-recon-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 14,
+            "name": "FileModified Audit Hunting for Cloud Ransomware & Data Tampering",
+            "url": "https://www.auditvane.org/guides/filemodified-sharepoint-integrity-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 15,
+            "name": "FileModifiedExtended Logs for Version Tampering & App-Driven Edits",
+            "url": "https://www.auditvane.org/guides/filemodifiedextended-version-tampering-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 16,
+            "name": "FileDeleted SharePoint Logs: Detecting Mass Deletion & Sabotage",
+            "url": "https://www.auditvane.org/guides/filedeleted-sharepoint-mass-deletion-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 17,
+            "name": "Investigating FileDeletedFirstStageRecycleBin Purges in SharePoint UAL",
+            "url": "https://www.auditvane.org/guides/filedeletedfirststagerecyclebin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 18,
+            "name": "FileDeletedSecondStageRecycleBin: Detecting Permanent Evidence Purges",
+            "url": "https://www.auditvane.org/guides/filedeletedsecondstagerecyclebin-purge-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 19,
+            "name": "FileRecycled vs FileDeleted: Interpreting SharePoint Deletion Events",
+            "url": "https://www.auditvane.org/guides/filerecycled-vs-filedeleted-sharepoint-ual/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 20,
+            "name": "FileRestored Audit Verification for Post-Incident SharePoint Recovery",
+            "url": "https://www.auditvane.org/guides/filerestored-sharepoint-recovery-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 21,
+            "name": "FileMoved Audit Hunting for Cross-Site Staging & Exfiltration Prep",
+            "url": "https://www.auditvane.org/guides/filemoved-sharepoint-staging-exfil-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 22,
+            "name": "FileCopied Audit Logs: Hunting Shadow Duplication Across OneDrive & Sites",
+            "url": "https://www.auditvane.org/guides/filecopied-sharepoint-onedrive-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 23,
+            "name": "FileRenamed Audit Hunting for Cloud Ransomware & Extension Masquerading",
+            "url": "https://www.auditvane.org/guides/filerenamed-sharepoint-ransomware-detection/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 24,
+            "name": "FileUploaded SharePoint Logs: Detecting Malware Hosting & Phish Staging",
+            "url": "https://www.auditvane.org/guides/fileuploaded-sharepoint-malware-staging-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 25,
+            "name": "FileSyncUploadedFull: Auditing OneDrive Sync Client Uploads & Abuse",
+            "url": "https://www.auditvane.org/guides/filesyncuploadedfull-onedrive-sync-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 26,
+            "name": "CompanyLinkCreated Audit Logs: Stopping Internal SharePoint Over-Sharing",
+            "url": "https://www.auditvane.org/guides/companylinkcreated-sharepoint-oversharing/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 27,
+            "name": "CompanyLinkUsed Forensics: Tracking Who Accessed Overshared Internal Links",
+            "url": "https://www.auditvane.org/guides/companylinkused-sharepoint-access-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 28,
+            "name": "SecureLinkCreated Forensics: Auditing Specific-People SharePoint Links",
+            "url": "https://www.auditvane.org/guides/securelinkcreated-external-sharing-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 29,
+            "name": "SecureLinkUsed Forensics: Tracking External Recipient Link Redemption",
+            "url": "https://www.auditvane.org/guides/securelinkused-sharepoint-download-tracking/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 30,
+            "name": "AddedToSecureLink: Detecting Quiet External Guest Expansion on Links",
+            "url": "https://www.auditvane.org/guides/addedtosecurelink-sharepoint-guest-expansion/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 31,
+            "name": "RemovedFromSecureLink: Verifying External Access Revocation & Cleanup",
+            "url": "https://www.auditvane.org/guides/removedfromsecurelink-sharepoint-revocation/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 32,
+            "name": "AnonymousLinkUsed Forensics: Tracking Unauthenticated SharePoint Downloads",
+            "url": "https://www.auditvane.org/guides/anonymouslinkused-unauthenticated-access/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 33,
+            "name": "AnonymousLinkRemoved: Auditing Public Link Containment & Cleanup",
+            "url": "https://www.auditvane.org/guides/anonymouslinkremoved-remediation-verification/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 34,
+            "name": "SharingInvitationCreated: Hunting Malicious Guest Invites & Share Phishing",
+            "url": "https://www.auditvane.org/guides/sharinginvitationcreated-guest-phishing-ual/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 35,
+            "name": "SharingInvitationAccepted: Tracking External Guest Onboarding & Pivots",
+            "url": "https://www.auditvane.org/guides/sharinginvitationaccepted-external-pivot-ual/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 36,
+            "name": "SharingRevoked Audit Logs: Verifying SharePoint Containment & Anti-Forensics",
+            "url": "https://www.auditvane.org/guides/sharingrevoked-sharepoint-containment-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 37,
+            "name": "SharingPolicyChanged: Detecting SharePoint External Sharing Policy Drift",
+            "url": "https://www.auditvane.org/guides/sharingpolicychanged-tenant-exposure-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 38,
+            "name": "SiteCollectionCreated: Hunting Shadow SharePoint Sites & Staging Hubs",
+            "url": "https://www.auditvane.org/guides/sitecollectioncreated-shadow-site-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 39,
+            "name": "SiteCollectionAdminAdded: Hunting SharePoint Privilege Escalation",
+            "url": "https://www.auditvane.org/guides/sitecollectionadminadded-escalation-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 40,
+            "name": "AccessRequestApproved: Catching Social-Engineered SharePoint Approvals",
+            "url": "https://www.auditvane.org/guides/accessrequestapproved-sharepoint-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 41,
+            "name": "SearchQueryInitiatedSharePoint: Hunting Keyword Recon in SharePoint UAL",
+            "url": "https://www.auditvane.org/guides/searchqueryinitiatedsharepoint-keyword-recon/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 42,
+            "name": "ListItemCreated & ListItemDeleted: Auditing SharePoint List Tampering",
+            "url": "https://www.auditvane.org/guides/listitemcreated-deleted-sharepoint-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 43,
+            "name": "SharePoint Sites.Selected vs. Sites.FullControl.All: Audit & Hardening",
+            "url": "https://www.auditvane.org/guides/sharepoint-sites-selected-vs-fullcontrol/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 44,
+            "name": "Detecting Automated Sync & Graph API Exfiltration in OneDrive Logs",
+            "url": "https://www.auditvane.org/guides/detecting-rclone-graph-exfil-onedrive-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 45,
+            "name": "Microsoft Teams MemberAdded: Hunting Unauthorized External Guests",
+            "url": "https://www.auditvane.org/guides/teams-memberadded-external-guest-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 46,
+            "name": "Teams MemberRemoved Forensics: Detecting Cleanup & Insider Expulsion",
+            "url": "https://www.auditvane.org/guides/teams-memberremoved-audit-log-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 47,
+            "name": "Teams MemberRoleChanged: Hunting Unauthorized Owner Escalation",
+            "url": "https://www.auditvane.org/guides/teams-memberrolechanged-owner-escalation/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 48,
+            "name": "Teams TeamCreated: Detecting Shadow Teams & Unmonitored Collaboration",
+            "url": "https://www.auditvane.org/guides/teams-teamcreated-shadow-team-detection/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 49,
+            "name": "Teams TeamDeleted: Investigating Evidence Destruction & Recovery Windows",
+            "url": "https://www.auditvane.org/guides/teams-teamdeleted-evidence-destruction-ual/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 50,
+            "name": "Teams ChannelAdded & TeamSettingChanged: Monitoring Config Drift",
+            "url": "https://www.auditvane.org/guides/teams-channeladded-settingchanged-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 51,
+            "name": "TeamsSessionStarted Forensics: Correlating Teams Client & IP Sessions",
+            "url": "https://www.auditvane.org/guides/teams-teamssessionstarted-session-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 52,
+            "name": "Teams MessageSent Audit Metadata: Hunting Phishing Links & Lures",
+            "url": "https://www.auditvane.org/guides/teams-messagesent-phishing-link-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 53,
+            "name": "Teams MessageEdited Forensics: Detecting Post-Send Evidence Alteration",
+            "url": "https://www.auditvane.org/guides/teams-messageedited-evidence-alteration/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 54,
+            "name": "Teams AppInstalled: Detecting Sideloaded & Rogue Microsoft Teams Apps",
+            "url": "https://www.auditvane.org/guides/teams-appinstalled-malicious-app-detection/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 55,
+            "name": "Teams BotAddedToTeam: Hunting Rogue Bots & Collaboration Persistence",
+            "url": "https://www.auditvane.org/guides/teams-botaddedtoteam-persistence-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 56,
+            "name": "Teams TabAdded Forensics: Detecting Phishing & Rogue Website Tabs",
+            "url": "https://www.auditvane.org/guides/teams-tabadded-phishing-tab-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 57,
+            "name": "Teams External Federation Policy Changes: Auditing Open-Access Drift",
+            "url": "https://www.auditvane.org/guides/teams-external-federation-policy-changes/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 58,
+            "name": "Teams MeetingDetail Forensics: Auditing External Attendees & Screen Shares",
+            "url": "https://www.auditvane.org/guides/teams-meetingdetail-external-attendee-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 59,
+            "name": "Teams CallDetail Forensics: Hunting VoIP Vishing & Helpdesk Impersonation",
+            "url": "https://www.auditvane.org/guides/teams-calldetail-vishing-audit-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 60,
+            "name": "Correlating Teams File Sharing (RecordType 25) With SharePoint Site Logs",
+            "url": "https://www.auditvane.org/guides/teams-file-sharing-sharepoint-correlation/"
+          }
+        ]
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Workbench",
+          "item": "https://www.auditvane.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://www.auditvane.org/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "SharePoint, OneDrive & Teams",
+          "item": "https://www.auditvane.org/guides/sharepoint-soc/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../../" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../../">Workbench</a>
+          <a href="../../guides/" aria-current="page">525 Guides</a>
+          <a href="../../methodology/">Detection Rules</a>
+          <a href="../../about/">About</a>
+          <a href="../../contact/">Contact</a>
+          <a class="donate-btn donate-btn-nav" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate</span>
+        </a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <section class="section-block">
+    <div class="container">
+      <div class="breadcrumbs">
+        <a href="../../">Workbench</a> / <a href="../">Guides</a> / <span>SharePoint, OneDrive &amp; Teams</span>
+      </div>
+      <span class="pillar-tag" style="margin-bottom:12px;">60 Technical Guides</span>
+      <h1 style="margin:0 0 12px;font-size:clamp(1.75rem,3vw,2.35rem);">SharePoint Online, OneDrive &amp; Microsoft Teams Forensics Guides</h1>
+
+      <section class="answer-box" aria-label="Pillar Overview" style="max-width:960px;">
+        <div class="answer-box-label">Pillar Forensic Summary</div>
+        <p style="margin:0;">SharePoint Online, OneDrive for Business, and Microsoft Teams generate high-volume file and collaboration telemetry in RecordTypes 4, 6, 14, and 25. Correlating FileDownloaded bursts, AnonymousLinkCreated events, FileSyncDownloadedFull pulls, and Teams federation or bot additions pinpoints cloud data theft, insider leaks, and external phishing pivots.</p>
+      </section>
+
+      <nav class="pillar-nav-strip" aria-label="Browse All Guide Pillars">
+        <a class="pillar-nav-chip" href="../purview-ual/">Purview UAL</a>
+        <a class="pillar-nav-chip" href="../bec-exchange/">BEC &amp; Exchange</a>
+        <a class="pillar-nav-chip" href="../entra-aitm/">Entra &amp; AiTM</a>
+        <a class="pillar-nav-chip" href="../oauth-identity/">OAuth &amp; Identity</a>
+        <a class="pillar-nav-chip" href="../sharepoint-soc/" aria-current="page">SharePoint &amp; Teams</a>
+        <a class="pillar-nav-chip" href="../entra-roles-pim/">Roles &amp; PIM</a>
+        <a class="pillar-nav-chip" href="../purview-dlp-compliance/">DLP &amp; eDiscovery</a>
+        <a class="pillar-nav-chip" href="../defender-xdr-kql/">Defender &amp; KQL</a>
+        <a class="pillar-nav-chip" href="../power-platform-intune/">Power Platform &amp; Intune</a>
+        <a class="pillar-nav-chip" href="../mitre-ir-playbooks/">MITRE &amp; Playbooks</a>
+      </nav>
+
+      <div class="table-scroll" style="max-width:980px;">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">Focus Area</th>
+              <th scope="col">Operational &amp; Forensic Guidance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Exfiltration Detection</strong></td><td>Hunt spikes in FileDownloaded, FileAccessedExtended, FileSyncDownloadedFull, and rclone/Graph API bulk pulls.</td></tr>
+            <tr><td><strong>Sharing Exposure</strong></td><td>Audit AnonymousLinkCreated, CompanyLinkCreated, SecureLinkUsed, and SharingPolicyChanged across sensitive site collections.</td></tr>
+            <tr><td><strong>Teams Attack Surface</strong></td><td>Monitor external MemberAdded events, AppInstalled, BotAddedToTeam, TabAdded phishing tabs, and federation changes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="margin:30px 0 14px;">All 60 SharePoint, OneDrive &amp; Teams Guides</h2>
+      <div class="card-grid-3">
+        
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530 / T1567</span>
+          <h3><a href="../detecting-mass-sharepoint-and-onedrive-filedownloaded-exfiltration/">Detecting Mass SharePoint &amp; OneDrive FileDownloaded Exfiltration in UAL</a></h3>
+          <p>Spot insider data theft and automated SharePoint/OneDrive downloads using FileDownloaded, SourceFileName, and burst thresholds in Purview logs.</p>
+          <span class="related-meta">10 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567.002</span>
+          <h3><a href="../anonymous-link-created-and-external-sharing-audit-log-investigation/">AnonymousLinkCreated &amp; External Sharing Audit Log Investigation in M365</a></h3>
+          <p>Hunt unauthorized &quot;Anyone with the link&quot; SharePoint/OneDrive shares via AnonymousLinkCreated, CompanyLinkCreated, and SharingSet events.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1566 / T1204</span>
+          <h3><a href="../microsoft-teams-audit-log-events-for-phishing-and-external-chat-abuse/">Microsoft Teams Audit Log Events for Phishing, External Chat &amp; Malware Delivery</a></h3>
+          <p>Investigate external Microsoft Teams social engineering (Black Basta / IT helpdesk impersonation) in Purview UAL RecordType 25 logs.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../onedrive-sync-client-filesyncdownloadedfull-forensic-interpretation/">OneDrive Sync Client FileSyncDownloadedFull: Forensic Interpretation Guide</a></h3>
+          <p>Interpret FileSyncDownloadedFull vs FileSyncUploadedFull in Purview UAL to track unmanaged endpoint OneDrive syncing during insider or breach cases.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114 / T1530</span>
+          <h3><a href="../investigating-microsoft-365-ediscovery-and-compliance-search-abuse/">Investigating Microsoft 365 eDiscovery &amp; ComplianceSearch Abuse in Audit Logs</a></h3>
+          <p>Catch adversaries or malicious insiders using New-ComplianceSearch and eDiscovery exports to dump tenant mailboxes and Teams chats.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">Multiple MITRE Tactics</span>
+          <h3><a href="../kql-queries-for-microsoft-sentinel-m365-and-entra-threat-hunting/">10 Essential KQL Queries for Microsoft Sentinel M365 &amp; Entra Threat Hunting</a></h3>
+          <p>Production-ready KQL hunting queries for SigninLogs, AuditLogs, and OfficeActivity covering AiTM, BEC inbox rules, OAuth grants, and exfiltration.</p>
+          <span class="related-meta">12 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">Cloud Matrix Reference</span>
+          <h3><a href="../mitre-attck-mapping-for-microsoft-365-and-entra-id-audit-events/">MITRE ATT&amp;CK Mapping for Microsoft 365 &amp; Entra ID Audit Events</a></h3>
+          <p>Reference matrix mapping M365 Purview UAL operations and Entra ID events to MITRE ATT&amp;CK Cloud Matrix techniques (T1078, T1114, T1098, T1528, T1550).</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">DFIR Collection</span>
+          <h3><a href="../exporting-m365-unified-audit-logs-when-purview-ui-hits-50000-row-limit/">Exporting M365 Unified Audit Logs When Purview UI Hits the 50,000-Row Limit</a></h3>
+          <p>Work around the Microsoft Purview Audit Search 50,000-row export ceiling using PowerShell time-chunking and Microsoft Graph auditLogQuery.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">Threat Intelligence / Containment</span>
+          <h3><a href="../building-a-clean-ioc-list-from-m365-incident-logs-for-firewall-blocks/">Building a Clean IOC List from M365 Incident Logs for Firewall &amp; CA Blocks</a></h3>
+          <p>Extract deduplicated attacker IPs, User-Agents, AppIDs, and external forwarding targets from Microsoft 365 logs without leaking corporate IPs.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">Hardening &amp; Recovery</span>
+          <h3><a href="../post-incident-m365-tenant-hardening-checklist-after-account-takeover/">Post-Incident Microsoft 365 Tenant Hardening Checklist After Account Takeover</a></h3>
+          <p>Actionable post-breach M365 &amp; Entra ID hardening checklist: phishing-resistant FIDO2 MFA, Device Code block, OAuth consent lockdown, and audit verification.</p>
+          <span class="related-meta">11 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1213</span>
+          <h3><a href="../fileaccessed-sharepoint-onedrive-forensics/">FileAccessed Audit Forensics for Read-Only SharePoint &amp; OneDrive Recon</a></h3>
+          <p>Detect silent read-only reconnaissance in SharePoint Online and OneDrive by baselining FileAccessed events, IP anomalies, and cross-site access bursts.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528</span>
+          <h3><a href="../fileaccessedextended-appcontext-forensics/">FileAccessedExtended &amp; AppAccessContext Correlation in Purview UAL</a></h3>
+          <p>Trace OAuth apps, API scripts, and Entra ID sessions reading SharePoint files using FileAccessedExtended and AppAccessContext telemetry.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1213</span>
+          <h3><a href="../filepreviewed-sharepoint-silent-recon-logs/">FilePreviewed Audit Logs: Detecting Silent SharePoint Reconnaissance</a></h3>
+          <p>Investigate quiet document previews via FilePreviewed in Purview UAL to uncover stealthy intellectual property discovery before files are downloaded.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1565</span>
+          <h3><a href="../filemodified-sharepoint-integrity-forensics/">FileModified Audit Hunting for Cloud Ransomware &amp; Data Tampering</a></h3>
+          <p>Spot mass file encryption, payroll alteration, and unauthorized edits in SharePoint Online and OneDrive by monitoring FileModified burst patterns.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1565</span>
+          <h3><a href="../filemodifiedextended-version-tampering-logs/">FileModifiedExtended Logs for Version Tampering &amp; App-Driven Edits</a></h3>
+          <p>Attribute automated document edits and version overwrites in SharePoint Online using FileModifiedExtended and AppAccessContext metadata.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1485</span>
+          <h3><a href="../filedeleted-sharepoint-mass-deletion-logs/">FileDeleted SharePoint Logs: Detecting Mass Deletion &amp; Sabotage</a></h3>
+          <p>Identify malicious SharePoint Online and OneDrive deletions quickly by tracking FileDeleted bursts, affected SiteUrls, and off-hours actor patterns.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1485</span>
+          <h3><a href="../filedeletedfirststagerecyclebin-forensics/">Investigating FileDeletedFirstStageRecycleBin Purges in SharePoint UAL</a></h3>
+          <p>Track deliberate emptying of SharePoint and OneDrive first-stage Recycle Bins using FileDeletedFirstStageRecycleBin audit telemetry in Purview.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1485</span>
+          <h3><a href="../filedeletedsecondstagerecyclebin-purge-logs/">FileDeletedSecondStageRecycleBin: Detecting Permanent Evidence Purges</a></h3>
+          <p>Alert on permanent SharePoint and OneDrive destruction by hunting FileDeletedSecondStageRecycleBin events and verifying Purview retention coverage.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1485</span>
+          <h3><a href="../filerecycled-vs-filedeleted-sharepoint-ual/">FileRecycled vs FileDeleted: Interpreting SharePoint Deletion Events</a></h3>
+          <p>Stop misreading SharePoint deletion audits by comparing FileRecycled, FileDeleted, and Recycle Bin purge events inside Microsoft Purview UAL.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1565</span>
+          <h3><a href="../filerestored-sharepoint-recovery-audit-logs/">FileRestored Audit Verification for Post-Incident SharePoint Recovery</a></h3>
+          <p>Validate recovery completeness and spot stealthy rollback tampering by auditing FileRestored records across SharePoint Online and OneDrive.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1074</span>
+          <h3><a href="../filemoved-sharepoint-staging-exfil-logs/">FileMoved Audit Hunting for Cross-Site Staging &amp; Exfiltration Prep</a></h3>
+          <p>Detect staging before theft by hunting FileMoved records across SharePoint Online sites, OneDrive libraries, and externally shared folders.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1074</span>
+          <h3><a href="../filecopied-sharepoint-onedrive-audit-logs/">FileCopied Audit Logs: Hunting Shadow Duplication Across OneDrive &amp; Sites</a></h3>
+          <p>Spot quiet data duplication inside Microsoft 365 by hunting FileCopied events that replicate sensitive documents into unmonitored OneDrive libraries.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1486</span>
+          <h3><a href="../filerenamed-sharepoint-ransomware-detection/">FileRenamed Audit Hunting for Cloud Ransomware &amp; Extension Masquerading</a></h3>
+          <p>Catch synced ransomware encryption and disguised exfiltration staging early by monitoring FileRenamed extension changes in SharePoint Online.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1105</span>
+          <h3><a href="../fileuploaded-sharepoint-malware-staging-logs/">FileUploaded SharePoint Logs: Detecting Malware Hosting &amp; Phish Staging</a></h3>
+          <p>Hunt malicious payloads, spoofed invoices, and credential-harvesters staged inside SharePoint Online and OneDrive via FileUploaded audit logs.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567</span>
+          <h3><a href="../filesyncuploadedfull-onedrive-sync-forensics/">FileSyncUploadedFull: Auditing OneDrive Sync Client Uploads &amp; Abuse</a></h3>
+          <p>Interpret FileSyncUploadedFull records in Purview UAL to detect shadow uploads, ransomware sync pushes, and unmanaged endpoint synchronization.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../companylinkcreated-sharepoint-oversharing/">CompanyLinkCreated Audit Logs: Stopping Internal SharePoint Over-Sharing</a></h3>
+          <p>Find tenant-wide SharePoint and OneDrive links that expose HR, payroll, and M&amp;A files to every employee via CompanyLinkCreated audit monitoring.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1213</span>
+          <h3><a href="../companylinkused-sharepoint-access-audit-logs/">CompanyLinkUsed Forensics: Tracking Who Accessed Overshared Internal Links</a></h3>
+          <p>Scope internal data exposure accurately by correlating CompanyLinkUsed telemetry with ObjectId, UserId, and downstream FileDownloaded logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567</span>
+          <h3><a href="../securelinkcreated-external-sharing-forensics/">SecureLinkCreated Forensics: Auditing Specific-People SharePoint Links</a></h3>
+          <p>Monitor &quot;Specific people&quot; external and internal links via SecureLinkCreated to catch unauthorized recipient additions and partner-domain sprawl.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../securelinkused-sharepoint-download-tracking/">SecureLinkUsed Forensics: Tracking External Recipient Link Redemption</a></h3>
+          <p>Prove whether external guests actually opened shared SharePoint and OneDrive links by investigating SecureLinkUsed and matching download events.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../addedtosecurelink-sharepoint-guest-expansion/">AddedToSecureLink: Detecting Quiet External Guest Expansion on Links</a></h3>
+          <p>Catch unauthorized third parties slipped onto existing SharePoint sharing links by auditing AddedToSecureLink and TargetUserOrGroupName fields.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1070</span>
+          <h3><a href="../removedfromsecurelink-sharepoint-revocation/">RemovedFromSecureLink: Verifying External Access Revocation &amp; Cleanup</a></h3>
+          <p>Confirm unauthorized guests lost SharePoint access during containment—and spot attackers erasing audit trail links—using RemovedFromSecureLink logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567</span>
+          <h3><a href="../anonymouslinkused-unauthenticated-access/">AnonymousLinkUsed Forensics: Tracking Unauthenticated SharePoint Downloads</a></h3>
+          <p>Catch unauthenticated data theft on public &quot;Anyone&quot; SharePoint and OneDrive links by hunting AnonymousLinkUsed records and external ClientIPs.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1070</span>
+          <h3><a href="../anonymouslinkremoved-remediation-verification/">AnonymousLinkRemoved: Auditing Public Link Containment &amp; Cleanup</a></h3>
+          <p>Prove every leaked &quot;Anyone&quot; SharePoint and OneDrive link was closed cleanly by tracking AnonymousLinkRemoved across incident timelines.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1566</span>
+          <h3><a href="../sharinginvitationcreated-guest-phishing-ual/">SharingInvitationCreated: Hunting Malicious Guest Invites &amp; Share Phishing</a></h3>
+          <p>Detect unauthorized outbound sharing invitations, external data leaks, and vendor impersonation via SharingInvitationCreated in Purview UAL.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1199</span>
+          <h3><a href="../sharinginvitationaccepted-external-pivot-ual/">SharingInvitationAccepted: Tracking External Guest Onboarding &amp; Pivots</a></h3>
+          <p>Audit external guest acceptance inside SharePoint and OneDrive via SharingInvitationAccepted to spot insider personal shares and risky B2B entries.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1070</span>
+          <h3><a href="../sharingrevoked-sharepoint-containment-audit/">SharingRevoked Audit Logs: Verifying SharePoint Containment &amp; Anti-Forensics</a></h3>
+          <p>Confirm unauthorized SharePoint and OneDrive shares closed cleanly—and spot self-revoked insider tracks—using SharingRevoked audit records.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../sharingpolicychanged-tenant-exposure-audit/">SharingPolicyChanged: Detecting SharePoint External Sharing Policy Drift</a></h3>
+          <p>Catch unauthorized relaxation of SharePoint tenant and site sharing rules by monitoring SharingPolicyChanged and SharingCapability values.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1074</span>
+          <h3><a href="../sitecollectioncreated-shadow-site-hunting/">SiteCollectionCreated: Hunting Shadow SharePoint Sites &amp; Staging Hubs</a></h3>
+          <p>Detect unauthorized SharePoint site collections created for staging, phishing lures, or shadow collaboration using SiteCollectionCreated audit logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../sitecollectionadminadded-escalation-hunting/">SiteCollectionAdminAdded: Hunting SharePoint Privilege Escalation</a></h3>
+          <p>Catch stealthy admin privilege escalation inside SharePoint and OneDrive by alerting on SiteCollectionAdminAdded and secondary site owners.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../accessrequestapproved-sharepoint-audit-logs/">AccessRequestApproved: Catching Social-Engineered SharePoint Approvals</a></h3>
+          <p>Detect approval-fatigue and unauthorized permission expansion by auditing AccessRequestApproved events across sensitive SharePoint sites.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1083</span>
+          <h3><a href="../searchqueryinitiatedsharepoint-keyword-recon/">SearchQueryInitiatedSharePoint: Hunting Keyword Recon in SharePoint UAL</a></h3>
+          <p>Detect attackers and insiders searching for passwords, wire instructions, and payroll spreadsheets via SearchQueryInitiatedSharePoint and QueryText.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1565</span>
+          <h3><a href="../listitemcreated-deleted-sharepoint-audit/">ListItemCreated &amp; ListItemDeleted: Auditing SharePoint List Tampering</a></h3>
+          <p>Monitor structured business data stored inside SharePoint Lists by hunting ListItemCreated, ListItemUpdated, and ListItemDeleted audit records.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528</span>
+          <h3><a href="../sharepoint-sites-selected-vs-fullcontrol/">SharePoint Sites.Selected vs. Sites.FullControl.All: Audit &amp; Hardening</a></h3>
+          <p>Eliminate tenant-wide SharePoint blast radius by auditing Graph app permissions and migrating from Sites.FullControl.All to Sites.Selected.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567</span>
+          <h3><a href="../detecting-rclone-graph-exfil-onedrive-logs/">Detecting Automated Sync &amp; Graph API Exfiltration in OneDrive Logs</a></h3>
+          <p>Identify unauthorized automated bulk downloads against OneDrive and SharePoint using UserAgent anomalies, OAuth token clues, and burst analytics.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../teams-memberadded-external-guest-hunting/">Microsoft Teams MemberAdded: Hunting Unauthorized External Guests</a></h3>
+          <p>Detect unauthorized external guests and shadow participants added to Microsoft Teams chats or teams via RecordType 25 MemberAdded telemetry.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1070</span>
+          <h3><a href="../teams-memberremoved-audit-log-forensics/">Teams MemberRemoved Forensics: Detecting Cleanup &amp; Insider Expulsion</a></h3>
+          <p>Investigate suspicious exits, cover-up removals, and security-team lockouts in Microsoft Teams using RecordType 25 MemberRemoved logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../teams-memberrolechanged-owner-escalation/">Teams MemberRoleChanged: Hunting Unauthorized Owner Escalation</a></h3>
+          <p>Catch Team Owner privilege escalations—unlocking app installs, guest invites, and channel deletions—via RecordType 25 MemberRoleChanged logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1074</span>
+          <h3><a href="../teams-teamcreated-shadow-team-detection/">Teams TeamCreated: Detecting Shadow Teams &amp; Unmonitored Collaboration</a></h3>
+          <p>Spot unauthorized Microsoft Teams workspaces created for staging, off-the-record chats, or guest sharing using RecordType 25 TeamCreated logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1485</span>
+          <h3><a href="../teams-teamdeleted-evidence-destruction-ual/">Teams TeamDeleted: Investigating Evidence Destruction &amp; Recovery Windows</a></h3>
+          <p>Detect sudden deletion of Microsoft Teams workspaces—and trigger 30-day soft-delete recovery quickly—using RecordType 25 TeamDeleted logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../teams-channeladded-settingchanged-forensics/">Teams ChannelAdded &amp; TeamSettingChanged: Monitoring Config Drift</a></h3>
+          <p>Detect private/shared channel sprawl and weakened guest or messaging settings inside Microsoft Teams via RecordType 25 audit telemetry.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../teams-teamssessionstarted-session-forensics/">TeamsSessionStarted Forensics: Correlating Teams Client &amp; IP Sessions</a></h3>
+          <p>Tie Microsoft Teams sign-in anomalies, stolen tokens, and rogue devices directly to Entra logs via RecordType 25 TeamsSessionStarted telemetry.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1566</span>
+          <h3><a href="../teams-messagesent-phishing-link-hunting/">Teams MessageSent Audit Metadata: Hunting Phishing Links &amp; Lures</a></h3>
+          <p>Trace suspicious URL drops and lateral phishing inside Microsoft Teams using MessageSent metadata, MessageURLs, and eDiscovery follow-up.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1565</span>
+          <h3><a href="../teams-messageedited-evidence-alteration/">Teams MessageEdited Forensics: Detecting Post-Send Evidence Alteration</a></h3>
+          <p>Identify silent post-send edits of phishing lures, payment instructions, or HR threats in Microsoft Teams via MessageEdited metadata logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1199</span>
+          <h3><a href="../teams-appinstalled-malicious-app-detection/">Teams AppInstalled: Detecting Sideloaded &amp; Rogue Microsoft Teams Apps</a></h3>
+          <p>Catch unauthorized third-party integrations and custom sideloaded packages in Microsoft Teams by hunting RecordType 25 AppInstalled logs.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../teams-botaddedtoteam-persistence-hunting/">Teams BotAddedToTeam: Hunting Rogue Bots &amp; Collaboration Persistence</a></h3>
+          <p>Detect unauthorized bots added to Microsoft Teams channels for message monitoring, phishing, or C2 persistence using BotAddedToTeam logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1566</span>
+          <h3><a href="../teams-tabadded-phishing-tab-audit-logs/">Teams TabAdded Forensics: Detecting Phishing &amp; Rogue Website Tabs</a></h3>
+          <p>Catch deceptive embedded login pages and malicious website tabs pinned inside Microsoft Teams channels via RecordType 25 TabAdded telemetry.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../teams-external-federation-policy-changes/">Teams External Federation Policy Changes: Auditing Open-Access Drift</a></h3>
+          <p>Detect weakened Microsoft Teams federation allowing external helpdesk phishing by monitoring Set-CsTenantFederationConfiguration and access policies.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1566</span>
+          <h3><a href="../teams-meetingdetail-external-attendee-audit/">Teams MeetingDetail Forensics: Auditing External Attendees &amp; Screen Shares</a></h3>
+          <p>Trace uninvited external participants, rogue meeting recordings, and social-engineering calls using Teams MeetingDetail audit metadata.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1566</span>
+          <h3><a href="../teams-calldetail-vishing-audit-forensics/">Teams CallDetail Forensics: Hunting VoIP Vishing &amp; Helpdesk Impersonation</a></h3>
+          <p>Detect unsolicited external voice calls, callback scams, and Teams vishing campaigns using RecordType 25 CallDetail telemetry and duration patterns.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../teams-file-sharing-sharepoint-correlation/">Correlating Teams File Sharing (RecordType 25) With SharePoint Site Logs</a></h3>
+          <p>Stop missing file theft inside Microsoft Teams by correlating RecordType 25 chat/channel events with RecordType 6 SharePoint and OneDrive logs.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-20</span>
+        </article>
+      </div>
+
+      <section style="max-width:920px;margin-top:38px;">
+        <h2>Frequently Asked Questions</h2>
+        
+        <details class="faq-item">
+          <summary>Why do Teams file-sharing events appear in SharePoint audit logs?</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">Microsoft Teams stores channel documents in underlying SharePoint sites and 1:1 chat files in personal OneDrive folders, so file downloads, deletions, and sharing links emit RecordType 6 and 14 events.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How can analysts distinguish normal OneDrive sync from exfiltration?</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">Compare FileSyncDownloadedFull volume, source client IP/ASN, DeviceId, and timestamp clustering against the user baseline. Bulk sync to an unregistered personal device or cloud VPS signals staging.</p>
+        </details>
+      </section>
+
+      <section class="references-box" style="max-width:920px;">
+        <h2>Primary Documentation &amp; References</h2>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/purview/audit-log-activities" target="_blank" rel="noopener noreferrer">Microsoft Learn: Purview Audit Log Activities</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1530/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Data from Cloud Storage (T1530)</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1567/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Exfiltration Over Web Service (T1567)</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../../" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="ftr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#ftr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM workbench backed by 525 technical DFIR guides.
+          </p>
+          <div class="footer-donate-wrap">
+            <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate via PayPal</span>
+        </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../../">Live Log Workbench</a></li>
+            <li><a href="../../guides/">525 DFIR Guides Hub</a></li>
+            <li><a href="../../methodology/">12 Detection Rules</a></li>
+            <li><a href="../../author/">Research Team</a></li>
+            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+            <li><a href="../../llms.txt">llms.txt Index</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../../guides/purview-ual/">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/entra-aitm/">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a></li>
+            <li><a href="../../guides/entra-roles-pim/">Entra Roles &amp; Governance</a></li>
+            <li><a href="../../guides/purview-dlp-compliance/">Purview DLP &amp; eDiscovery</a></li>
+            <li><a href="../../guides/defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a></li>
+            <li><a href="../../guides/power-platform-intune/">Power Platform, Intune &amp; Copilot</a></li>
+            <li><a href="../../guides/mitre-ir-playbooks/">MITRE ATT&amp;CK &amp; IR Playbooks</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../../about/">About AuditVane</a></li>
+            <li><a href="../../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+      <div class="footer-credit">
+        <span class="footer-credit-inner">
+          <span>Developed by</span>
+          <a class="dev-badge-link" href="https://github.com/xpert4cyber" target="_blank" rel="noopener noreferrer" aria-label="Developed by Xpert4Cyber on GitHub (opens in new tab)" title="Visit Xpert4Cyber on GitHub">
+            <svg class="dev-gh-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <span class="dev-badge-name">Xpert4Cyber</span>
+          </a>
+        </span>
+      </div>
+    </div>
+  </footer>
+  <button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Scroll back to top (0%)" title="Back to top">
+    <svg class="scroll-top-ring" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+      <defs>
+        <linearGradient id="av-scroll-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop class="scroll-grad-start" offset="0%" stop-color="#0284c7"/>
+          <stop class="scroll-grad-end" offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+      <circle class="scroll-top-track" cx="28" cy="28" r="24" fill="none" stroke-width="3.5"/>
+      <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <span class="scroll-top-center" aria-hidden="true">
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
+    </span>
+  </button>
+  <script src="../../assets/js/site.js" defer></script>
+  
+</body>
+</html>

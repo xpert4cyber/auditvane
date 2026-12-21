@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Power Platform, Intune &amp; Copilot Guides | AuditVane</title>
+  <meta name="description" content="Audit CopilotInteraction logs, Power Automate exfil flows, Power BI exports, Intune malicious script pushes, BitLocker key reads, and Graph API scraping.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://www.auditvane.org/guides/power-platform-intune/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Power Platform, Intune &amp; Copilot Guides | AuditVane">
+  <meta property="og:description" content="Audit CopilotInteraction logs, Power Automate exfil flows, Power BI exports, Intune malicious script pushes, BitLocker key reads, and Graph API scraping.">
+  <meta property="og:url" content="https://www.auditvane.org/guides/power-platform-intune/">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AuditVane client-side M365 Unified Audit Log and Entra Sign-In forensics workbench">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Power Platform, Intune &amp; Copilot Guides | AuditVane">
+  <meta name="twitter:description" content="Audit CopilotInteraction logs, Power Automate exfil flows, Power BI exports, Intune malicious script pushes, BitLocker key reads, and Graph API scraping.">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.auditvane.org/#org",
+      "name": "AuditVane Security Research",
+      "url": "https://www.auditvane.org/",
+      "sameAs": [
+        "https://github.com/xpert4cyber/auditvane",
+        "https://github.com/xpert4cyber"
+      ],
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/logo-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.auditvane.org/#website",
+      "name": "AuditVane",
+      "url": "https://www.auditvane.org/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      }
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://www.auditvane.org/guides/power-platform-intune/#collection",
+      "name": "Power Platform, Microsoft Intune, Copilot & Graph Activity Forensics Guides",
+      "description": "Audit CopilotInteraction logs, Power Automate exfil flows, Power BI exports, Intune malicious script pushes, BitLocker key reads, and Graph API scraping.",
+      "url": "https://www.auditvane.org/guides/power-platform-intune/",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://www.auditvane.org/guides/#collection"
+      },
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      },
+      "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": 45,
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "CopilotInteraction Purview Audit Logs: Forensics & Data Exposure Triage",
+            "url": "https://www.auditvane.org/guides/copilotinteraction-purview-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Copilot Studio Bot Data Exfiltration: Hunting Unauthorized AI Agents",
+            "url": "https://www.auditvane.org/guides/copilot-studio-bot-data-exfil-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Power Automate CreateFlow Audit Logs: Detecting Malicious Cloud Flows",
+            "url": "https://www.auditvane.org/guides/power-automate-createflow-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "Power Automate EditFlow Persistence: Catching Modified Approved Flows",
+            "url": "https://www.auditvane.org/guides/power-automate-editflow-persistence-ual/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "name": "Power Automate DeleteFlow Audit Logs: Investigating Evidence Removal",
+            "url": "https://www.auditvane.org/guides/power-automate-deleteflow-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 6,
+            "name": "Power Automate Email Exfiltration: Hunting Forwarding & Mail-Copy Flows",
+            "url": "https://www.auditvane.org/guides/power-automate-email-exfil-flow-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 7,
+            "name": "Power Automate HTTP Webhook Exfiltration: Auditing Outbound API Connectors",
+            "url": "https://www.auditvane.org/guides/power-automate-http-webhook-exfil-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 8,
+            "name": "Power Automate SharePoint Copy Flows: Detecting Automated File Exfiltration",
+            "url": "https://www.auditvane.org/guides/power-automate-sharepoint-copy-flows/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 9,
+            "name": "Power Automate CreateConnection Abuse: Hunting Rogue OAuth Connectors",
+            "url": "https://www.auditvane.org/guides/power-automate-createconnection-abuse/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 10,
+            "name": "Power Apps CreateApp & PublishApp Audit: Securing Low-Code Applications",
+            "url": "https://www.auditvane.org/guides/power-apps-createapp-publishapp-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 11,
+            "name": "Power Apps LaunchApp Hunting: Scoping Shadow Apps & Affected Users",
+            "url": "https://www.auditvane.org/guides/power-apps-launchapp-shadow-app-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 12,
+            "name": "Power BI ExportReport Forensics: Tracing PDF, PPTX & PBIX Data Exports",
+            "url": "https://www.auditvane.org/guides/power-bi-exportreport-exfil-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 13,
+            "name": "Power BI DownloadReport Hunting: Detecting Full PBIX Model Theft",
+            "url": "https://www.auditvane.org/guides/power-bi-downloadreport-audit-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 14,
+            "name": "Power BI ExportDataset & Bulk Query Forensics: Spotting Raw Table Dumps",
+            "url": "https://www.auditvane.org/guides/power-bi-exportdataset-audit-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 15,
+            "name": "Power BI PublishToWeb Exposure: Auditing Public Embed Codes & Links",
+            "url": "https://www.auditvane.org/guides/power-bi-publishtoweb-exposure-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 16,
+            "name": "Power BI ShareDashboard Audits: Tracking External & Over-Broad Report Shares",
+            "url": "https://www.auditvane.org/guides/power-bi-sharedashboard-external-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 17,
+            "name": "Power BI Workspace Access Escalation: Auditing Role & Member Changes",
+            "url": "https://www.auditvane.org/guides/power-bi-workspace-access-escalation/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 18,
+            "name": "Microsoft Forms Phishing Audits: Detecting Legitimate-Domain Lure Forms",
+            "url": "https://www.auditvane.org/guides/microsoft-forms-phishing-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 19,
+            "name": "Dataverse Audit Log Forensics: Tracking Table Reads, Changes & Impersonation",
+            "url": "https://www.auditvane.org/guides/microsoft-dataverse-audit-log-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 20,
+            "name": "Power Platform DLP Policy Tampering: Detecting Connector Guardrail Drift",
+            "url": "https://www.auditvane.org/guides/power-platform-dlp-policy-tampering/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 21,
+            "name": "Power Platform Environment Admin Audits: Tracking New & Reset Environments",
+            "url": "https://www.auditvane.org/guides/power-platform-environment-admin-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 22,
+            "name": "Microsoft Sway Phishing Audits: Detecting Abused sway.cloud.microsoft Decks",
+            "url": "https://www.auditvane.org/guides/microsoft-sway-phishing-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 23,
+            "name": "MicrosoftGraphActivityLogs Hunting: Tracing Silent API Recon & Data Access",
+            "url": "https://www.auditvane.org/guides/microsoft-graph-activity-logs-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 24,
+            "name": "Intune DeviceCompliancePolicy Tampering: Auditing Weakened Security Rules",
+            "url": "https://www.auditvane.org/guides/intune-compliance-policy-tampering-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 25,
+            "name": "Intune Delete Compliance Policy Audits: Stopping CA Gate Destruction",
+            "url": "https://www.auditvane.org/guides/intune-delete-compliance-policy-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 26,
+            "name": "Intune DeviceConfiguration Push Audits: Detecting Fleet Policy Drift",
+            "url": "https://www.auditvane.org/guides/intune-device-configuration-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 27,
+            "name": "Intune DeviceManagementScript Abuse: Hunting Fleet PowerShell Execution",
+            "url": "https://www.auditvane.org/guides/intune-devicemanagementscript-abuse-hunt/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 28,
+            "name": "Intune Remediation Scripts: Detecting Persistent DeviceHealthScript Abuse",
+            "url": "https://www.auditvane.org/guides/intune-remediation-script-abuse-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 29,
+            "name": "Intune Win32 App Deployment Forensics: Auditing Rogue Packaged Installers",
+            "url": "https://www.auditvane.org/guides/intune-win32-app-deployment-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 30,
+            "name": "Intune Wipe & Retire Audits: Detecting Bulk Device Sabotage & Erased Logs",
+            "url": "https://www.auditvane.org/guides/intune-wipe-retire-device-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 31,
+            "name": "Intune RemoteLock & ResetPasscode Logs: Detecting Physical Lockout Abuse",
+            "url": "https://www.auditvane.org/guides/intune-remotelock-resetpasscode-audits/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 32,
+            "name": "Intune RBAC RoleDefinition Tampering: Detecting MDM Privilege Escalation",
+            "url": "https://www.auditvane.org/guides/intune-rbac-roledefinition-tampering/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 33,
+            "name": "Intune DEM Enrollment Abuse: Hunting Bulk Rogue Device Registrations",
+            "url": "https://www.auditvane.org/guides/intune-dem-enrollment-token-abuse-hunt/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 34,
+            "name": "Intune BitLocker Recovery Key Auditing: Detecting Unauthorized Key Reads",
+            "url": "https://www.auditvane.org/guides/intune-bitlocker-recovery-key-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 35,
+            "name": "Windows LAPS Password Read Auditing: Hunting Local Admin Escrow Reads",
+            "url": "https://www.auditvane.org/guides/entra-windows-laps-password-read-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 36,
+            "name": "MDM Enrollment Hijacking: Detecting Rogue Device Joins Bypassing CA",
+            "url": "https://www.auditvane.org/guides/intune-mdm-enrollment-hijacking-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 37,
+            "name": "MDA OAuth App Governance Alert Triage: Investigating Overprivileged Apps",
+            "url": "https://www.auditvane.org/guides/mda-oauth-app-governance-alert-triage/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 38,
+            "name": "MDA Impossible Travel vs Entra ID Protection: Reducing False Positives",
+            "url": "https://www.auditvane.org/guides/mda-impossible-travel-vs-entra-risk/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 39,
+            "name": "MDA Mass Download Policy Tuning: Catching Exfil Without Backup Noise",
+            "url": "https://www.auditvane.org/guides/mda-mass-download-policy-tuning-guide/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 40,
+            "name": "MDA Session Control Logs: Auditing Blocked Downloads on Unmanaged Devices",
+            "url": "https://www.auditvane.org/guides/mda-session-control-proxy-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 41,
+            "name": "MDA Shadow IT Cloud Discovery: Hunting Unsanctioned Exfil Destinations",
+            "url": "https://www.auditvane.org/guides/mda-cloud-discovery-shadow-it-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 42,
+            "name": "MDA Office 365 App Connector Health: Preventing Silent Detection Blind Spots",
+            "url": "https://www.auditvane.org/guides/mda-office365-app-connector-health/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 43,
+            "name": "M365 External Sharing Drift: Auditing SharePoint, Teams & OneDrive Changes",
+            "url": "https://www.auditvane.org/guides/m365-external-sharing-setting-drift/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 44,
+            "name": "Graph GET /me/messages Scraping: Detecting Automated Mailbox Collection",
+            "url": "https://www.auditvane.org/guides/graph-activity-me-messages-scraping/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 45,
+            "name": "Graph /sites & /drive Exfiltration Hunting: Catching Silent File Enumeration",
+            "url": "https://www.auditvane.org/guides/graph-activity-sites-drive-exfil-hunt/"
+          }
+        ]
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Workbench",
+          "item": "https://www.auditvane.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://www.auditvane.org/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Power Platform, Intune & Copilot",
+          "item": "https://www.auditvane.org/guides/power-platform-intune/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../../" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../../">Workbench</a>
+          <a href="../../guides/" aria-current="page">525 Guides</a>
+          <a href="../../methodology/">Detection Rules</a>
+          <a href="../../about/">About</a>
+          <a href="../../contact/">Contact</a>
+          <a class="donate-btn donate-btn-nav" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate</span>
+        </a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <section class="section-block">
+    <div class="container">
+      <div class="breadcrumbs">
+        <a href="../../">Workbench</a> / <a href="../">Guides</a> / <span>Power Platform, Intune &amp; Copilot</span>
+      </div>
+      <span class="pillar-tag" style="margin-bottom:12px;">45 Technical Guides</span>
+      <h1 style="margin:0 0 12px;font-size:clamp(1.75rem,3vw,2.35rem);">Power Platform, Microsoft Intune, Copilot &amp; Graph Activity Forensics Guides</h1>
+
+      <section class="answer-box" aria-label="Pillar Overview" style="max-width:960px;">
+        <div class="answer-box-label">Pillar Forensic Summary</div>
+        <p style="margin:0;">Modern Microsoft 365 intrusions expand beyond email into Power Automate webhook flows, Power BI exports, Microsoft 365 Copilot prompt logs, Intune device scripts, and direct Graph API scraping. Monitoring these adjacent control planes closes blind spots that email-only BEC investigations routinely miss.</p>
+      </section>
+
+      <nav class="pillar-nav-strip" aria-label="Browse All Guide Pillars">
+        <a class="pillar-nav-chip" href="../purview-ual/">Purview UAL</a>
+        <a class="pillar-nav-chip" href="../bec-exchange/">BEC &amp; Exchange</a>
+        <a class="pillar-nav-chip" href="../entra-aitm/">Entra &amp; AiTM</a>
+        <a class="pillar-nav-chip" href="../oauth-identity/">OAuth &amp; Identity</a>
+        <a class="pillar-nav-chip" href="../sharepoint-soc/">SharePoint &amp; Teams</a>
+        <a class="pillar-nav-chip" href="../entra-roles-pim/">Roles &amp; PIM</a>
+        <a class="pillar-nav-chip" href="../purview-dlp-compliance/">DLP &amp; eDiscovery</a>
+        <a class="pillar-nav-chip" href="../defender-xdr-kql/">Defender &amp; KQL</a>
+        <a class="pillar-nav-chip" href="../power-platform-intune/" aria-current="page">Power Platform &amp; Intune</a>
+        <a class="pillar-nav-chip" href="../mitre-ir-playbooks/">MITRE &amp; Playbooks</a>
+      </nav>
+
+      <div class="table-scroll" style="max-width:980px;">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">Focus Area</th>
+              <th scope="col">Operational &amp; Forensic Guidance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Copilot &amp; Power Platform</strong></td><td>Audit CopilotInteraction prompts, Power Automate HTTP/email flows, Power BI PublishToWeb, and Microsoft Forms phishing.</td></tr>
+            <tr><td><strong>Intune &amp; Endpoint Control</strong></td><td>Alert on DeviceManagementScript pushes, compliance policy deletions, BitLocker recovery key reads, and LAPS password access.</td></tr>
+            <tr><td><strong>MDA &amp; Graph API Logs</strong></td><td>Hunt MicrosoftGraphActivityLogs for bulk GET /me/messages or /drive scraping and review Defender for Cloud Apps session logs.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="margin:30px 0 14px;">All 45 Power Platform, Intune &amp; Copilot Guides</h2>
+      <div class="card-grid-3">
+        
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../copilotinteraction-purview-audit-logs/">CopilotInteraction Purview Audit Logs: Forensics &amp; Data Exposure Triage</a></h3>
+          <p>Investigate CopilotInteraction records in Microsoft Purview Unified Audit Logs to trace accessed files, prompt contexts, plugins, and AI data exposure.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567</span>
+          <h3><a href="../copilot-studio-bot-data-exfil-logs/">Copilot Studio Bot Data Exfiltration: Hunting Unauthorized AI Agents</a></h3>
+          <p>Hunt risky Copilot Studio bots in Purview and Power Platform logs by tracking bot creation, publishing, auth modes, and external knowledge connectors.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1059</span>
+          <h3><a href="../power-automate-createflow-audit-logs/">Power Automate CreateFlow Audit Logs: Detecting Malicious Cloud Flows</a></h3>
+          <p>Analyze Power Automate CreateFlow events in Purview UAL to spot rogue automations, shadow IT exfiltration workflows, and abnormal maker activity.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../power-automate-editflow-persistence-ual/">Power Automate EditFlow Persistence: Catching Modified Approved Flows</a></h3>
+          <p>Detect attackers abusing EditFlow in Microsoft Purview UAL to inject stealth forwarding or webhook actions into trusted Power Automate workflows.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1070</span>
+          <h3><a href="../power-automate-deleteflow-audit-logs/">Power Automate DeleteFlow Audit Logs: Investigating Evidence Removal</a></h3>
+          <p>Track Power Automate DeleteFlow events in Purview UAL to uncover short-lived exfiltration flows erased after execution and reconstruct attacker timelines.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../power-automate-email-exfil-flow-hunting/">Power Automate Email Exfiltration: Hunting Forwarding &amp; Mail-Copy Flows</a></h3>
+          <p>Detect Power Automate flows forwarding or copying Exchange emails externally by pairing UAL flow events, mail connectors, and outbound trace logs.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1041</span>
+          <h3><a href="../power-automate-http-webhook-exfil-logs/">Power Automate HTTP Webhook Exfiltration: Auditing Outbound API Connectors</a></h3>
+          <p>Audit Power Automate HTTP and webhook actions to uncover outbound data exfiltration bypassing email and SharePoint controls using DLP and flow logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567</span>
+          <h3><a href="../power-automate-sharepoint-copy-flows/">Power Automate SharePoint Copy Flows: Detecting Automated File Exfiltration</a></h3>
+          <p>Hunt Power Automate flows copying SharePoint and OneDrive files to external storage by correlating connector creation, FileDownloaded spikes, and DLP logs.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528</span>
+          <h3><a href="../power-automate-createconnection-abuse/">Power Automate CreateConnection Abuse: Hunting Rogue OAuth Connectors</a></h3>
+          <p>Audit CreateConnection and ShareConnection events in Power Automate logs to detect unauthorized OAuth bindings, shared credentials, and persistent access.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1566</span>
+          <h3><a href="../power-apps-createapp-publishapp-audit/">Power Apps CreateApp &amp; PublishApp Audit: Securing Low-Code Applications</a></h3>
+          <p>Audit CreateApp and PublishApp records in Microsoft Purview UAL to track unauthorized canvas apps, connector exposure, and internal phishing portals.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../power-apps-launchapp-shadow-app-hunting/">Power Apps LaunchApp Hunting: Scoping Shadow Apps &amp; Affected Users</a></h3>
+          <p>Use Power Apps LaunchApp audit logs in Purview UAL to discover shadow low-code tools, measure user exposure, and isolate risky connector usage.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../power-bi-exportreport-exfil-forensics/">Power BI ExportReport Forensics: Tracing PDF, PPTX &amp; PBIX Data Exports</a></h3>
+          <p>Investigate Power BI ExportReport audit logs in Purview UAL to detect sensitive BI exports to PDF, PowerPoint, or CSV before bulk data leaves your tenant.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../power-bi-downloadreport-audit-hunting/">Power BI DownloadReport Hunting: Detecting Full PBIX Model Theft</a></h3>
+          <p>Detect Power BI DownloadReport events extracting full PBIX models with embedded data, queries, and relationships via Purview and Activity API logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../power-bi-exportdataset-audit-forensics/">Power BI ExportDataset &amp; Bulk Query Forensics: Spotting Raw Table Dumps</a></h3>
+          <p>Investigate bulk Power BI dataset exports, Excel Analyze pulls, and XMLA reads in Purview logs to uncover raw enterprise table extraction.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567</span>
+          <h3><a href="../power-bi-publishtoweb-exposure-hunting/">Power BI PublishToWeb Exposure: Auditing Public Embed Codes &amp; Links</a></h3>
+          <p>Find public Power BI Publish to Web links using CreateEmbedCode and UpdateAdminFeatureSwitch logs in Purview UAL to prevent anonymous data leaks.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567</span>
+          <h3><a href="../power-bi-sharedashboard-external-audit/">Power BI ShareDashboard Audits: Tracking External &amp; Over-Broad Report Shares</a></h3>
+          <p>Audit Power BI ShareDashboard and ShareReport events in Purview UAL to uncover external recipients, unintended link shares, and stale B2B access.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../power-bi-workspace-access-escalation/">Power BI Workspace Access Escalation: Auditing Role &amp; Member Changes</a></h3>
+          <p>Detect Power BI workspace privilege escalation via UpdateWorkspaceAccess and AddGroupMembers logs to spot unauthorized Admin and Member promotions.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1566</span>
+          <h3><a href="../microsoft-forms-phishing-audit-logs/">Microsoft Forms Phishing Audits: Detecting Legitimate-Domain Lure Forms</a></h3>
+          <p>Hunt Microsoft Forms abuse in Purview UAL using CreateForm, EditForm, and CreateResponse records to catch credential lures on trusted Microsoft URLs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1213</span>
+          <h3><a href="../microsoft-dataverse-audit-log-forensics/">Dataverse Audit Log Forensics: Tracking Table Reads, Changes &amp; Impersonation</a></h3>
+          <p>Analyze Microsoft Dataverse audit tables for field-level updates, unauthorized reads, CallingUserId impersonation, and audit-disable tampering.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../power-platform-dlp-policy-tampering/">Power Platform DLP Policy Tampering: Detecting Connector Guardrail Drift</a></h3>
+          <p>Monitor CreateDlpPolicy, UpdateDlpPolicy, and DeleteDlpPolicy in Purview logs to detect attackers relaxing connector blocks before data exfiltration.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1485</span>
+          <h3><a href="../power-platform-environment-admin-audit/">Power Platform Environment Admin Audits: Tracking New &amp; Reset Environments</a></h3>
+          <p>Audit CreateEnvironment, DeleteEnvironment, ResetEnvironment, and admin role grants in Power Platform logs to prevent shadow environments and sabotage.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1566</span>
+          <h3><a href="../microsoft-sway-phishing-audit-logs/">Microsoft Sway Phishing Audits: Detecting Abused sway.cloud.microsoft Decks</a></h3>
+          <p>Hunt phishing lures hosted on Microsoft Sway using SwayCreated, SwayShared, and SwayViewed Purview audit records to scope compromised accounts and clicks.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../microsoft-graph-activity-logs-hunting/">MicrosoftGraphActivityLogs Hunting: Tracing Silent API Recon &amp; Data Access</a></h3>
+          <p>Hunt MicrosoftGraphActivityLogs in Entra ID Log Analytics by pivoting on RequestUri, AppId, UserAgent, and SignInActivityId for covert API collection.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../intune-compliance-policy-tampering-logs/">Intune DeviceCompliancePolicy Tampering: Auditing Weakened Security Rules</a></h3>
+          <p>Detect Intune DeviceCompliancePolicy edits in IntuneAuditLogs to catch weakened BitLocker, firewall, OS version, or Conditional Access compliance checks.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../intune-delete-compliance-policy-audit/">Intune Delete Compliance Policy Audits: Stopping CA Gate Destruction</a></h3>
+          <p>Hunt Delete DeviceCompliancePolicy events in IntuneAuditLogs to catch sudden removal of endpoint posture checks and protect Conditional Access gates.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../intune-device-configuration-audit-logs/">Intune DeviceConfiguration Push Audits: Detecting Fleet Policy Drift</a></h3>
+          <p>Audit Create, Patch, and Assign DeviceConfiguration events in IntuneAuditLogs to detect malicious Defender exclusions, proxy rules, or root cert pushes.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1059</span>
+          <h3><a href="../intune-devicemanagementscript-abuse-hunt/">Intune DeviceManagementScript Abuse: Hunting Fleet PowerShell Execution</a></h3>
+          <p>Detect rogue Intune PowerShell scripts via Create and Assign DeviceManagementScript audit events and inspect payloads safely via Microsoft Graph.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1053</span>
+          <h3><a href="../intune-remediation-script-abuse-hunting/">Intune Remediation Scripts: Detecting Persistent DeviceHealthScript Abuse</a></h3>
+          <p>Audit Create, Patch, and Assign DeviceHealthScript events in IntuneAuditLogs to stop recurring SYSTEM-level persistence disguised as health checks.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1072</span>
+          <h3><a href="../intune-win32-app-deployment-forensics/">Intune Win32 App Deployment Forensics: Auditing Rogue Packaged Installers</a></h3>
+          <p>Investigate Intune MobileApp Create, Patch, and Assign events to detect unauthorized Win32 package pushes and inspect install command metadata safely.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1485</span>
+          <h3><a href="../intune-wipe-retire-device-audit-logs/">Intune Wipe &amp; Retire Audits: Detecting Bulk Device Sabotage &amp; Erased Logs</a></h3>
+          <p>Monitor Wipe, Retire, and Delete ManagedDevice events in IntuneAuditLogs to catch destructive bulk-wipe sabotage and insider endpoint destruction.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1486</span>
+          <h3><a href="../intune-remotelock-resetpasscode-audits/">Intune RemoteLock &amp; ResetPasscode Logs: Detecting Physical Lockout Abuse</a></h3>
+          <p>Audit RemoteLock, ResetPasscode, and BypassActivationLock events in IntuneAuditLogs to detect targeted harassment, theft prep, or helpdesk abuse.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../intune-rbac-roledefinition-tampering/">Intune RBAC RoleDefinition Tampering: Detecting MDM Privilege Escalation</a></h3>
+          <p>Audit Create/Patch RoleDefinition and RoleAssignment events in IntuneAuditLogs to detect silent MDM privilege escalation outside Entra directory roles.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../intune-dem-enrollment-token-abuse-hunt/">Intune DEM Enrollment Abuse: Hunting Bulk Rogue Device Registrations</a></h3>
+          <p>Monitor Intune Device Enrollment Manager (DEM) additions and bulk enrollment spikes to stop attackers bypassing device limits and enrolling rogue hosts.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1552</span>
+          <h3><a href="../intune-bitlocker-recovery-key-audit/">Intune BitLocker Recovery Key Auditing: Detecting Unauthorized Key Reads</a></h3>
+          <p>Audit Read BitLocker key events in Entra ID AuditLogs to detect insiders or attackers harvesting disk encryption recovery keys across managed devices.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1552</span>
+          <h3><a href="../entra-windows-laps-password-read-audit/">Windows LAPS Password Read Auditing: Hunting Local Admin Escrow Reads</a></h3>
+          <p>Detect unauthorized Windows LAPS local administrator password retrievals in Entra AuditLogs to catch lateral movement prep and helpdesk abuse.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../intune-mdm-enrollment-hijacking-logs/">MDM Enrollment Hijacking: Detecting Rogue Device Joins Bypassing CA</a></h3>
+          <p>Audit Entra Add device, Register device, and Intune enrollment events to catch attackers registering rogue endpoints that bypass Conditional Access.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528</span>
+          <h3><a href="../mda-oauth-app-governance-alert-triage/">MDA OAuth App Governance Alert Triage: Investigating Overprivileged Apps</a></h3>
+          <p>Triage Microsoft Defender for Cloud Apps App Governance alerts for overprivileged OAuth grants, new credentials, and unusual mail or file API spikes.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../mda-impossible-travel-vs-entra-risk/">MDA Impossible Travel vs Entra ID Protection: Reducing False Positives</a></h3>
+          <p>Compare Defender for Cloud Apps impossible travel alerts with Entra ID Protection risk detections to triage true AiTM hops vs benign VPN bounces.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../mda-mass-download-policy-tuning-guide/">MDA Mass Download Policy Tuning: Catching Exfil Without Backup Noise</a></h3>
+          <p>Tune Defender for Cloud Apps mass download policies to catch real SharePoint and OneDrive exfiltration bursts while filtering approved sync services.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../mda-session-control-proxy-audit-logs/">MDA Session Control Logs: Auditing Blocked Downloads on Unmanaged Devices</a></h3>
+          <p>Inspect Defender for Cloud Apps Conditional Access App Control proxy logs to verify blocked downloads, cut/paste prevention, and bypass attempts.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567</span>
+          <h3><a href="../mda-cloud-discovery-shadow-it-logs/">MDA Shadow IT Cloud Discovery: Hunting Unsanctioned Exfil Destinations</a></h3>
+          <p>Analyze Defender for Cloud Apps Cloud Discovery telemetry to spot unsanctioned file-sharing, AI upload spikes, and shadow SaaS data exfiltration.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../mda-office365-app-connector-health/">MDA Office 365 App Connector Health: Preventing Silent Detection Blind Spots</a></h3>
+          <p>Monitor Defender for Cloud Apps Office 365 connector status, throttling, and token expiry errors to stop silent alert outages and log gaps.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../m365-external-sharing-setting-drift/">M365 External Sharing Drift: Auditing SharePoint, Teams &amp; OneDrive Changes</a></h3>
+          <p>Detect tenant-level external sharing drift via CompanySharePolicy, Set-SPOTenant, and Teams federation audit logs before anonymous leaks spread.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../graph-activity-me-messages-scraping/">Graph GET /me/messages Scraping: Detecting Automated Mailbox Collection</a></h3>
+          <p>Hunt automated mailbox scraping in MicrosoftGraphActivityLogs by inspecting /me/messages, /users/*/messages, $search queries, and scripted UserAgents.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../graph-activity-sites-drive-exfil-hunt/">Graph /sites &amp; /drive Exfiltration Hunting: Catching Silent File Enumeration</a></h3>
+          <p>Detect SharePoint and OneDrive exfiltration via Microsoft Graph /sites, /drives, and /content requests inside MicrosoftGraphActivityLogs.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-20</span>
+        </article>
+      </div>
+
+      <section style="max-width:920px;margin-top:38px;">
+        <h2>Frequently Asked Questions</h2>
+        
+        <details class="faq-item">
+          <summary>Can attackers use Power Automate to replace Exchange Inbox Rules?</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">Yes. Compromised users can create Power Automate flows that trigger on incoming emails or SharePoint uploads and forward payloads over external HTTP webhooks without creating a traditional Exchange InboxRule.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Where are Microsoft 365 Copilot prompt interactions audited?</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">CopilotInteraction events are captured inside Microsoft Purview Unified Audit Logs, recording prompt/response metadata and accessed SharePoint, OneDrive, or email resource references for forensic review.</p>
+        </details>
+      </section>
+
+      <section class="references-box" style="max-width:920px;">
+        <h2>Primary Documentation &amp; References</h2>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/power-platform/admin/" target="_blank" rel="noopener noreferrer">Microsoft Learn: Power Platform Administration</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/intune/intune-service/" target="_blank" rel="noopener noreferrer">Microsoft Learn: Microsoft Intune Documentation</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/purview/audit-log-activities" target="_blank" rel="noopener noreferrer">Microsoft Learn: Purview Audit Log Activities</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../../" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="ftr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#ftr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM workbench backed by 525 technical DFIR guides.
+          </p>
+          <div class="footer-donate-wrap">
+            <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate via PayPal</span>
+        </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../../">Live Log Workbench</a></li>
+            <li><a href="../../guides/">525 DFIR Guides Hub</a></li>
+            <li><a href="../../methodology/">12 Detection Rules</a></li>
+            <li><a href="../../author/">Research Team</a></li>
+            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+            <li><a href="../../llms.txt">llms.txt Index</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../../guides/purview-ual/">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/entra-aitm/">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a></li>
+            <li><a href="../../guides/entra-roles-pim/">Entra Roles &amp; Governance</a></li>
+            <li><a href="../../guides/purview-dlp-compliance/">Purview DLP &amp; eDiscovery</a></li>
+            <li><a href="../../guides/defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a></li>
+            <li><a href="../../guides/power-platform-intune/">Power Platform, Intune &amp; Copilot</a></li>
+            <li><a href="../../guides/mitre-ir-playbooks/">MITRE ATT&amp;CK &amp; IR Playbooks</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../../about/">About AuditVane</a></li>
+            <li><a href="../../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+      <div class="footer-credit">
+        <span class="footer-credit-inner">
+          <span>Developed by</span>
+          <a class="dev-badge-link" href="https://github.com/xpert4cyber" target="_blank" rel="noopener noreferrer" aria-label="Developed by Xpert4Cyber on GitHub (opens in new tab)" title="Visit Xpert4Cyber on GitHub">
+            <svg class="dev-gh-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <span class="dev-badge-name">Xpert4Cyber</span>
+          </a>
+        </span>
+      </div>
+    </div>
+  </footer>
+  <button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Scroll back to top (0%)" title="Back to top">
+    <svg class="scroll-top-ring" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+      <defs>
+        <linearGradient id="av-scroll-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop class="scroll-grad-start" offset="0%" stop-color="#0284c7"/>
+          <stop class="scroll-grad-end" offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+      <circle class="scroll-top-track" cx="28" cy="28" r="24" fill="none" stroke-width="3.5"/>
+      <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <span class="scroll-top-center" aria-hidden="true">
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
+    </span>
+  </button>
+  <script src="../../assets/js/site.js" defer></script>
+  
+</body>
+</html>

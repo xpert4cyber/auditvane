@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Purview UAL &amp; AuditData Parsing Guides | AuditVane</title>
+  <meta name="description" content="Master Microsoft Purview UAL exports, RecordType schemas, AuditData JSON flattening, Management Activity API streaming, and offline CSV forensics.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://www.auditvane.org/guides/purview-ual/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Purview UAL &amp; AuditData Parsing Guides | AuditVane">
+  <meta property="og:description" content="Master Microsoft Purview UAL exports, RecordType schemas, AuditData JSON flattening, Management Activity API streaming, and offline CSV forensics.">
+  <meta property="og:url" content="https://www.auditvane.org/guides/purview-ual/">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AuditVane client-side M365 Unified Audit Log and Entra Sign-In forensics workbench">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Purview UAL &amp; AuditData Parsing Guides | AuditVane">
+  <meta name="twitter:description" content="Master Microsoft Purview UAL exports, RecordType schemas, AuditData JSON flattening, Management Activity API streaming, and offline CSV forensics.">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.auditvane.org/#org",
+      "name": "AuditVane Security Research",
+      "url": "https://www.auditvane.org/",
+      "sameAs": [
+        "https://github.com/xpert4cyber/auditvane",
+        "https://github.com/xpert4cyber"
+      ],
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/logo-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.auditvane.org/#website",
+      "name": "AuditVane",
+      "url": "https://www.auditvane.org/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      }
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://www.auditvane.org/guides/purview-ual/#collection",
+      "name": "Microsoft Purview Unified Audit Log (UAL) & Parsing Guides",
+      "description": "Master Microsoft Purview UAL exports, RecordType schemas, AuditData JSON flattening, Management Activity API streaming, and offline CSV forensics.",
+      "url": "https://www.auditvane.org/guides/purview-ual/",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://www.auditvane.org/guides/#collection"
+      },
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      },
+      "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": 50,
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "How to Flatten AuditData JSON in Microsoft 365 Unified Audit Log CSV Exports",
+            "url": "https://www.auditvane.org/guides/how-to-flatten-auditdata-json-in-microsoft-365-unified-audit-log-csv/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Search-UnifiedAuditLog PowerShell Export Guide for Incident Response",
+            "url": "https://www.auditvane.org/guides/search-unifiedauditlog-powershell-export-guide-for-incident-response/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "MailItemsAccessed Forensic Analysis: Bind vs. Sync Access Types Explained",
+            "url": "https://www.auditvane.org/guides/mailitemsaccessed-forensic-analysis-bind-vs-sync-explained/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "Microsoft 365 Audit Log Retention Periods: Standard (180 Days) vs. Purview Premium",
+            "url": "https://www.auditvane.org/guides/microsoft-365-audit-log-retention-periods-standard-vs-premium/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "name": "How to Check If Unified Audit Logging Was Disabled or Tampered With in M365",
+            "url": "https://www.auditvane.org/guides/how-to-check-if-unified-audit-logging-was-disabled-or-tampered/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 6,
+            "name": "Understanding RecordType Numbers in Microsoft 365 Unified Audit Logs",
+            "url": "https://www.auditvane.org/guides/understanding-recordtype-numbers-in-m365-unified-audit-log/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 7,
+            "name": "ClientInfoString Values in Exchange Online Audit Logs Explained",
+            "url": "https://www.auditvane.org/guides/clientinfostring-values-in-exchange-online-audit-logs-explained/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 8,
+            "name": "Decoding SessionId and CorrelationId Across Purview UAL and Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/decoding-sessionid-and-correlationid-across-purview-and-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 9,
+            "name": "M365 UAL Timestamps: UTC Conversion, Local Excel Traps, and Clock Skew in DFIR",
+            "url": "https://www.auditvane.org/guides/m365-ual-timestamps-utc-conversion-and-clock-skew-in-dfir/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 10,
+            "name": "Why Client-Side M365 Log Analysis Matters for SOC Privacy & Zero-Upload DFIR",
+            "url": "https://www.auditvane.org/guides/offline-client-side-m365-log-analysis-privacy-and-zero-upload-dfir/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 11,
+            "name": "Purview RecordType 1: Parsing ExchangeAdmin Cmdlet Audit Logs",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-1-exchange-admin-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 12,
+            "name": "Purview RecordType 2: ExchangeItem Single-Mailbox Action Logs",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-2-exchange-item-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 13,
+            "name": "Purview RecordType 3: ExchangeItemGroup Bulk Mailbox Action Logs",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-3-exchange-item-group-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 14,
+            "name": "Purview RecordType 4: SharePoint General Site & Permission Logs",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-4-sharepoint-general-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 15,
+            "name": "Purview RecordType 6: SharePointFileOperation Telemetry Guide",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-6-sharepoint-file-operation-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 16,
+            "name": "Purview RecordType 8: AzureActiveDirectory Directory Audit Logs",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-8-entra-directory-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 17,
+            "name": "Purview RecordType 9: Legacy AzureActiveDirectoryAccountLogon Logs",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-9-entra-account-logon-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 18,
+            "name": "Purview RecordType 10: DataCenterSecurityCmdlet Audit Guide",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-10-datacenter-security-cmdlets/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 19,
+            "name": "Purview RecordType 11: ComplianceDLPSharePoint Audit Schema Guide",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-11-dlp-sharepoint-audit-schema/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 20,
+            "name": "Purview RecordType 13: ComplianceDLPExchange Audit Schema Guide",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-13-dlp-exchange-audit-schema/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 21,
+            "name": "Purview RecordType 14: SharePointSharingOperation Audit Guide",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-14-sharepoint-sharing-operations/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 22,
+            "name": "Purview RecordType 15: AzureActiveDirectoryStsLogon (vs RT 50)",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-15-exchange-item-aggregated-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 23,
+            "name": "Purview RecordType 18: SecurityComplianceCenterEOPCmdlet Logs",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-18-security-compliance-eop-cmdlets/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 24,
+            "name": "Purview RecordType 20: PowerBIAudit Event Schema & Export Hunts",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-20-power-bi-audit-log-schema/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 25,
+            "name": "Purview RecordType 25: MicrosoftTeams Audit Event Schema Guide",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-25-microsoft-teams-audit-schema/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 26,
+            "name": "Purview RecordType 28: ThreatIntelligence Phishing & Malware Logs",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-28-threat-intelligence-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 27,
+            "name": "Purview RecordType 30: MicrosoftFlow & Power Automate Audit Guide",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-30-microsoft-flow-power-automate/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 28,
+            "name": "Purview RecordType 50: ExchangeItemAggregated (vs ComplianceSearch)",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-50-compliance-search-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 29,
+            "name": "Purview RecordType 64: AirInvestigation (vs MailSubmission RT 29)",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-64-mail-submission-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 30,
+            "name": "Purview RecordType 129: Verifying Entra Managed Identity Telemetry",
+            "url": "https://www.auditvane.org/guides/purview-recordtype-129-entra-managed-identity-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 31,
+            "name": "Office 365 Management Activity API Subscriptions Setup & Health",
+            "url": "https://www.auditvane.org/guides/o365-management-activity-api-subscriptions-guide/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 32,
+            "name": "Office 365 Management API: Audit.Exchange Content Type Schema",
+            "url": "https://www.auditvane.org/guides/management-api-audit-exchange-content-type/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 33,
+            "name": "Office 365 Management API: Audit.SharePoint Content Type Schema",
+            "url": "https://www.auditvane.org/guides/management-api-audit-sharepoint-content-type/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 34,
+            "name": "Office 365 Management API: Audit.AzureActiveDirectory Schema",
+            "url": "https://www.auditvane.org/guides/management-api-audit-entra-id-content-type/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 35,
+            "name": "Office 365 Management API: Audit.General Multi-Workload Schema",
+            "url": "https://www.auditvane.org/guides/management-api-audit-general-content-type/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 36,
+            "name": "Office 365 Management API: DLP.All Content Type Setup & Parsing",
+            "url": "https://www.auditvane.org/guides/management-api-dlp-all-content-type-guide/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 37,
+            "name": "Microsoft Graph auditLogQuery: Async Unified Audit Log Export API",
+            "url": "https://www.auditvane.org/guides/microsoft-graph-auditlogquery-async-export-guide/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 38,
+            "name": "Decoding AuditData ExtendedProperties Name/Value Arrays in Purview",
+            "url": "https://www.auditvane.org/guides/decoding-auditdata-extendedproperties-arrays/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 39,
+            "name": "Decoding AuditData Parameters Arrays in Exchange & Purview Logs",
+            "url": "https://www.auditvane.org/guides/decoding-auditdata-parameters-name-value-pairs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 40,
+            "name": "Decoding AuditData OperationProperties Fields in MailItemsAccessed",
+            "url": "https://www.auditvane.org/guides/decoding-auditdata-operationproperties-fields/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 41,
+            "name": "Decoding AuditData ModifiedProperties OldValue & NewValue Deltas",
+            "url": "https://www.auditvane.org/guides/decoding-auditdata-modifiedproperties-old-new/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 42,
+            "name": "Decoding AuditData AppAccessContext & OAuth Application GUIDs",
+            "url": "https://www.auditvane.org/guides/decoding-auditdata-appaccesscontext-oauth-ids/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 43,
+            "name": "Decoding AuditData DeviceProperties OS, Browser & Compliance Fields",
+            "url": "https://www.auditvane.org/guides/decoding-auditdata-deviceproperties-telemetry/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 44,
+            "name": "Decoding AuditData Actor & Target Arrays in Entra Directory Logs",
+            "url": "https://www.auditvane.org/guides/decoding-auditdata-actor-target-arrays-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 45,
+            "name": "Deduplicating Microsoft Purview UAL CSV Exports Using RecordId",
+            "url": "https://www.auditvane.org/guides/deduplicating-purview-ual-csv-exports-recordid/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 46,
+            "name": "Fixing UTF-8 BOM & Encoding Issues in Purview UAL CSV Exports",
+            "url": "https://www.auditvane.org/guides/fixing-utf8-bom-encoding-purview-ual-csv-exports/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 47,
+            "name": "Preventing Excel Formula Injection in Purview UAL CSV Exports",
+            "url": "https://www.auditvane.org/guides/preventing-excel-formula-injection-ual-csv-export/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 48,
+            "name": "PowerShell 7 vs 5.1 Differences for Purview UAL Export Scripts",
+            "url": "https://www.auditvane.org/guides/powershell-7-vs-51-purview-ual-export-guide/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 49,
+            "name": "Multi-Geo Microsoft 365 Unified Audit Log Collection & Residency",
+            "url": "https://www.auditvane.org/guides/multi-geo-m365-unified-audit-log-collection/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 50,
+            "name": "Purview Audit Log Ingestion Latency, Delays & Gap Detection",
+            "url": "https://www.auditvane.org/guides/purview-audit-log-ingestion-latency-and-gaps/"
+          }
+        ]
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Workbench",
+          "item": "https://www.auditvane.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://www.auditvane.org/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Purview UAL & Parsing",
+          "item": "https://www.auditvane.org/guides/purview-ual/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../../" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../../">Workbench</a>
+          <a href="../../guides/" aria-current="page">525 Guides</a>
+          <a href="../../methodology/">Detection Rules</a>
+          <a href="../../about/">About</a>
+          <a href="../../contact/">Contact</a>
+          <a class="donate-btn donate-btn-nav" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate</span>
+        </a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <section class="section-block">
+    <div class="container">
+      <div class="breadcrumbs">
+        <a href="../../">Workbench</a> / <a href="../">Guides</a> / <span>Purview UAL &amp; Parsing</span>
+      </div>
+      <span class="pillar-tag" style="margin-bottom:12px;">50 Technical Guides</span>
+      <h1 style="margin:0 0 12px;font-size:clamp(1.75rem,3vw,2.35rem);">Microsoft Purview Unified Audit Log (UAL) &amp; Parsing Guides</h1>
+
+      <section class="answer-box" aria-label="Pillar Overview" style="max-width:960px;">
+        <div class="answer-box-label">Pillar Forensic Summary</div>
+        <p style="margin:0;">Microsoft Purview Unified Audit Logs consolidate telemetry across Exchange, SharePoint, OneDrive, Teams, Entra ID, and Power Platform into CSV or JSON records whose nested details live inside the escaped AuditData field. Reliable forensics requires lossless pagination, RecordType awareness, UTC normalization, and recursive JSON flattening before triage.</p>
+      </section>
+
+      <nav class="pillar-nav-strip" aria-label="Browse All Guide Pillars">
+        <a class="pillar-nav-chip" href="../purview-ual/" aria-current="page">Purview UAL</a>
+        <a class="pillar-nav-chip" href="../bec-exchange/">BEC &amp; Exchange</a>
+        <a class="pillar-nav-chip" href="../entra-aitm/">Entra &amp; AiTM</a>
+        <a class="pillar-nav-chip" href="../oauth-identity/">OAuth &amp; Identity</a>
+        <a class="pillar-nav-chip" href="../sharepoint-soc/">SharePoint &amp; Teams</a>
+        <a class="pillar-nav-chip" href="../entra-roles-pim/">Roles &amp; PIM</a>
+        <a class="pillar-nav-chip" href="../purview-dlp-compliance/">DLP &amp; eDiscovery</a>
+        <a class="pillar-nav-chip" href="../defender-xdr-kql/">Defender &amp; KQL</a>
+        <a class="pillar-nav-chip" href="../power-platform-intune/">Power Platform &amp; Intune</a>
+        <a class="pillar-nav-chip" href="../mitre-ir-playbooks/">MITRE &amp; Playbooks</a>
+      </nav>
+
+      <div class="table-scroll" style="max-width:980px;">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">Focus Area</th>
+              <th scope="col">Operational &amp; Forensic Guidance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>RecordType Coverage</strong></td><td>RecordType 1 (ExchangeAdmin), 15 (AzureActiveDirectoryStsLogon), 24 (Discovery), 50 (ExchangeItemAggregated), and workload schemas.</td></tr>
+            <tr><td><strong>Pagination Ceiling</strong></td><td>Search-UnifiedAuditLog ReturnLargeSet caps at 50,000 events per SessionId; slice large windows or use Graph auditLogQuery.</td></tr>
+            <tr><td><strong>Safe Flattening</strong></td><td>Collapse Name/Value arrays (Parameters, ExtendedProperties, OperationProperties) and neutralize Excel formula prefixes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="margin:30px 0 14px;">All 50 Purview UAL &amp; Parsing Guides</h2>
+      <div class="card-grid-3">
+        
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530 / T1078</span>
+          <h3><a href="../how-to-flatten-auditdata-json-in-microsoft-365-unified-audit-log-csv/">How to Flatten AuditData JSON in Microsoft 365 Unified Audit Log CSV Exports</a></h3>
+          <p>Unpack nested AuditData JSON inside Microsoft Purview UAL CSV exports locally in your browser without PowerShell timeouts or server uploads.</p>
+          <span class="related-meta">11 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530 / Collection</span>
+          <h3><a href="../search-unifiedauditlog-powershell-export-guide-for-incident-response/">Search-UnifiedAuditLog PowerShell Export Guide for Incident Response</a></h3>
+          <p>Export complete, non-truncated Microsoft 365 Unified Audit Logs using Search-UnifiedAuditLog with SessionId pagination and large-tenant slicing.</p>
+          <span class="related-meta">11 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114.002</span>
+          <h3><a href="../mailitemsaccessed-forensic-analysis-bind-vs-sync-explained/">MailItemsAccessed Forensic Analysis: Bind vs. Sync Access Types Explained</a></h3>
+          <p>Understand Microsoft Purview MailItemsAccessed telemetry, Bind vs Sync operations, throttling thresholds, and how to prove whether an attacker read emails.</p>
+          <span class="related-meta">11 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562.008</span>
+          <h3><a href="../microsoft-365-audit-log-retention-periods-standard-vs-premium/">Microsoft 365 Audit Log Retention Periods: Standard (180 Days) vs. Purview Premium</a></h3>
+          <p>Reference guide for Microsoft Purview Audit Standard 180-day retention vs Audit Premium 1-year and 10-year retention across Exchange, Entra, and SharePoint.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562.008</span>
+          <h3><a href="../how-to-check-if-unified-audit-logging-was-disabled-or-tampered/">How to Check If Unified Audit Logging Was Disabled or Tampered With in M365</a></h3>
+          <p>Detect adversary defense evasion in Microsoft 365 by hunting Set-AdminAuditLogConfig, mailbox AuditBypassAssociation, and missing audit gaps.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">All Cloud Tactics</span>
+          <h3><a href="../understanding-recordtype-numbers-in-m365-unified-audit-log/">Understanding RecordType Numbers in Microsoft 365 Unified Audit Logs</a></h3>
+          <p>Complete cheat sheet mapping Microsoft Purview RecordType integers (1, 2, 4, 6, 8, 9, 14, 15, 25, 50) to workloads for faster DFIR triage.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114 / T1078</span>
+          <h3><a href="../clientinfostring-values-in-exchange-online-audit-logs-explained/">ClientInfoString Values in Exchange Online Audit Logs Explained</a></h3>
+          <p>Decode Exchange Online ClientInfoString tags (Client=OWA, REST, EWS, ActiveSync, MSExchangeRPC) to distinguish normal Outlook users from attacker tooling.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550.001 / T1550.004</span>
+          <h3><a href="../decoding-sessionid-and-correlationid-across-purview-and-entra-logs/">Decoding SessionId and CorrelationId Across Purview UAL and Entra ID Logs</a></h3>
+          <p>Correlate stolen session cookies and AiTM token replays across Entra Sign-In logs and Microsoft Purview Exchange/SharePoint activity using SessionId.</p>
+          <span class="related-meta">10 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">Timeline Analysis</span>
+          <h3><a href="../m365-ual-timestamps-utc-conversion-and-clock-skew-in-dfir/">M365 UAL Timestamps: UTC Conversion, Local Excel Traps, and Clock Skew in DFIR</a></h3>
+          <p>Avoid critical incident timeline mistakes caused by Purview Portal local timezone exports vs. UTC CreationTime inside AuditData JSON.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">DFIR Governance</span>
+          <h3><a href="../offline-client-side-m365-log-analysis-privacy-and-zero-upload-dfir/">Why Client-Side M365 Log Analysis Matters for SOC Privacy &amp; Zero-Upload DFIR</a></h3>
+          <p>Why zero-upload browser forensics protects sensitive Purview UAL and Entra ID logs from third-party exposure, GDPR leaks, and Excel traps.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../purview-recordtype-1-exchange-admin-audit-logs/">Purview RecordType 1: Parsing ExchangeAdmin Cmdlet Audit Logs</a></h3>
+          <p>Reference guide to Microsoft Purview RecordType 1 ExchangeAdmin cmdlet audit logs, Parameters arrays, privilege clues, and PowerShell triage.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../purview-recordtype-2-exchange-item-audit-logs/">Purview RecordType 2: ExchangeItem Single-Mailbox Action Logs</a></h3>
+          <p>Understand Microsoft Purview RecordType 2 ExchangeItem logs, covering Item objects, ClientInfoString, LogonType, and mailbox rule triage.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1485</span>
+          <h3><a href="../purview-recordtype-3-exchange-item-group-logs/">Purview RecordType 3: ExchangeItemGroup Bulk Mailbox Action Logs</a></h3>
+          <p>Analyze Microsoft Purview RecordType 3 ExchangeItemGroup events to investigate bulk mailbox moves, deletes, and AffectedItems arrays.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../purview-recordtype-4-sharepoint-general-audit-logs/">Purview RecordType 4: SharePoint General Site &amp; Permission Logs</a></h3>
+          <p>Guide to Microsoft Purview RecordType 4 SharePoint events covering site creation, group permissions, admin settings, and policy auditing.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../purview-recordtype-6-sharepoint-file-operation-logs/">Purview RecordType 6: SharePointFileOperation Telemetry Guide</a></h3>
+          <p>Master Microsoft Purview RecordType 6 SharePointFileOperation logs to detect bulk downloads, OneDrive sync exfiltration, and file tampering.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../purview-recordtype-8-entra-directory-audit-logs/">Purview RecordType 8: AzureActiveDirectory Directory Audit Logs</a></h3>
+          <p>Reference guide to Microsoft Purview RecordType 8 AzureActiveDirectory directory audit logs, covering ModifiedProperties, Actor, and Target.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../purview-recordtype-9-entra-account-logon-logs/">Purview RecordType 9: Legacy AzureActiveDirectoryAccountLogon Logs</a></h3>
+          <p>Understand legacy Microsoft Purview RecordType 9 AzureActiveDirectoryAccountLogon events, deprecation status, and migration to RecordType 15.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../purview-recordtype-10-datacenter-security-cmdlets/">Purview RecordType 10: DataCenterSecurityCmdlet Audit Guide</a></h3>
+          <p>Learn what Microsoft Purview RecordType 10 DataCenterSecurityCmdlet logs represent, how to review Microsoft support actions, and avoid false alarms.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567</span>
+          <h3><a href="../purview-recordtype-11-dlp-sharepoint-audit-schema/">Purview RecordType 11: ComplianceDLPSharePoint Audit Schema Guide</a></h3>
+          <p>Parse Microsoft Purview RecordType 11 ComplianceDLPSharePoint policy match events, sensitive info types, overrides, and DLP.All streams.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567</span>
+          <h3><a href="../purview-recordtype-13-dlp-exchange-audit-schema/">Purview RecordType 13: ComplianceDLPExchange Audit Schema Guide</a></h3>
+          <p>Reference guide to Microsoft Purview RecordType 13 ComplianceDLPExchange mail policy matches, ExchangeMetaData, recipients, and triage.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../purview-recordtype-14-sharepoint-sharing-operations/">Purview RecordType 14: SharePointSharingOperation Audit Guide</a></h3>
+          <p>Analyze Microsoft Purview RecordType 14 SharePointSharingOperation events for anonymous links, external invitations, and exposure scoping.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../purview-recordtype-15-exchange-item-aggregated-logs/">Purview RecordType 15: AzureActiveDirectoryStsLogon (vs RT 50)</a></h3>
+          <p>Clarify Microsoft Purview RecordType 15 (AzureActiveDirectoryStsLogon vs ExchangeItemAggregated RT 50), ExtendedProperties, and sign-in hunting.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../purview-recordtype-18-security-compliance-eop-cmdlets/">Purview RecordType 18: SecurityComplianceCenterEOPCmdlet Logs</a></h3>
+          <p>Audit Defender and Purview admin changes with Microsoft Purview RecordType 18 SecurityComplianceCenterEOPCmdlet logs, allowlists, and DLP edits.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1213</span>
+          <h3><a href="../purview-recordtype-20-power-bi-audit-log-schema/">Purview RecordType 20: PowerBIAudit Event Schema &amp; Export Hunts</a></h3>
+          <p>Reference guide to Microsoft Purview RecordType 20 PowerBIAudit logs, covering ReportExported, Dataset downloads, Embed tokens, and API tracking.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../purview-recordtype-25-microsoft-teams-audit-schema/">Purview RecordType 25: MicrosoftTeams Audit Event Schema Guide</a></h3>
+          <p>Decode Microsoft Purview RecordType 25 MicrosoftTeams audit records for external guests, team ownership changes, app installs, and chat metadata.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1566</span>
+          <h3><a href="../purview-recordtype-28-threat-intelligence-audit-logs/">Purview RecordType 28: ThreatIntelligence Phishing &amp; Malware Logs</a></h3>
+          <p>Hunt phishing, malware, and Safe Links detections with Microsoft Purview RecordType 28 ThreatIntelligence audit records and verdict fields.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1059</span>
+          <h3><a href="../purview-recordtype-30-microsoft-flow-power-automate/">Purview RecordType 30: MicrosoftFlow &amp; Power Automate Audit Guide</a></h3>
+          <p>Detect rogue cloud flows and exfiltration connectors with Microsoft Purview RecordType 30 MicrosoftFlow Power Automate audit logs.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../purview-recordtype-50-compliance-search-audit-logs/">Purview RecordType 50: ExchangeItemAggregated (vs ComplianceSearch)</a></h3>
+          <p>Correct the RecordType 50 mix-up: RT 50 is ExchangeItemAggregated (MailItemsAccessed) while eDiscovery ComplianceSearch is RecordType 24.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1566</span>
+          <h3><a href="../purview-recordtype-64-mail-submission-audit-logs/">Purview RecordType 64: AirInvestigation (vs MailSubmission RT 29)</a></h3>
+          <p>Clarify Microsoft Purview RecordType 64 (AirInvestigation) versus MailSubmission (RecordType 29), Defender AIR playbooks, and audit parsing.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../purview-recordtype-129-entra-managed-identity-logs/">Purview RecordType 129: Verifying Entra Managed Identity Telemetry</a></h3>
+          <p>Clarify Microsoft Purview RecordType 129 claims and locate real Entra Managed Identity sign-in and audit logs across RT 8, 15, and diagnostics.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../o365-management-activity-api-subscriptions-guide/">Office 365 Management Activity API Subscriptions Setup &amp; Health</a></h3>
+          <p>Configure and monitor Office 365 Management Activity API subscriptions for Audit.Exchange, SharePoint, Entra, General, and DLP.All content types.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../management-api-audit-exchange-content-type/">Office 365 Management API: Audit.Exchange Content Type Schema</a></h3>
+          <p>Reference guide for streaming and parsing the Audit.Exchange content type from the Office 365 Management Activity API into SIEM pipelines.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../management-api-audit-sharepoint-content-type/">Office 365 Management API: Audit.SharePoint Content Type Schema</a></h3>
+          <p>Stream and normalize Audit.SharePoint blobs covering SharePoint Online, OneDrive, Teams files, and external sharing link operations.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../management-api-audit-entra-id-content-type/">Office 365 Management API: Audit.AzureActiveDirectory Schema</a></h3>
+          <p>Compare Audit.AzureActiveDirectory API blobs against native Entra ID logs, covering Actor, Target, ExtendedProperties, and retention tradeoffs.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1213</span>
+          <h3><a href="../management-api-audit-general-content-type/">Office 365 Management API: Audit.General Multi-Workload Schema</a></h3>
+          <p>Parse heterogeneous workloads inside Audit.General—Teams, Power BI, Power Automate, Purview, and Defender—with RecordType routing.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567</span>
+          <h3><a href="../management-api-dlp-all-content-type-guide/">Office 365 Management API: DLP.All Content Type Setup &amp; Parsing</a></h3>
+          <p>Configure ActivityFeed.ReadDlp and parse DLP.All content blobs for Exchange, SharePoint, OneDrive, and Endpoint DLP policy matches.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../microsoft-graph-auditlogquery-async-export-guide/">Microsoft Graph auditLogQuery: Async Unified Audit Log Export API</a></h3>
+          <p>Automate Purview Unified Audit Log exports using Microsoft Graph /security/auditLog/queries async jobs, polling, and least-privilege scopes.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../decoding-auditdata-extendedproperties-arrays/">Decoding AuditData ExtendedProperties Name/Value Arrays in Purview</a></h3>
+          <p>Flatten and interpret Purview AuditData ExtendedProperties arrays to extract UserAgent, RequestType, auth details, and client markers.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../decoding-auditdata-parameters-name-value-pairs/">Decoding AuditData Parameters Arrays in Exchange &amp; Purview Logs</a></h3>
+          <p>Flatten Purview AuditData Parameters Name/Value arrays from Exchange and Purview cmdlets to surface rule targets, forwarding, and flags.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../decoding-auditdata-operationproperties-fields/">Decoding AuditData OperationProperties Fields in MailItemsAccessed</a></h3>
+          <p>Interpret Purview AuditData OperationProperties Name/Value pairs such as MailAccessType (Bind vs Sync) and IsThrottled for breach scoping.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../decoding-auditdata-modifiedproperties-old-new/">Decoding AuditData ModifiedProperties OldValue &amp; NewValue Deltas</a></h3>
+          <p>Parse Purview AuditData ModifiedProperties arrays to inspect exact before/after changes on Entra ID roles, MFA, apps, and Conditional Access.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528</span>
+          <h3><a href="../decoding-auditdata-appaccesscontext-oauth-ids/">Decoding AuditData AppAccessContext &amp; OAuth Application GUIDs</a></h3>
+          <p>Interpret Purview AuditData AppAccessContext fields—ClientAppId, APIId, and CorrelationId—to spot rogue OAuth app abuse and token replay.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../decoding-auditdata-deviceproperties-telemetry/">Decoding AuditData DeviceProperties OS, Browser &amp; Compliance Fields</a></h3>
+          <p>Flatten Purview AuditData DeviceProperties arrays to identify unmanaged OS platforms, compliance flags, browser types, and spoofing cues.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../decoding-auditdata-actor-target-arrays-forensics/">Decoding AuditData Actor &amp; Target Arrays in Entra Directory Logs</a></h3>
+          <p>Reference guide to Purview AuditData Actor and Target arrays, numeric ID Type codes, UserId fallback traps, and service principal attribution.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../deduplicating-purview-ual-csv-exports-recordid/">Deduplicating Microsoft Purview UAL CSV Exports Using RecordId</a></h3>
+          <p>Eliminate duplicate rows from overlapping Search-UnifiedAuditLog time slices and API polls using RecordId / AuditData.Id safely.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../fixing-utf8-bom-encoding-purview-ual-csv-exports/">Fixing UTF-8 BOM &amp; Encoding Issues in Purview UAL CSV Exports</a></h3>
+          <p>Troubleshoot UTF-8 BOM (EF BB BF), mojibake subjects, and PowerShell 5.1 vs 7 encoding quirks breaking Purview Unified Audit Log parsers.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1059</span>
+          <h3><a href="../preventing-excel-formula-injection-ual-csv-export/">Preventing Excel Formula Injection in Purview UAL CSV Exports</a></h3>
+          <p>Neutralize CSV formula injection (CWE-1236) when exporting attacker-controlled inbox rule names, subjects, and filenames from Purview UAL logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../powershell-7-vs-51-purview-ual-export-guide/">PowerShell 7 vs 5.1 Differences for Purview UAL Export Scripts</a></h3>
+          <p>Compare PowerShell 7 and Windows PowerShell 5.1 when running Search-UnifiedAuditLog exports, covering encoding, JSON depth, speed, and modules.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../multi-geo-m365-unified-audit-log-collection/">Multi-Geo Microsoft 365 Unified Audit Log Collection &amp; Residency</a></h3>
+          <p>Plan Purview Unified Audit Log collection across Microsoft 365 Multi-Geo tenants, handling satellite data residency, latency, and Graph scopes.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../purview-audit-log-ingestion-latency-and-gaps/">Purview Audit Log Ingestion Latency, Delays &amp; Gap Detection</a></h3>
+          <p>Measure Microsoft Purview Unified Audit Log ingestion lag, distinguish delivery delays from tampering, and re-poll recent IR windows safely.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-20</span>
+        </article>
+      </div>
+
+      <section style="max-width:920px;margin-top:38px;">
+        <h2>Frequently Asked Questions</h2>
+        
+        <details class="faq-item">
+          <summary>Why do Purview CSV exports look broken in Microsoft Excel?</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">Purview embeds escaped JSON inside the AuditData column under RFC 4180 quoting rules and appends ephemeral ports to IPs. Excel also silently rewrites ISO-8601 UTC timestamps and truncates cells beyond 32,767 characters, breaking forensic accuracy.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Which API avoids the 50,000-row Purview audit export cap?</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">For large multi-week collections, use the asynchronous Microsoft Graph auditLogQuery API or stream logs continuously through the Office 365 Management Activity API into Sentinel or local storage.</p>
+        </details>
+      </section>
+
+      <section class="references-box" style="max-width:920px;">
+        <h2>Primary Documentation &amp; References</h2>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/purview/audit-log-activities" target="_blank" rel="noopener noreferrer">Microsoft Learn: Audit Log Activities Reference</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/purview/audit-search" target="_blank" rel="noopener noreferrer">Microsoft Learn: Search the Audit Log in Purview</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/graph/api/resources/security-auditlog-overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Graph Security auditLog API</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../../" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="ftr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#ftr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM workbench backed by 525 technical DFIR guides.
+          </p>
+          <div class="footer-donate-wrap">
+            <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate via PayPal</span>
+        </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../../">Live Log Workbench</a></li>
+            <li><a href="../../guides/">525 DFIR Guides Hub</a></li>
+            <li><a href="../../methodology/">12 Detection Rules</a></li>
+            <li><a href="../../author/">Research Team</a></li>
+            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+            <li><a href="../../llms.txt">llms.txt Index</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../../guides/purview-ual/">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/entra-aitm/">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a></li>
+            <li><a href="../../guides/entra-roles-pim/">Entra Roles &amp; Governance</a></li>
+            <li><a href="../../guides/purview-dlp-compliance/">Purview DLP &amp; eDiscovery</a></li>
+            <li><a href="../../guides/defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a></li>
+            <li><a href="../../guides/power-platform-intune/">Power Platform, Intune &amp; Copilot</a></li>
+            <li><a href="../../guides/mitre-ir-playbooks/">MITRE ATT&amp;CK &amp; IR Playbooks</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../../about/">About AuditVane</a></li>
+            <li><a href="../../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+      <div class="footer-credit">
+        <span class="footer-credit-inner">
+          <span>Developed by</span>
+          <a class="dev-badge-link" href="https://github.com/xpert4cyber" target="_blank" rel="noopener noreferrer" aria-label="Developed by Xpert4Cyber on GitHub (opens in new tab)" title="Visit Xpert4Cyber on GitHub">
+            <svg class="dev-gh-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <span class="dev-badge-name">Xpert4Cyber</span>
+          </a>
+        </span>
+      </div>
+    </div>
+  </footer>
+  <button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Scroll back to top (0%)" title="Back to top">
+    <svg class="scroll-top-ring" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+      <defs>
+        <linearGradient id="av-scroll-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop class="scroll-grad-start" offset="0%" stop-color="#0284c7"/>
+          <stop class="scroll-grad-end" offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+      <circle class="scroll-top-track" cx="28" cy="28" r="24" fill="none" stroke-width="3.5"/>
+      <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <span class="scroll-top-center" aria-hidden="true">
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
+    </span>
+  </button>
+  <script src="../../assets/js/site.js" defer></script>
+  
+</body>
+</html>

@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OAuth &amp; Entra Identity Persistence Guides | AuditVane</title>
+  <meta name="description" content="Audit Entra Directory Logs for illicit OAuth consent grants, rogue app secrets, Conditional Access tampering, hybrid sync attacks, and B2B backdoors.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://www.auditvane.org/guides/oauth-identity/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="OAuth &amp; Entra Identity Persistence Guides | AuditVane">
+  <meta property="og:description" content="Audit Entra Directory Logs for illicit OAuth consent grants, rogue app secrets, Conditional Access tampering, hybrid sync attacks, and B2B backdoors.">
+  <meta property="og:url" content="https://www.auditvane.org/guides/oauth-identity/">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AuditVane client-side M365 Unified Audit Log and Entra Sign-In forensics workbench">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="OAuth &amp; Entra Identity Persistence Guides | AuditVane">
+  <meta name="twitter:description" content="Audit Entra Directory Logs for illicit OAuth consent grants, rogue app secrets, Conditional Access tampering, hybrid sync attacks, and B2B backdoors.">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.auditvane.org/#org",
+      "name": "AuditVane Security Research",
+      "url": "https://www.auditvane.org/",
+      "sameAs": [
+        "https://github.com/xpert4cyber/auditvane",
+        "https://github.com/xpert4cyber"
+      ],
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/logo-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.auditvane.org/#website",
+      "name": "AuditVane",
+      "url": "https://www.auditvane.org/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      }
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://www.auditvane.org/guides/oauth-identity/#collection",
+      "name": "OAuth Consent, Service Principals & Identity Persistence Guides",
+      "description": "Audit Entra Directory Logs for illicit OAuth consent grants, rogue app secrets, Conditional Access tampering, hybrid sync attacks, and B2B backdoors.",
+      "url": "https://www.auditvane.org/guides/oauth-identity/",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://www.auditvane.org/guides/#collection"
+      },
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      },
+      "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": 60,
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Investigating Illicit OAuth Consent Grants in Microsoft 365 & Entra Logs",
+            "url": "https://www.auditvane.org/guides/investigating-illicit-oauth-consent-grants-in-m365-and-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Consent to Application vs. Add OAuth2PermissionGrant: Log Correlation Guide",
+            "url": "https://www.auditvane.org/guides/consent-to-application-vs-add-oauth2permissiongrant-log-analysis/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Detecting Rogue Service Principal Secrets & Certificate Additions in Entra Logs",
+            "url": "https://www.auditvane.org/guides/detecting-rogue-service-principal-secrets-and-certificate-additions/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "Hunting Privileged Role Escalations (Global Admin & Exchange Admin) in Entra Logs",
+            "url": "https://www.auditvane.org/guides/hunting-privileged-role-escalations-global-admin-in-entra-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "name": "PIM (Privileged Identity Management) Activation Forensics & Anomaly Hunting",
+            "url": "https://www.auditvane.org/guides/pim-privileged-identity-management-activation-forensics-and-anomalies/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 6,
+            "name": "Break-Glass Emergency Account Monitoring in Entra ID Sign-In Logs",
+            "url": "https://www.auditvane.org/guides/break-glass-emergency-account-monitoring-in-entra-sign-in-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 7,
+            "name": "Enterprise Application Backdoor Persistence Checklist for Microsoft 365",
+            "url": "https://www.auditvane.org/guides/enterprise-application-enterprise-app-backdoor-persistence-checklist/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 8,
+            "name": "Microsoft Graph PowerShell & App-Only Token Abuse Detection in Audit Logs",
+            "url": "https://www.auditvane.org/guides/microsoft-graph-powershell-and-app-only-token-abuse-detection/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 9,
+            "name": "Federated Identity & SAML / Golden SAML Indicators in Entra Audit Logs",
+            "url": "https://www.auditvane.org/guides/federated-identity-and-saml-golden-ticket-indicators-in-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 10,
+            "name": "Entra ID Password Reset & SSPR Abuse Audit Trail Investigation",
+            "url": "https://www.auditvane.org/guides/entra-id-password-reset-and-sspr-abuse-audit-trail-investigation/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 11,
+            "name": "Investigating Add Application Events in Entra ID Directory Audit Logs",
+            "url": "https://www.auditvane.org/guides/add-application-entra-audit-log-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 12,
+            "name": "Detecting Redirect URI Hijacking in Entra Update Application Logs",
+            "url": "https://www.auditvane.org/guides/update-application-redirect-uri-hijacking/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 13,
+            "name": "Hunting Delete Application Events for Entra Defense Evasion",
+            "url": "https://www.auditvane.org/guides/delete-application-defense-evasion-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 14,
+            "name": "Analyzing Add Service Principal Events for Entra Persistence Risks",
+            "url": "https://www.auditvane.org/guides/add-service-principal-persistence-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 15,
+            "name": "Investigating Update Service Principal Flag Tampering in Entra Logs",
+            "url": "https://www.auditvane.org/guides/update-service-principal-tampering-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 16,
+            "name": "Auditing Remove Service Principal Credentials for Cleanup Verification",
+            "url": "https://www.auditvane.org/guides/remove-service-principal-credentials-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 17,
+            "name": "Hunting Add Delegated Permission Grant Events in Entra Audit Logs",
+            "url": "https://www.auditvane.org/guides/add-delegated-permission-grant-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 18,
+            "name": "Validating Remove OAuth2PermissionGrant Events After OAuth Incidents",
+            "url": "https://www.auditvane.org/guides/remove-oauth2permissiongrant-remediation-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 19,
+            "name": "Investigating Add App Role Assignment Grant to User in Entra Logs",
+            "url": "https://www.auditvane.org/guides/add-app-role-assignment-user-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 20,
+            "name": "Detecting Add App Role Assignment to Service Principal in Entra Logs",
+            "url": "https://www.auditvane.org/guides/add-app-role-assignment-service-principal/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 21,
+            "name": "Monitoring Add Owner to Application Events in Entra Directory Logs",
+            "url": "https://www.auditvane.org/guides/add-owner-to-application-hijacking-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 22,
+            "name": "Investigating Add Owner to Service Principal in Entra Audit Logs",
+            "url": "https://www.auditvane.org/guides/add-owner-to-service-principal-backdoor/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 23,
+            "name": "Hunting Add Member to Group for Entra Privilege Escalation",
+            "url": "https://www.auditvane.org/guides/add-member-to-group-privilege-escalation/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 24,
+            "name": "Auditing Update Dynamic Group Rule Changes in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/update-dynamic-group-rule-abuse-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 25,
+            "name": "Reviewing Add Conditional Access Policy Events in Entra Audit Logs",
+            "url": "https://www.auditvane.org/guides/add-conditional-access-policy-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 26,
+            "name": "Detecting Conditional Access Policy Weakening in Entra Update Logs",
+            "url": "https://www.auditvane.org/guides/update-conditional-access-policy-weakening/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 27,
+            "name": "Alerting on Delete Conditional Access Policy Events in Entra ID",
+            "url": "https://www.auditvane.org/guides/delete-conditional-access-policy-alerting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 28,
+            "name": "Investigating Add Named Location Events in Entra Audit Logs",
+            "url": "https://www.auditvane.org/guides/add-named-location-trusted-ip-bypass-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 29,
+            "name": "Hunting Update Named Location Silent Whitelisting in Entra Logs",
+            "url": "https://www.auditvane.org/guides/update-named-location-whitelisting-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 30,
+            "name": "Tracking Update Authorization Policy Consent Drift in Entra Logs",
+            "url": "https://www.auditvane.org/guides/update-authorization-policy-consent-drift/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 31,
+            "name": "Auditing Update Cross-Tenant Access Policy Events in Entra ID",
+            "url": "https://www.auditvane.org/guides/update-cross-tenant-access-policy-abuse/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 32,
+            "name": "Hunting Authentication Strengths Downgrades in Entra Audit Logs",
+            "url": "https://www.auditvane.org/guides/update-authentication-strengths-downgrade/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 33,
+            "name": "Detecting Add Identity Provider Federation Changes in Entra Logs",
+            "url": "https://www.auditvane.org/guides/add-identity-provider-federation-backdoor/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 34,
+            "name": "Verify Domain Audit Log Forensics in Microsoft Entra ID",
+            "url": "https://www.auditvane.org/guides/verify-domain-entra-audit-log-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 35,
+            "name": "Detecting Set Domain Authentication Changes in Entra Audit Logs",
+            "url": "https://www.auditvane.org/guides/set-domain-authentication-saml-downgrade/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 36,
+            "name": "Auditing Update StsRefreshTokenValidFrom Token Revocation Events",
+            "url": "https://www.auditvane.org/guides/update-stsrefreshtokenvalidfrom-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 37,
+            "name": "Investigating Change User Password Events in Entra Audit Logs",
+            "url": "https://www.auditvane.org/guides/change-user-password-entra-audit-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 38,
+            "name": "Hunting Disable and Enable Account Events on Dormant Entra Identities",
+            "url": "https://www.auditvane.org/guides/disable-enable-account-dormant-abuse-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 39,
+            "name": "Auditing Delete User and Restore User Events in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/delete-restore-user-soft-delete-abuse-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 40,
+            "name": "Monitoring Invite External User Events for B2B Persistence Risks",
+            "url": "https://www.auditvane.org/guides/invite-external-user-b2b-persistence-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 41,
+            "name": "Investigating Redeem External User Invite Events in Entra Logs",
+            "url": "https://www.auditvane.org/guides/redeem-external-user-invite-audit-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 42,
+            "name": "Hunting Add Device and Entra Join Persistence in Directory Logs",
+            "url": "https://www.auditvane.org/guides/add-device-entra-join-persistence-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 43,
+            "name": "Auditing Update Device Ownership and Compliance Changes in Entra",
+            "url": "https://www.auditvane.org/guides/update-device-ownership-compliance-spoof/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 44,
+            "name": "Detecting Workload Identity Federation Changes in Entra Audit Logs",
+            "url": "https://www.auditvane.org/guides/workload-identity-federation-backdoor-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 45,
+            "name": "Hunting Managed Identity Anomalies in Entra Service Principal Logs",
+            "url": "https://www.auditvane.org/guides/managed-identity-token-abuse-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 46,
+            "name": "Auditing Entra Connect Sync and MSOL Account Activity in Logs",
+            "url": "https://www.auditvane.org/guides/entra-connect-sync-msol-account-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 47,
+            "name": "Monitoring Pass-Through Authentication (PTA) Agent Events in Entra",
+            "url": "https://www.auditvane.org/guides/pass-through-auth-pta-agent-tampering-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 48,
+            "name": "Auditing Password Hash Sync (PHS) Health and Security in Entra ID",
+            "url": "https://www.auditvane.org/guides/password-hash-sync-phs-security-auditing/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 49,
+            "name": "Investigating AD FS Trust Modifications in Entra Audit Logs",
+            "url": "https://www.auditvane.org/guides/adfs-trust-modification-audit-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 50,
+            "name": "Detecting Mail.ReadWrite OAuth Scope Grants and Abuse in M365 Logs",
+            "url": "https://www.auditvane.org/guides/mail-readwrite-oauth-scope-abuse-detection/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 51,
+            "name": "Investigating Mail.Send OAuth Scope Abuse in Microsoft 365 Logs",
+            "url": "https://www.auditvane.org/guides/mail-send-oauth-scope-abuse-investigation/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 52,
+            "name": "Hunting Files.ReadWrite.All OAuth Scope Access in SharePoint Logs",
+            "url": "https://www.auditvane.org/guides/files-readwrite-all-oauth-exfil-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 53,
+            "name": "Monitoring RoleManagement.ReadWrite.Directory Grants in Entra ID",
+            "url": "https://www.auditvane.org/guides/rolemanagement-readwrite-directory-abuse/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 54,
+            "name": "Auditing AppRoleAssignment.ReadWrite.All Grants in Entra ID",
+            "url": "https://www.auditvane.org/guides/approleassignment-readwrite-all-escalation/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 55,
+            "name": "Auditing Application.ReadWrite.All Permissions Across Entra Apps",
+            "url": "https://www.auditvane.org/guides/application-readwrite-all-hijacking-chain/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 56,
+            "name": "Hunting Directory.ReadWrite.All Permission Risk in Entra Audit Logs",
+            "url": "https://www.auditvane.org/guides/directory-readwrite-all-lateral-movement/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 57,
+            "name": "Auditing Policy.ReadWrite.ConditionalAccess Permissions in Entra",
+            "url": "https://www.auditvane.org/guides/policy-readwrite-conditionalaccess-abuse/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 58,
+            "name": "Auditing Administrative Unit Scope Changes in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/administrative-unit-scope-bypass-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 59,
+            "name": "Detecting Multi-Tenant OAuth App Consent Risks in Entra Audit Logs",
+            "url": "https://www.auditvane.org/guides/multi-tenant-app-consent-attack-detection/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 60,
+            "name": "Evaluating Publisher Verification Signals in OAuth Audit Forensics",
+            "url": "https://www.auditvane.org/guides/verified-publisher-spoofing-oauth-forensics/"
+          }
+        ]
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Workbench",
+          "item": "https://www.auditvane.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://www.auditvane.org/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "OAuth & Identity Persistence",
+          "item": "https://www.auditvane.org/guides/oauth-identity/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../../" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../../">Workbench</a>
+          <a href="../../guides/" aria-current="page">525 Guides</a>
+          <a href="../../methodology/">Detection Rules</a>
+          <a href="../../about/">About</a>
+          <a href="../../contact/">Contact</a>
+          <a class="donate-btn donate-btn-nav" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate</span>
+        </a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <section class="section-block">
+    <div class="container">
+      <div class="breadcrumbs">
+        <a href="../../">Workbench</a> / <a href="../">Guides</a> / <span>OAuth &amp; Identity Persistence</span>
+      </div>
+      <span class="pillar-tag" style="margin-bottom:12px;">60 Technical Guides</span>
+      <h1 style="margin:0 0 12px;font-size:clamp(1.75rem,3vw,2.35rem);">OAuth Consent, Service Principals &amp; Identity Persistence Guides</h1>
+
+      <section class="answer-box" aria-label="Pillar Overview" style="max-width:960px;">
+        <div class="answer-box-label">Pillar Forensic Summary</div>
+        <p style="margin:0;">Password resets alone cannot evict attackers who establish OAuth or directory-level persistence in Microsoft Entra ID. Tracking Directory Audit events for illicit consent grants, Service Principal credentials, owner additions, Conditional Access edits, federation changes, and Graph API scopes exposes durable backdoors before attackers exfiltrate data.</p>
+      </section>
+
+      <nav class="pillar-nav-strip" aria-label="Browse All Guide Pillars">
+        <a class="pillar-nav-chip" href="../purview-ual/">Purview UAL</a>
+        <a class="pillar-nav-chip" href="../bec-exchange/">BEC &amp; Exchange</a>
+        <a class="pillar-nav-chip" href="../entra-aitm/">Entra &amp; AiTM</a>
+        <a class="pillar-nav-chip" href="../oauth-identity/" aria-current="page">OAuth &amp; Identity</a>
+        <a class="pillar-nav-chip" href="../sharepoint-soc/">SharePoint &amp; Teams</a>
+        <a class="pillar-nav-chip" href="../entra-roles-pim/">Roles &amp; PIM</a>
+        <a class="pillar-nav-chip" href="../purview-dlp-compliance/">DLP &amp; eDiscovery</a>
+        <a class="pillar-nav-chip" href="../defender-xdr-kql/">Defender &amp; KQL</a>
+        <a class="pillar-nav-chip" href="../power-platform-intune/">Power Platform &amp; Intune</a>
+        <a class="pillar-nav-chip" href="../mitre-ir-playbooks/">MITRE &amp; Playbooks</a>
+      </nav>
+
+      <div class="table-scroll" style="max-width:980px;">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">Focus Area</th>
+              <th scope="col">Operational &amp; Forensic Guidance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Application Backdoors</strong></td><td>Audit Add application, Add service principal credentials, Add owner, and Add app role assignment for secret-based persistence.</td></tr>
+            <tr><td><strong>High-Risk Graph Scopes</strong></td><td>Monitor Mail.ReadWrite, Mail.Send, Files.ReadWrite.All, RoleManagement.ReadWrite.Directory, and Application.ReadWrite.All grants.</td></tr>
+            <tr><td><strong>Policy &amp; Hybrid Drift</strong></td><td>Alert on Conditional Access modifications, Named Location IP whitelisting, Federation updates, and Entra Connect MSOL abuse.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="margin:30px 0 14px;">All 60 OAuth &amp; Identity Persistence Guides</h2>
+      <div class="card-grid-3">
+        
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528 / T1550.001</span>
+          <h3><a href="../investigating-illicit-oauth-consent-grants-in-m365-and-entra-logs/">Investigating Illicit OAuth Consent Grants in Microsoft 365 &amp; Entra Logs</a></h3>
+          <p>Detect rogue third-party OAuth app phishing (Mail.Read, Files.Read.All) in Purview and Entra Audit logs and revoke attacker permissions.</p>
+          <span class="related-meta">11 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528 / T1098.001</span>
+          <h3><a href="../consent-to-application-vs-add-oauth2permissiongrant-log-analysis/">Consent to Application vs. Add OAuth2PermissionGrant: Log Correlation Guide</a></h3>
+          <p>Understand how Entra ID pairs Consent to application, Add service principal, and Add OAuth2PermissionGrant events during OAuth abuse.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098.001</span>
+          <h3><a href="../detecting-rogue-service-principal-secrets-and-certificate-additions/">Detecting Rogue Service Principal Secrets &amp; Certificate Additions in Entra Logs</a></h3>
+          <p>Catch stealth cloud backdoors where attackers add new client secrets or certificates to existing Entra apps via Add service principal credentials.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098.003</span>
+          <h3><a href="../hunting-privileged-role-escalations-global-admin-in-entra-audit-logs/">Hunting Privileged Role Escalations (Global Admin &amp; Exchange Admin) in Entra Logs</a></h3>
+          <p>Detect unauthorized privilege escalation via Add member to role and Add eligible member to role in Entra ID and Purview Audit Logs.</p>
+          <span class="related-meta">10 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078 / T1098.003</span>
+          <h3><a href="../pim-privileged-identity-management-activation-forensics-and-anomalies/">PIM (Privileged Identity Management) Activation Forensics &amp; Anomaly Hunting</a></h3>
+          <p>Investigate suspicious Entra ID PIM role activations, justification text spoofing, and skipped MFA prompts in Entra Audit and Sign-In logs.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078.004</span>
+          <h3><a href="../break-glass-emergency-account-monitoring-in-entra-sign-in-logs/">Break-Glass Emergency Account Monitoring in Entra ID Sign-In Logs</a></h3>
+          <p>Audit and monitor Microsoft 365 emergency break-glass accounts in Entra Sign-In and Audit logs so any credential probe or login triggers instant response.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098.001 / T1136.003</span>
+          <h3><a href="../enterprise-application-enterprise-app-backdoor-persistence-checklist/">Enterprise Application Backdoor Persistence Checklist for Microsoft 365</a></h3>
+          <p>Audit malicious Azure AD / Entra ID Enterprise Applications, Graph API permissions, and hidden tenant backdoors during M365 breach containment.</p>
+          <span class="related-meta">10 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1059.009 / T1087.004</span>
+          <h3><a href="../microsoft-graph-powershell-and-app-only-token-abuse-detection/">Microsoft Graph PowerShell &amp; App-Only Token Abuse Detection in Audit Logs</a></h3>
+          <p>Spot adversaries abusing Microsoft Graph PowerShell (14d82eec), Azure CLI, and app-only Graph tokens in Entra Sign-In and Purview logs.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1606.002 / T1484.002</span>
+          <h3><a href="../federated-identity-and-saml-golden-ticket-indicators-in-entra-logs/">Federated Identity &amp; SAML / Golden SAML Indicators in Entra Audit Logs</a></h3>
+          <p>Detect rogue ADFS trust modifications, federation domain updates, and anomalous SAML token issuers in Microsoft 365 and Entra logs.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../entra-id-password-reset-and-sspr-abuse-audit-trail-investigation/">Entra ID Password Reset &amp; SSPR Abuse Audit Trail Investigation</a></h3>
+          <p>Investigate unauthorized Reset user password and Self-Service Password Reset (SSPR) events in Microsoft Entra Audit and Purview logs.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1098</span>
+          <h3><a href="../add-application-entra-audit-log-forensics/">Investigating Add Application Events in Entra ID Directory Audit Logs</a></h3>
+          <p>Analyze Entra ID Add application audit logs to separate legitimate DevOps app registrations from unauthorized OAuth application creation.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0006 / T1528</span>
+          <h3><a href="../update-application-redirect-uri-hijacking/">Detecting Redirect URI Hijacking in Entra Update Application Logs</a></h3>
+          <p>Spot unauthorized reply URL changes in Entra ID Update application audit logs to prevent OAuth authorization code interception.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1562</span>
+          <h3><a href="../delete-application-defense-evasion-entra/">Hunting Delete Application Events for Entra Defense Evasion</a></h3>
+          <p>Investigate Delete application audit records in Entra ID to detect premature cleanup, disruption, or post-incident evidence removal.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1098</span>
+          <h3><a href="../add-service-principal-persistence-entra-logs/">Analyzing Add Service Principal Events for Entra Persistence Risks</a></h3>
+          <p>Audit Entra ID Add service principal events to distinguish gallery SaaS onboarding from unauthorized multi-tenant app instantiation.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1562</span>
+          <h3><a href="../update-service-principal-tampering-forensics/">Investigating Update Service Principal Flag Tampering in Entra Logs</a></h3>
+          <p>Audit Entra Update service principal events for appRoleAssignmentRequired weakening, accountEnabled toggles, and tag changes.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1531</span>
+          <h3><a href="../remove-service-principal-credentials-audit/">Auditing Remove Service Principal Credentials for Cleanup Verification</a></h3>
+          <p>Track Remove service principal credentials events in Entra ID to verify secret rotation, incident remediation, and unexpected outages.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0006 / T1528</span>
+          <h3><a href="../add-delegated-permission-grant-entra-logs/">Hunting Add Delegated Permission Grant Events in Entra Audit Logs</a></h3>
+          <p>Detect risky OAuth2PermissionGrant scopes in Entra ID directory audit logs, including AllPrincipals tenant-wide consent grants and API risks.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1528</span>
+          <h3><a href="../remove-oauth2permissiongrant-remediation-audit/">Validating Remove OAuth2PermissionGrant Events After OAuth Incidents</a></h3>
+          <p>Confirm complete OAuth containment by auditing Remove OAuth2PermissionGrant records across Entra ID and Purview directory audit log exports.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1078</span>
+          <h3><a href="../add-app-role-assignment-user-entra-logs/">Investigating Add App Role Assignment Grant to User in Entra Logs</a></h3>
+          <p>Monitor Add app role assignment grant to user events to audit access assignments to sensitive SaaS, admin, and internal apps.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../add-app-role-assignment-service-principal/">Detecting Add App Role Assignment to Service Principal in Entra Logs</a></h3>
+          <p>Catch high-risk daemon application permissions in Entra ID by monitoring Add app role assignment to service principal audit logs.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../add-owner-to-application-hijacking-entra/">Monitoring Add Owner to Application Events in Entra Directory Logs</a></h3>
+          <p>Detect risky ownership additions on Entra App Registrations before new owners can add credentials or modify redirect settings.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1098</span>
+          <h3><a href="../add-owner-to-service-principal-backdoor/">Investigating Add Owner to Service Principal in Entra Audit Logs</a></h3>
+          <p>Audit Entra ID Add owner to service principal events to spot risky delegated control over enterprise and multi-tenant applications.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../add-member-to-group-privilege-escalation/">Hunting Add Member to Group for Entra Privilege Escalation</a></h3>
+          <p>Monitor Entra ID Add member to group events targeting role-assignable groups, Conditional Access exclusions, and admin security groups.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../update-dynamic-group-rule-abuse-entra-logs/">Auditing Update Dynamic Group Rule Changes in Entra ID Logs</a></h3>
+          <p>Detect broadened membershipRule syntax in Entra Update group audit logs to prevent accidental or unauthorized dynamic group expansion.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1562</span>
+          <h3><a href="../add-conditional-access-policy-audit-logs/">Reviewing Add Conditional Access Policy Events in Entra Audit Logs</a></h3>
+          <p>Audit Entra ID Add conditional access policy events to verify policy state, target scope, exclusions, and governance approvals.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1562</span>
+          <h3><a href="../update-conditional-access-policy-weakening/">Detecting Conditional Access Policy Weakening in Entra Update Logs</a></h3>
+          <p>Catch silent weakening in Entra ID Update conditional access policy logs—such as exclusions added, states disabled, or MFA weakened.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1562</span>
+          <h3><a href="../delete-conditional-access-policy-alerting/">Alerting on Delete Conditional Access Policy Events in Entra ID</a></h3>
+          <p>Configure reliable SOC monitoring and rapid recovery after Delete conditional access policy events occur in Microsoft Entra ID.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1562</span>
+          <h3><a href="../add-named-location-trusted-ip-bypass-entra/">Investigating Add Named Location Events in Entra Audit Logs</a></h3>
+          <p>Audit Entra ID Add named location logs to catch unapproved trusted IP ranges or country entries affecting Conditional Access logic.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1562</span>
+          <h3><a href="../update-named-location-whitelisting-entra/">Hunting Update Named Location Silent Whitelisting in Entra Logs</a></h3>
+          <p>Detect quiet CIDR additions and isTrusted flips in Entra Update named location logs that widen Conditional Access exemptions.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1562</span>
+          <h3><a href="../update-authorization-policy-consent-drift/">Tracking Update Authorization Policy Consent Drift in Entra Logs</a></h3>
+          <p>Audit Entra ID Update authorization policy events to catch relaxed user consent, guest invite rules, or app registration defaults.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1078</span>
+          <h3><a href="../update-cross-tenant-access-policy-abuse/">Auditing Update Cross-Tenant Access Policy Events in Entra ID</a></h3>
+          <p>Monitor Entra ID cross-tenant access policy edits to verify B2B trust settings, MFA claim acceptance, and external tenant scopes.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0006 / T1556</span>
+          <h3><a href="../update-authentication-strengths-downgrade/">Hunting Authentication Strengths Downgrades in Entra Audit Logs</a></h3>
+          <p>Detect weakened MFA methods inside Entra ID authentication strength policies to preserve phishing-resistant enforcement baselines.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1484</span>
+          <h3><a href="../add-identity-provider-federation-backdoor/">Detecting Add Identity Provider Federation Changes in Entra Logs</a></h3>
+          <p>Monitor Entra ID Add identity provider events to identify unauthorized SAML or WS-Fed trust relationships and external IdP additions.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1484</span>
+          <h3><a href="../verify-domain-entra-audit-log-forensics/">Verify Domain Audit Log Forensics in Microsoft Entra ID</a></h3>
+          <p>Investigate Entra ID Verify domain and Add domain events to monitor tenant domain additions, DNS proofs, and federation readiness.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1484</span>
+          <h3><a href="../set-domain-authentication-saml-downgrade/">Detecting Set Domain Authentication Changes in Entra Audit Logs</a></h3>
+          <p>Alert on Set domain authentication events in Entra ID to spot unexpected Managed-to-Federated transitions and SSO issuer edits.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0006 / T1550</span>
+          <h3><a href="../update-stsrefreshtokenvalidfrom-audit-logs/">Auditing Update StsRefreshTokenValidFrom Token Revocation Events</a></h3>
+          <p>Interpret Entra ID Update StsRefreshTokenValidFrom logs to verify session revocation during IR and catch unexpected mass sign-outs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0006 / T1098</span>
+          <h3><a href="../change-user-password-entra-audit-forensics/">Investigating Change User Password Events in Entra Audit Logs</a></h3>
+          <p>Analyze Entra ID Change user password audit records to separate routine self-service updates from anomalous credential changes in reviews.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1078</span>
+          <h3><a href="../disable-enable-account-dormant-abuse-logs/">Hunting Disable and Enable Account Events on Dormant Entra Identities</a></h3>
+          <p>Detect unexpected reactivation of dormant or offboarded Entra ID users by tracking Disable account and Enable account audit logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1531</span>
+          <h3><a href="../delete-restore-user-soft-delete-abuse-logs/">Auditing Delete User and Restore User Events in Entra ID Logs</a></h3>
+          <p>Track Entra ID Delete user and Restore user audit logs to spot unauthorized account purging or soft-deleted identity restoration.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1136</span>
+          <h3><a href="../invite-external-user-b2b-persistence-entra/">Monitoring Invite External User Events for B2B Persistence Risks</a></h3>
+          <p>Audit Entra ID Invite external user records to catch unapproved guest domains, excessive invitations, and privileged guest onboarding.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1078</span>
+          <h3><a href="../redeem-external-user-invite-audit-forensics/">Investigating Redeem External User Invite Events in Entra Logs</a></h3>
+          <p>Track Redeem external user invite audit records to verify when B2B guests activate accounts and validate originating tenant trust.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1098</span>
+          <h3><a href="../add-device-entra-join-persistence-forensics/">Hunting Add Device and Entra Join Persistence in Directory Logs</a></h3>
+          <p>Audit Entra ID Add device and Register device events to spot unauthorized endpoints, enrollment spikes, or rogue join activity.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1562</span>
+          <h3><a href="../update-device-ownership-compliance-spoof/">Auditing Update Device Ownership and Compliance Changes in Entra</a></h3>
+          <p>Monitor Entra ID Update device audit logs for isCompliant toggles, device ownership edits, and unexpected trust attribute changes.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1098</span>
+          <h3><a href="../workload-identity-federation-backdoor-entra/">Detecting Workload Identity Federation Changes in Entra Audit Logs</a></h3>
+          <p>Audit Entra ID federatedIdentityCredentials additions to prevent unauthorized external OIDC issuers from obtaining cloud tokens.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1550</span>
+          <h3><a href="../managed-identity-token-abuse-entra-logs/">Hunting Managed Identity Anomalies in Entra Service Principal Logs</a></h3>
+          <p>Monitor Azure Managed Identity sign-in logs and role grants in Entra ID to detect unexpected API calls or over-privileged assignments.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1098</span>
+          <h3><a href="../entra-connect-sync-msol-account-forensics/">Auditing Entra Connect Sync and MSOL Account Activity in Logs</a></h3>
+          <p>Monitor Entra Connect Sync directory service accounts and synchronization events to detect abnormal updates or credential changes.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0006 / T1556</span>
+          <h3><a href="../pass-through-auth-pta-agent-tampering-logs/">Monitoring Pass-Through Authentication (PTA) Agent Events in Entra</a></h3>
+          <p>Audit Entra ID Pass-Through Authentication agent registrations and health telemetry to detect unapproved hybrid authentication connectors.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0006 / T1556</span>
+          <h3><a href="../password-hash-sync-phs-security-auditing/">Auditing Password Hash Sync (PHS) Health and Security in Entra ID</a></h3>
+          <p>Monitor Entra ID Password Hash Sync status, hybrid sync configuration changes, and leaked-credential protection readiness across tenants.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1484</span>
+          <h3><a href="../adfs-trust-modification-audit-forensics/">Investigating AD FS Trust Modifications in Entra Audit Logs</a></h3>
+          <p>Detect Entra ID federation trust updates, token-signing certificate changes, and issuer URL modifications impacting AD FS SSO.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0009 / T1114</span>
+          <h3><a href="../mail-readwrite-oauth-scope-abuse-detection/">Detecting Mail.ReadWrite OAuth Scope Grants and Abuse in M365 Logs</a></h3>
+          <p>Hunt Mail.ReadWrite delegated and application grants in Entra ID and correlate mailbox access inside Purview MailItemsAccessed.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0009 / T1114</span>
+          <h3><a href="../mail-send-oauth-scope-abuse-investigation/">Investigating Mail.Send OAuth Scope Abuse in Microsoft 365 Logs</a></h3>
+          <p>Audit Mail.Send OAuth permission grants in Entra ID and trace automated outbound message activity inside Exchange and Purview audit logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0009 / T1530</span>
+          <h3><a href="../files-readwrite-all-oauth-exfil-hunting/">Hunting Files.ReadWrite.All OAuth Scope Access in SharePoint Logs</a></h3>
+          <p>Detect risky Files.ReadWrite.All OAuth grants in Entra ID and correlate SharePoint or OneDrive download bursts in Purview UAL.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../rolemanagement-readwrite-directory-abuse/">Monitoring RoleManagement.ReadWrite.Directory Grants in Entra ID</a></h3>
+          <p>Detect Tier-0 RoleManagement.ReadWrite.Directory permissions on service principals to prevent silent directory role elevation.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../approleassignment-readwrite-all-escalation/">Auditing AppRoleAssignment.ReadWrite.All Grants in Entra ID</a></h3>
+          <p>Protect Entra ID from indirect privilege escalation by monitoring AppRoleAssignment.ReadWrite.All permissions on applications.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../application-readwrite-all-hijacking-chain/">Auditing Application.ReadWrite.All Permissions Across Entra Apps</a></h3>
+          <p>Monitor Application.ReadWrite.All grants and changes to protect privileged App Registrations from unauthorized credential edits.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../directory-readwrite-all-lateral-movement/">Hunting Directory.ReadWrite.All Permission Risk in Entra Audit Logs</a></h3>
+          <p>Audit Directory.ReadWrite.All grants in Entra ID to spot overly broad user, group, and object write authority across the tenant.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1562</span>
+          <h3><a href="../policy-readwrite-conditionalaccess-abuse/">Auditing Policy.ReadWrite.ConditionalAccess Permissions in Entra</a></h3>
+          <p>Monitor Policy.ReadWrite.ConditionalAccess app grants and edits to prevent unauthorized weakening of Conditional Access controls.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../administrative-unit-scope-bypass-forensics/">Auditing Administrative Unit Scope Changes in Entra ID Logs</a></h3>
+          <p>Track Entra ID Administrative Unit membership and scoped role edits to catch delegated boundary drift or unintended admin scope.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0006 / T1528</span>
+          <h3><a href="../multi-tenant-app-consent-attack-detection/">Detecting Multi-Tenant OAuth App Consent Risks in Entra Audit Logs</a></h3>
+          <p>Identify risky external multi-tenant OAuth apps entering Entra ID by correlating Add service principal, home tenant ID, and scopes.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0006 / T1528</span>
+          <h3><a href="../verified-publisher-spoofing-oauth-forensics/">Evaluating Publisher Verification Signals in OAuth Audit Forensics</a></h3>
+          <p>Validate Entra ID verifiedPublisher IDs, app age, and permission scope drift rather than trusting OAuth consent badges alone.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-20</span>
+        </article>
+      </div>
+
+      <section style="max-width:920px;margin-top:38px;">
+        <h2>Frequently Asked Questions</h2>
+        
+        <details class="faq-item">
+          <summary>Why does illicit OAuth consent survive a user password reset?</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">OAuth grants issue scoped refresh tokens tied to the Enterprise Application registration rather than the user password. Defenders must revoke OAuth2PermissionGrants and invalidate refresh tokens explicitly.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What is the difference between delegated and app-only permissions?</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">Delegated permissions act on behalf of a signed-in user within their access boundary, while application permissions grant tenant-wide daemon access across all mailboxes or sites without a user session.</p>
+        </details>
+      </section>
+
+      <section class="references-box" style="max-width:920px;">
+        <h2>Primary Documentation &amp; References</h2>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference" target="_blank" rel="noopener noreferrer">Microsoft Learn: Entra Built-In Roles &amp; Permissions</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1528/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Steal Application Access Token (T1528)</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1098/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Account Manipulation (T1098)</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../../" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="ftr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#ftr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM workbench backed by 525 technical DFIR guides.
+          </p>
+          <div class="footer-donate-wrap">
+            <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate via PayPal</span>
+        </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../../">Live Log Workbench</a></li>
+            <li><a href="../../guides/">525 DFIR Guides Hub</a></li>
+            <li><a href="../../methodology/">12 Detection Rules</a></li>
+            <li><a href="../../author/">Research Team</a></li>
+            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+            <li><a href="../../llms.txt">llms.txt Index</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../../guides/purview-ual/">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/entra-aitm/">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a></li>
+            <li><a href="../../guides/entra-roles-pim/">Entra Roles &amp; Governance</a></li>
+            <li><a href="../../guides/purview-dlp-compliance/">Purview DLP &amp; eDiscovery</a></li>
+            <li><a href="../../guides/defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a></li>
+            <li><a href="../../guides/power-platform-intune/">Power Platform, Intune &amp; Copilot</a></li>
+            <li><a href="../../guides/mitre-ir-playbooks/">MITRE ATT&amp;CK &amp; IR Playbooks</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../../about/">About AuditVane</a></li>
+            <li><a href="../../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+      <div class="footer-credit">
+        <span class="footer-credit-inner">
+          <span>Developed by</span>
+          <a class="dev-badge-link" href="https://github.com/xpert4cyber" target="_blank" rel="noopener noreferrer" aria-label="Developed by Xpert4Cyber on GitHub (opens in new tab)" title="Visit Xpert4Cyber on GitHub">
+            <svg class="dev-gh-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <span class="dev-badge-name">Xpert4Cyber</span>
+          </a>
+        </span>
+      </div>
+    </div>
+  </footer>
+  <button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Scroll back to top (0%)" title="Back to top">
+    <svg class="scroll-top-ring" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+      <defs>
+        <linearGradient id="av-scroll-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop class="scroll-grad-start" offset="0%" stop-color="#0284c7"/>
+          <stop class="scroll-grad-end" offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+      <circle class="scroll-top-track" cx="28" cy="28" r="24" fill="none" stroke-width="3.5"/>
+      <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <span class="scroll-top-center" aria-hidden="true">
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
+    </span>
+  </button>
+  <script src="../../assets/js/site.js" defer></script>
+  
+</body>
+</html>

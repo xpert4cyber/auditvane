@@ -3,76 +3,134 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Microsoft 365 Audit Log Retention Periods: Standard (180 Days) vs. Purview Premium | AuditVane</title>
+  <title>M365 Audit Log Retention: 180d vs 1 Year | AuditVane</title>
   <meta name="description" content="Reference guide for Microsoft Purview Audit Standard 180-day retention vs Audit Premium 1-year and 10-year retention across Exchange, Entra, and SharePoint.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <link rel="canonical" href="https://www.auditvane.org/guides/microsoft-365-audit-log-retention-periods-standard-vs-premium/">
   <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="theme-color" content="#0284c7">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="AuditVane">
-  <meta property="og:title" content="Microsoft 365 Audit Log Retention Periods: Standard (180 Days) vs. Purview Premium | AuditVane">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="M365 Audit Log Retention: 180d vs 1 Year | AuditVane">
   <meta property="og:description" content="Reference guide for Microsoft Purview Audit Standard 180-day retention vs Audit Premium 1-year and 10-year retention across Exchange, Entra, and SharePoint.">
   <meta property="og:url" content="https://www.auditvane.org/guides/microsoft-365-audit-log-retention-periods-standard-vs-premium/">
-  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.svg">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AuditVane client-side M365 Unified Audit Log and Entra Sign-In forensics workbench">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Microsoft 365 Audit Log Retention Periods: Standard (180 Days) vs. Purview Premium | AuditVane">
+  <meta name="twitter:title" content="M365 Audit Log Retention: 180d vs 1 Year | AuditVane">
   <meta name="twitter:description" content="Reference guide for Microsoft Purview Audit Standard 180-day retention vs Audit Premium 1-year and 10-year retention across Exchange, Entra, and SharePoint.">
-  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.svg">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.png">
   <link rel="stylesheet" href="../../assets/css/styles.css">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "TechArticle",
-  "headline": "Microsoft 365 Audit Log Retention Periods: Standard (180 Days) vs. Purview Premium",
-  "description": "Reference guide for Microsoft Purview Audit Standard 180-day retention vs Audit Premium 1-year and 10-year retention across Exchange, Entra, and SharePoint.",
-  "url": "https://www.auditvane.org/guides/microsoft-365-audit-log-retention-periods-standard-vs-premium/",
-  "datePublished": "2026-11-21",
-  "dateModified": "2026-12-05",
-  "image": "https://www.auditvane.org/assets/images/og-cover.svg",
-  "author": {
-    "@type": "Person",
-    "name": "AuditVane Threat Research Team",
-    "url": "https://www.auditvane.org/author/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "AuditVane Security Research",
-    "url": "https://www.auditvane.org/about/",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://www.auditvane.org/assets/images/favicon.svg"
-    }
-  },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://www.auditvane.org/guides/microsoft-365-audit-log-retention-periods-standard-vs-premium/"
-  }
-}
-</script>
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
+  "@graph": [
     {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Workbench",
-      "item": "https://www.auditvane.org/"
+      "@type": "Organization",
+      "@id": "https://www.auditvane.org/#org",
+      "name": "AuditVane Security Research",
+      "url": "https://www.auditvane.org/",
+      "sameAs": [
+        "https://github.com/xpert4cyber/auditvane",
+        "https://github.com/xpert4cyber"
+      ],
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/logo-512.png",
+        "width": 512,
+        "height": 512
+      }
     },
     {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Guides",
-      "item": "https://www.auditvane.org/guides/"
+      "@type": "WebSite",
+      "@id": "https://www.auditvane.org/#website",
+      "name": "AuditVane",
+      "url": "https://www.auditvane.org/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      }
     },
     {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "Microsoft 365 Audit Log Retention Periods: Standard (180 Days) vs. Purview Premium",
-      "item": "https://www.auditvane.org/guides/microsoft-365-audit-log-retention-periods-standard-vs-premium/"
+      "@type": "TechArticle",
+      "@id": "https://www.auditvane.org/guides/microsoft-365-audit-log-retention-periods-standard-vs-premium/#article",
+      "headline": "Microsoft 365 Audit Log Retention Periods: Standard (180 Days) vs. Purview Premium",
+      "description": "Reference guide for Microsoft Purview Audit Standard 180-day retention vs Audit Premium 1-year and 10-year retention across Exchange, Entra, and SharePoint.",
+      "url": "https://www.auditvane.org/guides/microsoft-365-audit-log-retention-periods-standard-vs-premium/",
+      "inLanguage": "en",
+      "wordCount": 1015,
+      "articleSection": "Purview UAL & Parsing",
+      "keywords": "Microsoft 365 audit log retention, T1562.008, Purview UAL & Parsing, Microsoft 365 Forensics, Entra ID",
+      "datePublished": "2026-11-21",
+      "dateModified": "2026-12-05",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/og-cover.png",
+        "width": 1200,
+        "height": 630
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "AuditVane Threat Research Team",
+        "url": "https://www.auditvane.org/author/"
+      },
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      },
+      "isPartOf": {
+        "@id": "https://www.auditvane.org/guides/purview-ual/#collection"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://www.auditvane.org/guides/microsoft-365-audit-log-retention-periods-standard-vs-premium/"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Microsoft 365 audit log retention"
+        },
+        {
+          "@type": "Thing",
+          "name": "MITRE ATT&CK T1562.008",
+          "sameAs": "https://attack.mitre.org/techniques/T1562/008/"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Workbench",
+          "item": "https://www.auditvane.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://www.auditvane.org/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Purview UAL & Parsing",
+          "item": "https://www.auditvane.org/guides/purview-ual/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Microsoft 365 Audit Log Retention Periods: Standard (180 Days) vs. Purview Premium",
+          "item": "https://www.auditvane.org/guides/microsoft-365-audit-log-retention-periods-standard-vs-premium/"
+        }
+      ]
     }
   ]
 }
@@ -83,7 +141,7 @@
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-link" href="../../index.html" aria-label="AuditVane Home">
+      <a class="brand-link" href="../../" aria-label="AuditVane Home">
         <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
     <defs>
       <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
@@ -99,8 +157,8 @@
         </span>
       </a>
       <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
-          <a href="../../index.html">Workbench</a>
-          <a href="../../guides/" aria-current="page">50 Guides</a>
+          <a href="../../">Workbench</a>
+          <a href="../../guides/" aria-current="page">525 Guides</a>
           <a href="../../methodology/">Detection Rules</a>
           <a href="../../about/">About</a>
           <a href="../../contact/">Contact</a>
@@ -128,7 +186,7 @@
   <div class="container article-shell">
     <article class="article-main">
       <div class="breadcrumbs">
-        <a href="../../index.html">Workbench</a> / <a href="../index.html">Guides</a> / <span>Purview UAL &amp; Parsing</span>
+        <a href="../../">Workbench</a> / <a href="../">Guides</a> / <a href="../purview-ual/">Purview UAL &amp; Parsing</a>
       </div>
       <span class="pillar-tag" style="margin-bottom:12px;">Purview UAL &amp; Parsing · T1562.008</span>
       <h1>Microsoft 365 Audit Log Retention Periods: Standard (180 Days) vs. Purview Premium</h1>
@@ -157,7 +215,7 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Purview UAL &amp; Parsing</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Purview UAL &amp; Parsing</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1562.008</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
@@ -183,7 +241,7 @@
       <div class="table-scroll">
         <table class="doc-table">
           <thead>
-            <tr><th>Log Source</th><th>Default Window</th><th>Extended Option &amp; Fallback Source</th></tr>
+            <tr><th scope="col">Log Source</th><th scope="col">Default Window</th><th scope="col">Extended Option &amp; Fallback Source</th></tr>
           </thead>
           <tbody>
             <tr><td><strong>Entra Interactive &amp; Non-Interactive Sign-Ins</strong></td><td>30 days (P1/P2) / 7 days (Free)</td><td>Sentinel / Log Analytics / Blob Archive; fallback: UAL UserLoggedIn (180d)</td></tr>
@@ -199,9 +257,9 @@
         <table class="doc-table">
           <thead>
             <tr>
-              <th>Telemetry Field / Pattern</th>
-              <th>Meaning in M365 / Entra</th>
-              <th>High-Signal Threat Indicator</th>
+              <th scope="col">Telemetry Field / Pattern</th>
+              <th scope="col">Meaning in M365 / Entra</th>
+              <th scope="col">High-Signal Threat Indicator</th>
             </tr>
           </thead>
           <tbody>
@@ -244,7 +302,7 @@ Default-Audit-Policy  Exchange,AzureAD,SharePoint SixMonths        10000</code><
       <p>A mid-market manufacturer discovers on December 1 that a vendor payment was diverted in mid-October (48 days earlier). Opening the Entra ID Sign-In logs blade shows records only back to November 1—everything from October has already rolled off the 30-day Entra window.</p>
       <p>Rather than declaring the root cause unknowable, the analyst exports 180 days of Purview Unified Audit Logs via Search-UnifiedAuditLog for the affected finance account. Loading the CSV into AuditVane surfaces UserLoggedIn (RecordType 15) and New-InboxRule events from October 14 complete with ClientIP and ExtendedProperties.UserAgent—recovering the exact attacker entry point.</p>
 
-      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
+      <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
         <li style="margin-bottom:10px;">On Day 1 of any suspected compromise, export Entra Sign-In JSON logs and Extended Message Trace CSVs immediately—both expire fastest (30 and 90 days).</li>
         <li style="margin-bottom:10px;">Check whether the tenant holds E3 (180-day UAL) or E5/Audit Premium (1-year/10-year UAL) using Get-UnifiedAuditLogRetentionPolicy.</li>
@@ -253,7 +311,7 @@ Default-Audit-Policy  Exchange,AzureAD,SharePoint SixMonths        10000</code><
         <li style="margin-bottom:10px;">Configure Entra ID Diagnostic Settings to stream SigninLogs, AADNonInteractiveUserSignInLogs, and AuditLogs to Log Analytics or immutable Azure Storage for future incidents.</li>
         <li style="margin-bottom:10px;">Drop preserved CSV/JSON snapshots into AuditVane locally whenever revisiting historical case evidence.</li>
       </ol>
-      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Entra Sign-In logs exported locally before the 30-day rolling expiration window passes.</li><li style="margin-bottom:6px;">Extended Message Trace queued for up to 90 days on compromised senders.</li><li style="margin-bottom:6px;">Diagnostic Settings verified streaming Entra + OfficeActivity logs to long-term storage.</li></ul>
+      <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Entra Sign-In logs exported locally before the 30-day rolling expiration window passes.</li><li style="margin-bottom:6px;">Extended Message Trace queued for up to 90 days on compromised senders.</li><li style="margin-bottom:6px;">Diagnostic Settings verified streaming Entra + OfficeActivity logs to long-term storage.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
       <p>Upgrading a tenant to Microsoft 365 E5 or creating a 1-year Purview Retention Policy does NOT magically restore events that already aged past 180 days prior to the policy change. Retention clocks only apply forward from policy activation.</p>
@@ -278,6 +336,17 @@ Default-Audit-Policy  Exchange,AzureAD,SharePoint SixMonths        10000</code><
         <p style="margin:8px 0 0;color:var(--text-muted);">No. AuditVane stores zero logs on any server; keep raw exported CSV/JSON files safely in your own encrypted evidence vault.</p>
       </details>
 
+      <section class="references-box" aria-label="Primary Sources and References">
+        <h2>Primary Sources &amp; Official Documentation</h2>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/purview/audit-log-activities" target="_blank" rel="noopener noreferrer">Microsoft Learn: Audit Log Activities Reference</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/purview/audit-search" target="_blank" rel="noopener noreferrer">Microsoft Learn: Search the Audit Log in Purview</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/graph/api/resources/security-auditlog-overview" target="_blank" rel="noopener noreferrer">Microsoft Learn: Graph Security auditLog API</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1562/008/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK Technique T1562.008</a></li>
+          <li><a href="../purview-ual/">More Purview UAL &amp; Parsing Guides</a></li>
+        </ul>
+      </section>
+
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
         <h3 style="margin-top:0;">Related Forensics Guides</h3>
         <div class="card-grid-3">
@@ -285,14 +354,32 @@ Default-Audit-Policy  Exchange,AzureAD,SharePoint SixMonths        10000</code><
           <div class="info-card" style="padding:14px;">
             <span class="pillar-tag">Purview UAL &amp; Parsing</span>
             <h4 style="margin:4px 0;"><a href="../how-to-check-if-unified-audit-logging-was-disabled-or-tampered/">How to Check If Unified Audit Logging Was Disabled or Tampered With in M365</a></h4>
-          </div>
-          <div class="info-card" style="padding:14px;">
-            <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
-            <h4 style="margin:4px 0;"><a href="../interactive-vs-non-interactive-entra-sign-in-logs-in-investigations/">Interactive vs. Non-Interactive Entra ID Sign-In Logs in Breach Investigations</a></h4>
+            <span class="related-meta">T1562.008</span>
           </div>
           <div class="info-card" style="padding:14px;">
             <span class="pillar-tag">Purview UAL &amp; Parsing</span>
             <h4 style="margin:4px 0;"><a href="../search-unifiedauditlog-powershell-export-guide-for-incident-response/">Search-UnifiedAuditLog PowerShell Export Guide for Incident Response</a></h4>
+            <span class="related-meta">T1530 / Collection</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Purview UAL &amp; Parsing</span>
+            <h4 style="margin:4px 0;"><a href="../purview-recordtype-18-security-compliance-eop-cmdlets/">Purview RecordType 18: SecurityComplianceCenterEOPCmdlet Logs</a></h4>
+            <span class="related-meta">T1562</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Purview UAL &amp; Parsing</span>
+            <h4 style="margin:4px 0;"><a href="../purview-audit-log-ingestion-latency-and-gaps/">Purview Audit Log Ingestion Latency, Delays &amp; Gap Detection</a></h4>
+            <span class="related-meta">T1562</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+            <h4 style="margin:4px 0;"><a href="../interactive-vs-non-interactive-entra-sign-in-logs-in-investigations/">Interactive vs. Non-Interactive Entra ID Sign-In Logs in Breach Investigations</a></h4>
+            <span class="related-meta">T1550.001 / T1528</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Purview UAL &amp; Parsing</span>
+            <h4 style="margin:4px 0;"><a href="../o365-management-activity-api-subscriptions-guide/">Office 365 Management Activity API Subscriptions Setup &amp; Health</a></h4>
+            <span class="related-meta">T1562</span>
           </div>
         </div>
       </div>
@@ -304,7 +391,7 @@ Default-Audit-Policy  Exchange,AzureAD,SharePoint SixMonths        10000</code><
         <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 12px;">
           Drop your Purview UAL CSV or Entra ID Sign-In JSON into AuditVane to flatten <code>AuditData</code> and run all 12 rules in browser memory.
         </p>
-        <a class="btn-primary" href="../../index.html#workbench" style="width:100%;">Open AuditVane Workbench</a>
+        <a class="btn-primary" href="../../#workbench" style="width:100%;">Open AuditVane Workbench</a>
       </div>
 
       <nav class="toc-box" aria-label="Table of Contents">
@@ -312,11 +399,11 @@ Default-Audit-Policy  Exchange,AzureAD,SharePoint SixMonths        10000</code><
         <ul>
           <li><a href="#overview">Architecture &amp; Telemetry Context</a></li>
           <li><a href="#comparison">Microsoft 365 Forensic Log Retention Comparison Matrix</a></li>
-          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
-          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
-          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
-          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
-          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#fields">Telemetry Field Reference</a></li>
+          <li><a href="#payload">Sample Log Payload</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Queries</a></li>
+          <li><a href="#scenario">Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification</a></li>
           <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
           <li><a href="#faq">Technical FAQ</a></li>
         </ul>
@@ -326,7 +413,7 @@ Default-Audit-Policy  Exchange,AzureAD,SharePoint SixMonths        10000</code><
         <div style="font-size:0.74rem;font-family:var(--font-mono);color:var(--primary);font-weight:700;margin-bottom:4px;">AUTHOR &amp; REVIEWER</div>
         <strong><a href="../../author/">AuditVane Threat Research Team</a></strong>
         <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 0;">
-          Verified against Microsoft Purview UAL &amp; Entra ID JSON schemas. Read our <a href="../../editorial-policy/">Editorial Policy</a>.
+          Verified against Microsoft Purview UAL &amp; Entra ID telemetry schemas. Read our <a href="../../editorial-policy/">Editorial Policy</a>.
         </p>
       </div>
     </aside>
@@ -336,13 +423,13 @@ Default-Audit-Policy  Exchange,AzureAD,SharePoint SixMonths        10000</code><
     <div class="container">
       <div class="footer-grid">
         <div class="footer-col">
-          <a class="brand-link" href="../../index.html" style="margin-bottom:12px;">
+          <a class="brand-link" href="../../" style="margin-bottom:12px;">
             <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
     <defs>
-      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+      <linearGradient id="ftr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
     </defs>
     <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
-    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#ftr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
     <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
     <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
   </svg>
@@ -352,7 +439,7 @@ Default-Audit-Policy  Exchange,AzureAD,SharePoint SixMonths        10000</code><
             </span>
           </a>
           <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
-            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM incident workbench built for SOC teams and DFIR practitioners.
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM workbench backed by 525 technical DFIR guides.
           </p>
           <div class="footer-donate-wrap">
             <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
@@ -364,21 +451,27 @@ Default-Audit-Policy  Exchange,AzureAD,SharePoint SixMonths        10000</code><
         <div class="footer-col">
           <h4>Platform</h4>
           <ul>
-            <li><a href="../../index.html">Live Log Workbench</a></li>
-            <li><a href="../../guides/">50 DFIR Guides Hub</a></li>
+            <li><a href="../../">Live Log Workbench</a></li>
+            <li><a href="../../guides/">525 DFIR Guides Hub</a></li>
             <li><a href="../../methodology/">12 Detection Rules</a></li>
             <li><a href="../../author/">Research Team</a></li>
             <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+            <li><a href="../../llms.txt">llms.txt Index</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h4>Guide Pillars</h4>
           <ul>
-            <li><a href="../../guides/#purview-ual">Purview UAL &amp; Parsing</a></li>
-            <li><a href="../../guides/#bec-exchange">BEC &amp; Exchange Forensics</a></li>
-            <li><a href="../../guides/#entra-aitm">Entra ID &amp; AiTM Detection</a></li>
-            <li><a href="../../guides/#oauth-identity">OAuth &amp; Identity Persistence</a></li>
-            <li><a href="../../guides/#sharepoint-soc">SharePoint, Teams &amp; SOC</a></li>
+            <li><a href="../../guides/purview-ual/">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/entra-aitm/">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a></li>
+            <li><a href="../../guides/entra-roles-pim/">Entra Roles &amp; Governance</a></li>
+            <li><a href="../../guides/purview-dlp-compliance/">Purview DLP &amp; eDiscovery</a></li>
+            <li><a href="../../guides/defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a></li>
+            <li><a href="../../guides/power-platform-intune/">Power Platform, Intune &amp; Copilot</a></li>
+            <li><a href="../../guides/mitre-ir-playbooks/">MITRE ATT&amp;CK &amp; IR Playbooks</a></li>
           </ul>
         </div>
         <div class="footer-col">

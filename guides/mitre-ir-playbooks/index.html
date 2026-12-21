@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MITRE ATT&amp;CK &amp; M365 IR Playbooks | AuditVane</title>
+  <meta name="description" content="Deep-dive guides for AuditVane rules AV-001 to AV-012, MITRE ATT&amp;CK Microsoft 365 techniques, cyber insurance evidence packs, and executive breach briefings.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://www.auditvane.org/guides/mitre-ir-playbooks/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="MITRE ATT&amp;CK &amp; M365 IR Playbooks | AuditVane">
+  <meta property="og:description" content="Deep-dive guides for AuditVane rules AV-001 to AV-012, MITRE ATT&amp;CK Microsoft 365 techniques, cyber insurance evidence packs, and executive breach briefings.">
+  <meta property="og:url" content="https://www.auditvane.org/guides/mitre-ir-playbooks/">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AuditVane client-side M365 Unified Audit Log and Entra Sign-In forensics workbench">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MITRE ATT&amp;CK &amp; M365 IR Playbooks | AuditVane">
+  <meta name="twitter:description" content="Deep-dive guides for AuditVane rules AV-001 to AV-012, MITRE ATT&amp;CK Microsoft 365 techniques, cyber insurance evidence packs, and executive breach briefings.">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.auditvane.org/#org",
+      "name": "AuditVane Security Research",
+      "url": "https://www.auditvane.org/",
+      "sameAs": [
+        "https://github.com/xpert4cyber/auditvane",
+        "https://github.com/xpert4cyber"
+      ],
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/logo-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.auditvane.org/#website",
+      "name": "AuditVane",
+      "url": "https://www.auditvane.org/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      }
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://www.auditvane.org/guides/mitre-ir-playbooks/#collection",
+      "name": "MITRE ATT&CK Cloud Techniques, AuditVane Rules & IR Playbooks",
+      "description": "Deep-dive guides for AuditVane rules AV-001 to AV-012, MITRE ATT&CK Microsoft 365 techniques, cyber insurance evidence packs, and executive breach briefings.",
+      "url": "https://www.auditvane.org/guides/mitre-ir-playbooks/",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://www.auditvane.org/guides/#collection"
+      },
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      },
+      "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": 40,
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "AuditVane Rule AV-001 Deep Dive: Stealth and Forwarding InboxRule Detection",
+            "url": "https://www.auditvane.org/guides/auditvane-rule-av-001-stealth-inboxrule/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "AuditVane Rule AV-002 Reference: Tuning Legacy Authentication Sign-In Alerts",
+            "url": "https://www.auditvane.org/guides/auditvane-rule-av-002-legacy-auth-tuning/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "AuditVane Rule AV-003 Walkthrough: Analyzing Programmatic User-Agent Hits",
+            "url": "https://www.auditvane.org/guides/auditvane-rule-av-003-scripted-user-agent/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "AuditVane Rule AV-004 Hunting Guide: Unauthorized MFA and Security Info Changes",
+            "url": "https://www.auditvane.org/guides/auditvane-rule-av-004-rogue-mfa-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "name": "AuditVane Rule AV-005 Playbook: Illicit OAuth Consent and App Role Triage",
+            "url": "https://www.auditvane.org/guides/auditvane-rule-av-005-oauth-consent-triage/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 6,
+            "name": "AuditVane Rule AV-006 Reference: High-Risk Sign-In and CA Anomaly Tuning",
+            "url": "https://www.auditvane.org/guides/auditvane-rule-av-006-risk-ca-anomaly/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 7,
+            "name": "AuditVane Rule AV-007 Walkthrough: Mailbox Search and MailItemsAccessed Triage",
+            "url": "https://www.auditvane.org/guides/auditvane-rule-av-007-mailbox-recon-triage/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 8,
+            "name": "AuditVane Rule AV-008 Hunting Guide: External Transport and Mailbox Forwarding",
+            "url": "https://www.auditvane.org/guides/auditvane-rule-av-008-transport-forwarding/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 9,
+            "name": "AuditVane Rule AV-009 Playbook: Multi-Country and Rapid IP Hopping Triage",
+            "url": "https://www.auditvane.org/guides/auditvane-rule-av-009-geo-velocity-hopping/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 10,
+            "name": "AuditVane Rule AV-010 Reference: SharePoint and OneDrive Exfiltration Tuning",
+            "url": "https://www.auditvane.org/guides/auditvane-rule-av-010-sharepoint-exfil-rule/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 11,
+            "name": "AuditVane Rule AV-011 Walkthrough: Privileged Role Escalation and Password Reset",
+            "url": "https://www.auditvane.org/guides/auditvane-rule-av-011-role-escalation-reset/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 12,
+            "name": "AuditVane Rule AV-012 Hunting Guide: Audit Logging and eDiscovery Tampering",
+            "url": "https://www.auditvane.org/guides/auditvane-rule-av-012-audit-tampering-rule/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 13,
+            "name": "MITRE ATT&CK T1078 Playbook: Hunting Valid Cloud Accounts Abuse in M365",
+            "url": "https://www.auditvane.org/guides/mitre-t1078-004-valid-cloud-accounts-m365/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 14,
+            "name": "MITRE ATT&CK T1098 Reference: Auditing Added Cloud Credentials in Entra ID",
+            "url": "https://www.auditvane.org/guides/mitre-t1098-001-cloud-credentials-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 15,
+            "name": "MITRE ATT&CK T1098 Walkthrough: Detecting Exchange Email Delegate Abuse",
+            "url": "https://www.auditvane.org/guides/mitre-t1098-002-email-delegate-exchange/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 16,
+            "name": "MITRE ATT&CK T1098 Hunting Guide: Auditing Additional Cloud Roles in Entra ID",
+            "url": "https://www.auditvane.org/guides/mitre-t1098-003-cloud-roles-entra-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 17,
+            "name": "MITRE ATT&CK T1098 Playbook: Detecting Unauthorized Device Registration in Entra",
+            "url": "https://www.auditvane.org/guides/mitre-t1098-005-device-registration-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 18,
+            "name": "MITRE ATT&CK T1110 Reference: Detecting Targeted Password Guessing in Entra ID",
+            "url": "https://www.auditvane.org/guides/mitre-t1110-001-password-guessing-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 19,
+            "name": "MITRE ATT&CK T1110 Walkthrough: Hunting Password Spraying Across Entra ID",
+            "url": "https://www.auditvane.org/guides/mitre-t1110-003-password-spraying-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 20,
+            "name": "MITRE ATT&CK T1110 Hunting Guide: Credential Stuffing Patterns in Entra ID",
+            "url": "https://www.auditvane.org/guides/mitre-t1110-004-credential-stuffing-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 21,
+            "name": "MITRE ATT&CK T1114 Playbook: Investigating Local Email Collection Risks in M365",
+            "url": "https://www.auditvane.org/guides/mitre-t1114-001-local-email-collection/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 22,
+            "name": "MITRE ATT&CK T1114 Reference: Auditing Remote Email Collection in Exchange Online",
+            "url": "https://www.auditvane.org/guides/mitre-t1114-002-remote-email-collection/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 23,
+            "name": "MITRE ATT&CK T1114 Walkthrough: Reconstructing Malicious Email Forwarding Rules",
+            "url": "https://www.auditvane.org/guides/mitre-t1114-003-email-forwarding-rules/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 24,
+            "name": "MITRE ATT&CK T1136 Hunting Guide: Unauthorized Cloud Account Creation in M365",
+            "url": "https://www.auditvane.org/guides/mitre-t1136-003-create-cloud-account-m365/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 25,
+            "name": "MITRE ATT&CK T1485 Playbook: Detecting Cloud Data Destruction in Microsoft 365",
+            "url": "https://www.auditvane.org/guides/mitre-t1485-cloud-data-destruction-m365/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 26,
+            "name": "MITRE ATT&CK T1486 Reference: Triaging SharePoint and OneDrive Ransomware Signs",
+            "url": "https://www.auditvane.org/guides/mitre-t1486-sharepoint-ransomware-triage/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 27,
+            "name": "MITRE ATT&CK T1526 Walkthrough: Spotting Cloud Service Discovery in M365 Logs",
+            "url": "https://www.auditvane.org/guides/mitre-t1526-cloud-service-discovery-m365/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 28,
+            "name": "MITRE ATT&CK T1528 Hunting Guide: Steal Application Access Token in Entra ID",
+            "url": "https://www.auditvane.org/guides/mitre-t1528-steal-app-access-token-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 29,
+            "name": "MITRE ATT&CK T1530 Playbook: Auditing Data from Cloud Storage in M365",
+            "url": "https://www.auditvane.org/guides/mitre-t1530-cloud-storage-exfil-m365/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 30,
+            "name": "MITRE ATT&CK T1534 Reference: Triaging Internal Spearphishing from M365 Logs",
+            "url": "https://www.auditvane.org/guides/mitre-t1534-internal-spearphishing-m365/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 31,
+            "name": "MITRE ATT&CK T1550 Walkthrough: Detecting Application Access Token Replay",
+            "url": "https://www.auditvane.org/guides/mitre-t1550-001-app-access-token-replay/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 32,
+            "name": "MITRE ATT&CK T1556 Hunting Guide: Detecting Multi-Factor Auth Hijack in Entra",
+            "url": "https://www.auditvane.org/guides/mitre-t1556-006-mfa-hijack-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 33,
+            "name": "MITRE ATT&CK T1562 Playbook: Hunting Disabled or Tampered Cloud Logs in M365",
+            "url": "https://www.auditvane.org/guides/mitre-t1562-008-disable-cloud-logs-m365/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 34,
+            "name": "MITRE ATT&CK T1566 Reference: Triaging Spearphishing Link Incidents in M365",
+            "url": "https://www.auditvane.org/guides/mitre-t1566-002-spearphishing-link-m365/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 35,
+            "name": "MITRE ATT&CK T1567 Walkthrough: Detecting Exfiltration to Cloud Storage",
+            "url": "https://www.auditvane.org/guides/mitre-t1567-002-exfil-cloud-storage-m365/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 36,
+            "name": "MITRE ATT&CK T1606 Hunting Guide: Detecting Forged SAML Trust Anomalies",
+            "url": "https://www.auditvane.org/guides/mitre-t1606-002-forge-saml-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 37,
+            "name": "MITRE ATT&CK T1621 Playbook: Detecting MFA Request Generation in Entra ID",
+            "url": "https://www.auditvane.org/guides/mitre-t1621-mfa-request-generation-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 38,
+            "name": "MITRE ATT&CK T1656 Reference: Hunting Impersonation and BEC Fraud in M365 Logs",
+            "url": "https://www.auditvane.org/guides/mitre-t1656-impersonation-bec-m365-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 39,
+            "name": "Cyber Insurance M365 Evidence Collection Checklist for Incident Responders",
+            "url": "https://www.auditvane.org/guides/cyber-insurance-m365-evidence-checklist/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 40,
+            "name": "Executive Breach Briefing Template for Microsoft 365 Incident Response",
+            "url": "https://www.auditvane.org/guides/executive-breach-briefing-m365-template/"
+          }
+        ]
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Workbench",
+          "item": "https://www.auditvane.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://www.auditvane.org/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "MITRE ATT&CK & IR Playbooks",
+          "item": "https://www.auditvane.org/guides/mitre-ir-playbooks/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../../" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../../">Workbench</a>
+          <a href="../../guides/" aria-current="page">525 Guides</a>
+          <a href="../../methodology/">Detection Rules</a>
+          <a href="../../about/">About</a>
+          <a href="../../contact/">Contact</a>
+          <a class="donate-btn donate-btn-nav" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate</span>
+        </a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <section class="section-block">
+    <div class="container">
+      <div class="breadcrumbs">
+        <a href="../../">Workbench</a> / <a href="../">Guides</a> / <span>MITRE ATT&amp;CK &amp; IR Playbooks</span>
+      </div>
+      <span class="pillar-tag" style="margin-bottom:12px;">40 Technical Guides</span>
+      <h1 style="margin:0 0 12px;font-size:clamp(1.75rem,3vw,2.35rem);">MITRE ATT&amp;CK Cloud Techniques, AuditVane Rules &amp; IR Playbooks</h1>
+
+      <section class="answer-box" aria-label="Pillar Overview" style="max-width:960px;">
+        <div class="answer-box-label">Pillar Forensic Summary</div>
+        <p style="margin:0;">Mapping Microsoft 365 and Entra ID detections directly to MITRE ATT&amp;CK Enterprise Cloud techniques ensures repeatable incident response, accurate severity scoring, and clear stakeholder reporting. These playbooks document all 12 AuditVane browser rules (AV-001 through AV-012), core ATT&amp;CK sub-techniques, and post-breach evidence workflows.</p>
+      </section>
+
+      <nav class="pillar-nav-strip" aria-label="Browse All Guide Pillars">
+        <a class="pillar-nav-chip" href="../purview-ual/">Purview UAL</a>
+        <a class="pillar-nav-chip" href="../bec-exchange/">BEC &amp; Exchange</a>
+        <a class="pillar-nav-chip" href="../entra-aitm/">Entra &amp; AiTM</a>
+        <a class="pillar-nav-chip" href="../oauth-identity/">OAuth &amp; Identity</a>
+        <a class="pillar-nav-chip" href="../sharepoint-soc/">SharePoint &amp; Teams</a>
+        <a class="pillar-nav-chip" href="../entra-roles-pim/">Roles &amp; PIM</a>
+        <a class="pillar-nav-chip" href="../purview-dlp-compliance/">DLP &amp; eDiscovery</a>
+        <a class="pillar-nav-chip" href="../defender-xdr-kql/">Defender &amp; KQL</a>
+        <a class="pillar-nav-chip" href="../power-platform-intune/">Power Platform &amp; Intune</a>
+        <a class="pillar-nav-chip" href="../mitre-ir-playbooks/" aria-current="page">MITRE &amp; Playbooks</a>
+      </nav>
+
+      <div class="table-scroll" style="max-width:980px;">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">Focus Area</th>
+              <th scope="col">Operational &amp; Forensic Guidance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>AuditVane Rules AV-001–AV-012</strong></td><td>Tune thresholds, understand false-positive edges, and pivot from local Web Worker alerts into Sentinel KQL hunts.</td></tr>
+            <tr><td><strong>MITRE ATT&amp;CK Cloud Matrix</strong></td><td>Step-by-step detection and containment guides spanning T1078.004, T1098.*, T1110.*, T1114.*, T1528, T1550.001, T1562.008, and T1621.</td></tr>
+            <tr><td><strong>Reporting &amp; Governance</strong></td><td>Assemble tamper-evident evidence bundles for legal counsel, cyber insurers, and executive crisis briefings.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="margin:30px 0 14px;">All 40 MITRE ATT&amp;CK &amp; IR Playbooks Guides</h2>
+      <div class="card-grid-3">
+        
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../auditvane-rule-av-001-stealth-inboxrule/">AuditVane Rule AV-001 Deep Dive: Stealth and Forwarding InboxRule Detection</a></h3>
+          <p>Deep dive into AuditVane rule AV-001 covering New-InboxRule, Set-InboxRule, and UpdateInboxRules stealth hiding and forwarding patterns in M365 logs.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../auditvane-rule-av-002-legacy-auth-tuning/">AuditVane Rule AV-002 Reference: Tuning Legacy Authentication Sign-In Alerts</a></h3>
+          <p>Tune AuditVane rule AV-002 for IMAP4, POP3, Authenticated SMTP, and Exchange ActiveSync sign-ins that bypass interactive MFA prompts in Entra ID logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550</span>
+          <h3><a href="../auditvane-rule-av-003-scripted-user-agent/">AuditVane Rule AV-003 Walkthrough: Analyzing Programmatic User-Agent Hits</a></h3>
+          <p>Walk through AuditVane rule AV-003 to triage python-requests, axios, curl, Go-http-client, PostmanRuntime, PowerShell, and spoofed browser user-agents.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../auditvane-rule-av-004-rogue-mfa-forensics/">AuditVane Rule AV-004 Hunting Guide: Unauthorized MFA and Security Info Changes</a></h3>
+          <p>Hunt unauthorized MFA registrations, deletions, and StrongAuthentication updates in Entra ID audit logs using AuditVane detection rule AV-004.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528</span>
+          <h3><a href="../auditvane-rule-av-005-oauth-consent-triage/">AuditVane Rule AV-005 Playbook: Illicit OAuth Consent and App Role Triage</a></h3>
+          <p>Triage AuditVane rule AV-005 alerts for OAuth2PermissionGrant, Consent to application, app role assignments, and service principal credentials.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1110</span>
+          <h3><a href="../auditvane-rule-av-006-risk-ca-anomaly/">AuditVane Rule AV-006 Reference: High-Risk Sign-In and CA Anomaly Tuning</a></h3>
+          <p>Reference guide for AuditVane rule AV-006 covering Entra ID riskLevelDuringSignIn, Conditional Access failures, and authentication challenge errors.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../auditvane-rule-av-007-mailbox-recon-triage/">AuditVane Rule AV-007 Walkthrough: Mailbox Search and MailItemsAccessed Triage</a></h3>
+          <p>Walk through AuditVane rule AV-007 to scope financial keyword searches and anomalous MailItemsAccessed exposure inside Microsoft Purview audit logs.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../auditvane-rule-av-008-transport-forwarding/">AuditVane Rule AV-008 Hunting Guide: External Transport and Mailbox Forwarding</a></h3>
+          <p>Hunt unauthorized New-TransportRule, Set-TransportRule, outbound spam policy changes, and Set-Mailbox forwarding with AuditVane rule AV-008.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../auditvane-rule-av-009-geo-velocity-hopping/">AuditVane Rule AV-009 Playbook: Multi-Country and Rapid IP Hopping Triage</a></h3>
+          <p>Investigate AuditVane rule AV-009 alerts for accounts appearing across 2+ countries or 3+ distinct external IPs within the same incident log export.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../auditvane-rule-av-010-sharepoint-exfil-rule/">AuditVane Rule AV-010 Reference: SharePoint and OneDrive Exfiltration Tuning</a></h3>
+          <p>Tune AuditVane rule AV-010 for anonymous sharing links, SharingSet events, and burst FileDownloaded or FileSyncDownloadedFull exfiltration.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../auditvane-rule-av-011-role-escalation-reset/">AuditVane Rule AV-011 Walkthrough: Privileged Role Escalation and Password Reset</a></h3>
+          <p>Walk through AuditVane rule AV-011 for directory role assignments, PIM activations, role setting changes, password resets, and StrongAuth disablement.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../auditvane-rule-av-012-audit-tampering-rule/">AuditVane Rule AV-012 Hunting Guide: Audit Logging and eDiscovery Tampering</a></h3>
+          <p>Hunt Set-AdminAuditLogConfig, Remove-MailboxSearch, New-ComplianceSearchAction, and HardDelete events with AuditVane rule AV-012 in M365 logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../mitre-t1078-004-valid-cloud-accounts-m365/">MITRE ATT&amp;CK T1078 Playbook: Hunting Valid Cloud Accounts Abuse in M365</a></h3>
+          <p>Detect and contain Valid Cloud Accounts abuse (T1078) in Microsoft 365 and Entra ID logs using AV-002, AV-006, and AV-009 correlation workflows.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../mitre-t1098-001-cloud-credentials-entra/">MITRE ATT&amp;CK T1098 Reference: Auditing Added Cloud Credentials in Entra ID</a></h3>
+          <p>Reference guide for detecting unauthorized app secrets, certificates, and federated credentials added to Entra ID applications and service principals.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../mitre-t1098-002-email-delegate-exchange/">MITRE ATT&amp;CK T1098 Walkthrough: Detecting Exchange Email Delegate Abuse</a></h3>
+          <p>Trace unauthorized Add-MailboxPermission, Add-RecipientPermission, and folder delegate grants in Exchange Online audit logs during IR.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../mitre-t1098-003-cloud-roles-entra-audit/">MITRE ATT&amp;CK T1098 Hunting Guide: Auditing Additional Cloud Roles in Entra ID</a></h3>
+          <p>Hunt unauthorized Entra ID directory role grants, eligible PIM assignments, and role escalations correlated with AuditVane rules AV-011 and AV-004.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../mitre-t1098-005-device-registration-entra/">MITRE ATT&amp;CK T1098 Playbook: Detecting Unauthorized Device Registration in Entra</a></h3>
+          <p>Investigate rogue Entra ID device joins, registrations, and MFA-linked devices in AuditLogs using AuditVane rules AV-004, AV-006, and AV-009.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1110</span>
+          <h3><a href="../mitre-t1110-001-password-guessing-entra/">MITRE ATT&amp;CK T1110 Reference: Detecting Targeted Password Guessing in Entra ID</a></h3>
+          <p>Reference guide for spotting targeted password guessing against Entra ID accounts using AV-006 risk telemetry, failure bursts, and legacy auth checks.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1110</span>
+          <h3><a href="../mitre-t1110-003-password-spraying-entra/">MITRE ATT&amp;CK T1110 Walkthrough: Hunting Password Spraying Across Entra ID</a></h3>
+          <p>Walk through low-and-slow password spraying hunts across Entra ID sign-in logs using unique-user counts per IP and AuditVane rules AV-006 and AV-002.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1110</span>
+          <h3><a href="../mitre-t1110-004-credential-stuffing-entra/">MITRE ATT&amp;CK T1110 Hunting Guide: Credential Stuffing Patterns in Entra ID</a></h3>
+          <p>Hunt automated credential stuffing across dispersed IPs in Entra ID logs using AV-006 risk flags, AV-009 multi-IP correlation, and protocol checks.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../mitre-t1114-001-local-email-collection/">MITRE ATT&amp;CK T1114 Playbook: Investigating Local Email Collection Risks in M365</a></h3>
+          <p>Investigate local PST export, OST caching, and desktop mail client collection risks (T1114) linked to Microsoft 365 accounts using Purview and Entra logs.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../mitre-t1114-002-remote-email-collection/">MITRE ATT&amp;CK T1114 Reference: Auditing Remote Email Collection in Exchange Online</a></h3>
+          <p>Reference guide for detecting remote email collection via Graph API, EWS, IMAP, and MailItemsAccessed telemetry correlated with AV-007 and AV-005.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../mitre-t1114-003-email-forwarding-rules/">MITRE ATT&amp;CK T1114 Walkthrough: Reconstructing Malicious Email Forwarding Rules</a></h3>
+          <p>Walk through Exchange inbox rule, mailbox forwarding, and transport rule reconstruction under T1114 using AuditVane rules AV-001 and AV-008.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1136</span>
+          <h3><a href="../mitre-t1136-003-create-cloud-account-m365/">MITRE ATT&amp;CK T1136 Hunting Guide: Unauthorized Cloud Account Creation in M365</a></h3>
+          <p>Hunt unauthorized Entra ID user creation, guest invitations, and shadow admin accounts (T1136) correlated with AV-011, AV-004, and AV-009 alerts.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1485</span>
+          <h3><a href="../mitre-t1485-cloud-data-destruction-m365/">MITRE ATT&amp;CK T1485 Playbook: Detecting Cloud Data Destruction in Microsoft 365</a></h3>
+          <p>Detect bulk SharePoint deletion, mailbox purges, HardDelete events, and retention tampering under T1485 using AuditVane rules AV-012 and AV-010.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1486</span>
+          <h3><a href="../mitre-t1486-sharepoint-ransomware-triage/">MITRE ATT&amp;CK T1486 Reference: Triaging SharePoint and OneDrive Ransomware Signs</a></h3>
+          <p>Reference guide for identifying rapid file renames, encryption sync bursts, and mass versioning anomalies in SharePoint and OneDrive logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1526</span>
+          <h3><a href="../mitre-t1526-cloud-service-discovery-m365/">MITRE ATT&amp;CK T1526 Walkthrough: Spotting Cloud Service Discovery in M365 Logs</a></h3>
+          <p>Walk through Cloud Service Discovery (T1526) indicators in Entra ID and Purview logs including tenant enumeration, scripted UAs, and broad searches.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528</span>
+          <h3><a href="../mitre-t1528-steal-app-access-token-entra/">MITRE ATT&amp;CK T1528 Hunting Guide: Steal Application Access Token in Entra ID</a></h3>
+          <p>Hunt illicit OAuth app consents, broad delegated scopes, and unauthorized API token issuance (T1528) using AuditVane rules AV-005, AV-003, and AV-007.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../mitre-t1530-cloud-storage-exfil-m365/">MITRE ATT&amp;CK T1530 Playbook: Auditing Data from Cloud Storage in M365</a></h3>
+          <p>Audit unauthorized SharePoint and OneDrive file downloads, anonymous links, and bulk cloud storage access (T1530) with AV-010, AV-005, and AV-009.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1534</span>
+          <h3><a href="../mitre-t1534-internal-spearphishing-m365/">MITRE ATT&amp;CK T1534 Reference: Triaging Internal Spearphishing from M365 Logs</a></h3>
+          <p>Reference guide for triaging internal spearphishing sent from compromised Microsoft 365 mailboxes (T1534) using AV-001, AV-007, and AV-008.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550</span>
+          <h3><a href="../mitre-t1550-001-app-access-token-replay/">MITRE ATT&amp;CK T1550 Walkthrough: Detecting Application Access Token Replay</a></h3>
+          <p>Walk through token replay detection (T1550) in Entra ID and Purview logs using AuditVane rules AV-003, AV-009, and AV-005 correlation.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1556</span>
+          <h3><a href="../mitre-t1556-006-mfa-hijack-entra-logs/">MITRE ATT&amp;CK T1556 Hunting Guide: Detecting Multi-Factor Auth Hijack in Entra</a></h3>
+          <p>Hunt unauthorized MFA modifications, method deletions, and StrongAuth tampering (T1556) in Entra ID AuditLogs using AV-004, AV-006, and AV-011.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../mitre-t1562-008-disable-cloud-logs-m365/">MITRE ATT&amp;CK T1562 Playbook: Hunting Disabled or Tampered Cloud Logs in M365</a></h3>
+          <p>Detect disabled Unified Audit Logging, mailbox audit bypasses, and eDiscovery tampering (T1562) using AuditVane rule AV-012 and verification checks.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1566</span>
+          <h3><a href="../mitre-t1566-002-spearphishing-link-m365/">MITRE ATT&amp;CK T1566 Reference: Triaging Spearphishing Link Incidents in M365</a></h3>
+          <p>Reference guide for connecting spearphishing link clicks (T1566) to subsequent Entra ID risk alerts, token replay, and inbox rule creation.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1567</span>
+          <h3><a href="../mitre-t1567-002-exfil-cloud-storage-m365/">MITRE ATT&amp;CK T1567 Walkthrough: Detecting Exfiltration to Cloud Storage</a></h3>
+          <p>Walk through Exfiltration to Cloud Storage (T1567) signals inside M365 logs covering external links, bulk sync downloads, and OAuth transfers.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1606</span>
+          <h3><a href="../mitre-t1606-002-forge-saml-entra-logs/">MITRE ATT&amp;CK T1606 Hunting Guide: Detecting Forged SAML Trust Anomalies</a></h3>
+          <p>Hunt federation trust updates, SAML signing certificate changes, and abnormal federation tokens (T1606) in Entra ID logs with AV-011 and AV-005.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1621</span>
+          <h3><a href="../mitre-t1621-mfa-request-generation-entra/">MITRE ATT&amp;CK T1621 Playbook: Detecting MFA Request Generation in Entra ID</a></h3>
+          <p>Detect MFA push-fatigue storms (T1621) in Entra ID sign-in logs using AuditVane rule AV-006, challenge clustering, and rapid response steps.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1656</span>
+          <h3><a href="../mitre-t1656-impersonation-bec-m365-logs/">MITRE ATT&amp;CK T1656 Reference: Hunting Impersonation and BEC Fraud in M365 Logs</a></h3>
+          <p>Reference guide for correlating impersonation and Business Email Compromise fraud (T1656) across M365 logs with AV-001, AV-007, and AV-008.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1530</span>
+          <h3><a href="../cyber-insurance-m365-evidence-checklist/">Cyber Insurance M365 Evidence Collection Checklist for Incident Responders</a></h3>
+          <p>Walk through the Microsoft 365 forensic evidence package cyber insurers require: Purview exports, Entra logs, AuditVane summaries, and timelines.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../executive-breach-briefing-m365-template/">Executive Breach Briefing Template for Microsoft 365 Incident Response</a></h3>
+          <p>Concise board- and executive-ready Microsoft 365 breach briefing template translating AuditVane findings, scope, and containment into clear decisions.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-20</span>
+        </article>
+      </div>
+
+      <section style="max-width:920px;margin-top:38px;">
+        <h2>Frequently Asked Questions</h2>
+        
+        <details class="faq-item">
+          <summary>How do AuditVane rules map to MITRE ATT&amp;CK techniques?</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">Every rule from AV-001 (T1114.003 Stealth InboxRule) to AV-012 (T1562.008 Audit/eDiscovery Tampering) carries explicit ATT&amp;CK tactic/technique metadata and matching Sentinel KQL logic.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What evidence should be preserved for cyber insurance after M365 BEC?</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">Preserve unmodified raw Purview UAL CSV exports, Entra Interactive/Non-Interactive Sign-In JSONs, Directory Audit logs, Message Trace details, SHA-256 hashes, and timestamped containment verification outputs.</p>
+        </details>
+      </section>
+
+      <section class="references-box" style="max-width:920px;">
+        <h2>Primary Documentation &amp; References</h2>
+        <ul>
+          <li><a href="https://attack.mitre.org/matrices/enterprise/cloud/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Cloud Enterprise Matrix</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/purview/audit-log-activities" target="_blank" rel="noopener noreferrer">Microsoft Learn: Purview Audit Log Activities</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-sign-in-error-codes" target="_blank" rel="noopener noreferrer">Microsoft Learn: Entra Sign-In Error Codes Reference</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../../" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="ftr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#ftr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM workbench backed by 525 technical DFIR guides.
+          </p>
+          <div class="footer-donate-wrap">
+            <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate via PayPal</span>
+        </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../../">Live Log Workbench</a></li>
+            <li><a href="../../guides/">525 DFIR Guides Hub</a></li>
+            <li><a href="../../methodology/">12 Detection Rules</a></li>
+            <li><a href="../../author/">Research Team</a></li>
+            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+            <li><a href="../../llms.txt">llms.txt Index</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../../guides/purview-ual/">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/entra-aitm/">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a></li>
+            <li><a href="../../guides/entra-roles-pim/">Entra Roles &amp; Governance</a></li>
+            <li><a href="../../guides/purview-dlp-compliance/">Purview DLP &amp; eDiscovery</a></li>
+            <li><a href="../../guides/defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a></li>
+            <li><a href="../../guides/power-platform-intune/">Power Platform, Intune &amp; Copilot</a></li>
+            <li><a href="../../guides/mitre-ir-playbooks/">MITRE ATT&amp;CK &amp; IR Playbooks</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../../about/">About AuditVane</a></li>
+            <li><a href="../../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+      <div class="footer-credit">
+        <span class="footer-credit-inner">
+          <span>Developed by</span>
+          <a class="dev-badge-link" href="https://github.com/xpert4cyber" target="_blank" rel="noopener noreferrer" aria-label="Developed by Xpert4Cyber on GitHub (opens in new tab)" title="Visit Xpert4Cyber on GitHub">
+            <svg class="dev-gh-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <span class="dev-badge-name">Xpert4Cyber</span>
+          </a>
+        </span>
+      </div>
+    </div>
+  </footer>
+  <button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Scroll back to top (0%)" title="Back to top">
+    <svg class="scroll-top-ring" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+      <defs>
+        <linearGradient id="av-scroll-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop class="scroll-grad-start" offset="0%" stop-color="#0284c7"/>
+          <stop class="scroll-grad-end" offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+      <circle class="scroll-top-track" cx="28" cy="28" r="24" fill="none" stroke-width="3.5"/>
+      <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <span class="scroll-top-center" aria-hidden="true">
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
+    </span>
+  </button>
+  <script src="../../assets/js/site.js" defer></script>
+  
+</body>
+</html>

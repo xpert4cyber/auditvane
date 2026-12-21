@@ -3,76 +3,134 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OneDrive Sync Client FileSyncDownloadedFull: Forensic Interpretation Guide | AuditVane</title>
+  <title>OneDrive FileSyncDownloadedFull Guide | AuditVane</title>
   <meta name="description" content="Interpret FileSyncDownloadedFull vs FileSyncUploadedFull in Purview UAL to track unmanaged endpoint OneDrive syncing during insider or breach cases.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <link rel="canonical" href="https://www.auditvane.org/guides/onedrive-sync-client-filesyncdownloadedfull-forensic-interpretation/">
   <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="theme-color" content="#0284c7">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="AuditVane">
-  <meta property="og:title" content="OneDrive Sync Client FileSyncDownloadedFull: Forensic Interpretation Guide | AuditVane">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="OneDrive FileSyncDownloadedFull Guide | AuditVane">
   <meta property="og:description" content="Interpret FileSyncDownloadedFull vs FileSyncUploadedFull in Purview UAL to track unmanaged endpoint OneDrive syncing during insider or breach cases.">
   <meta property="og:url" content="https://www.auditvane.org/guides/onedrive-sync-client-filesyncdownloadedfull-forensic-interpretation/">
-  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.svg">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AuditVane client-side M365 Unified Audit Log and Entra Sign-In forensics workbench">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="OneDrive Sync Client FileSyncDownloadedFull: Forensic Interpretation Guide | AuditVane">
+  <meta name="twitter:title" content="OneDrive FileSyncDownloadedFull Guide | AuditVane">
   <meta name="twitter:description" content="Interpret FileSyncDownloadedFull vs FileSyncUploadedFull in Purview UAL to track unmanaged endpoint OneDrive syncing during insider or breach cases.">
-  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.svg">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.png">
   <link rel="stylesheet" href="../../assets/css/styles.css">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "TechArticle",
-  "headline": "OneDrive Sync Client FileSyncDownloadedFull: Forensic Interpretation Guide",
-  "description": "Interpret FileSyncDownloadedFull vs FileSyncUploadedFull in Purview UAL to track unmanaged endpoint OneDrive syncing during insider or breach cases.",
-  "url": "https://www.auditvane.org/guides/onedrive-sync-client-filesyncdownloadedfull-forensic-interpretation/",
-  "datePublished": "2026-11-21",
-  "dateModified": "2026-12-05",
-  "image": "https://www.auditvane.org/assets/images/og-cover.svg",
-  "author": {
-    "@type": "Person",
-    "name": "AuditVane Threat Research Team",
-    "url": "https://www.auditvane.org/author/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "AuditVane Security Research",
-    "url": "https://www.auditvane.org/about/",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://www.auditvane.org/assets/images/favicon.svg"
-    }
-  },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://www.auditvane.org/guides/onedrive-sync-client-filesyncdownloadedfull-forensic-interpretation/"
-  }
-}
-</script>
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
+  "@graph": [
     {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Workbench",
-      "item": "https://www.auditvane.org/"
+      "@type": "Organization",
+      "@id": "https://www.auditvane.org/#org",
+      "name": "AuditVane Security Research",
+      "url": "https://www.auditvane.org/",
+      "sameAs": [
+        "https://github.com/xpert4cyber/auditvane",
+        "https://github.com/xpert4cyber"
+      ],
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/logo-512.png",
+        "width": 512,
+        "height": 512
+      }
     },
     {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Guides",
-      "item": "https://www.auditvane.org/guides/"
+      "@type": "WebSite",
+      "@id": "https://www.auditvane.org/#website",
+      "name": "AuditVane",
+      "url": "https://www.auditvane.org/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      }
     },
     {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "OneDrive Sync Client FileSyncDownloadedFull: Forensic Interpretation Guide",
-      "item": "https://www.auditvane.org/guides/onedrive-sync-client-filesyncdownloadedfull-forensic-interpretation/"
+      "@type": "TechArticle",
+      "@id": "https://www.auditvane.org/guides/onedrive-sync-client-filesyncdownloadedfull-forensic-interpretation/#article",
+      "headline": "OneDrive Sync Client FileSyncDownloadedFull: Forensic Interpretation Guide",
+      "description": "Interpret FileSyncDownloadedFull vs FileSyncUploadedFull in Purview UAL to track unmanaged endpoint OneDrive syncing during insider or breach cases.",
+      "url": "https://www.auditvane.org/guides/onedrive-sync-client-filesyncdownloadedfull-forensic-interpretation/",
+      "inLanguage": "en",
+      "wordCount": 799,
+      "articleSection": "SharePoint, OneDrive & Teams",
+      "keywords": "FileSyncDownloadedFull OneDrive audit log, T1530, SharePoint, OneDrive & Teams, Microsoft 365 Forensics, Entra ID",
+      "datePublished": "2026-11-21",
+      "dateModified": "2026-12-05",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/og-cover.png",
+        "width": 1200,
+        "height": 630
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "AuditVane Threat Research Team",
+        "url": "https://www.auditvane.org/author/"
+      },
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      },
+      "isPartOf": {
+        "@id": "https://www.auditvane.org/guides/sharepoint-soc/#collection"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://www.auditvane.org/guides/onedrive-sync-client-filesyncdownloadedfull-forensic-interpretation/"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "FileSyncDownloadedFull OneDrive audit log"
+        },
+        {
+          "@type": "Thing",
+          "name": "MITRE ATT&CK T1530",
+          "sameAs": "https://attack.mitre.org/techniques/T1530/"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Workbench",
+          "item": "https://www.auditvane.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://www.auditvane.org/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "SharePoint, OneDrive & Teams",
+          "item": "https://www.auditvane.org/guides/sharepoint-soc/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "OneDrive Sync Client FileSyncDownloadedFull: Forensic Interpretation Guide",
+          "item": "https://www.auditvane.org/guides/onedrive-sync-client-filesyncdownloadedfull-forensic-interpretation/"
+        }
+      ]
     }
   ]
 }
@@ -83,7 +141,7 @@
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-link" href="../../index.html" aria-label="AuditVane Home">
+      <a class="brand-link" href="../../" aria-label="AuditVane Home">
         <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
     <defs>
       <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
@@ -99,8 +157,8 @@
         </span>
       </a>
       <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
-          <a href="../../index.html">Workbench</a>
-          <a href="../../guides/" aria-current="page">50 Guides</a>
+          <a href="../../">Workbench</a>
+          <a href="../../guides/" aria-current="page">525 Guides</a>
           <a href="../../methodology/">Detection Rules</a>
           <a href="../../about/">About</a>
           <a href="../../contact/">Contact</a>
@@ -128,9 +186,9 @@
   <div class="container article-shell">
     <article class="article-main">
       <div class="breadcrumbs">
-        <a href="../../index.html">Workbench</a> / <a href="../index.html">Guides</a> / <span>SharePoint, Teams &amp; SOC Playbooks</span>
+        <a href="../../">Workbench</a> / <a href="../">Guides</a> / <a href="../sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a>
       </div>
-      <span class="pillar-tag" style="margin-bottom:12px;">SharePoint, Teams &amp; SOC Playbooks · T1530</span>
+      <span class="pillar-tag" style="margin-bottom:12px;">SharePoint, OneDrive &amp; Teams · T1530</span>
       <h1>OneDrive Sync Client FileSyncDownloadedFull: Forensic Interpretation Guide</h1>
       <div class="article-meta">
         <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
@@ -157,7 +215,7 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">SharePoint, Teams &amp; SOC Playbooks</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">SharePoint, OneDrive &amp; T</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1530</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0f766e" stroke-width="2"/>
@@ -183,7 +241,7 @@
       <div class="table-scroll">
         <table class="doc-table">
           <thead>
-            <tr><th>Action</th><th>Purview UAL Operation</th><th>How to Restrict Unmanaged Endpoints</th></tr>
+            <tr><th scope="col">Action</th><th scope="col">Purview UAL Operation</th><th scope="col">How to Restrict Unmanaged Endpoints</th></tr>
           </thead>
           <tbody>
             <tr><td><strong>Browser File / Folder ZIP Download</strong></td><td>FileDownloaded</td><td>Conditional Access App Enforced Restrictions (web-only view)</td></tr>
@@ -198,9 +256,9 @@
         <table class="doc-table">
           <thead>
             <tr>
-              <th>Telemetry Field / Pattern</th>
-              <th>Meaning in M365 / Entra</th>
-              <th>High-Signal Threat Indicator</th>
+              <th scope="col">Telemetry Field / Pattern</th>
+              <th scope="col">Meaning in M365 / Entra</th>
+              <th scope="col">High-Signal Threat Indicator</th>
             </tr>
           </thead>
           <tbody>
@@ -243,7 +301,7 @@ Set-SPOTenantSyncClientRestriction -Enable -DomainGuids @(&quot;&lt;Your-AD-Doma
       <p>Two days before resigning, a VP of Sales signs into Microsoft OneDrive from an unmanaged MacBook at home (`73.162.40.19`) and clicks &quot;Sync&quot; on the corporate Proposals SharePoint site. Over 20 minutes, Purview logs 340 `FileSyncDownloadedFull` events with `UserAgent: Microsoft OneDrive`.</p>
       <p>Even though browser download telemetry shows zero `FileDownloaded` hits, dropping the UAL CSV into AuditVane fires `AV-010` on `FileSyncDownloadedFull` and flags the home IP—and checking Entra Sign-In JSON for AppId `ab9b8c07-8f02-4f72-87fa-80105867a763` (`Microsoft OneDriveSyncEngine`) confirms `deviceDetail.isCompliant: false`.</p>
 
-      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
+      <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
         <li style="margin-bottom:10px;">Drop Purview UAL CSV exports into AuditVane and review `AV-010` detections including `FileSyncDownloadedFull`.</li>
         <li style="margin-bottom:10px;">Pivot on the `ClientIP` inside Entra Sign-In JSON (`OneDriveSyncEngine` / `Office 365 SharePoint Online`) to inspect `deviceDetail.isCompliant` and `deviceDetail.displayName`.</li>
@@ -251,7 +309,7 @@ Set-SPOTenantSyncClientRestriction -Enable -DomainGuids @(&quot;&lt;Your-AD-Doma
         <li style="margin-bottom:10px;">Revoke sessions via `Revoke-MgUserSignInSession` and disable syncing on personal devices.</li>
         <li style="margin-bottom:10px;">Enable **Conditional Access requiring Compliant / Hybrid-Joined Devices** for Office 365 SharePoint Online (or configure `Set-SPOTenantSyncClientRestriction` + Mac MDM sync restriction).</li>
       </ol>
-      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Personal/unmanaged endpoint sync sessions terminated via Entra and OneDrive Admin.</li><li style="margin-bottom:6px;">Downloaded filenames inventoried for Legal/HR exit interviews.</li><li style="margin-bottom:6px;">Tenant sync restriction or Conditional Access Compliant-Device rule enforced.</li></ul>
+      <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Personal/unmanaged endpoint sync sessions terminated via Entra and OneDrive Admin.</li><li style="margin-bottom:6px;">Downloaded filenames inventoried for Legal/HR exit interviews.</li><li style="margin-bottom:6px;">Tenant sync restriction or Conditional Access Compliant-Device rule enforced.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
       <p>Remember `Set-SPOTenantSyncClientRestriction -DomainGuids` only validates Active Directory domain join on Windows—macOS endpoints require Entra Conditional Access **Require device to be marked as compliant** (via Intune/Jamf) or explicit Jamf/Intune Mac `AllowedTenantList` MDM profiles.</p>
@@ -276,21 +334,49 @@ Set-SPOTenantSyncClientRestriction -Enable -DomainGuids @(&quot;&lt;Your-AD-Doma
         <p style="margin:8px 0 0;color:var(--text-muted);">Microsoft OneDriveSyncEngine uses AppId `ab9b8c07-8f02-4f72-87fa-80105867a763` (and sometimes Office 365 SharePoint Online flows).</p>
       </details>
 
+      <section class="references-box" aria-label="Primary Sources and References">
+        <h2>Primary Sources &amp; Official Documentation</h2>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/purview/audit-log-activities" target="_blank" rel="noopener noreferrer">Microsoft Learn: Purview Audit Log Activities</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1530/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Data from Cloud Storage (T1530)</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1567/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Exfiltration Over Web Service (T1567)</a></li>
+          <li><a href="../sharepoint-soc/">More SharePoint, OneDrive &amp; Teams Guides</a></li>
+        </ul>
+      </section>
+
       <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
         <h3 style="margin-top:0;">Related Forensics Guides</h3>
         <div class="card-grid-3">
           
           <div class="info-card" style="padding:14px;">
-            <span class="pillar-tag">SharePoint, Teams &amp; SOC Playbooks</span>
+            <span class="pillar-tag">SharePoint, OneDrive &amp; Teams</span>
             <h4 style="margin:4px 0;"><a href="../detecting-mass-sharepoint-and-onedrive-filedownloaded-exfiltration/">Detecting Mass SharePoint &amp; OneDrive FileDownloaded Exfiltration in UAL</a></h4>
+            <span class="related-meta">T1530 / T1567</span>
           </div>
           <div class="info-card" style="padding:14px;">
-            <span class="pillar-tag">SharePoint, Teams &amp; SOC Playbooks</span>
-            <h4 style="margin:4px 0;"><a href="../anonymous-link-created-and-external-sharing-audit-log-investigation/">AnonymousLinkCreated &amp; External Sharing Audit Log Investigation in M365</a></h4>
-          </div>
-          <div class="info-card" style="padding:14px;">
-            <span class="pillar-tag">SharePoint, Teams &amp; SOC Playbooks</span>
+            <span class="pillar-tag">SharePoint, OneDrive &amp; Teams</span>
             <h4 style="margin:4px 0;"><a href="../post-incident-m365-tenant-hardening-checklist-after-account-takeover/">Post-Incident Microsoft 365 Tenant Hardening Checklist After Account Takeover</a></h4>
+            <span class="related-meta">Hardening &amp; Recovery</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">SharePoint, OneDrive &amp; Teams</span>
+            <h4 style="margin:4px 0;"><a href="../anonymous-link-created-and-external-sharing-audit-log-investigation/">AnonymousLinkCreated &amp; External Sharing Audit Log Investigation in M365</a></h4>
+            <span class="related-meta">T1567.002</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">SharePoint, OneDrive &amp; Teams</span>
+            <h4 style="margin:4px 0;"><a href="../companylinkcreated-sharepoint-oversharing/">CompanyLinkCreated Audit Logs: Stopping Internal SharePoint Over-Sharing</a></h4>
+            <span class="related-meta">T1530</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">MITRE ATT&amp;CK &amp; IR Playbooks</span>
+            <h4 style="margin:4px 0;"><a href="../auditvane-rule-av-010-sharepoint-exfil-rule/">AuditVane Rule AV-010 Reference: SharePoint and OneDrive Exfiltration Tuning</a></h4>
+            <span class="related-meta">T1530</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">SharePoint, OneDrive &amp; Teams</span>
+            <h4 style="margin:4px 0;"><a href="../securelinkused-sharepoint-download-tracking/">SecureLinkUsed Forensics: Tracking External Recipient Link Redemption</a></h4>
+            <span class="related-meta">T1530</span>
           </div>
         </div>
       </div>
@@ -302,7 +388,7 @@ Set-SPOTenantSyncClientRestriction -Enable -DomainGuids @(&quot;&lt;Your-AD-Doma
         <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 12px;">
           Drop your Purview UAL CSV or Entra ID Sign-In JSON into AuditVane to flatten <code>AuditData</code> and run all 12 rules in browser memory.
         </p>
-        <a class="btn-primary" href="../../index.html#workbench" style="width:100%;">Open AuditVane Workbench</a>
+        <a class="btn-primary" href="../../#workbench" style="width:100%;">Open AuditVane Workbench</a>
       </div>
 
       <nav class="toc-box" aria-label="Table of Contents">
@@ -310,11 +396,11 @@ Set-SPOTenantSyncClientRestriction -Enable -DomainGuids @(&quot;&lt;Your-AD-Doma
         <ul>
           <li><a href="#overview">Architecture &amp; Telemetry Context</a></li>
           <li><a href="#comparison">Browser Download vs. OneDrive Desktop Sync Telemetry</a></li>
-          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
-          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
-          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
-          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
-          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#fields">Telemetry Field Reference</a></li>
+          <li><a href="#payload">Sample Log Payload</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Queries</a></li>
+          <li><a href="#scenario">Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification</a></li>
           <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
           <li><a href="#faq">Technical FAQ</a></li>
         </ul>
@@ -324,7 +410,7 @@ Set-SPOTenantSyncClientRestriction -Enable -DomainGuids @(&quot;&lt;Your-AD-Doma
         <div style="font-size:0.74rem;font-family:var(--font-mono);color:var(--primary);font-weight:700;margin-bottom:4px;">AUTHOR &amp; REVIEWER</div>
         <strong><a href="../../author/">AuditVane Threat Research Team</a></strong>
         <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 0;">
-          Verified against Microsoft Purview UAL &amp; Entra ID JSON schemas. Read our <a href="../../editorial-policy/">Editorial Policy</a>.
+          Verified against Microsoft Purview UAL &amp; Entra ID telemetry schemas. Read our <a href="../../editorial-policy/">Editorial Policy</a>.
         </p>
       </div>
     </aside>
@@ -334,13 +420,13 @@ Set-SPOTenantSyncClientRestriction -Enable -DomainGuids @(&quot;&lt;Your-AD-Doma
     <div class="container">
       <div class="footer-grid">
         <div class="footer-col">
-          <a class="brand-link" href="../../index.html" style="margin-bottom:12px;">
+          <a class="brand-link" href="../../" style="margin-bottom:12px;">
             <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
     <defs>
-      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+      <linearGradient id="ftr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
     </defs>
     <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
-    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#ftr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
     <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
     <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
   </svg>
@@ -350,7 +436,7 @@ Set-SPOTenantSyncClientRestriction -Enable -DomainGuids @(&quot;&lt;Your-AD-Doma
             </span>
           </a>
           <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
-            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM incident workbench built for SOC teams and DFIR practitioners.
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM workbench backed by 525 technical DFIR guides.
           </p>
           <div class="footer-donate-wrap">
             <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
@@ -362,21 +448,27 @@ Set-SPOTenantSyncClientRestriction -Enable -DomainGuids @(&quot;&lt;Your-AD-Doma
         <div class="footer-col">
           <h4>Platform</h4>
           <ul>
-            <li><a href="../../index.html">Live Log Workbench</a></li>
-            <li><a href="../../guides/">50 DFIR Guides Hub</a></li>
+            <li><a href="../../">Live Log Workbench</a></li>
+            <li><a href="../../guides/">525 DFIR Guides Hub</a></li>
             <li><a href="../../methodology/">12 Detection Rules</a></li>
             <li><a href="../../author/">Research Team</a></li>
             <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+            <li><a href="../../llms.txt">llms.txt Index</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h4>Guide Pillars</h4>
           <ul>
-            <li><a href="../../guides/#purview-ual">Purview UAL &amp; Parsing</a></li>
-            <li><a href="../../guides/#bec-exchange">BEC &amp; Exchange Forensics</a></li>
-            <li><a href="../../guides/#entra-aitm">Entra ID &amp; AiTM Detection</a></li>
-            <li><a href="../../guides/#oauth-identity">OAuth &amp; Identity Persistence</a></li>
-            <li><a href="../../guides/#sharepoint-soc">SharePoint, Teams &amp; SOC</a></li>
+            <li><a href="../../guides/purview-ual/">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/entra-aitm/">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a></li>
+            <li><a href="../../guides/entra-roles-pim/">Entra Roles &amp; Governance</a></li>
+            <li><a href="../../guides/purview-dlp-compliance/">Purview DLP &amp; eDiscovery</a></li>
+            <li><a href="../../guides/defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a></li>
+            <li><a href="../../guides/power-platform-intune/">Power Platform, Intune &amp; Copilot</a></li>
+            <li><a href="../../guides/mitre-ir-playbooks/">MITRE ATT&amp;CK &amp; IR Playbooks</a></li>
           </ul>
         </div>
         <div class="footer-col">
