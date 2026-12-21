@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SharePoint Download Z-Score Exfil KQL | AuditVane</title>
+  <meta name="description" content="Catch departing-employee and intruder SharePoint/OneDrive data exfiltration using rolling Z-scores in Sentinel OfficeActivity KQL.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://www.auditvane.org/guides/kql-sharepoint-download-zscore-exfil/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="SharePoint Download Z-Score Exfil KQL | AuditVane">
+  <meta property="og:description" content="Catch departing-employee and intruder SharePoint/OneDrive data exfiltration using rolling Z-scores in Sentinel OfficeActivity KQL.">
+  <meta property="og:url" content="https://www.auditvane.org/guides/kql-sharepoint-download-zscore-exfil/">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AuditVane client-side M365 Unified Audit Log and Entra Sign-In forensics workbench">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SharePoint Download Z-Score Exfil KQL | AuditVane">
+  <meta name="twitter:description" content="Catch departing-employee and intruder SharePoint/OneDrive data exfiltration using rolling Z-scores in Sentinel OfficeActivity KQL.">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.auditvane.org/#org",
+      "name": "AuditVane Security Research",
+      "url": "https://www.auditvane.org/",
+      "sameAs": [
+        "https://github.com/xpert4cyber/auditvane",
+        "https://github.com/xpert4cyber"
+      ],
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/logo-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.auditvane.org/#website",
+      "name": "AuditVane",
+      "url": "https://www.auditvane.org/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://www.auditvane.org/guides/kql-sharepoint-download-zscore-exfil/#article",
+      "headline": "Detecting SharePoint Mass Downloads via Z-Score Baselines in KQL",
+      "description": "Catch departing-employee and intruder SharePoint/OneDrive data exfiltration using rolling Z-scores in Sentinel OfficeActivity KQL.",
+      "url": "https://www.auditvane.org/guides/kql-sharepoint-download-zscore-exfil/",
+      "inLanguage": "en",
+      "wordCount": 733,
+      "articleSection": "Defender XDR & Sentinel KQL",
+      "keywords": "SharePoint download Z-score KQL, T1530, Defender XDR & Sentinel KQL, Microsoft 365 Forensics, Entra ID",
+      "datePublished": "2026-12-09",
+      "dateModified": "2026-12-11",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/og-cover.png",
+        "width": 1200,
+        "height": 630
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "AuditVane Threat Research Team",
+        "url": "https://www.auditvane.org/author/"
+      },
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      },
+      "isPartOf": {
+        "@id": "https://www.auditvane.org/guides/defender-xdr-kql/#collection"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://www.auditvane.org/guides/kql-sharepoint-download-zscore-exfil/"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "SharePoint download Z-score KQL"
+        },
+        {
+          "@type": "Thing",
+          "name": "MITRE ATT&CK T1530",
+          "sameAs": "https://attack.mitre.org/techniques/T1530/"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Workbench",
+          "item": "https://www.auditvane.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://www.auditvane.org/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Defender XDR & Sentinel KQL",
+          "item": "https://www.auditvane.org/guides/defender-xdr-kql/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Detecting SharePoint Mass Downloads via Z-Score Baselines in KQL",
+          "item": "https://www.auditvane.org/guides/kql-sharepoint-download-zscore-exfil/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../../" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../../">Workbench</a>
+          <a href="../../guides/" aria-current="page">525 Guides</a>
+          <a href="../../methodology/">Detection Rules</a>
+          <a href="../../about/">About</a>
+          <a href="../../contact/">Contact</a>
+          <a class="donate-btn donate-btn-nav" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate</span>
+        </a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <div class="container article-shell">
+    <article class="article-main">
+      <div class="breadcrumbs">
+        <a href="../../">Workbench</a> / <a href="../">Guides</a> / <a href="../defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a>
+      </div>
+      <span class="pillar-tag" style="margin-bottom:12px;">Defender XDR &amp; Sentinel KQL · T1530</span>
+      <h1>Detecting SharePoint Mass Downloads via Z-Score Baselines in KQL</h1>
+      <div class="article-meta">
+        <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
+        <span>Published: <time datetime="2026-12-09">2026-12-09</time></span>
+        <span>Updated: <time datetime="2026-12-11">2026-12-11</time></span>
+        <span>7 min read</span>
+      </div>
+
+      <section class="answer-box" aria-label="Quick Answer">
+        <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
+        <p style="margin:0;">Fixed thresholds like &quot;over 100 SharePoint downloads&quot; spam alerts on designers while missing stealthy theft by light users who normally download two files weekly. Compute each user rolling 30-day mean and standard deviation (stdev) on OfficeActivity FileDownloaded counts, then flag Z-scores &gt;= 3.0 paired with a minimum file floor (e.g., &gt;= 30 files) for high-precision exfiltration hunting.</p>
+      </section>
+
+      
+      <h2 id="overview">Architecture &amp; Telemetry Context</h2>
+      <p>A graphic designer routinely syncs 300 assets daily while an executive assistant averages 4 documents. Any single static download threshold fails one of those roles completely—causing either constant alert fatigue or silent intellectual-property theft.</p>
+      <p>Per-user Z-score baselining inside Sentinel KQL adapts directly to each employee historical habit, surfacing abrupt departures from personal norms immediately.</p>
+      <p>Remember to include FileSyncDownloadedFull alongside FileDownloaded, because attackers and departing employees frequently sync entire document libraries via OneDrive desktop rather than clicking Download in a browser.</p>
+      <p>Guard against divide-by-zero when a user has flat variance (stdev == 0) using max_of(StdDev, 1.0), and require TodayCount &gt;= 30 so jumping from 1 file to 5 files never triggers an exfiltration page.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Detecting SharePoint Mass Downloads via Z-Score Baselines in KQL forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Defender XDR &amp; Sentinel </text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1530</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0369a1" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#38bdf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">SharePoint download Z-score KQL</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for SharePoint download Z-score KQL (T1530)</figcaption>
+  </figure>
+
+      <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
+        <span>AdSense-Ready In-Article Placement</span>
+      </div>
+
+      
+      <h2 id="comparison">Fixed Download Threshold vs. Per-User Z-Score</h2>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th scope="col">Employee Role</th><th scope="col">Static Threshold (&gt;100/day)</th><th scope="col">Z-Score (&gt;= 3.0 &amp; &gt;= 30 files)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Marketing Designer (avg 250/d)</strong></td><td>Daily false-positive flood</td><td>Normal (Z ~ 0.2) — suppressed cleanly</td></tr>
+            <tr><td><strong>Finance/Legal User (avg 6/d)</strong></td><td>Misses 84-file theft completely</td><td>Caught cleanly (Z = 25.1)</td></tr>
+            <tr><td><strong>New Hire (no baseline)</strong></td><td>Treated identically</td><td>Filter days observed &gt;= 5 or fallback cap</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">Telemetry Field / Pattern</th>
+              <th scope="col">Meaning in M365 / Entra</th>
+              <th scope="col">High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Operation (FileDownloaded / FileSyncDownloadedFull)</code></td><td>Browser/API download vs. OneDrive sync pull</td><td>Combine both to prevent sync evasion</td></tr>
+            <tr><td><code>AvgDaily / StdDaily</code></td><td>30-day baseline mean and standard deviation per user</td><td>Adapts uniquely to heavy vs. light roles</td></tr>
+            <tr><td><code>ZScore</code></td><td>(TodayCount - AvgDaily) / max_of(StdDaily, 1.0)</td><td>&gt;= 3.0 flags sharp personal spike</td></tr>
+            <tr><td><code>SourceFileName / Site_Url</code></td><td>Downloaded filenames and target library</td><td>Highlights HR, Legal, or M&amp;A exposure</td></tr>
+            <tr><td><code>ClientIP / UserAgent</code></td><td>Network and HTTP client issuing downloads</td><td>Non-corporate IP elevates exfil conviction</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="payload">Representative Z-Score Exfiltration Hit</h2>
+      <pre><code>{
+  &quot;UserId&quot;: &quot;eng.exit@contoso-demo.invalid&quot;,
+  &quot;TodayCount&quot;: 84,
+  &quot;BaselineAvg&quot;: 6.1,
+  &quot;BaselineStd&quot;: 3.1,
+  &quot;ZScore&quot;: 25.1,
+  &quot;TopSites&quot;: [&quot;https://contoso-demo.sharepoint.com/sites/IP-Specs&quot;],
+  &quot;ClientIP&quot;: &quot;192.0.2.104&quot;
+}</code></pre>
+      <p>A Z-score of 25.1 exposes an extreme behavioral shift even though 84 files fell below typical static thresholds.</p>
+      <p>Exporting the user CSV into AuditVane triggers AV-010 automatically and outputs every touched filename for legal/HR review.</p>
+
+      <h2 id="hunting">KQL Query: Per-User SharePoint &amp; OneDrive Download Z-Score</h2>
+      <pre><code>let Hist = OfficeActivity
+| where TimeGenerated between (ago(31d) .. ago(1d))
+| where Operation in (&quot;FileDownloaded&quot;, &quot;FileSyncDownloadedFull&quot;)
+| summarize Daily = count() by UserId, bin(TimeGenerated, 1d)
+| summarize DaysSeen = count(), AvgDaily = avg(Daily), StdDaily = stdev(Daily) by UserId;
+OfficeActivity
+| where TimeGenerated &gt;= ago(1d)
+| where Operation in (&quot;FileDownloaded&quot;, &quot;FileSyncDownloadedFull&quot;)
+| summarize TodayCount = count(), SampleFiles = make_set(SourceFileName, 10), Sites = make_set(Site_Url, 5), IPs = make_set(replace_regex(ClientIP, @&quot;:\d+$&quot;, &quot;&quot;), 5) by UserId
+| join kind=leftouter Hist on UserId
+| extend SafeStd = max_of(coalesce(StdDaily, 1.0), 1.0), SafeAvg = coalesce(AvgDaily, 0.0)
+| extend ZScore = round((TodayCount - SafeAvg) / SafeStd, 1)
+| where TodayCount &gt;= 30 and ZScore &gt;= 3.0
+| order by ZScore desc</code></pre>
+      <h3>Sample KQL Result Preview</h3><pre><code>UserId                         TodayCount SafeAvg ZScore
+------------------------------ ---------- ------- ------
+eng.exit@contoso-demo.invalid  84         6.1     25.1</code></pre>
+
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>A departing engineer at contoso-demo.invalid averages 6 files/day (StdDev 3.1) over 30 days. Two days before resignation, OfficeActivity logs 84 FileDownloaded and FileSyncDownloadedFull events—returning a Z-score of 25.1 despite staying under a naive 100-file rule.</p>
+
+      <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
+      <ol>
+        <li style="margin-bottom:10px;">Run the Z-score baseline query daily and prioritize hits touching Legal, Finance, R&amp;D, or HR SharePoint sites.</li>
+        <li style="margin-bottom:10px;">Verify whether ClientIP matches managed corporate egress or personal external networks.</li>
+        <li style="margin-bottom:10px;">Correlate flagged users with AnonymousLinkCreated or SharingSet events in the same window.</li>
+        <li style="margin-bottom:10px;">Export raw OfficeActivity records into AuditVane (AV-010) to generate a clean CSV filename manifest for HR/legal.</li>
+      </ol>
+      <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Both FileDownloaded and FileSyncDownloadedFull operations are covered in baseline and live windows.</li><li style="margin-bottom:6px;">Guard rails prevent divide-by-zero nulls on low-variance users.</li><li style="margin-bottom:6px;">Confirmed departing-employee incidents preserve full filename evidence before mailbox purge.</li></ul>
+
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>New employees or freshly provisioned contractor accounts lack 30-day history (coalesce SafeAvg to 0), so watch DaysSeen to distinguish onboarding bulk syncs from exits.</p>
+      <p>Large ZIP downloads in SharePoint sometimes emit fewer FileDownloaded events than expected if users bundle folders; inspect OperationProperties or AuditData size hints when available.</p>
+
+      <h2 id="faq">Frequently Asked Questions</h2>
+      
+      <details class="faq-item">
+        <summary>Why combine TodayCount &gt;= 30 with ZScore &gt;= 3.0?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">A pure Z-score without an absolute floor fires falsely when an ultra-light user jumps from 1 download per day to 6 downloads during a single normal meeting.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does OneDrive desktop client appear in OfficeActivity?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, initial full-file pulls register under FileSyncDownloadedFull inside SharePoint/OneDrive workload records.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can AuditVane flag these downloads offline?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes—AuditVane rule AV-010 highlights SharePoint download bursts and sharing links locally without uploading sensitive filenames.</p>
+      </details>
+
+      <section class="references-box" aria-label="Primary Sources and References">
+        <h2>Primary Sources &amp; Official Documentation</h2>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-schema-tables" target="_blank" rel="noopener noreferrer">Microsoft Learn: Defender XDR Advanced Hunting Tables</a></li>
+          <li><a href="https://attack.mitre.org/matrices/enterprise/cloud/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Cloud Enterprise Matrix</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1530/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK Technique T1530</a></li>
+          <li><a href="../defender-xdr-kql/">More Defender XDR &amp; Sentinel KQL Guides</a></li>
+        </ul>
+      </section>
+
+      <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
+        <h3 style="margin-top:0;">Related Forensics Guides</h3>
+        <div class="card-grid-3">
+          
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Defender XDR &amp; Sentinel KQL</span>
+            <h4 style="margin:4px 0;"><a href="../kql-series-decompose-anomalies-m365/">Detecting M365 Volume Spikes Using KQL series_decompose_anomalies</a></h4>
+            <span class="related-meta">T1530</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Defender XDR &amp; Sentinel KQL</span>
+            <h4 style="margin:4px 0;"><a href="../sentinel-officeactivity-cross-join-kql/">Cross-Workload Correlation: Joining OfficeActivity and SigninLogs in KQL</a></h4>
+            <span class="related-meta">T1530</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Defender XDR &amp; Sentinel KQL</span>
+            <h4 style="margin:4px 0;"><a href="../kql-mailitemsaccessed-throttle-alert/">Hunting Mailbox Exposure with MailItemsAccessed and IsThrottled in KQL</a></h4>
+            <span class="related-meta">T1114</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Defender XDR &amp; Sentinel KQL</span>
+            <h4 style="margin:4px 0;"><a href="../defender-cloudappevents-m365-hunting-kql/">Hunting M365 Activity and Admin Abuse in Defender CloudAppEvents with KQL</a></h4>
+            <span class="related-meta">T1530</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Power Platform, Intune &amp; Copilot</span>
+            <h4 style="margin:4px 0;"><a href="../mda-mass-download-policy-tuning-guide/">MDA Mass Download Policy Tuning: Catching Exfil Without Backup Noise</a></h4>
+            <span class="related-meta">T1530</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">SharePoint, OneDrive &amp; Teams</span>
+            <h4 style="margin:4px 0;"><a href="../securelinkused-sharepoint-download-tracking/">SecureLinkUsed Forensics: Tracking External Recipient Link Redemption</a></h4>
+            <span class="related-meta">T1530</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <aside class="sidebar-stack" aria-label="Article Sidebar">
+      <div class="cta-box">
+        <h3>Analyze Logs Locally Now</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 12px;">
+          Drop your Purview UAL CSV or Entra ID Sign-In JSON into AuditVane to flatten <code>AuditData</code> and run all 12 rules in browser memory.
+        </p>
+        <a class="btn-primary" href="../../#workbench" style="width:100%;">Open AuditVane Workbench</a>
+      </div>
+
+      <nav class="toc-box" aria-label="Table of Contents">
+        <h3>On This Page</h3>
+        <ul>
+          <li><a href="#overview">Architecture &amp; Telemetry Context</a></li>
+          <li><a href="#comparison">Fixed Download Threshold vs. Per-User Z-Score</a></li>
+          <li><a href="#fields">Telemetry Field Reference</a></li>
+          <li><a href="#payload">Sample Log Payload</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Queries</a></li>
+          <li><a href="#scenario">Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="author-card">
+        <div style="font-size:0.74rem;font-family:var(--font-mono);color:var(--primary);font-weight:700;margin-bottom:4px;">AUTHOR &amp; REVIEWER</div>
+        <strong><a href="../../author/">AuditVane Threat Research Team</a></strong>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 0;">
+          Verified against Microsoft Purview UAL &amp; Entra ID telemetry schemas. Read our <a href="../../editorial-policy/">Editorial Policy</a>.
+        </p>
+      </div>
+    </aside>
+  </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../../" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="ftr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#ftr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM workbench backed by 525 technical DFIR guides.
+          </p>
+          <div class="footer-donate-wrap">
+            <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate via PayPal</span>
+        </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../../">Live Log Workbench</a></li>
+            <li><a href="../../guides/">525 DFIR Guides Hub</a></li>
+            <li><a href="../../methodology/">12 Detection Rules</a></li>
+            <li><a href="../../author/">Research Team</a></li>
+            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+            <li><a href="../../llms.txt">llms.txt Index</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../../guides/purview-ual/">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/entra-aitm/">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a></li>
+            <li><a href="../../guides/entra-roles-pim/">Entra Roles &amp; Governance</a></li>
+            <li><a href="../../guides/purview-dlp-compliance/">Purview DLP &amp; eDiscovery</a></li>
+            <li><a href="../../guides/defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a></li>
+            <li><a href="../../guides/power-platform-intune/">Power Platform, Intune &amp; Copilot</a></li>
+            <li><a href="../../guides/mitre-ir-playbooks/">MITRE ATT&amp;CK &amp; IR Playbooks</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../../about/">About AuditVane</a></li>
+            <li><a href="../../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+      <div class="footer-credit">
+        <span class="footer-credit-inner">
+          <span>Developed by</span>
+          <a class="dev-badge-link" href="https://github.com/xpert4cyber" target="_blank" rel="noopener noreferrer" aria-label="Developed by Xpert4Cyber on GitHub (opens in new tab)" title="Visit Xpert4Cyber on GitHub">
+            <svg class="dev-gh-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <span class="dev-badge-name">Xpert4Cyber</span>
+          </a>
+        </span>
+      </div>
+    </div>
+  </footer>
+  <button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Scroll back to top (0%)" title="Back to top">
+    <svg class="scroll-top-ring" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+      <defs>
+        <linearGradient id="av-scroll-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop class="scroll-grad-start" offset="0%" stop-color="#0284c7"/>
+          <stop class="scroll-grad-end" offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+      <circle class="scroll-top-track" cx="28" cy="28" r="24" fill="none" stroke-width="3.5"/>
+      <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <span class="scroll-top-center" aria-hidden="true">
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
+    </span>
+  </button>
+  <script src="../../assets/js/site.js" defer></script>
+  
+</body>
+</html>

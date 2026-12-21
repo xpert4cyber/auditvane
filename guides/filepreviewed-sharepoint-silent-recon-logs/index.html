@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FilePreviewed Silent Recon Audit Logs | AuditVane</title>
+  <meta name="description" content="Investigate quiet document previews via FilePreviewed in Purview UAL to uncover stealthy intellectual property discovery before files are downloaded.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://www.auditvane.org/guides/filepreviewed-sharepoint-silent-recon-logs/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="FilePreviewed Silent Recon Audit Logs | AuditVane">
+  <meta property="og:description" content="Investigate quiet document previews via FilePreviewed in Purview UAL to uncover stealthy intellectual property discovery before files are downloaded.">
+  <meta property="og:url" content="https://www.auditvane.org/guides/filepreviewed-sharepoint-silent-recon-logs/">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AuditVane client-side M365 Unified Audit Log and Entra Sign-In forensics workbench">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FilePreviewed Silent Recon Audit Logs | AuditVane">
+  <meta name="twitter:description" content="Investigate quiet document previews via FilePreviewed in Purview UAL to uncover stealthy intellectual property discovery before files are downloaded.">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.auditvane.org/#org",
+      "name": "AuditVane Security Research",
+      "url": "https://www.auditvane.org/",
+      "sameAs": [
+        "https://github.com/xpert4cyber/auditvane",
+        "https://github.com/xpert4cyber"
+      ],
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/logo-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.auditvane.org/#website",
+      "name": "AuditVane",
+      "url": "https://www.auditvane.org/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://www.auditvane.org/guides/filepreviewed-sharepoint-silent-recon-logs/#article",
+      "headline": "FilePreviewed Audit Logs: Detecting Silent SharePoint Reconnaissance",
+      "description": "Investigate quiet document previews via FilePreviewed in Purview UAL to uncover stealthy intellectual property discovery before files are downloaded.",
+      "url": "https://www.auditvane.org/guides/filepreviewed-sharepoint-silent-recon-logs/",
+      "inLanguage": "en",
+      "wordCount": 705,
+      "articleSection": "SharePoint, OneDrive & Teams",
+      "keywords": "FilePreviewed SharePoint silent recon, T1213, SharePoint, OneDrive & Teams, Microsoft 365 Forensics, Entra ID",
+      "datePublished": "2026-12-06",
+      "dateModified": "2026-12-09",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/og-cover.png",
+        "width": 1200,
+        "height": 630
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "AuditVane Threat Research Team",
+        "url": "https://www.auditvane.org/author/"
+      },
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      },
+      "isPartOf": {
+        "@id": "https://www.auditvane.org/guides/sharepoint-soc/#collection"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://www.auditvane.org/guides/filepreviewed-sharepoint-silent-recon-logs/"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "FilePreviewed SharePoint silent recon"
+        },
+        {
+          "@type": "Thing",
+          "name": "MITRE ATT&CK T1213",
+          "sameAs": "https://attack.mitre.org/techniques/T1213/"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Workbench",
+          "item": "https://www.auditvane.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://www.auditvane.org/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "SharePoint, OneDrive & Teams",
+          "item": "https://www.auditvane.org/guides/sharepoint-soc/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "FilePreviewed Audit Logs: Detecting Silent SharePoint Reconnaissance",
+          "item": "https://www.auditvane.org/guides/filepreviewed-sharepoint-silent-recon-logs/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../../" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../../">Workbench</a>
+          <a href="../../guides/" aria-current="page">525 Guides</a>
+          <a href="../../methodology/">Detection Rules</a>
+          <a href="../../about/">About</a>
+          <a href="../../contact/">Contact</a>
+          <a class="donate-btn donate-btn-nav" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate</span>
+        </a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <div class="container article-shell">
+    <article class="article-main">
+      <div class="breadcrumbs">
+        <a href="../../">Workbench</a> / <a href="../">Guides</a> / <a href="../sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a>
+      </div>
+      <span class="pillar-tag" style="margin-bottom:12px;">SharePoint, OneDrive &amp; Teams · T1213</span>
+      <h1>FilePreviewed Audit Logs: Detecting Silent SharePoint Reconnaissance</h1>
+      <div class="article-meta">
+        <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
+        <span>Published: <time datetime="2026-12-06">2026-12-06</time></span>
+        <span>Updated: <time datetime="2026-12-09">2026-12-09</time></span>
+        <span>6 min read</span>
+      </div>
+
+      <section class="answer-box" aria-label="Quick Answer">
+        <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
+        <p style="margin:0;">FilePreviewed fires in Purview RecordType 6 whenever a user renders a thumbnail, hover card, or inline preview of a SharePoint or OneDrive file without opening the full editor. Because attackers use inline previews to screen spreadsheets and PDFs before downloading selective targets, clusters of FilePreviewed events frequently precede targeted exfiltration or unauthorized external sharing.</p>
+      </section>
+
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>When SOC teams configure detections strictly around FileDownloaded, patient insiders and cloud intruders adapt by browsing search result previews and quick-view panes inside SharePoint Online. Sensitive first-page summaries, executive signatures, and invoice totals are often readable inside a preview frame alone.</p>
+      <p>Tracking FilePreviewed exposes that earlier stage of collection. It reveals what caught an actor attention, which folders were triaged rapidly, and which files were passed over before the final theft.</p>
+      <p>Every FilePreviewed entry shares the standard SharePointFileOperation schema: UserId, ClientIP, SiteUrl, SourceRelativeUrl, SourceFileName, SourceFileExtension, and UserAgent. Because hovering across a search results page or opening a Teams file carousel can trigger multiple previews automatically, the highest forensic fidelity comes from correlating FilePreviewed bursts immediately after SearchQueryInitiatedSharePoint records.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="FilePreviewed Audit Logs: Detecting Silent SharePoint Reconnaissance forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">SharePoint, OneDrive &amp; T</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1213</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0f766e" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">FilePreviewed SharePoint silent re</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for FilePreviewed SharePoint silent recon (T1213)</figcaption>
+  </figure>
+
+      <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
+        <span>AdSense-Ready In-Article Placement</span>
+      </div>
+
+      
+      <h2 id="scenario">Step-by-Step Attack Reconstruction Timeline</h2>
+      <p>An engineering contractor whose account was scheduled for deprovisioning executed six SharePoint searches for patent and pricing terms from 192.0.2.88, generating 63 FilePreviewed records across /sites/RD-Specs in nine minutes. Only four PDFs were later marked FileDownloaded, yet FilePreviewed proved which additional product roadmaps were screened via the inline viewer.</p>
+
+      <h2 id="payload">Sample FilePreviewed AuditData JSON</h2>
+      <pre><code>{
+  &quot;CreationTime&quot;: &quot;2026-12-06T18:44:05Z&quot;,
+  &quot;Operation&quot;: &quot;FilePreviewed&quot;,
+  &quot;RecordType&quot;: 6,
+  &quot;Workload&quot;: &quot;SharePoint&quot;,
+  &quot;UserId&quot;: &quot;eng.contractor@contoso-demo.invalid&quot;,
+  &quot;ClientIP&quot;: &quot;192.0.2.88&quot;,
+  &quot;SiteUrl&quot;: &quot;https://contoso-demo.sharepoint.com/sites/RD-Specs&quot;,
+  &quot;SourceRelativeUrl&quot;: &quot;Shared Documents/2027-Roadmap&quot;,
+  &quot;SourceFileName&quot;: &quot;Pricing-Architecture-v4.pdf&quot;,
+  &quot;SourceFileExtension&quot;: &quot;pdf&quot;,
+  &quot;UserAgent&quot;: &quot;Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1&quot;
+}</code></pre>
+      <p>Pricing-Architecture-v4.pdf was previewed rather than downloaded, explaining why a download-only alert would miss exposure in /sites/RD-Specs.</p>
+      <p>Timeline sorting FilePreviewed directly behind SearchQueryInitiatedSharePoint builds clear intent for HR or legal incident summaries.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">Telemetry Field / Pattern</th>
+              <th scope="col">Meaning in M365 / Entra</th>
+              <th scope="col">High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Operation: FilePreviewed</code></td><td>Inline document preview or viewer thumbnail generated</td><td>Clusters following sensitive keyword searches</td></tr>
+            <tr><td><code>SourceFileName</code></td><td>Document previewed inside browser or Teams card</td><td>High-value .pdf, .pptx, .docx, or .xlsx files</td></tr>
+            <tr><td><code>SourceRelativeUrl</code></td><td>Parent folder location in library</td><td>Preview sweeps spanning restricted subdirectories</td></tr>
+            <tr><td><code>ClientIP</code></td><td>Requesting endpoint IP address</td><td>Non-corporate ISP or sudden geolocation shift</td></tr>
+            <tr><td><code>UserAgent</code></td><td>Browser or desktop app initiating preview</td><td>Headless browser markers or unusual OS builds</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="hunting">Query FilePreviewed Sequences After SharePoint Searches</h2>
+      <pre><code># PowerShell export for FilePreviewed
+Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-14) -EndDate (Get-Date) `
+  -UserIds &quot;eng.contractor@contoso-demo.invalid&quot; -Operations FilePreviewed `
+  -SessionId ([guid]::NewGuid()) -SessionCommand ReturnLargeSet -ResultSize 5000 |
+  Export-Csv .\SPO_Previews.csv -NoTypeInformation
+
+// Sentinel KQL correlation of previews and downloads
+OfficeActivity
+| where Operation in (&quot;SearchQueryInitiatedSharePoint&quot;,&quot;FilePreviewed&quot;,&quot;FileDownloaded&quot;)
+| summarize SearchCount=countif(Operation==&quot;SearchQueryInitiatedSharePoint&quot;), PreviewCount=countif(Operation==&quot;FilePreviewed&quot;), DownloadCount=countif(Operation==&quot;FileDownloaded&quot;) by UserId, bin(TimeGenerated, 1h)
+| where PreviewCount &gt;= 20</code></pre>
+      <h3>Sample Search-to-Preview Correlation</h3><pre><code>UserId                                TimeGenerated        SearchCount PreviewCount DownloadCount
+------                                -------------        ----------- ------------ -------------
+eng.contractor@contoso-demo.invalid   2026-12-06T18:00:00Z 6           63           4</code></pre>
+
+      <h2 id="comparison">FilePreviewed vs. FileAccessed vs. FileDownloaded</h2>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th scope="col">Audit Event</th><th scope="col">User Interaction</th><th scope="col">Data Exposure Level</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>FilePreviewed</strong></td><td>Inline preview, search card, or quick-view pane</td><td>Partial or rendered page exposure without local save</td></tr>
+            <tr><td><strong>FileAccessed</strong></td><td>Full document opened in web viewer or reader</td><td>Complete content readable in session memory</td></tr>
+            <tr><td><strong>FileDownloaded</strong></td><td>Raw file bytes pulled locally or via ZIP export</td><td>Full offline copy outside tenant controls</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
+      <ol>
+        <li style="margin-bottom:10px;">Export FilePreviewed, FileAccessed, FileDownloaded, and SearchQueryInitiatedSharePoint for the same actor and 7-day window.</li>
+        <li style="margin-bottom:10px;">Sequence events chronologically in AuditVane to check whether previews immediately preceded selective downloads.</li>
+        <li style="margin-bottom:10px;">Group previewed files by SiteUrl and SourceFileExtension to highlight executive decks, PDFs, or spreadsheets.</li>
+        <li style="margin-bottom:10px;">Validate ClientIP and IsManagedDevice values against employee travel and corporate device inventory.</li>
+        <li style="margin-bottom:10px;">Apply Purview sensitivity labels with watermarks or view restrictions if unapproved screening occurred.</li>
+      </ol>
+      <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Search-to-preview timeline reconstructed with exact UTC timestamps.</li><li style="margin-bottom:6px;">All previewed files from confidential sites flagged for data-owner review.</li><li style="margin-bottom:6px;">Follow-on sharing or download actions ruled out across matching ObjectIds.</li></ul>
+
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Single-folder gallery views in modern SharePoint or Teams preload visible thumbnails, creating brief bursts of FilePreviewed rows for harmless images and decks.</p>
+      <p>FilePreviewed does not capture which specific page numbers inside a multi-page PDF were viewed—treat the full document as exposed during risk scoping.</p>
+
+      <h2 id="faq">Frequently Asked Questions</h2>
+      
+      <details class="faq-item">
+        <summary>Can scrolling a SharePoint folder generate FilePreviewed events?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, gallery and tile layouts prefetch previews automatically, so always correlate with search terms, off-hours timing, and site relevance.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Is FilePreviewed logged when a file is previewed inside Microsoft Teams?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes. Because Teams stores channel and chat files on SharePoint and OneDrive, preview operations are emitted under RecordType 6.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why keep FilePreviewed when I already alert on FileDownloaded?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">It uncovers early-stage target selection and exposes screenshots or inline-only reading that download-only rules completely ignore.</p>
+      </details>
+
+      <section class="references-box" aria-label="Primary Sources and References">
+        <h2>Primary Sources &amp; Official Documentation</h2>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/purview/audit-log-activities" target="_blank" rel="noopener noreferrer">Microsoft Learn: Purview Audit Log Activities</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1530/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Data from Cloud Storage (T1530)</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1567/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Exfiltration Over Web Service (T1567)</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1213/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK Technique T1213</a></li>
+          <li><a href="../sharepoint-soc/">More SharePoint, OneDrive &amp; Teams Guides</a></li>
+        </ul>
+      </section>
+
+      <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
+        <h3 style="margin-top:0;">Related Forensics Guides</h3>
+        <div class="card-grid-3">
+          
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">SharePoint, OneDrive &amp; Teams</span>
+            <h4 style="margin:4px 0;"><a href="../fileaccessed-sharepoint-onedrive-forensics/">FileAccessed Audit Forensics for Read-Only SharePoint &amp; OneDrive Recon</a></h4>
+            <span class="related-meta">T1213</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">SharePoint, OneDrive &amp; Teams</span>
+            <h4 style="margin:4px 0;"><a href="../companylinkused-sharepoint-access-audit-logs/">CompanyLinkUsed Forensics: Tracking Who Accessed Overshared Internal Links</a></h4>
+            <span class="related-meta">T1213</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">SharePoint, OneDrive &amp; Teams</span>
+            <h4 style="margin:4px 0;"><a href="../filedeleted-sharepoint-mass-deletion-logs/">FileDeleted SharePoint Logs: Detecting Mass Deletion &amp; Sabotage</a></h4>
+            <span class="related-meta">T1485</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">SharePoint, OneDrive &amp; Teams</span>
+            <h4 style="margin:4px 0;"><a href="../sharingpolicychanged-tenant-exposure-audit/">SharingPolicyChanged: Detecting SharePoint External Sharing Policy Drift</a></h4>
+            <span class="related-meta">T1562</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Purview DLP &amp; eDiscovery</span>
+            <h4 style="margin:4px 0;"><a href="../new-compliancesearch-covert-recon-logs/">Hunting Covert New-ComplianceSearch Tenant Reconnaissance in Purview Logs</a></h4>
+            <span class="related-meta">T1213</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Purview DLP &amp; eDiscovery</span>
+            <h4 style="margin:4px 0;"><a href="../start-compliancesearch-keyword-forensics/">Forensic Analysis of Start-ComplianceSearch Executions and Query Keywords</a></h4>
+            <span class="related-meta">T1213</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <aside class="sidebar-stack" aria-label="Article Sidebar">
+      <div class="cta-box">
+        <h3>Analyze Logs Locally Now</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 12px;">
+          Drop your Purview UAL CSV or Entra ID Sign-In JSON into AuditVane to flatten <code>AuditData</code> and run all 12 rules in browser memory.
+        </p>
+        <a class="btn-primary" href="../../#workbench" style="width:100%;">Open AuditVane Workbench</a>
+      </div>
+
+      <nav class="toc-box" aria-label="Table of Contents">
+        <h3>On This Page</h3>
+        <ul>
+          <li><a href="#overview">Why This Artifact Matters</a></li>
+          <li><a href="#scenario">Attack Reconstruction Timeline</a></li>
+          <li><a href="#payload">Sample Log Payload</a></li>
+          <li><a href="#fields">Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Queries</a></li>
+          <li><a href="#comparison">FilePreviewed vs. FileAccessed vs. FileDownloaded</a></li>
+          <li><a href="#triage">Containment &amp; Verification</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="author-card">
+        <div style="font-size:0.74rem;font-family:var(--font-mono);color:var(--primary);font-weight:700;margin-bottom:4px;">AUTHOR &amp; REVIEWER</div>
+        <strong><a href="../../author/">AuditVane Threat Research Team</a></strong>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 0;">
+          Verified against Microsoft Purview UAL &amp; Entra ID telemetry schemas. Read our <a href="../../editorial-policy/">Editorial Policy</a>.
+        </p>
+      </div>
+    </aside>
+  </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../../" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="ftr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#ftr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM workbench backed by 525 technical DFIR guides.
+          </p>
+          <div class="footer-donate-wrap">
+            <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate via PayPal</span>
+        </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../../">Live Log Workbench</a></li>
+            <li><a href="../../guides/">525 DFIR Guides Hub</a></li>
+            <li><a href="../../methodology/">12 Detection Rules</a></li>
+            <li><a href="../../author/">Research Team</a></li>
+            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+            <li><a href="../../llms.txt">llms.txt Index</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../../guides/purview-ual/">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/entra-aitm/">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a></li>
+            <li><a href="../../guides/entra-roles-pim/">Entra Roles &amp; Governance</a></li>
+            <li><a href="../../guides/purview-dlp-compliance/">Purview DLP &amp; eDiscovery</a></li>
+            <li><a href="../../guides/defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a></li>
+            <li><a href="../../guides/power-platform-intune/">Power Platform, Intune &amp; Copilot</a></li>
+            <li><a href="../../guides/mitre-ir-playbooks/">MITRE ATT&amp;CK &amp; IR Playbooks</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../../about/">About AuditVane</a></li>
+            <li><a href="../../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+      <div class="footer-credit">
+        <span class="footer-credit-inner">
+          <span>Developed by</span>
+          <a class="dev-badge-link" href="https://github.com/xpert4cyber" target="_blank" rel="noopener noreferrer" aria-label="Developed by Xpert4Cyber on GitHub (opens in new tab)" title="Visit Xpert4Cyber on GitHub">
+            <svg class="dev-gh-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <span class="dev-badge-name">Xpert4Cyber</span>
+          </a>
+        </span>
+      </div>
+    </div>
+  </footer>
+  <button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Scroll back to top (0%)" title="Back to top">
+    <svg class="scroll-top-ring" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+      <defs>
+        <linearGradient id="av-scroll-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop class="scroll-grad-start" offset="0%" stop-color="#0284c7"/>
+          <stop class="scroll-grad-end" offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+      <circle class="scroll-top-track" cx="28" cy="28" r="24" fill="none" stroke-width="3.5"/>
+      <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <span class="scroll-top-center" aria-hidden="true">
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
+    </span>
+  </button>
+  <script src="../../assets/js/site.js" defer></script>
+  
+</body>
+</html>
