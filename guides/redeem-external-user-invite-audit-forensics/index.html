@@ -204,9 +204,9 @@
 
       
       <h2 id="overview">Architecture &amp; Telemetry Context</h2>
-      <p>Sending an invite creates a pending guest object, while `Redeem external user invite` proves activation actually occurred. Separating invite from redemption narrows exposure timelines during incident investigations.</p>
+      <p>Sending an invite creates a pending guest object, while <code>Redeem external user invite</code> proves activation actually occurred. Separating invite from redemption narrows exposure timelines during incident investigations.</p>
       <p>An unexpectedly fast or geographically mismatched redemption deserves prompt verification with the sponsoring employee.</p>
-      <p>Compare the IP address, external tenant ID, and identity provider (`Mail` OTP vs. federated Entra/Google) logged during redemption against the expected partner organization.</p>
+      <p>Compare the IP address, external tenant ID, and identity provider (<code>Mail</code> OTP vs. federated Entra/Google) logged during redemption against the expected partner organization.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Investigating Redeem External User Invite Events in Entra Logs forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0003 / T1078</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Redeem external user invite Entra</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Redeem external user…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -280,7 +280,7 @@
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;partner.user_supplier.example#EXT#@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;203.0.113.188&quot; } },
   &quot;targetResources&quot;: [{ &quot;type&quot;: &quot;User&quot;, &quot;userPrincipalName&quot;: &quot;partner.user_supplier.example#EXT#@contoso-demo.invalid&quot; }]
 }</code></pre>
-      <p>Correlate `ipAddress` (`203.0.113.188`) and redemption timestamp with subsequent SharePoint `FileAccessed` events.</p>
+      <p>Correlate <code>ipAddress</code> (<code>203.0.113.188</code>) and redemption timestamp with subsequent SharePoint <code>FileAccessed</code> events.</p>
 
       <h2 id="hunting">Correlate Guest Invites and Redemptions in KQL</h2>
       <pre><code>AuditLogs
@@ -291,11 +291,11 @@
 2026-12-08T23:55:19Z Redeem external user invite partner.user_supplier.example#EXT#@contoso-demo.invalid</code></pre>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>A partner invite intended for a UK supplier was redeemed from `203.0.113.188` outside expected hours via `partner.user@supplier.example`. Checking `Redeem external user invite` paired with `SigninLogs` flagged the mismatch before sensitive files were shared.</p>
+      <p>A partner invite intended for a UK supplier was redeemed from <code>203.0.113.188</code> outside expected hours via <code>partner.user@supplier.example</code>. Checking <code>Redeem external user invite</code> paired with <code>SigninLogs</code> flagged the mismatch before sensitive files were shared.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
-        <li style="margin-bottom:10px;">Link `Redeem external user invite` back to its originating `Invite external user` record.</li>
+        <li style="margin-bottom:10px;">Link <code>Redeem external user invite</code> back to its originating <code>Invite external user</code> record.</li>
         <li style="margin-bottom:10px;">Validate the redeeming IP and country with the inviting employee.</li>
         <li style="margin-bottom:10px;">Check whether Conditional Access enforced MFA on the redeemed guest session.</li>
         <li style="margin-bottom:10px;">Revoke sessions or delete the guest account if redemption looks unexpected.</li>
@@ -317,7 +317,7 @@
       </details>
       <details class="faq-item">
         <summary>Where do guest sign-ins appear afterward?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Inside Entra SigninLogs with `userType == &quot;Guest&quot;`.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Inside Entra SigninLogs with <code>userType == &quot;Guest&quot;</code>.</p>
       </details>
 
       <section class="references-box" aria-label="Primary Sources and References">
@@ -497,7 +497,7 @@
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

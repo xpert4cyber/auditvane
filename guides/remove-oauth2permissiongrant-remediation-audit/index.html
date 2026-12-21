@@ -204,9 +204,9 @@
 
       
       <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
-      <p>Deleting a user’s session or resetting MFA does not prove an illicit OAuth grant is gone. Responders rely on `Remove OAuth2PermissionGrant` audit records as immutable evidence that delegated permissions were stripped.</p>
+      <p>Deleting a user’s session or resetting MFA does not prove an illicit OAuth grant is gone. Responders rely on <code>Remove OAuth2PermissionGrant</code> audit records as immutable evidence that delegated permissions were stripped.</p>
       <p>Outside an active incident, the same log catches accidental revocations impacting SaaS productivity tools.</p>
-      <p>Check `oldValue` inside `modifiedProperties` to verify both the revoked `Scope` string and `ConsentType` (`Principal` or `AllPrincipals`). Pair revocation checks with Service Principal status updates to prevent immediate re-consent.</p>
+      <p>Check <code>oldValue</code> inside <code>modifiedProperties</code> to verify both the revoked <code>Scope</code> string and <code>ConsentType</code> (<code>Principal</code> or <code>AllPrincipals</code>). Pair revocation checks with Service Principal status updates to prevent immediate re-consent.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Validating Remove OAuth2PermissionGrant Events After OAuth Incidents forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0005 / T1528</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Remove OAuth2PermissionGrant audit</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Remove OAuth2PermissionGra…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -237,7 +237,7 @@
 
       
       <h2 id="scenario">Step-by-Step Attack Reconstruction Timeline</h2>
-      <p>During post-incident audit, `secops.engineer@contoso-demo.invalid` from `192.0.2.33` deleted a rogue `Mail.ReadWrite` grant. Verifying `Remove OAuth2PermissionGrant` in AuditVane confirmed the `AllPrincipals` entry disappeared prior to closing the case.</p>
+      <p>During post-incident audit, <code>secops.engineer@contoso-demo.invalid</code> from <code>192.0.2.33</code> deleted a rogue <code>Mail.ReadWrite</code> grant. Verifying <code>Remove OAuth2PermissionGrant</code> in AuditVane confirmed the <code>AllPrincipals</code> entry disappeared prior to closing the case.</p>
 
       <h2 id="payload">Sample Remove OAuth2PermissionGrant Record</h2>
       <pre><code>{
@@ -249,7 +249,7 @@
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;secops.engineer@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;192.0.2.33&quot; } },
   &quot;targetResources&quot;: [{ &quot;type&quot;: &quot;ServicePrincipal&quot;, &quot;displayName&quot;: &quot;Unapproved-Mail-Sync&quot;, &quot;modifiedProperties&quot;: [{ &quot;displayName&quot;: &quot;DelegatedPermissionGrant.Scope&quot;, &quot;oldValue&quot;: &quot;Mail.ReadWrite offline_access&quot;, &quot;newValue&quot;: &quot;&quot; }] }]
 }</code></pre>
-      <p>Confirm `oldValue` reflects every risky scope discovered earlier and `newValue` is cleared.</p>
+      <p>Confirm <code>oldValue</code> reflects every risky scope discovered earlier and <code>newValue</code> is cleared.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <div class="table-scroll">
@@ -297,9 +297,9 @@ Get-MgOauth2PermissionGrant -Filter &quot;clientId eq &#39;&lt;sp-object-id&gt;&
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
-        <li style="margin-bottom:10px;">Locate `Remove OAuth2PermissionGrant` for the targeted `ClientId` in Entra logs.</li>
-        <li style="margin-bottom:10px;">Confirm zero active delegated grants remain via `Get-MgOauth2PermissionGrant`.</li>
-        <li style="margin-bottom:10px;">Verify no application-only `AppRoleAssignments` remain on the same Service Principal.</li>
+        <li style="margin-bottom:10px;">Locate <code>Remove OAuth2PermissionGrant</code> for the targeted <code>ClientId</code> in Entra logs.</li>
+        <li style="margin-bottom:10px;">Confirm zero active delegated grants remain via <code>Get-MgOauth2PermissionGrant</code>.</li>
+        <li style="margin-bottom:10px;">Verify no application-only <code>AppRoleAssignments</code> remain on the same Service Principal.</li>
         <li style="margin-bottom:10px;">Attach the audit record ID to incident closure documentation.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Zero active OAuth2PermissionGrant entries remain for the rogue app.</li><li style="margin-bottom:6px;">Service Principal disabled or deleted to block re-consent.</li><li style="margin-bottom:6px;">Follow-up sign-in telemetry shows no renewed access.</li></ul>
@@ -498,7 +498,7 @@ Get-MgOauth2PermissionGrant -Filter &quot;clientId eq &#39;&lt;sp-object-id&gt;&
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

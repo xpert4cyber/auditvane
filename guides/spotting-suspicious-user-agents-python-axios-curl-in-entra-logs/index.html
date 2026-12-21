@@ -210,9 +210,9 @@
       
       <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
       <p>While top-tier red teams carefully clone modern Chrome or Edge User-Agent headers inside custom tooling, real-world cybercrime campaigns operate at scale—relying on mass-produced Node.js, Python, and Go scripts whose default HTTP client headers stick out like beacons in cloud logs.</p>
-      <p>Hunting programmatic User-Agents across both Entra ID Sign-In logs and Purview `ExtendedProperties.UserAgent` catches everything from Tycoon/Evilginx helper scripts checking stolen tokens to automated IMAP password sprayers.</p>
-      <p>Where do User-Agent strings hide across Microsoft 365 exports? In Entra Sign-In JSON exports, `userAgent` sits cleanly as a top-level property. In Purview Unified Audit Log CSVs, however, `UserAgent` is buried inside the nested `AuditData.ExtendedProperties` array (`{&quot;Name&quot;:&quot;UserAgent&quot;,&quot;Value&quot;:&quot;axios/1.7.7&quot;}`), making it invisible in Excel unless recursively flattened.</p>
-      <p>AuditVane normalizes both locations automatically and triggers rule `AV-003` (Critical) whenever `python-requests`, `python/`, `axios/`, `node-fetch`, `go-http-client`, `curl/`, `boto3`, `postmanruntime`, `powershell`, or deprecated `Edge/18.`/`MSIE` strings appear.</p>
+      <p>Hunting programmatic User-Agents across both Entra ID Sign-In logs and Purview <code>ExtendedProperties.UserAgent</code> catches everything from Tycoon/Evilginx helper scripts checking stolen tokens to automated IMAP password sprayers.</p>
+      <p>Where do User-Agent strings hide across Microsoft 365 exports? In Entra Sign-In JSON exports, <code>userAgent</code> sits cleanly as a top-level property. In Purview Unified Audit Log CSVs, however, <code>UserAgent</code> is buried inside the nested <code>AuditData.ExtendedProperties</code> array (<code>{&quot;Name&quot;:&quot;UserAgent&quot;,&quot;Value&quot;:&quot;axios/1.7.7&quot;}</code>), making it invisible in Excel unless recursively flattened.</p>
+      <p>AuditVane normalizes both locations automatically and triggers rule <code>AV-003</code> (Critical) whenever <code>python-requests</code>, <code>python/</code>, <code>axios/</code>, <code>node-fetch</code>, <code>go-http-client</code>, <code>curl/</code>, <code>boto3</code>, <code>postmanruntime</code>, <code>powershell</code>, or deprecated <code>Edge/18.</code>/<code>MSIE</code> strings appear.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Spotting Suspicious User-Agents (python-requests, axios, curl) in Entra ID Logs forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -220,13 +220,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra ID &amp; AiTM Detectio</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra &amp; AiTM</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1550.001 / T1071.001</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#d97706" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">suspicious user agents Entra ID lo</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">suspicious user agents…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -306,8 +306,8 @@ hr.lead@contoso-demo.invalid       curl/8.7.1             [&quot;45.155.205.19&q
       <p>In Purview CSVs, axios/1.7.7 sits tucked inside ExtendedProperties[0].Value—which AuditVane promotes cleanly to AuditData.ExtendedProperties.UserAgent and flags immediately as AV-003 Critical.</p>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>At 08:12 UTC, an attacker tests stolen credentials/tokens captured via phishing against `finance.director@company.com` from `185.220.101.45` using an automated Node.js script emitting `axios/1.7.7`, followed an hour later by a credential spray attempt from `91.214.124.88` emitting `Boto3/1.34 Python/3.11`.</p>
-      <p>Neither user-agent is normal for a Windows Edge finance user. AuditVane immediately flags both under `AV-003` Critical inside the merged timeline.</p>
+      <p>At 08:12 UTC, an attacker tests stolen credentials/tokens captured via phishing against <code>finance.director@company.com</code> from <code>185.220.101.45</code> using an automated Node.js script emitting <code>axios/1.7.7</code>, followed an hour later by a credential spray attempt from <code>91.214.124.88</code> emitting <code>Boto3/1.34 Python/3.11</code>.</p>
+      <p>Neither user-agent is normal for a Windows Edge finance user. AuditVane immediately flags both under <code>AV-003</code> Critical inside the merged timeline.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
@@ -319,8 +319,8 @@ hr.lead@contoso-demo.invalid       curl/8.7.1             [&quot;45.155.205.19&q
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Zero unexpected python/axios/curl/go-http user-agents present on interactive user accounts.</li><li style="margin-bottom:6px;">Authorized IT scripts migrated off interactive user accounts onto scoped Service Principals or Managed Identities.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Legitimate security scanners, SIEM connectors, and IT automation scripts running under service accounts can emit `python-requests` or `PowerShell`. Always check whether the UPN is a human user and whether the ClientIP belongs to your corporate datacenter.</p>
-      <p>Conversely, sophisticated AiTM kits spoof a plausible Windows Chrome/Edge UserAgent—so never rely solely on `AV-003` to declare a clean bill of health; always combine it with IP/ASN (`AV-009`), MFA (`AV-004`), and InboxRule (`AV-001`) checks.</p>
+      <p>Legitimate security scanners, SIEM connectors, and IT automation scripts running under service accounts can emit <code>python-requests</code> or <code>PowerShell</code>. Always check whether the UPN is a human user and whether the ClientIP belongs to your corporate datacenter.</p>
+      <p>Conversely, sophisticated AiTM kits spoof a plausible Windows Chrome/Edge UserAgent—so never rely solely on <code>AV-003</code> to declare a clean bill of health; always combine it with IP/ASN (<code>AV-009</code>), MFA (<code>AV-004</code>), and InboxRule (<code>AV-001</code>) checks.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -518,7 +518,7 @@ hr.lead@contoso-demo.invalid       curl/8.7.1             [&quot;45.155.205.19&q
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>
