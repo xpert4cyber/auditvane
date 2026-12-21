@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entra ID Error Codes &amp; AiTM Guides | AuditVane</title>
+  <meta name="description" content="Decode Entra ID AADSTS error codes, detect Evilginx/Tycoon/Mamba AiTM cookie replay, hunt suspicious User-Agents, and triage MFA bypass attempts.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://www.auditvane.org/guides/entra-aitm/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Entra ID Error Codes &amp; AiTM Guides | AuditVane">
+  <meta property="og:description" content="Decode Entra ID AADSTS error codes, detect Evilginx/Tycoon/Mamba AiTM cookie replay, hunt suspicious User-Agents, and triage MFA bypass attempts.">
+  <meta property="og:url" content="https://www.auditvane.org/guides/entra-aitm/">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AuditVane client-side M365 Unified Audit Log and Entra Sign-In forensics workbench">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Entra ID Error Codes &amp; AiTM Guides | AuditVane">
+  <meta name="twitter:description" content="Decode Entra ID AADSTS error codes, detect Evilginx/Tycoon/Mamba AiTM cookie replay, hunt suspicious User-Agents, and triage MFA bypass attempts.">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.auditvane.org/#org",
+      "name": "AuditVane Security Research",
+      "url": "https://www.auditvane.org/",
+      "sameAs": [
+        "https://github.com/xpert4cyber/auditvane",
+        "https://github.com/xpert4cyber"
+      ],
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/logo-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.auditvane.org/#website",
+      "name": "AuditVane",
+      "url": "https://www.auditvane.org/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      }
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://www.auditvane.org/guides/entra-aitm/#collection",
+      "name": "Microsoft Entra ID Sign-In Error Codes (AADSTS) & AiTM Detection Guides",
+      "description": "Decode Entra ID AADSTS error codes, detect Evilginx/Tycoon/Mamba AiTM cookie replay, hunt suspicious User-Agents, and triage MFA bypass attempts.",
+      "url": "https://www.auditvane.org/guides/entra-aitm/",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://www.auditvane.org/guides/#collection"
+      },
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      },
+      "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": 70,
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "How to Detect AiTM & Evilginx Phishing in Microsoft Entra ID Sign-In Logs",
+            "url": "https://www.auditvane.org/guides/how-to-detect-aitm-evilginx-phishing-in-entra-id-sign-in-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Entra ID Sign-In Error Codes Cheat Sheet: 50126, 50074, 50076, 53003 & More",
+            "url": "https://www.auditvane.org/guides/entra-id-sign-in-error-codes-50126-50074-50076-53003-cheat-sheet/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Interactive vs. Non-Interactive Entra ID Sign-In Logs in Breach Investigations",
+            "url": "https://www.auditvane.org/guides/interactive-vs-non-interactive-entra-sign-in-logs-in-investigations/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "Spotting Suspicious User-Agents (python-requests, axios, curl) in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/spotting-suspicious-user-agents-python-axios-curl-in-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "name": "Investigating Unauthorized MFA Registration & Security Info Changes in Entra Logs",
+            "url": "https://www.auditvane.org/guides/investigating-unauthorized-mfa-registration-security-info-changes/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 6,
+            "name": "Primary Refresh Token (PRT) & Session Cookie Replay Indicators in Entra Logs",
+            "url": "https://www.auditvane.org/guides/primary-refresh-token-prt-and-session-cookie-replay-indicators/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 7,
+            "name": "Device Code Flow Phishing Detection in Microsoft Entra ID Sign-In Logs",
+            "url": "https://www.auditvane.org/guides/device-code-phishing-detection-in-entra-id-sign-in-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 8,
+            "name": "Conditional Access Status Explained: Success, Failure & NotApplied in Forensics",
+            "url": "https://www.auditvane.org/guides/conditional-access-status-failure-success-notapplied-forensic-guide/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 9,
+            "name": "Entra ID Identity Protection Risk Levels & Risk Detections in Sign-In Logs",
+            "url": "https://www.auditvane.org/guides/entra-id-identity-protection-risk-levels-and-risk-detections-explained/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 10,
+            "name": "Impossible Travel vs. VPN False Positives: ASN & IP Triage in Entra Sign-In Logs",
+            "url": "https://www.auditvane.org/guides/impossible-travel-vs-vpn-false-positives-asn-and-ip-triage-in-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 11,
+            "name": "AADSTS50053 Forensics: Investigating Entra ID Smart Lockout Sign-In Blocks",
+            "url": "https://www.auditvane.org/guides/aadsts50053-entra-smart-lockout-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 12,
+            "name": "AADSTS50055 Reference: Detecting Expired Password Sign-Ins in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/aadsts50055-expired-password-entra-sign-in/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 13,
+            "name": "AADSTS50056 Walkthrough: Tracing Invalid or Null Password Sign-Ins in Entra",
+            "url": "https://www.auditvane.org/guides/aadsts50056-invalid-null-password-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 14,
+            "name": "AADSTS50057 Hunting: Spotting Probes Against Disabled Entra ID Accounts",
+            "url": "https://www.auditvane.org/guides/aadsts50057-disabled-account-sign-in-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 15,
+            "name": "AADSTS50058 Forensics: Analyzing Silent Sign-In Failures in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/aadsts50058-silent-signin-token-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 16,
+            "name": "AADSTS50072 Reference: MFA Enrollment Required Interrupts in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/aadsts50072-mfa-enrollment-required-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 17,
+            "name": "AADSTS50074 Walkthrough: Triaging Valid-Password MFA Prompts in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/aadsts50074-strong-auth-mfa-required-triage/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 18,
+            "name": "AADSTS50076 Hunting: Decoding Location & Risk-Driven MFA Step-Ups in Entra",
+            "url": "https://www.auditvane.org/guides/aadsts50076-mfa-challenge-risk-policy-triage/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 19,
+            "name": "AADSTS50078 Forensics: Auditing Expired MFA Claims in Entra ID Sign-In Logs",
+            "url": "https://www.auditvane.org/guides/aadsts50078-mfa-expired-reauth-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 20,
+            "name": "AADSTS50079 Reference: Security Info Registration Prompts in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/aadsts50079-security-info-registration-gate/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 21,
+            "name": "AADSTS50089 Walkthrough: Investigating Expired Flow Tokens in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/aadsts50089-flow-token-expired-entra-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 22,
+            "name": "AADSTS50097 Hunting: Detecting Unmanaged Device Access Attempts in Entra ID",
+            "url": "https://www.auditvane.org/guides/aadsts50097-device-auth-required-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 23,
+            "name": "AADSTS50105 Forensics: Hunting Unassigned App Probes in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/aadsts50105-user-not-assigned-app-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 24,
+            "name": "AADSTS50126 Reference: Hunting Password Sprays & Bad Logins in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/aadsts50126-invalid-credentials-spray-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 25,
+            "name": "AADSTS50131 Walkthrough: Troubleshooting Conditional Access Failure Logs",
+            "url": "https://www.auditvane.org/guides/aadsts50131-conditional-access-error-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 26,
+            "name": "AADSTS50133 Hunting: Tracing Revoked SSO Sessions in Entra ID Sign-In Logs",
+            "url": "https://www.auditvane.org/guides/aadsts50133-session-revoked-token-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 27,
+            "name": "AADSTS50140 Forensics: Keep Me Signed In Prompts & AiTM Session Correlation",
+            "url": "https://www.auditvane.org/guides/aadsts50140-kmsi-interrupt-aitm-analysis/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 28,
+            "name": "AADSTS50144 Reference: Expired On-Premises AD Passwords in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/aadsts50144-hybrid-ad-password-expired-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 29,
+            "name": "AADSTS50158 Walkthrough: External Security Challenge Errors in Entra Logs",
+            "url": "https://www.auditvane.org/guides/aadsts50158-external-security-challenge-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 30,
+            "name": "AADSTS50173 Hunting: Detecting Revoked Grants After Password Resets in Entra",
+            "url": "https://www.auditvane.org/guides/aadsts50173-revoked-token-post-password-reset/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 31,
+            "name": "AADSTS500011 Forensics: Resource Principal Not Found Errors in Entra Logs",
+            "url": "https://www.auditvane.org/guides/aadsts500011-resource-principal-not-found/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 32,
+            "name": "AADSTS50011 Reference: OAuth Redirect URI Mismatch Hunting in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/aadsts50011-redirect-uri-mismatch-oauth-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 33,
+            "name": "AADSTS500121 Walkthrough: Detecting MFA Denials & Push Fatigue in Entra Logs",
+            "url": "https://www.auditvane.org/guides/aadsts500121-mfa-failed-declined-fatigue-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 34,
+            "name": "AADSTS50020 Hunting: Unauthorized External Guest Access Errors in Entra Logs",
+            "url": "https://www.auditvane.org/guides/aadsts50020-external-guest-tenant-error-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 35,
+            "name": "AADSTS50034 Forensics: Hunting Username Enumeration Sweeps in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/aadsts50034-user-not-found-enum-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 36,
+            "name": "AADSTS50199 Reference: CmsiInterrupt Prompts & AiTM Correlation in Entra Logs",
+            "url": "https://www.auditvane.org/guides/aadsts50199-cmsi-interrupt-aitm-correlation/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 37,
+            "name": "AADSTS53000 Walkthrough: Triaging Non-Compliant Device CA Blocks in Entra",
+            "url": "https://www.auditvane.org/guides/aadsts53000-compliant-device-required-ca-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 38,
+            "name": "AADSTS53001 Hunting: Domain-Joined Device Required Blocks in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/aadsts53001-domain-joined-device-required-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 39,
+            "name": "AADSTS53002 Forensics: Approved Client App & Intune MAM Blocks in Entra",
+            "url": "https://www.auditvane.org/guides/aadsts53002-managed-app-required-ca-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 40,
+            "name": "AADSTS53003 Reference: Triaging Explicit Conditional Access Blocks in Entra",
+            "url": "https://www.auditvane.org/guides/aadsts53003-conditional-access-block-triage/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 41,
+            "name": "AADSTS530032 Walkthrough: Resource Tenant Security Policy Blocks in Entra",
+            "url": "https://www.auditvane.org/guides/aadsts530032-security-policy-block-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 42,
+            "name": "AADSTS530034 Hunting: Risky Delegated Admin (GDAP/MSP) Blocks in Entra Logs",
+            "url": "https://www.auditvane.org/guides/aadsts530034-delegated-admin-ca-block-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 43,
+            "name": "AADSTS530035 Forensics: Hunting Security Defaults Blocks in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/aadsts530035-security-defaults-block-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 44,
+            "name": "AADSTS65001 Reference: Missing OAuth Consent Errors in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/aadsts65001-oauth-consent-missing-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 45,
+            "name": "AADSTS65004 Walkthrough: Detecting Declined OAuth Consent Phishes in Entra",
+            "url": "https://www.auditvane.org/guides/aadsts65004-user-declined-oauth-consent-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 46,
+            "name": "AADSTS700016 Hunting: Application Not Found Errors in Entra ID Sign-In Logs",
+            "url": "https://www.auditvane.org/guides/aadsts700016-application-not-found-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 47,
+            "name": "AADSTS7000215 Forensics: Invalid Client Secret Abuse & Service Principal Logs",
+            "url": "https://www.auditvane.org/guides/aadsts7000215-invalid-client-secret-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 48,
+            "name": "AADSTS7000222 Reference: Expired Service Principal Secrets in Entra Logs",
+            "url": "https://www.auditvane.org/guides/aadsts7000222-expired-client-secret-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 49,
+            "name": "AADSTS700082 Walkthrough: Expired Refresh Token Hunting in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/aadsts700082-expired-refresh-token-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 50,
+            "name": "AADSTS70043 Hunting: CA Sign-In Frequency Token Expirations in Entra Logs",
+            "url": "https://www.auditvane.org/guides/aadsts70043-sign-in-frequency-ca-token-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 51,
+            "name": "AADSTS70044 Forensics: CA Session Lifetime & Max Age Expirations in Entra",
+            "url": "https://www.auditvane.org/guides/aadsts70044-session-max-age-expired-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 52,
+            "name": "AADSTS70011 Reference: Invalid OAuth Scope Errors & Abuse Hunting in Entra",
+            "url": "https://www.auditvane.org/guides/aadsts70011-invalid-oauth-scope-abuse-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 53,
+            "name": "AADSTS70016 Walkthrough: Hunting Device Code Pending Polling in Entra Logs",
+            "url": "https://www.auditvane.org/guides/aadsts70016-device-code-pending-polling-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 54,
+            "name": "AADSTS9002313 Hunting: Malformed OAuth & Auth Requests in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/aadsts9002313-malformed-oauth-request-entra/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 55,
+            "name": "AADSTS900561 Forensics: GET vs. POST Auth Endpoint Errors in Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/aadsts900561-endpoint-post-error-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 56,
+            "name": "Hunting Tycoon 2FA AiTM Signatures in Microsoft Entra ID Sign-In Logs",
+            "url": "https://www.auditvane.org/guides/hunting-tycoon-2fa-aitm-entra-sign-in-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 57,
+            "name": "Hunting Mamba 2FA AiTM Indicators in Microsoft Entra ID Sign-In Logs",
+            "url": "https://www.auditvane.org/guides/hunting-mamba-2fa-aitm-entra-sign-in-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 58,
+            "name": "Hunting Sneaky 2FA & Reverse-Proxy AiTM Kits in Entra ID Sign-In Logs",
+            "url": "https://www.auditvane.org/guides/hunting-sneaky-2fa-reverse-proxy-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 59,
+            "name": "ESTSAUTHPERSISTENT Cookie Theft Detection in Entra ID Sign-In Logs",
+            "url": "https://www.auditvane.org/guides/estsauthpersistent-cookie-theft-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 60,
+            "name": "OriginalTransferMethod Reference: Hunting Device Code & QR Phishing in Entra",
+            "url": "https://www.auditvane.org/guides/originaltransfermethod-device-code-qr-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 61,
+            "name": "IncomingTokenType Walkthrough: Forensic Artifact Guide for Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/incomingtokentype-entra-sign-in-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 62,
+            "name": "UniqueTokenIdentifier Hunting: Tracking Entra ID Token Replay & Correlation",
+            "url": "https://www.auditvane.org/guides/uniquetokenidentifier-entra-replay-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 63,
+            "name": "CrossTenantAccessType Forensics: Hunting B2B & Multi-Tenant Abuse in Entra",
+            "url": "https://www.auditvane.org/guides/crosstenantaccesstype-b2b-sign-in-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 64,
+            "name": "Entra ID Token Protection Logs: Monitoring Device-Bound Sign-In Telemetry",
+            "url": "https://www.auditvane.org/guides/entra-token-protection-bound-token-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 65,
+            "name": "Continuous Access Evaluation (CAE) Logs: Near-Real-Time Token Revocation",
+            "url": "https://www.auditvane.org/guides/continuous-access-evaluation-cae-entra-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 66,
+            "name": "FIDO2 Passkey Registration Anomaly Hunting in Entra ID Audit & Sign-In Logs",
+            "url": "https://www.auditvane.org/guides/fido2-passkey-registration-anomaly-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 67,
+            "name": "Temporary Access Pass (TAP) Abuse Forensics in Entra ID Audit & Sign-In Logs",
+            "url": "https://www.auditvane.org/guides/temporary-access-pass-tap-abuse-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 68,
+            "name": "MFA Fatigue & Push-Bombing Detection Reference in Entra ID Sign-In Logs",
+            "url": "https://www.auditvane.org/guides/mfa-fatigue-push-bombing-entra-log-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 69,
+            "name": "ROPC Grant Abuse Hunting: Detecting Resource Owner Password Flows in Entra",
+            "url": "https://www.auditvane.org/guides/ropc-resource-owner-password-grant-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 70,
+            "name": "Password Spray & Smart Lockout Triage Guide for Microsoft Entra ID Logs",
+            "url": "https://www.auditvane.org/guides/password-spray-smart-lockout-entra-triage/"
+          }
+        ]
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Workbench",
+          "item": "https://www.auditvane.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://www.auditvane.org/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Entra ID & AiTM Detection",
+          "item": "https://www.auditvane.org/guides/entra-aitm/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../../" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../../">Workbench</a>
+          <a href="../../guides/" aria-current="page">525 Guides</a>
+          <a href="../../methodology/">Detection Rules</a>
+          <a href="../../about/">About</a>
+          <a href="../../contact/">Contact</a>
+          <a class="donate-btn donate-btn-nav" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate</span>
+        </a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <section class="section-block">
+    <div class="container">
+      <div class="breadcrumbs">
+        <a href="../../">Workbench</a> / <a href="../">Guides</a> / <span>Entra ID &amp; AiTM Detection</span>
+      </div>
+      <span class="pillar-tag" style="margin-bottom:12px;">70 Technical Guides</span>
+      <h1 style="margin:0 0 12px;font-size:clamp(1.75rem,3vw,2.35rem);">Microsoft Entra ID Sign-In Error Codes (AADSTS) &amp; AiTM Detection Guides</h1>
+
+      <section class="answer-box" aria-label="Pillar Overview" style="max-width:960px;">
+        <div class="answer-box-label">Pillar Forensic Summary</div>
+        <p style="margin:0;">Microsoft Entra ID Sign-In logs record every interactive, non-interactive, and token-exchange attempt alongside numeric AADSTS error codes, Conditional Access verdicts, and client User-Agents. Correlating challenge codes (50074, 50076, 53003) with scripted User-Agents and ASN jumps isolates Adversary-in-the-Middle phishing and session replay attacks rapidly.</p>
+      </section>
+
+      <nav class="pillar-nav-strip" aria-label="Browse All Guide Pillars">
+        <a class="pillar-nav-chip" href="../purview-ual/">Purview UAL</a>
+        <a class="pillar-nav-chip" href="../bec-exchange/">BEC &amp; Exchange</a>
+        <a class="pillar-nav-chip" href="../entra-aitm/" aria-current="page">Entra &amp; AiTM</a>
+        <a class="pillar-nav-chip" href="../oauth-identity/">OAuth &amp; Identity</a>
+        <a class="pillar-nav-chip" href="../sharepoint-soc/">SharePoint &amp; Teams</a>
+        <a class="pillar-nav-chip" href="../entra-roles-pim/">Roles &amp; PIM</a>
+        <a class="pillar-nav-chip" href="../purview-dlp-compliance/">DLP &amp; eDiscovery</a>
+        <a class="pillar-nav-chip" href="../defender-xdr-kql/">Defender &amp; KQL</a>
+        <a class="pillar-nav-chip" href="../power-platform-intune/">Power Platform &amp; Intune</a>
+        <a class="pillar-nav-chip" href="../mitre-ir-playbooks/">MITRE &amp; Playbooks</a>
+      </nav>
+
+      <div class="table-scroll" style="max-width:980px;">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">Focus Area</th>
+              <th scope="col">Operational &amp; Forensic Guidance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>AiTM Phishing Kits</strong></td><td>Detect Evilginx, Tycoon 2FA, Mamba 2FA, and Sneaky 2FA via reverse-proxy ASN shifts, scripted User-Agents, and duplicate SessionIds.</td></tr>
+            <tr><td><strong>Error Code Triage</strong></td><td>Distinguish password sprays (50126, 50053) from MFA interrupts (50074, 50076, 500121) and Conditional Access blocks (53003).</td></tr>
+            <tr><td><strong>Token Protection</strong></td><td>Correlate ESTSAUTHPERSISTENT replay, CAE revocations, Device Code flow (OriginalTransferMethod), and FIDO2 passkey anomalies.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="margin:30px 0 14px;">All 70 Entra ID &amp; AiTM Detection Guides</h2>
+      <div class="card-grid-3">
+        
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1557 / T1550.004</span>
+          <h3><a href="../how-to-detect-aitm-evilginx-phishing-in-entra-id-sign-in-logs/">How to Detect AiTM &amp; Evilginx Phishing in Microsoft Entra ID Sign-In Logs</a></h3>
+          <p>Spot Adversary-in-the-Middle (AiTM) reverse-proxy phishing and stolen MFA session cookie replay in Entra ID Sign-In JSON exports and Purview logs.</p>
+          <span class="related-meta">12 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1110 / T1078</span>
+          <h3><a href="../entra-id-sign-in-error-codes-50126-50074-50076-53003-cheat-sheet/">Entra ID Sign-In Error Codes Cheat Sheet: 50126, 50074, 50076, 53003 &amp; More</a></h3>
+          <p>Decode common Microsoft Entra ID sign-in status.errorCode numbers in DFIR investigations to separate failed password sprays from MFA stalls and CA blocks.</p>
+          <span class="related-meta">10 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550.001 / T1528</span>
+          <h3><a href="../interactive-vs-non-interactive-entra-sign-in-logs-in-investigations/">Interactive vs. Non-Interactive Entra ID Sign-In Logs in Breach Investigations</a></h3>
+          <p>Understand why attackers vanish from standard Entra Interactive Sign-In views and how Non-Interactive token refreshes reveal ongoing cookie replay.</p>
+          <span class="related-meta">10 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550.001 / T1071.001</span>
+          <h3><a href="../spotting-suspicious-user-agents-python-axios-curl-in-entra-logs/">Spotting Suspicious User-Agents (python-requests, axios, curl) in Entra ID Logs</a></h3>
+          <p>Identify AiTM cookie replay and automated BEC scripts by hunting scripted UserAgent strings inside Entra Sign-In JSON and Purview AuditData.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098.005</span>
+          <h3><a href="../investigating-unauthorized-mfa-registration-security-info-changes/">Investigating Unauthorized MFA Registration &amp; Security Info Changes in Entra Logs</a></h3>
+          <p>Catch attacker persistence via My Sign-Ins, Authenticator app additions, and phone/FIDO2 changes in Microsoft Entra Audit and Purview UAL logs.</p>
+          <span class="related-meta">10 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550.004</span>
+          <h3><a href="../primary-refresh-token-prt-and-session-cookie-replay-indicators/">Primary Refresh Token (PRT) &amp; Session Cookie Replay Indicators in Entra Logs</a></h3>
+          <p>Recognize stolen PRT and browser cookie replay attacks across deviceDetail, tokenIssuerType, sessionId, and cross-location Entra Sign-In events.</p>
+          <span class="related-meta">10 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528 / T1566</span>
+          <h3><a href="../device-code-phishing-detection-in-entra-id-sign-in-logs/">Device Code Flow Phishing Detection in Microsoft Entra ID Sign-In Logs</a></h3>
+          <p>Hunt OAuth Device Code Authentication phishing attacks in Entra Sign-In JSON exports via authenticationProtocol = deviceCode and cross-IP issuance.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1556 / T1078</span>
+          <h3><a href="../conditional-access-status-failure-success-notapplied-forensic-guide/">Conditional Access Status Explained: Success, Failure &amp; NotApplied in Forensics</a></h3>
+          <p>Interpret conditionalAccessStatus and appliedConditionalAccessPolicies in Entra ID Sign-In logs to catch policy gaps and bypasses during breaches.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078 / Identity Risk</span>
+          <h3><a href="../entra-id-identity-protection-risk-levels-and-risk-detections-explained/">Entra ID Identity Protection Risk Levels &amp; Risk Detections in Sign-In Logs</a></h3>
+          <p>Understand riskLevelDuringSignIn, riskLevelAggregated, and riskEventTypes_v2 in Entra Sign-In JSON exports to prioritize real account takeovers.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../impossible-travel-vs-vpn-false-positives-asn-and-ip-triage-in-entra/">Impossible Travel vs. VPN False Positives: ASN &amp; IP Triage in Entra Sign-In Logs</a></h3>
+          <p>Distinguish genuine multi-country BEC/AiTM account takeovers from corporate VPNs, iCloud Private Relay, and mobile carrier hopping in Entra logs.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1110</span>
+          <h3><a href="../aadsts50053-entra-smart-lockout-forensics/">AADSTS50053 Forensics: Investigating Entra ID Smart Lockout Sign-In Blocks</a></h3>
+          <p>Diagnose AADSTS50053 Smart Lockout events in Entra ID sign-in logs to distinguish malicious brute-force storms from stale cached employee passwords.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../aadsts50055-expired-password-entra-sign-in/">AADSTS50055 Reference: Detecting Expired Password Sign-Ins in Entra ID Logs</a></h3>
+          <p>Interpret AADSTS50055 expired password events in Entra ID logs to spot stale password reuse, dormant accounts, and compromised legacy credentials.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1589</span>
+          <h3><a href="../aadsts50056-invalid-null-password-entra-logs/">AADSTS50056 Walkthrough: Tracing Invalid or Null Password Sign-Ins in Entra</a></h3>
+          <p>Analyze AADSTS50056 null password errors in Entra ID sign-in logs to spot passwordless account probing, sync breaks, and federated misconfigurations.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../aadsts50057-disabled-account-sign-in-hunting/">AADSTS50057 Hunting: Spotting Probes Against Disabled Entra ID Accounts</a></h3>
+          <p>Hunt AADSTS50057 disabled user sign-in logs in Microsoft Entra ID to catch leaver credential reuse, lingering tokens, and stale spray lists.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1539</span>
+          <h3><a href="../aadsts50058-silent-signin-token-forensics/">AADSTS50058 Forensics: Analyzing Silent Sign-In Failures in Entra ID Logs</a></h3>
+          <p>Investigate AADSTS50058 silent sign-in interrupts in Entra ID logs to separate benign SSO cookie drops from headless script and browser-theft attempts.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../aadsts50072-mfa-enrollment-required-entra-logs/">AADSTS50072 Reference: MFA Enrollment Required Interrupts in Entra ID Logs</a></h3>
+          <p>Decode AADSTS50072 MFA enrollment interrupts in Entra ID logs to catch exposed passwords on unenrolled accounts before attackers register their own MFA.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../aadsts50074-strong-auth-mfa-required-triage/">AADSTS50074 Walkthrough: Triaging Valid-Password MFA Prompts in Entra ID Logs</a></h3>
+          <p>Master AADSTS50074 triage in Entra ID sign-in logs to catch compromised employee passwords stopped at MFA before push fatigue or AiTM attacks succeed.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../aadsts50076-mfa-challenge-risk-policy-triage/">AADSTS50076 Hunting: Decoding Location &amp; Risk-Driven MFA Step-Ups in Entra</a></h3>
+          <p>Hunt AADSTS50076 Conditional Access MFA step-up events in Entra ID logs to spot stolen credentials triggering impossible travel or policy challenges.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550</span>
+          <h3><a href="../aadsts50078-mfa-expired-reauth-entra-logs/">AADSTS50078 Forensics: Auditing Expired MFA Claims in Entra ID Sign-In Logs</a></h3>
+          <p>Diagnose AADSTS50078 expired MFA claim errors in Entra ID sign-in logs to spot stale stolen session cookies and policy-driven re-authentication walls.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../aadsts50079-security-info-registration-gate/">AADSTS50079 Reference: Security Info Registration Prompts in Entra ID Logs</a></h3>
+          <p>Decode AADSTS50079 security info registration prompts in Entra ID logs to stop attackers from enrolling rogue MFA devices on unenrolled accounts.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1557</span>
+          <h3><a href="../aadsts50089-flow-token-expired-entra-forensics/">AADSTS50089 Walkthrough: Investigating Expired Flow Tokens in Entra ID Logs</a></h3>
+          <p>Analyze AADSTS50089 flow token expiry events in Entra ID sign-in logs to distinguish slow MFA approvals from stalled AiTM proxy relays.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550</span>
+          <h3><a href="../aadsts50097-device-auth-required-entra-logs/">AADSTS50097 Hunting: Detecting Unmanaged Device Access Attempts in Entra ID</a></h3>
+          <p>Hunt AADSTS50097 device authentication required logs in Entra ID to spot valid credentials or stolen tokens replayed from unmanaged attacker devices.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1087</span>
+          <h3><a href="../aadsts50105-user-not-assigned-app-entra-logs/">AADSTS50105 Forensics: Hunting Unassigned App Probes in Entra ID Logs</a></h3>
+          <p>Investigate AADSTS50105 unassigned user errors in Entra ID sign-in logs to spot lateral SaaS enumeration after credential or AiTM compromise.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1110</span>
+          <h3><a href="../aadsts50126-invalid-credentials-spray-hunting/">AADSTS50126 Reference: Hunting Password Sprays &amp; Bad Logins in Entra ID Logs</a></h3>
+          <p>Use AADSTS50126 Entra ID sign-in logs to distinguish distributed password sprays from everyday typos and pivot immediately to matching valid-password hits.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../aadsts50131-conditional-access-error-entra/">AADSTS50131 Walkthrough: Troubleshooting Conditional Access Failure Logs</a></h3>
+          <p>Decode AADSTS50131 Conditional Access failure logs in Entra ID to separate risky sign-in blocks from policy evaluation glitches and device state mismatches.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550</span>
+          <h3><a href="../aadsts50133-session-revoked-token-forensics/">AADSTS50133 Hunting: Tracing Revoked SSO Sessions in Entra ID Sign-In Logs</a></h3>
+          <p>Hunt AADSTS50133 revoked session errors in Entra ID sign-in logs to confirm containment held and expose lingering stolen cookies retrying after reset.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1557</span>
+          <h3><a href="../aadsts50140-kmsi-interrupt-aitm-analysis/">AADSTS50140 Forensics: Keep Me Signed In Prompts &amp; AiTM Session Correlation</a></h3>
+          <p>Analyze AADSTS50140 Keep Me Signed In interrupts in Entra ID logs to spot persistent ESTSAUTHPERSISTENT cookie issuance during AiTM phishing attacks.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../aadsts50144-hybrid-ad-password-expired-logs/">AADSTS50144 Reference: Expired On-Premises AD Passwords in Entra ID Logs</a></h3>
+          <p>Decode AADSTS50144 hybrid Active Directory password expiry events in Entra ID sign-in logs to spot breached legacy passwords in PTA and AD FS environments.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../aadsts50158-external-security-challenge-entra/">AADSTS50158 Walkthrough: External Security Challenge Errors in Entra Logs</a></h3>
+          <p>Trace AADSTS50158 external security challenge errors in Entra ID sign-in logs across cross-tenant B2B access, federated MFA claims, and Conditional Access.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550</span>
+          <h3><a href="../aadsts50173-revoked-token-post-password-reset/">AADSTS50173 Hunting: Detecting Revoked Grants After Password Resets in Entra</a></h3>
+          <p>Hunt AADSTS50173 revoked refresh-token errors in Entra ID non-interactive logs to confirm IR resets killed AiTM sessions and track attacker retries.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528</span>
+          <h3><a href="../aadsts500011-resource-principal-not-found/">AADSTS500011 Forensics: Resource Principal Not Found Errors in Entra Logs</a></h3>
+          <p>Diagnose AADSTS500011 resource principal not found logs in Entra ID to spot disabled SaaS targets, misconfigured APIs, and cross-tenant probing.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528</span>
+          <h3><a href="../aadsts50011-redirect-uri-mismatch-oauth-logs/">AADSTS50011 Reference: OAuth Redirect URI Mismatch Hunting in Entra ID Logs</a></h3>
+          <p>Analyze AADSTS50011 redirect URI mismatch logs in Entra ID to spot illicit OAuth phishing callbacks, open-redirect abuse, and broken SSO apps.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1621</span>
+          <h3><a href="../aadsts500121-mfa-failed-declined-fatigue-logs/">AADSTS500121 Walkthrough: Detecting MFA Denials &amp; Push Fatigue in Entra Logs</a></h3>
+          <p>Analyze AADSTS500121 MFA failed or declined sign-in logs in Microsoft Entra ID to catch push-bombing attacks, compromised passwords, and victim rejections.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../aadsts50020-external-guest-tenant-error-logs/">AADSTS50020 Hunting: Unauthorized External Guest Access Errors in Entra Logs</a></h3>
+          <p>Hunt AADSTS50020 unauthorized external guest logs in Entra ID to spot personal Microsoft accounts probing SharePoint links and B2B tenant boundaries.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1589</span>
+          <h3><a href="../aadsts50034-user-not-found-enum-hunting/">AADSTS50034 Forensics: Hunting Username Enumeration Sweeps in Entra ID Logs</a></h3>
+          <p>Detect AADSTS50034 user-not-found bursts in Entra ID sign-in logs to uncover directory enumeration, OSINT wordlist sprays, and pre-attack recon.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528</span>
+          <h3><a href="../aadsts50199-cmsi-interrupt-aitm-correlation/">AADSTS50199 Reference: CmsiInterrupt Prompts &amp; AiTM Correlation in Entra Logs</a></h3>
+          <p>Decode AADSTS50199 CmsiInterrupt security confirmation prompts in Entra ID logs to spot native-app OAuth phishing, device code abuse, and AiTM chains.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../aadsts53000-compliant-device-required-ca-logs/">AADSTS53000 Walkthrough: Triaging Non-Compliant Device CA Blocks in Entra</a></h3>
+          <p>Diagnose AADSTS53000 compliant-device Conditional Access blocks in Entra ID logs to catch unmanaged attacker sessions masquerading as employee laptops.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550</span>
+          <h3><a href="../aadsts53001-domain-joined-device-required-logs/">AADSTS53001 Hunting: Domain-Joined Device Required Blocks in Entra ID Logs</a></h3>
+          <p>Hunt AADSTS53001 Hybrid Entra joined device blocks in Entra ID sign-in logs to spot external token replays, stale device certs, and CA policy gaps.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550</span>
+          <h3><a href="../aadsts53002-managed-app-required-ca-forensics/">AADSTS53002 Forensics: Approved Client App &amp; Intune MAM Blocks in Entra</a></h3>
+          <p>Analyze AADSTS53002 approved client app Conditional Access blocks in Entra ID logs to spot legacy scripts, unapproved mobile clients, and replay attempts.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../aadsts53003-conditional-access-block-triage/">AADSTS53003 Reference: Triaging Explicit Conditional Access Blocks in Entra</a></h3>
+          <p>Master AADSTS53003 Conditional Access block triage in Entra ID logs to spot compromised passwords stopped by geo-blocking, risk rules, or legacy blocks.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../aadsts530032-security-policy-block-entra-logs/">AADSTS530032 Walkthrough: Resource Tenant Security Policy Blocks in Entra</a></h3>
+          <p>Analyze AADSTS530032 security policy blocks in Entra ID sign-in logs covering risky B2B guests, Identity Protection policies, and cross-tenant denials.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1199</span>
+          <h3><a href="../aadsts530034-delegated-admin-ca-block-logs/">AADSTS530034 Hunting: Risky Delegated Admin (GDAP/MSP) Blocks in Entra Logs</a></h3>
+          <p>Hunt AADSTS530034 delegated admin Conditional Access blocks in Entra ID logs to detect compromised MSP partner accounts targeting customer tenants.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1110</span>
+          <h3><a href="../aadsts530035-security-defaults-block-hunting/">AADSTS530035 Forensics: Hunting Security Defaults Blocks in Entra ID Logs</a></h3>
+          <p>Interpret AADSTS530035 Security Defaults blocks in Entra ID sign-in logs to catch legacy protocol sprays targeting baseline SMB and subsidiary tenants.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528</span>
+          <h3><a href="../aadsts65001-oauth-consent-missing-entra-logs/">AADSTS65001 Reference: Missing OAuth Consent Errors in Entra ID Logs</a></h3>
+          <p>Analyze AADSTS65001 missing OAuth consent errors in Entra ID logs to spot blocked illicit consent phishing apps and unauthorized API permission grabs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528</span>
+          <h3><a href="../aadsts65004-user-declined-oauth-consent-logs/">AADSTS65004 Walkthrough: Detecting Declined OAuth Consent Phishes in Entra</a></h3>
+          <p>Track AADSTS65004 user-declined OAuth consent events in Entra ID logs to spot vigilant employees canceling malicious app-permission phishing prompts.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528</span>
+          <h3><a href="../aadsts700016-application-not-found-entra-logs/">AADSTS700016 Hunting: Application Not Found Errors in Entra ID Sign-In Logs</a></h3>
+          <p>Hunt AADSTS700016 application-not-found logs in Entra ID to spot deleted rogue OAuth apps polling persistently, wrong tenant IDs, and misconfigured scripts.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1110</span>
+          <h3><a href="../aadsts7000215-invalid-client-secret-entra/">AADSTS7000215 Forensics: Invalid Client Secret Abuse &amp; Service Principal Logs</a></h3>
+          <p>Investigate AADSTS7000215 invalid client secret failures in Entra ID logs to spot credential guessing against service principals and secret-rotation breaks.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../aadsts7000222-expired-client-secret-hunting/">AADSTS7000222 Reference: Expired Service Principal Secrets in Entra Logs</a></h3>
+          <p>Track AADSTS7000222 expired client secret events in Entra ID service-principal logs to spot leaked old keys, secret sprawl, and automation outages.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550</span>
+          <h3><a href="../aadsts700082-expired-refresh-token-entra-logs/">AADSTS700082 Walkthrough: Expired Refresh Token Hunting in Entra ID Logs</a></h3>
+          <p>Decode AADSTS700082 inactive refresh-token expiry logs in Entra ID to spot dormant stolen OAuth tokens resurfacing months after an initial breach.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550</span>
+          <h3><a href="../aadsts70043-sign-in-frequency-ca-token-logs/">AADSTS70043 Hunting: CA Sign-In Frequency Token Expirations in Entra Logs</a></h3>
+          <p>Hunt AADSTS70043 Conditional Access sign-in frequency failures in Entra ID logs to spot stolen AiTM refresh tokens expiring at policy boundaries.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550</span>
+          <h3><a href="../aadsts70044-session-max-age-expired-entra/">AADSTS70044 Forensics: CA Session Lifetime &amp; Max Age Expirations in Entra</a></h3>
+          <p>Diagnose AADSTS70044 Conditional Access session max-age errors in Entra ID sign-in logs to spot expired stolen cookies and federated timestamp drift.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528</span>
+          <h3><a href="../aadsts70011-invalid-oauth-scope-abuse-hunting/">AADSTS70011 Reference: Invalid OAuth Scope Errors &amp; Abuse Hunting in Entra</a></h3>
+          <p>Analyze AADSTS70011 invalid OAuth scope requests in Entra ID logs to spot over-scoped consent lures, malformed token exchanges, and API recon.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528</span>
+          <h3><a href="../aadsts70016-device-code-pending-polling-logs/">AADSTS70016 Walkthrough: Hunting Device Code Pending Polling in Entra Logs</a></h3>
+          <p>Detect AADSTS70016 authorization-pending polling storms in Entra ID logs to stop Device Code phishing campaigns before victims complete login.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1595</span>
+          <h3><a href="../aadsts9002313-malformed-oauth-request-entra/">AADSTS9002313 Hunting: Malformed OAuth &amp; Auth Requests in Entra ID Logs</a></h3>
+          <p>Hunt AADSTS9002313 invalid request errors in Entra ID sign-in logs to catch broken phishing scripts, credential-stuffing bots, and protocol fuzzing.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1595</span>
+          <h3><a href="../aadsts900561-endpoint-post-error-entra-logs/">AADSTS900561 Forensics: GET vs. POST Auth Endpoint Errors in Entra ID Logs</a></h3>
+          <p>Diagnose AADSTS900561 POST-only endpoint errors in Entra ID sign-in logs to distinguish stale browser caches from crawler bots and broken proxy links.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1557</span>
+          <h3><a href="../hunting-tycoon-2fa-aitm-entra-sign-in-logs/">Hunting Tycoon 2FA AiTM Signatures in Microsoft Entra ID Sign-In Logs</a></h3>
+          <p>Detect Tycoon 2FA Adversary-in-the-Middle phishing in Entra ID logs via Axios/Node user-agents, proxy ASNs, session jumps, and My Sign-Ins pivots.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1557</span>
+          <h3><a href="../hunting-mamba-2fa-aitm-entra-sign-in-logs/">Hunting Mamba 2FA AiTM Indicators in Microsoft Entra ID Sign-In Logs</a></h3>
+          <p>Detect Mamba 2FA AiTM phishing compromises in Entra ID sign-in logs using proxy-relay anomalies, user-agent discrepancies, and post-auth MFA shifts.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1557</span>
+          <h3><a href="../hunting-sneaky-2fa-reverse-proxy-entra-logs/">Hunting Sneaky 2FA &amp; Reverse-Proxy AiTM Kits in Entra ID Sign-In Logs</a></h3>
+          <p>Detect Sneaky 2FA reverse-proxy phishing in Entra ID sign-in logs using Impossible Device Shift correlation, OS flips, and session anomalies.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1539</span>
+          <h3><a href="../estsauthpersistent-cookie-theft-entra-logs/">ESTSAUTHPERSISTENT Cookie Theft Detection in Entra ID Sign-In Logs</a></h3>
+          <p>Detect stolen ESTSAUTHPERSISTENT session cookie replay in Entra ID sign-in logs via sessionId hops, non-interactive shifts, and device mismatches.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1528</span>
+          <h3><a href="../originaltransfermethod-device-code-qr-logs/">OriginalTransferMethod Reference: Hunting Device Code &amp; QR Phishing in Entra</a></h3>
+          <p>Use originalTransferMethod in Microsoft Entra ID sign-in logs to detect deviceCodeFlow phishing, token transfer anomalies, and QR-code compromises.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550</span>
+          <h3><a href="../incomingtokentype-entra-sign-in-forensics/">IncomingTokenType Walkthrough: Forensic Artifact Guide for Entra ID Logs</a></h3>
+          <p>Decode incomingTokenType values (primaryRefreshToken, saml11, saml20, refreshToken, none) in Entra ID sign-in logs to trace token theft and replays.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550</span>
+          <h3><a href="../uniquetokenidentifier-entra-replay-hunting/">UniqueTokenIdentifier Hunting: Tracking Entra ID Token Replay &amp; Correlation</a></h3>
+          <p>Use uniqueTokenIdentifier (UTI) in Entra ID sign-in logs to correlate token reuse across APIs, spot impossible-IP replays, and scope IR blast radius.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1199</span>
+          <h3><a href="../crosstenantaccesstype-b2b-sign-in-forensics/">CrossTenantAccessType Forensics: Hunting B2B &amp; Multi-Tenant Abuse in Entra</a></h3>
+          <p>Analyze crossTenantAccessType, homeTenantId, and resourceTenantId in Entra ID logs to spot compromised vendor guests and cross-tenant pivots.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550</span>
+          <h3><a href="../entra-token-protection-bound-token-logs/">Entra ID Token Protection Logs: Monitoring Device-Bound Sign-In Telemetry</a></h3>
+          <p>Audit Microsoft Entra ID Token Protection sign-in telemetry to verify cryptographically bound refresh tokens and catch stolen-token replay failures.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1550</span>
+          <h3><a href="../continuous-access-evaluation-cae-entra-logs/">Continuous Access Evaluation (CAE) Logs: Near-Real-Time Token Revocation</a></h3>
+          <p>Interpret Continuous Access Evaluation (CAE) telemetry in Entra ID sign-in logs to verify near-instant session kill after breaches and IP policy blocks.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../fido2-passkey-registration-anomaly-hunting/">FIDO2 Passkey Registration Anomaly Hunting in Entra ID Audit &amp; Sign-In Logs</a></h3>
+          <p>Hunt rogue FIDO2 passkey and WebAuthn registrations in Entra ID AuditLogs and Sign-In logs to catch persistent attacker backdoors post-AiTM.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../temporary-access-pass-tap-abuse-forensics/">Temporary Access Pass (TAP) Abuse Forensics in Entra ID Audit &amp; Sign-In Logs</a></h3>
+          <p>Detect unauthorized Temporary Access Pass (TAP) creation and social-engineering helpdesk resets in Entra ID AuditLogs and Sign-In telemetry.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1621</span>
+          <h3><a href="../mfa-fatigue-push-bombing-entra-log-hunting/">MFA Fatigue &amp; Push-Bombing Detection Reference in Entra ID Sign-In Logs</a></h3>
+          <p>Detect MFA fatigue push-bombing attacks in Entra ID sign-in logs by correlating AADSTS500121 denial storms, prompt cadence, and trailing approvals.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../ropc-resource-owner-password-grant-hunting/">ROPC Grant Abuse Hunting: Detecting Resource Owner Password Flows in Entra</a></h3>
+          <p>Hunt OAuth 2.0 ROPC (Resource Owner Password Credentials) sign-ins in Entra ID logs to spot MFA-bypass attempts, password sprays, and legacy scripts.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1110</span>
+          <h3><a href="../password-spray-smart-lockout-entra-triage/">Password Spray &amp; Smart Lockout Triage Guide for Microsoft Entra ID Logs</a></h3>
+          <p>Execute end-to-end password-spray and Smart Lockout triage in Entra ID logs—linking 50126, 50053, and 50034 waves straight to 50074/0 compromises.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-20</span>
+        </article>
+      </div>
+
+      <section style="max-width:920px;margin-top:38px;">
+        <h2>Frequently Asked Questions</h2>
+        
+        <details class="faq-item">
+          <summary>Which Entra error code proves valid credentials hit an MFA prompt?</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">Error codes 50074 and 50076 indicate primary password validation succeeded before Entra required strong authentication. Spikes followed by success from an unfamiliar ASN warrant immediate session revocation.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Why must analysts inspect Non-Interactive Entra Sign-In logs too?</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">After an attacker replays a stolen session cookie or refresh token, ongoing access to Outlook, Teams, and Microsoft Graph frequently generates only Non-Interactive sign-in events without fresh interactive prompts.</p>
+        </details>
+      </section>
+
+      <section class="references-box" style="max-width:920px;">
+        <h2>Primary Documentation &amp; References</h2>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-sign-in-error-codes" target="_blank" rel="noopener noreferrer">Microsoft Learn: Entra Sign-In Error Codes Reference</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1078/004/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Cloud Valid Accounts (T1078.004)</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1550/001/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Application Access Token (T1550.001)</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../../" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="ftr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#ftr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM workbench backed by 525 technical DFIR guides.
+          </p>
+          <div class="footer-donate-wrap">
+            <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate via PayPal</span>
+        </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../../">Live Log Workbench</a></li>
+            <li><a href="../../guides/">525 DFIR Guides Hub</a></li>
+            <li><a href="../../methodology/">12 Detection Rules</a></li>
+            <li><a href="../../author/">Research Team</a></li>
+            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+            <li><a href="../../llms.txt">llms.txt Index</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../../guides/purview-ual/">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/entra-aitm/">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a></li>
+            <li><a href="../../guides/entra-roles-pim/">Entra Roles &amp; Governance</a></li>
+            <li><a href="../../guides/purview-dlp-compliance/">Purview DLP &amp; eDiscovery</a></li>
+            <li><a href="../../guides/defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a></li>
+            <li><a href="../../guides/power-platform-intune/">Power Platform, Intune &amp; Copilot</a></li>
+            <li><a href="../../guides/mitre-ir-playbooks/">MITRE ATT&amp;CK &amp; IR Playbooks</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../../about/">About AuditVane</a></li>
+            <li><a href="../../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+      <div class="footer-credit">
+        <span class="footer-credit-inner">
+          <span>Developed by</span>
+          <a class="dev-badge-link" href="https://github.com/xpert4cyber" target="_blank" rel="noopener noreferrer" aria-label="Developed by Xpert4Cyber on GitHub (opens in new tab)" title="Visit Xpert4Cyber on GitHub">
+            <svg class="dev-gh-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <span class="dev-badge-name">Xpert4Cyber</span>
+          </a>
+        </span>
+      </div>
+    </div>
+  </footer>
+  <button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Scroll back to top (0%)" title="Back to top">
+    <svg class="scroll-top-ring" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+      <defs>
+        <linearGradient id="av-scroll-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop class="scroll-grad-start" offset="0%" stop-color="#0284c7"/>
+          <stop class="scroll-grad-end" offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+      <circle class="scroll-top-track" cx="28" cy="28" r="24" fill="none" stroke-width="3.5"/>
+      <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <span class="scroll-top-center" aria-hidden="true">
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
+    </span>
+  </button>
+  <script src="../../assets/js/site.js" defer></script>
+  
+</body>
+</html>

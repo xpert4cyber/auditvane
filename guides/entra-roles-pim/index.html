@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entra Privileged Roles &amp; PIM Guides | AuditVane</title>
+  <meta name="description" content="Audit 45+ Entra ID built-in roles, escalation paths, PIM activations, custom roles, role-assignable groups, and access review drift in Directory Logs.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://www.auditvane.org/guides/entra-roles-pim/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Entra Privileged Roles &amp; PIM Guides | AuditVane">
+  <meta property="og:description" content="Audit 45+ Entra ID built-in roles, escalation paths, PIM activations, custom roles, role-assignable groups, and access review drift in Directory Logs.">
+  <meta property="og:url" content="https://www.auditvane.org/guides/entra-roles-pim/">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AuditVane client-side M365 Unified Audit Log and Entra Sign-In forensics workbench">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Entra Privileged Roles &amp; PIM Guides | AuditVane">
+  <meta name="twitter:description" content="Audit 45+ Entra ID built-in roles, escalation paths, PIM activations, custom roles, role-assignable groups, and access review drift in Directory Logs.">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.auditvane.org/#org",
+      "name": "AuditVane Security Research",
+      "url": "https://www.auditvane.org/",
+      "sameAs": [
+        "https://github.com/xpert4cyber/auditvane",
+        "https://github.com/xpert4cyber"
+      ],
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/logo-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.auditvane.org/#website",
+      "name": "AuditVane",
+      "url": "https://www.auditvane.org/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      }
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://www.auditvane.org/guides/entra-roles-pim/#collection",
+      "name": "Microsoft Entra ID Privileged Roles, PIM & Governance Forensics Guides",
+      "description": "Audit 45+ Entra ID built-in roles, escalation paths, PIM activations, custom roles, role-assignable groups, and access review drift in Directory Logs.",
+      "url": "https://www.auditvane.org/guides/entra-roles-pim/",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://www.auditvane.org/guides/#collection"
+      },
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      },
+      "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": 45,
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Global Administrator Forensics and Privileged Activity Auditing Guide",
+            "url": "https://www.auditvane.org/guides/entra-role-global-administrator-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Privileged Role Administrator Forensics and Role Governance Audit",
+            "url": "https://www.auditvane.org/guides/entra-role-privileged-role-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Privileged Authentication Administrator Forensics and Credential Audit",
+            "url": "https://www.auditvane.org/guides/entra-role-privileged-auth-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "Authentication Administrator Forensics and MFA Reset Abuse Hunting",
+            "url": "https://www.auditvane.org/guides/entra-role-authentication-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "name": "Application Administrator Forensics and Service Principal Credential Audit",
+            "url": "https://www.auditvane.org/guides/entra-role-application-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 6,
+            "name": "Cloud Application Administrator Forensics and App Governance Audit",
+            "url": "https://www.auditvane.org/guides/entra-role-cloud-app-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 7,
+            "name": "Exchange Administrator Forensics and Mail Flow Tampering Audit",
+            "url": "https://www.auditvane.org/guides/entra-role-exchange-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 8,
+            "name": "SharePoint Administrator Forensics and External Sharing Policy Audit",
+            "url": "https://www.auditvane.org/guides/entra-role-sharepoint-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 9,
+            "name": "User Administrator Forensics and Account Lifecycle Abuse Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-user-administrator-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 10,
+            "name": "Security Administrator Forensics and Defensive Policy Change Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-security-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 11,
+            "name": "Security Operator Forensics and Alert Triage Integrity Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-security-operator-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 12,
+            "name": "Security Reader Forensics and Defensive Reconnaissance Exposure Audit",
+            "url": "https://www.auditvane.org/guides/entra-role-security-reader-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 13,
+            "name": "Global Reader Forensics and Tenant-Wide Visibility Risk Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-global-reader-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 14,
+            "name": "Conditional Access Administrator Forensics and Policy Weakening Audit",
+            "url": "https://www.auditvane.org/guides/entra-role-conditional-access-admin-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 15,
+            "name": "Hybrid Identity Administrator Forensics and Sync Configuration Audit",
+            "url": "https://www.auditvane.org/guides/entra-role-hybrid-identity-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 16,
+            "name": "Cloud Device Administrator Forensics and Device Trust Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-cloud-device-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 17,
+            "name": "Intune Administrator Forensics and Endpoint Management Policy Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-intune-administrator-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 18,
+            "name": "Billing Administrator Forensics and Subscription Governance Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-billing-administrator-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 19,
+            "name": "Helpdesk Administrator Forensics and Password Reset Abuse Hunting",
+            "url": "https://www.auditvane.org/guides/entra-role-helpdesk-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 20,
+            "name": "Groups Administrator Forensics and Security Group Membership Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-groups-administrator-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 21,
+            "name": "Directory Readers Forensics and Directory Enumeration Risk Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-directory-readers-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 22,
+            "name": "Directory Writers Forensics and Shadow Attribute Tampering Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-directory-writers-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 23,
+            "name": "External Identity Provider Administrator Forensics and B2B Trust Audit",
+            "url": "https://www.auditvane.org/guides/entra-role-external-idp-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 24,
+            "name": "Domain Name Administrator Forensics and Verified Domain Governance",
+            "url": "https://www.auditvane.org/guides/entra-role-domain-name-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 25,
+            "name": "Teams Administrator Forensics and External Federation Policy Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-teams-administrator-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 26,
+            "name": "Compliance Administrator Forensics and Retention Policy Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-compliance-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 27,
+            "name": "Compliance Data Administrator Forensics and Data Governance Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-compliance-data-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 28,
+            "name": "Purview Compliance Role Forensics and Audit Logging Integrity Guide",
+            "url": "https://www.auditvane.org/guides/entra-role-purview-admin-audit-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 29,
+            "name": "eDiscovery Manager Forensics and Content Search Auditing Guide",
+            "url": "https://www.auditvane.org/guides/entra-role-ediscovery-manager-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 30,
+            "name": "eDiscovery Administrator Forensics and Tenant-Wide Export Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-ediscovery-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 31,
+            "name": "Search Administrator Forensics and Enterprise Index Governance",
+            "url": "https://www.auditvane.org/guides/entra-role-search-administrator-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 32,
+            "name": "Attribute Assignment Administrator Forensics and Security Tag Audit",
+            "url": "https://www.auditvane.org/guides/entra-role-attribute-assignment-admin/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 33,
+            "name": "Attack Simulation Administrator Forensics and Campaign Governance",
+            "url": "https://www.auditvane.org/guides/entra-role-attack-simulation-admin-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 34,
+            "name": "Authentication Policy Administrator Forensics and MFA Method Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-auth-policy-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 35,
+            "name": "Guest Inviter Forensics and External B2B Onboarding Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-guest-inviter-b2b-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 36,
+            "name": "License Administrator Forensics and Security Feature Assignment Audit",
+            "url": "https://www.auditvane.org/guides/entra-role-license-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 37,
+            "name": "Password Administrator Forensics and Support Reset Auditing Guide",
+            "url": "https://www.auditvane.org/guides/entra-role-password-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 38,
+            "name": "Reports Reader Forensics and Usage Telemetry Access Governance",
+            "url": "https://www.auditvane.org/guides/entra-role-reports-reader-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 39,
+            "name": "Lifecycle Workflows Administrator Forensics and JML Automation Audit",
+            "url": "https://www.auditvane.org/guides/entra-role-lifecycle-workflows-admin-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 40,
+            "name": "Identity Governance Administrator Forensics and Access Policy Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-identity-governance-admin-audit/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 41,
+            "name": "Power Platform Administrator Forensics and DLP Connector Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-power-platform-admin-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 42,
+            "name": "Fabric Administrator Forensics and Tenant Export Setting Auditing",
+            "url": "https://www.auditvane.org/guides/entra-role-fabric-administrator-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 43,
+            "name": "Custom Microsoft Entra Role Definitions and Least-Privilege Auditing",
+            "url": "https://www.auditvane.org/guides/entra-custom-roles-privilege-audit-guide/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 44,
+            "name": "Role-Assignable Security Groups Forensics and Membership Hunting",
+            "url": "https://www.auditvane.org/guides/entra-role-assignable-groups-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 45,
+            "name": "Access Reviews and Stale Privileged Administrator Auditing Playbook",
+            "url": "https://www.auditvane.org/guides/entra-access-reviews-stale-admin-hunting/"
+          }
+        ]
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Workbench",
+          "item": "https://www.auditvane.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://www.auditvane.org/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Entra Roles & Governance",
+          "item": "https://www.auditvane.org/guides/entra-roles-pim/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../../" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../../">Workbench</a>
+          <a href="../../guides/" aria-current="page">525 Guides</a>
+          <a href="../../methodology/">Detection Rules</a>
+          <a href="../../about/">About</a>
+          <a href="../../contact/">Contact</a>
+          <a class="donate-btn donate-btn-nav" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate</span>
+        </a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <section class="section-block">
+    <div class="container">
+      <div class="breadcrumbs">
+        <a href="../../">Workbench</a> / <a href="../">Guides</a> / <span>Entra Roles &amp; Governance</span>
+      </div>
+      <span class="pillar-tag" style="margin-bottom:12px;">45 Technical Guides</span>
+      <h1 style="margin:0 0 12px;font-size:clamp(1.75rem,3vw,2.35rem);">Microsoft Entra ID Privileged Roles, PIM &amp; Governance Forensics Guides</h1>
+
+      <section class="answer-box" aria-label="Pillar Overview" style="max-width:960px;">
+        <div class="answer-box-label">Pillar Forensic Summary</div>
+        <p style="margin:0;">Least-privilege auditing in Microsoft Entra ID requires understanding the exact escalation power of each built-in directory role beyond Global Administrator. Attackers frequently abuse Privileged Auth Admin, Application Admin, Exchange Admin, Helpdesk Admin, or role-assignable groups to gain tenant-wide control with fewer SOC alerts.</p>
+      </section>
+
+      <nav class="pillar-nav-strip" aria-label="Browse All Guide Pillars">
+        <a class="pillar-nav-chip" href="../purview-ual/">Purview UAL</a>
+        <a class="pillar-nav-chip" href="../bec-exchange/">BEC &amp; Exchange</a>
+        <a class="pillar-nav-chip" href="../entra-aitm/">Entra &amp; AiTM</a>
+        <a class="pillar-nav-chip" href="../oauth-identity/">OAuth &amp; Identity</a>
+        <a class="pillar-nav-chip" href="../sharepoint-soc/">SharePoint &amp; Teams</a>
+        <a class="pillar-nav-chip" href="../entra-roles-pim/" aria-current="page">Roles &amp; PIM</a>
+        <a class="pillar-nav-chip" href="../purview-dlp-compliance/">DLP &amp; eDiscovery</a>
+        <a class="pillar-nav-chip" href="../defender-xdr-kql/">Defender &amp; KQL</a>
+        <a class="pillar-nav-chip" href="../power-platform-intune/">Power Platform &amp; Intune</a>
+        <a class="pillar-nav-chip" href="../mitre-ir-playbooks/">MITRE &amp; Playbooks</a>
+      </nav>
+
+      <div class="table-scroll" style="max-width:980px;">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">Focus Area</th>
+              <th scope="col">Operational &amp; Forensic Guidance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Indirect Escalation</strong></td><td>Roles such as Privileged Role Admin, Application Admin, and Hybrid Identity Admin provide paths equivalent to Global Admin.</td></tr>
+            <tr><td><strong>PIM Governance</strong></td><td>Require justification, MFA, approval, and time-bound activation; hunt off-hours or bypass activations in AuditLogs.</td></tr>
+            <tr><td><strong>Hidden Admin Paths</strong></td><td>Continuously audit role-assignable dynamic groups, custom roles, and stale Guest Inviter / Power Platform admin grants.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="margin:30px 0 14px;">All 45 Entra Roles &amp; Governance Guides</h2>
+      <div class="card-grid-3">
+        
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../entra-role-global-administrator-forensics/">Global Administrator Forensics and Privileged Activity Auditing Guide</a></h3>
+          <p>Audit Microsoft Entra Global Administrator assignments, PIM activations, and tenant-wide changes with read-only KQL queries and containment steps.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../entra-role-privileged-role-admin-forensics/">Privileged Role Administrator Forensics and Role Governance Audit</a></h3>
+          <p>Monitor Microsoft Entra Privileged Role Administrator assignments, PIM policy updates, and unauthorized RBAC grants using defensive KQL and Graph checks.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../entra-role-privileged-auth-admin-forensics/">Privileged Authentication Administrator Forensics and Credential Audit</a></h3>
+          <p>Detect risky Privileged Authentication Administrator resets, MFA changes, and Temporary Access Pass grants across Tier 0 Entra accounts safely.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../entra-role-authentication-admin-forensics/">Authentication Administrator Forensics and MFA Reset Abuse Hunting</a></h3>
+          <p>Audit Microsoft Entra Authentication Administrator password resets, MFA deletions, and phone updates for non-admin accounts with KQL detection queries.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1098</span>
+          <h3><a href="../entra-role-application-admin-forensics/">Application Administrator Forensics and Service Principal Credential Audit</a></h3>
+          <p>Audit Microsoft Entra Application Administrator rights, app registrations, credential additions, and enterprise app changes using KQL and Graph PowerShell.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1098</span>
+          <h3><a href="../entra-role-cloud-app-admin-forensics/">Cloud Application Administrator Forensics and App Governance Audit</a></h3>
+          <p>Monitor Entra Cloud Application Administrator changes to enterprise apps, owners, and OAuth secrets using read-only KQL queries and IR checklists.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0009 / T1114</span>
+          <h3><a href="../entra-role-exchange-admin-forensics/">Exchange Administrator Forensics and Mail Flow Tampering Audit</a></h3>
+          <p>Investigate Exchange Administrator role changes, transport rules, mailbox permissions, and forwarding policies in Purview and Entra logs safely.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0010 / T1530</span>
+          <h3><a href="../entra-role-sharepoint-admin-forensics/">SharePoint Administrator Forensics and External Sharing Policy Audit</a></h3>
+          <p>Audit SharePoint Administrator role grants, tenant sharing policy changes, and site collection owner additions using Purview and Entra logs.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1098</span>
+          <h3><a href="../entra-role-user-administrator-forensics/">User Administrator Forensics and Account Lifecycle Abuse Auditing</a></h3>
+          <p>Audit Microsoft Entra User Administrator account creation, group edits, and password resets to detect unauthorized lifecycle manipulation early.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1562</span>
+          <h3><a href="../entra-role-security-admin-forensics/">Security Administrator Forensics and Defensive Policy Change Auditing</a></h3>
+          <p>Monitor Microsoft Entra Security Administrator changes to alerts, risk policies, and defender settings to spot weakened visibility or silent exclusions.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1562</span>
+          <h3><a href="../entra-role-security-operator-forensics/">Security Operator Forensics and Alert Triage Integrity Auditing</a></h3>
+          <p>Audit Microsoft Entra Security Operator permissions, alert status updates, and identity containment actions to prevent unapproved alert suppression.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0007 / T1087</span>
+          <h3><a href="../entra-role-security-reader-forensics/">Security Reader Forensics and Defensive Reconnaissance Exposure Audit</a></h3>
+          <p>Assess Security Reader visibility exposure across Microsoft Entra ID, Defender reports, and audit logs to minimize unnecessary read-only access.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0007 / T1087</span>
+          <h3><a href="../entra-role-global-reader-forensics/">Global Reader Forensics and Tenant-Wide Visibility Risk Auditing</a></h3>
+          <p>Audit Microsoft Entra Global Reader assignments, sign-ins, and broad configuration visibility to reduce over-privilege across M365 governance teams.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1556</span>
+          <h3><a href="../entra-role-conditional-access-admin-audit/">Conditional Access Administrator Forensics and Policy Weakening Audit</a></h3>
+          <p>Detect Conditional Access Administrator policy exclusions, report-only shifts, and named location edits in Entra AuditLogs with KQL hunting queries.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1484</span>
+          <h3><a href="../entra-role-hybrid-identity-admin-forensics/">Hybrid Identity Administrator Forensics and Sync Configuration Audit</a></h3>
+          <p>Audit Microsoft Entra Hybrid Identity Administrator role grants, Entra Connect sync changes, and federation trust settings to safeguard hybrid identity.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../entra-role-cloud-device-admin-forensics/">Cloud Device Administrator Forensics and Device Trust Auditing</a></h3>
+          <p>Audit Microsoft Entra Cloud Device Administrator activity, device deletions, and BitLocker key views to safeguard device trust and Conditional Access.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0002 / T1059</span>
+          <h3><a href="../entra-role-intune-administrator-forensics/">Intune Administrator Forensics and Endpoint Management Policy Auditing</a></h3>
+          <p>Audit Intune Administrator compliance policies, script deployments, and device wipe actions to protect managed endpoints from unauthorized changes.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0040 / T1496</span>
+          <h3><a href="../entra-role-billing-administrator-forensics/">Billing Administrator Forensics and Subscription Governance Auditing</a></h3>
+          <p>Audit Microsoft Entra Billing Administrator assignments, subscription changes, and payment updates to detect unauthorized purchases or service disruption.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../entra-role-helpdesk-admin-forensics/">Helpdesk Administrator Forensics and Password Reset Abuse Hunting</a></h3>
+          <p>Monitor Microsoft Entra Helpdesk Administrator password resets, support requests, and MFA-paired sign-ins to catch unauthorized support actions.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../entra-role-groups-administrator-forensics/">Groups Administrator Forensics and Security Group Membership Auditing</a></h3>
+          <p>Monitor Entra Groups Administrator membership changes, dynamic rules, and policy updates protecting SaaS access and Conditional Access exclusions.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0007 / T1087</span>
+          <h3><a href="../entra-role-directory-readers-forensics/">Directory Readers Forensics and Directory Enumeration Risk Auditing</a></h3>
+          <p>Audit Microsoft Entra Directory Readers assignments on users, guests, and apps to curb broad directory enumeration and strengthen least privilege.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1098</span>
+          <h3><a href="../entra-role-directory-writers-forensics/">Directory Writers Forensics and Shadow Attribute Tampering Auditing</a></h3>
+          <p>Audit Microsoft Entra Directory Writers role assignments and attribute edits across users, groups, and devices to prevent silent directory drift.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1199</span>
+          <h3><a href="../entra-role-external-idp-admin-forensics/">External Identity Provider Administrator Forensics and B2B Trust Audit</a></h3>
+          <p>Audit Microsoft Entra External Identity Provider Administrator federation changes, B2B settings, and cross-tenant trust rules with KQL queries.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1484</span>
+          <h3><a href="../entra-role-domain-name-admin-forensics/">Domain Name Administrator Forensics and Verified Domain Governance</a></h3>
+          <p>Audit Microsoft Entra Domain Name Administrator additions, verification records, and default domain shifts to protect tenant routing and branding.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0001 / T1566</span>
+          <h3><a href="../entra-role-teams-administrator-forensics/">Teams Administrator Forensics and External Federation Policy Auditing</a></h3>
+          <p>Audit Microsoft Teams Administrator external access, federation allow-lists, and custom app policies to protect collaboration boundaries across M365.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1562</span>
+          <h3><a href="../entra-role-compliance-admin-forensics/">Compliance Administrator Forensics and Retention Policy Auditing</a></h3>
+          <p>Audit Microsoft Entra Compliance Administrator changes to retention, DLP, and sensitivity policies in Purview to preserve regulatory governance.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0009 / T1530</span>
+          <h3><a href="../entra-role-compliance-data-admin-forensics/">Compliance Data Administrator Forensics and Data Governance Auditing</a></h3>
+          <p>Audit Microsoft Entra Compliance Data Administrator assignments and Purview content-management events to guard sensitive regulated repositories.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1562</span>
+          <h3><a href="../entra-role-purview-admin-audit-forensics/">Purview Compliance Role Forensics and Audit Logging Integrity Guide</a></h3>
+          <p>Monitor Microsoft Purview compliance role groups, Unified Audit Log settings, and retention gaps to safeguard forensic telemetry integrity.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0009 / T1114</span>
+          <h3><a href="../entra-role-ediscovery-manager-forensics/">eDiscovery Manager Forensics and Content Search Auditing Guide</a></h3>
+          <p>Audit Microsoft Purview eDiscovery Manager case creation, content searches, and mailbox queries to protect confidential communications safely.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0010 / T1530</span>
+          <h3><a href="../entra-role-ediscovery-admin-forensics/">eDiscovery Administrator Forensics and Tenant-Wide Export Auditing</a></h3>
+          <p>Audit Microsoft Purview eDiscovery Administrator access, cross-case visibility, and bulk PST export actions across Exchange, SharePoint, and Teams.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0009 / T1530</span>
+          <h3><a href="../entra-role-search-administrator-forensics/">Search Administrator Forensics and Enterprise Index Governance</a></h3>
+          <p>Audit Microsoft Search Administrator settings, Graph connectors, and index configurations to protect internal knowledge discovery across M365.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1556</span>
+          <h3><a href="../entra-role-attribute-assignment-admin/">Attribute Assignment Administrator Forensics and Security Tag Audit</a></h3>
+          <p>Audit Entra Attribute Assignment Administrator updates to custom security attributes protecting Conditional Access and application scoping rules.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0001 / T1566</span>
+          <h3><a href="../entra-role-attack-simulation-admin-audit/">Attack Simulation Administrator Forensics and Campaign Governance</a></h3>
+          <p>Audit Microsoft Defender Attack Simulation Administrator campaigns, payload approvals, and tenant target lists to preserve awareness program integrity.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1556</span>
+          <h3><a href="../entra-role-auth-policy-admin-forensics/">Authentication Policy Administrator Forensics and MFA Method Auditing</a></h3>
+          <p>Audit Entra Authentication Policy Administrator changes to tenant MFA methods, FIDO2 rules, password protection, and smart lockout policies safely.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1199</span>
+          <h3><a href="../entra-role-guest-inviter-b2b-forensics/">Guest Inviter Forensics and External B2B Onboarding Auditing</a></h3>
+          <p>Audit Microsoft Entra Guest Inviter activity, external domain patterns, and guest resource access to prevent uncontrolled B2B tenant sprawl.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0005 / T1562</span>
+          <h3><a href="../entra-role-license-admin-forensics/">License Administrator Forensics and Security Feature Assignment Audit</a></h3>
+          <p>Audit Microsoft Entra License Administrator SKU updates and license removals to prevent silent disabling of Defender, Purview, or Entra P2 features.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../entra-role-password-admin-forensics/">Password Administrator Forensics and Support Reset Auditing Guide</a></h3>
+          <p>Audit Microsoft Entra Password Administrator reset volumes, off-hours activity, and target sensitivity to protect non-admin workforce identities.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0007 / T1087</span>
+          <h3><a href="../entra-role-reports-reader-forensics/">Reports Reader Forensics and Usage Telemetry Access Governance</a></h3>
+          <p>Audit Microsoft Entra Reports Reader assignments across BI apps, analysts, and vendors to keep sign-in and audit log telemetry tightly controlled.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0003 / T1098</span>
+          <h3><a href="../entra-role-lifecycle-workflows-admin-audit/">Lifecycle Workflows Administrator Forensics and JML Automation Audit</a></h3>
+          <p>Audit Entra Lifecycle Workflows Administrator task edits, offboarding workflows, and custom extension webhooks to secure automated JML processes.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../entra-role-identity-governance-admin-audit/">Identity Governance Administrator Forensics and Access Policy Auditing</a></h3>
+          <p>Audit Entra Identity Governance Administrator changes to access packages, entitlement catalogs, terms of use, and access review policies safely.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0010 / T1567</span>
+          <h3><a href="../entra-role-power-platform-admin-forensics/">Power Platform Administrator Forensics and DLP Connector Auditing</a></h3>
+          <p>Audit Power Platform Administrator environments, DLP connector policies, and automated flow exports to protect business data across Power Automate.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0010 / T1530</span>
+          <h3><a href="../entra-role-fabric-administrator-forensics/">Fabric Administrator Forensics and Tenant Export Setting Auditing</a></h3>
+          <p>Audit Microsoft Fabric Administrator tenant settings, external sharing toggles, and dataset export permissions to protect enterprise analytics data.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../entra-custom-roles-privilege-audit-guide/">Custom Microsoft Entra Role Definitions and Least-Privilege Auditing</a></h3>
+          <p>Audit custom Microsoft Entra role definitions, allowed resource actions, and assignments to detect overly broad permissions and shadow Tier 0 roles.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1098</span>
+          <h3><a href="../entra-role-assignable-groups-hunting/">Role-Assignable Security Groups Forensics and Membership Hunting</a></h3>
+          <p>Audit Microsoft Entra role-assignable groups (`isAssignableToRole`) to detect indirect privilege escalation, hidden owners, and stale members safely.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">TA0004 / T1078</span>
+          <h3><a href="../entra-access-reviews-stale-admin-hunting/">Access Reviews and Stale Privileged Administrator Auditing Playbook</a></h3>
+          <p>Detect dormant Entra administrators, overdue PIM access reviews, and unreviewed eligible roles to shrink standing privilege across Microsoft 365.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-20</span>
+        </article>
+      </div>
+
+      <section style="max-width:920px;margin-top:38px;">
+        <h2>Frequently Asked Questions</h2>
+        
+        <details class="faq-item">
+          <summary>Which Entra roles can escalate to Global Administrator indirectly?</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">Privileged Role Administrator can assign Global Admin directly, while Privileged Authentication Administrator can reset credentials/MFA for Global Admins, and Hybrid Identity Admin controls sync trust.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How should organizations audit built-in role assignments regularly?</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">Combine Entra Access Reviews with scheduled Microsoft Graph exports and KQL alerts on Add member to role, Add eligible member to role, and Update role setting events.</p>
+        </details>
+      </section>
+
+      <section class="references-box" style="max-width:920px;">
+        <h2>Primary Documentation &amp; References</h2>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference" target="_blank" rel="noopener noreferrer">Microsoft Learn: Entra Built-In Roles Reference</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1098/003/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Additional Cloud Roles (T1098.003)</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../../" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="ftr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#ftr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM workbench backed by 525 technical DFIR guides.
+          </p>
+          <div class="footer-donate-wrap">
+            <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate via PayPal</span>
+        </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../../">Live Log Workbench</a></li>
+            <li><a href="../../guides/">525 DFIR Guides Hub</a></li>
+            <li><a href="../../methodology/">12 Detection Rules</a></li>
+            <li><a href="../../author/">Research Team</a></li>
+            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+            <li><a href="../../llms.txt">llms.txt Index</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../../guides/purview-ual/">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/entra-aitm/">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a></li>
+            <li><a href="../../guides/entra-roles-pim/">Entra Roles &amp; Governance</a></li>
+            <li><a href="../../guides/purview-dlp-compliance/">Purview DLP &amp; eDiscovery</a></li>
+            <li><a href="../../guides/defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a></li>
+            <li><a href="../../guides/power-platform-intune/">Power Platform, Intune &amp; Copilot</a></li>
+            <li><a href="../../guides/mitre-ir-playbooks/">MITRE ATT&amp;CK &amp; IR Playbooks</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../../about/">About AuditVane</a></li>
+            <li><a href="../../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+      <div class="footer-credit">
+        <span class="footer-credit-inner">
+          <span>Developed by</span>
+          <a class="dev-badge-link" href="https://github.com/xpert4cyber" target="_blank" rel="noopener noreferrer" aria-label="Developed by Xpert4Cyber on GitHub (opens in new tab)" title="Visit Xpert4Cyber on GitHub">
+            <svg class="dev-gh-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <span class="dev-badge-name">Xpert4Cyber</span>
+          </a>
+        </span>
+      </div>
+    </div>
+  </footer>
+  <button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Scroll back to top (0%)" title="Back to top">
+    <svg class="scroll-top-ring" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+      <defs>
+        <linearGradient id="av-scroll-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop class="scroll-grad-start" offset="0%" stop-color="#0284c7"/>
+          <stop class="scroll-grad-end" offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+      <circle class="scroll-top-track" cx="28" cy="28" r="24" fill="none" stroke-width="3.5"/>
+      <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <span class="scroll-top-center" aria-hidden="true">
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
+    </span>
+  </button>
+  <script src="../../assets/js/site.js" defer></script>
+  
+</body>
+</html>

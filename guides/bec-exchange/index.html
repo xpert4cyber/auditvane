@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BEC &amp; Exchange Online Forensics Guides | AuditVane</title>
+  <meta name="description" content="Investigate stealth inbox rules, hidden EWS/MAPI persistence, transport forwarding, MailItemsAccessed access proofs, and BEC payment fraud in Exchange logs.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://www.auditvane.org/guides/bec-exchange/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="BEC &amp; Exchange Online Forensics Guides | AuditVane">
+  <meta property="og:description" content="Investigate stealth inbox rules, hidden EWS/MAPI persistence, transport forwarding, MailItemsAccessed access proofs, and BEC payment fraud in Exchange logs.">
+  <meta property="og:url" content="https://www.auditvane.org/guides/bec-exchange/">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AuditVane client-side M365 Unified Audit Log and Entra Sign-In forensics workbench">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BEC &amp; Exchange Online Forensics Guides | AuditVane">
+  <meta name="twitter:description" content="Investigate stealth inbox rules, hidden EWS/MAPI persistence, transport forwarding, MailItemsAccessed access proofs, and BEC payment fraud in Exchange logs.">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.auditvane.org/#org",
+      "name": "AuditVane Security Research",
+      "url": "https://www.auditvane.org/",
+      "sameAs": [
+        "https://github.com/xpert4cyber/auditvane",
+        "https://github.com/xpert4cyber"
+      ],
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/logo-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.auditvane.org/#website",
+      "name": "AuditVane",
+      "url": "https://www.auditvane.org/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      }
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://www.auditvane.org/guides/bec-exchange/#collection",
+      "name": "Business Email Compromise (BEC) & Exchange Online Forensics Guides",
+      "description": "Investigate stealth inbox rules, hidden EWS/MAPI persistence, transport forwarding, MailItemsAccessed access proofs, and BEC payment fraud in Exchange logs.",
+      "url": "https://www.auditvane.org/guides/bec-exchange/",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://www.auditvane.org/guides/#collection"
+      },
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      },
+      "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": 60,
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Detecting Malicious New-InboxRule and Set-InboxRule in Microsoft 365 Audit Logs",
+            "url": "https://www.auditvane.org/guides/detecting-malicious-new-inboxrule-and-set-inboxrule-in-m365-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "UpdateInboxRules vs. New-InboxRule: Hunting Hidden EWS & MAPI Rules",
+            "url": "https://www.auditvane.org/guides/updateinboxrules-vs-new-inboxrule-hidden-ews-and-mapi-rules/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "How BEC Attackers Hide Emails in RSS Feeds, Conversation History & Archive Folders",
+            "url": "https://www.auditvane.org/guides/how-attackers-hide-phishing-emails-in-rss-feeds-and-conversation-history/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "Investigating External Email Forwarding: Set-Mailbox and Transport Rules in UAL",
+            "url": "https://www.auditvane.org/guides/investigating-external-email-forwarding-set-mailbox-and-transport-rules/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "name": "Exchange Online Send, SendAs, and SendOnBehalf Abuse in Audit Logs",
+            "url": "https://www.auditvane.org/guides/exchange-online-sendas-and-sendonbehalf-abuse-in-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 6,
+            "name": "SearchQueryInitiatedExchange: Spotting Attacker Mailbox Keyword Searches",
+            "url": "https://www.auditvane.org/guides/searchqueryinitiatedexchange-spotting-attacker-mailbox-keyword-searches/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 7,
+            "name": "Investigating SoftDelete and HardDelete Mailbox Tampering Events in M365",
+            "url": "https://www.auditvane.org/guides/investigating-softdelete-and-harddelete-mailbox-tampering-events/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 8,
+            "name": "Add-MailboxPermission FullAccess Delegation Persistence Detection in M365",
+            "url": "https://www.auditvane.org/guides/add-mailboxpermission-fullaccess-delegation-persistence-detection/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 9,
+            "name": "Complete BEC Incident Response Playbook: First Alert to Verified Containment",
+            "url": "https://www.auditvane.org/guides/complete-bec-incident-response-playbook-from-first-alert-to-containment/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 10,
+            "name": "Legacy Exchange Protocols (IMAP, POP3, SMTP Auth) Audit Log Hunting",
+            "url": "https://www.auditvane.org/guides/legacy-exchange-protocols-imap-pop3-smtp-auth-audit-log-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 11,
+            "name": "Detecting Attacker Cleanup via Remove-InboxRule in Exchange Online Logs",
+            "url": "https://www.auditvane.org/guides/remove-inboxrule-cleanup-detection-m365/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 12,
+            "name": "Hunting Disable-InboxRule and Enable-InboxRule Toggles in M365 Logs",
+            "url": "https://www.auditvane.org/guides/disable-enable-inboxrule-audit-log-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 13,
+            "name": "Investigating MoveToDeletedItems Events in Exchange Online Audit Logs",
+            "url": "https://www.auditvane.org/guides/movetodeleteditems-exchange-audit-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 14,
+            "name": "Forensic Comparison of Move and Copy Events in Exchange Online Audit Logs",
+            "url": "https://www.auditvane.org/guides/exchange-move-vs-copy-mailbox-audit-events/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 15,
+            "name": "Analyzing Create and Update Mailbox Item Events for BEC Draft Tampering",
+            "url": "https://www.auditvane.org/guides/exchange-create-update-mailbox-audit-events/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 16,
+            "name": "Forensic Analysis of Exchange Online Send Operations in Purview UAL",
+            "url": "https://www.auditvane.org/guides/exchange-send-operation-audit-log-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 17,
+            "name": "Detecting Stealth Folder Access via UpdateFolderPermissions in UAL",
+            "url": "https://www.auditvane.org/guides/updatefolderpermissions-mailbox-audit-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 18,
+            "name": "Hunting Add-MailboxFolderPermission Abuse in Exchange Online Audit Logs",
+            "url": "https://www.auditvane.org/guides/add-mailboxfolderpermission-audit-log-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 19,
+            "name": "Detecting Folder Right Escalations via Set-MailboxFolderPermission in M365",
+            "url": "https://www.auditvane.org/guides/set-mailboxfolderpermission-audit-escalation/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 20,
+            "name": "Spotting FullAccess Cover-Ups with Remove-MailboxPermission in UAL",
+            "url": "https://www.auditvane.org/guides/remove-mailboxpermission-coverup-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 21,
+            "name": "Detecting New-TransportRule Mail Hijacking Persistence in Exchange Online",
+            "url": "https://www.auditvane.org/guides/new-transportrule-persistence-exchange-ual/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 22,
+            "name": "Hunting Silent Tampering via Set-TransportRule in Exchange Online Logs",
+            "url": "https://www.auditvane.org/guides/set-transportrule-modification-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 23,
+            "name": "Detecting Defense Evasion via Remove-TransportRule in Exchange Online",
+            "url": "https://www.auditvane.org/guides/remove-transportrule-defense-evasion-ual/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 24,
+            "name": "Detecting Rogue Mail Relay Exfiltration via New-OutboundConnector in UAL",
+            "url": "https://www.auditvane.org/guides/new-outboundconnector-mail-relay-exfiltration/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 25,
+            "name": "Investigating Set-InboundConnector Phishing Bypass Tampering in Exchange",
+            "url": "https://www.auditvane.org/guides/set-inboundconnector-phishing-bypass-ual/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 26,
+            "name": "Hunting Legacy Protocol Re-Enabling via Set-CASMailbox in Exchange Logs",
+            "url": "https://www.auditvane.org/guides/set-casmailbox-legacy-protocol-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 27,
+            "name": "Detecting Tenant-Wide Tampering via Set-OrganizationConfig in Exchange",
+            "url": "https://www.auditvane.org/guides/set-organizationconfig-exchange-audit-tampering/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 28,
+            "name": "Detecting OWA Security Weakening via Set-OwaMailboxPolicy in Exchange",
+            "url": "https://www.auditvane.org/guides/set-owamailboxpolicy-weakening-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 29,
+            "name": "Detecting Anti-Phishing Policy Tampering via Set-AntiPhishPolicy in UAL",
+            "url": "https://www.auditvane.org/guides/set-antiphishpolicy-tampering-exchange-ual/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 30,
+            "name": "Hunting Spam Filter Bypasses via Set-HostedContentFilterPolicy in UAL",
+            "url": "https://www.auditvane.org/guides/set-hostedcontentfilterpolicy-bypass-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 31,
+            "name": "Detecting Auto-Forwarding Bypasses via Set-HostedOutboundSpamFilterPolicy",
+            "url": "https://www.auditvane.org/guides/set-hostedoutboundspamfilterpolicy-forwarding/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 32,
+            "name": "Detecting Attachment Filter Weakening via Set-MalwareFilterPolicy Logs",
+            "url": "https://www.auditvane.org/guides/set-malwarefilterpolicy-exclusion-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 33,
+            "name": "Detecting Domain Type Hijacking via Set-AcceptedDomain in Exchange Logs",
+            "url": "https://www.auditvane.org/guides/set-accepteddomain-exchange-audit-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 34,
+            "name": "Detecting Rogue Tenant Domains via New-AcceptedDomain in Exchange UAL",
+            "url": "https://www.auditvane.org/guides/new-accepteddomain-rogue-domain-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 35,
+            "name": "Hunting SendAs Escalations via Add-RecipientPermission in Exchange UAL",
+            "url": "https://www.auditvane.org/guides/add-recipientpermission-sendas-audit-hunting/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 36,
+            "name": "Uncovering Erased SendAs Trails via Remove-RecipientPermission in UAL",
+            "url": "https://www.auditvane.org/guides/remove-recipientpermission-audit-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 37,
+            "name": "Detecting External Forwarding & Contact Hijacking via Set-MailUser",
+            "url": "https://www.auditvane.org/guides/set-mailuser-external-forwarding-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 38,
+            "name": "Hunting Unauthorized Group Additions via Add-DistributionGroupMember",
+            "url": "https://www.auditvane.org/guides/add-distributiongroupmember-bec-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 39,
+            "name": "Detecting Moderation Bypasses via Set-DistributionGroup in Exchange UAL",
+            "url": "https://www.auditvane.org/guides/set-distributiongroup-moderation-bypass-ual/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 40,
+            "name": "Detecting Out-of-Office BEC Lures via Set-MailboxAutoReplyConfiguration",
+            "url": "https://www.auditvane.org/guides/set-mailboxautoreplyconfiguration-bec-lures/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 41,
+            "name": "Detecting Stealth Email Exfiltration via New-JournalRule in Exchange UAL",
+            "url": "https://www.auditvane.org/guides/new-journalrule-stealth-exfiltration-ual/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 42,
+            "name": "Monitoring External Mail Controls via Set-RemoteDomain in Exchange Logs",
+            "url": "https://www.auditvane.org/guides/set-remotedomain-auto-forwarding-audit-logs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 43,
+            "name": "Detecting Exchange RBAC Escalation via Add-RoleGroupMember in UAL",
+            "url": "https://www.auditvane.org/guides/add-rolegroupmember-exchange-rbac-escalation/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 44,
+            "name": "Hunting Hidden RBAC Grants via New-ManagementRoleAssignment in UAL",
+            "url": "https://www.auditvane.org/guides/new-managementroleassignment-exchange-ual/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 45,
+            "name": "Detecting Phishing Safelist Abuse via Set-MailboxJunkEmailConfiguration",
+            "url": "https://www.auditvane.org/guides/set-mailboxjunkemailconfiguration-safelist-bec/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 46,
+            "name": "Detecting Audit Blind Spots via Set-MailboxAuditBypassAssociation",
+            "url": "https://www.auditvane.org/guides/set-mailboxauditbypassassociation-detection/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 47,
+            "name": "Distinguishing Graph API vs. EWS Abuse in MailItemsAccessed Telemetry",
+            "url": "https://www.auditvane.org/guides/mailitemsaccessed-graph-vs-ews-signatures/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 48,
+            "name": "Separating Attacker OWA Sessions from Mobile Sync in MailItemsAccessed",
+            "url": "https://www.auditvane.org/guides/mailitemsaccessed-owa-vs-mobile-sync-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 49,
+            "name": "Investigating MailItemsAccessed IsThrottled Log Gaps During BEC Scoping",
+            "url": "https://www.auditvane.org/guides/mailitemsaccessed-isthrottled-gap-analysis/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 50,
+            "name": "Correlating Get-MessageTrace Results With Purview UAL Forensics Events",
+            "url": "https://www.auditvane.org/guides/exchange-message-trace-ual-correlation-guide/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 51,
+            "name": "Using Get-MessageTraceDetail to Trace Hidden Rules, Drops & Mail Hops",
+            "url": "https://www.auditvane.org/guides/exchange-messagetracedetail-hop-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 52,
+            "name": "Investigating Shared Mailbox Compromise in Exchange Online Audit Logs",
+            "url": "https://www.auditvane.org/guides/shared-mailbox-compromise-audit-forensics/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 53,
+            "name": "Hunting Unauthorized Delegate Access Using MailboxOwnerUPN in Exchange UAL",
+            "url": "https://www.auditvane.org/guides/delegate-mailbox-access-mailboxownerupn-ual/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 54,
+            "name": "Inspecting and Removing Hidden MAPI Inbox Rules Safely with MFCMAPI",
+            "url": "https://www.auditvane.org/guides/hidden-mapi-inbox-rule-mfcmapi-remediation/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 55,
+            "name": "Spotting Email Thread Hijacking Indicators Inside M365 Audit Logs",
+            "url": "https://www.auditvane.org/guides/email-thread-hijacking-m365-log-indicators/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 56,
+            "name": "Reconstructing a Vendor Payment Fraud BEC Timeline in M365 Logs",
+            "url": "https://www.auditvane.org/guides/vendor-payment-fraud-bec-m365-timeline/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 57,
+            "name": "Detecting Payroll Direct-Deposit Diversion BEC in Exchange Audit Logs",
+            "url": "https://www.auditvane.org/guides/payroll-diversion-bec-exchange-log-detection/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 58,
+            "name": "Rapid Triage of Internal Phishing Blasts From a Compromised M365 Inbox",
+            "url": "https://www.auditvane.org/guides/internal-phishing-blast-exchange-ual-triage/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 59,
+            "name": "Auditing Purview Message Encryption (OME) Tampering & Access in Exchange",
+            "url": "https://www.auditvane.org/guides/exchange-message-encryption-access-auditing/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 60,
+            "name": "Hunting Dynamic Distribution Group Abuse in Exchange Online Audit Logs",
+            "url": "https://www.auditvane.org/guides/dynamic-distribution-group-bec-audit-logs/"
+          }
+        ]
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Workbench",
+          "item": "https://www.auditvane.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://www.auditvane.org/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "BEC & Exchange Forensics",
+          "item": "https://www.auditvane.org/guides/bec-exchange/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../../" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../../">Workbench</a>
+          <a href="../../guides/" aria-current="page">525 Guides</a>
+          <a href="../../methodology/">Detection Rules</a>
+          <a href="../../about/">About</a>
+          <a href="../../contact/">Contact</a>
+          <a class="donate-btn donate-btn-nav" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate</span>
+        </a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <section class="section-block">
+    <div class="container">
+      <div class="breadcrumbs">
+        <a href="../../">Workbench</a> / <a href="../">Guides</a> / <span>BEC &amp; Exchange Forensics</span>
+      </div>
+      <span class="pillar-tag" style="margin-bottom:12px;">60 Technical Guides</span>
+      <h1 style="margin:0 0 12px;font-size:clamp(1.75rem,3vw,2.35rem);">Business Email Compromise (BEC) &amp; Exchange Online Forensics Guides</h1>
+
+      <section class="answer-box" aria-label="Pillar Overview" style="max-width:960px;">
+        <div class="answer-box-label">Pillar Forensic Summary</div>
+        <p style="margin:0;">Business Email Compromise investigations in Exchange Online center on proving initial mailbox access, locating stealth Inbox or Transport rules, auditing delegate permissions, and establishing email exposure via MailItemsAccessed. Combining cmdlet logs (RecordType 1) with mailbox actions (RecordType 2) and message traces builds defensible breach timelines.</p>
+      </section>
+
+      <nav class="pillar-nav-strip" aria-label="Browse All Guide Pillars">
+        <a class="pillar-nav-chip" href="../purview-ual/">Purview UAL</a>
+        <a class="pillar-nav-chip" href="../bec-exchange/" aria-current="page">BEC &amp; Exchange</a>
+        <a class="pillar-nav-chip" href="../entra-aitm/">Entra &amp; AiTM</a>
+        <a class="pillar-nav-chip" href="../oauth-identity/">OAuth &amp; Identity</a>
+        <a class="pillar-nav-chip" href="../sharepoint-soc/">SharePoint &amp; Teams</a>
+        <a class="pillar-nav-chip" href="../entra-roles-pim/">Roles &amp; PIM</a>
+        <a class="pillar-nav-chip" href="../purview-dlp-compliance/">DLP &amp; eDiscovery</a>
+        <a class="pillar-nav-chip" href="../defender-xdr-kql/">Defender &amp; KQL</a>
+        <a class="pillar-nav-chip" href="../power-platform-intune/">Power Platform &amp; Intune</a>
+        <a class="pillar-nav-chip" href="../mitre-ir-playbooks/">MITRE &amp; Playbooks</a>
+      </nav>
+
+      <div class="table-scroll" style="max-width:980px;">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">Focus Area</th>
+              <th scope="col">Operational &amp; Forensic Guidance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Stealth Persistence</strong></td><td>Hunt New-InboxRule, Set-InboxRule, UpdateInboxRules, Set-Mailbox ForwardingSmtpAddress, and New-TransportRule.</td></tr>
+            <tr><td><strong>Access Proof</strong></td><td>Inspect MailItemsAccessed Bind vs Sync operations and flag IsThrottled=True windows where granular logs pause.</td></tr>
+            <tr><td><strong>Cover-Up Indicators</strong></td><td>Check Remove-InboxRule, Remove-TransportRule, HardDelete, and Set-MailboxAuditBypassAssociation after initial alerts.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="margin:30px 0 14px;">All 60 BEC &amp; Exchange Forensics Guides</h2>
+      <div class="card-grid-3">
+        
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114.003</span>
+          <h3><a href="../detecting-malicious-new-inboxrule-and-set-inboxrule-in-m365-logs/">Detecting Malicious New-InboxRule and Set-InboxRule in Microsoft 365 Audit Logs</a></h3>
+          <p>Spot BEC attackers hiding invoice replies and phishing evidence using New-InboxRule and Set-InboxRule parameters in Purview Unified Audit Logs.</p>
+          <span class="related-meta">11 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114.003 / T1564.008</span>
+          <h3><a href="../updateinboxrules-vs-new-inboxrule-hidden-ews-and-mapi-rules/">UpdateInboxRules vs. New-InboxRule: Hunting Hidden EWS &amp; MAPI Rules</a></h3>
+          <p>Understand the forensic difference between UpdateInboxRules and New-InboxRule in Exchange Online audit logs and how to uncover hidden MAPI rules.</p>
+          <span class="related-meta">10 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1564.008</span>
+          <h3><a href="../how-attackers-hide-phishing-emails-in-rss-feeds-and-conversation-history/">How BEC Attackers Hide Emails in RSS Feeds, Conversation History &amp; Archive Folders</a></h3>
+          <p>Why Microsoft 365 threat actors divert replies to RSS Feeds and Conversation History, and how to hunt folder manipulation in Purview logs.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114.003</span>
+          <h3><a href="../investigating-external-email-forwarding-set-mailbox-and-transport-rules/">Investigating External Email Forwarding: Set-Mailbox and Transport Rules in UAL</a></h3>
+          <p>Hunt unauthorized ForwardingSmtpAddress mailbox edits, New-TransportRule redirections, and outbound spam filter overrides in Microsoft 365 logs.</p>
+          <span class="related-meta">10 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1534 / T1566</span>
+          <h3><a href="../exchange-online-sendas-and-sendonbehalf-abuse-in-audit-logs/">Exchange Online Send, SendAs, and SendOnBehalf Abuse in Audit Logs</a></h3>
+          <p>Track unauthorized phishing emails sent from compromised M365 accounts using Send, SendAs, and SendOnBehalf events inside Purview Unified Audit Logs.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114.002 / Discovery</span>
+          <h3><a href="../searchqueryinitiatedexchange-spotting-attacker-mailbox-keyword-searches/">SearchQueryInitiatedExchange: Spotting Attacker Mailbox Keyword Searches</a></h3>
+          <p>Catch BEC reconnaissance in Microsoft 365 by auditing SearchQueryInitiatedExchange and SearchQueryInitiatedSharePoint QueryText terms.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1070 / Indicator Removal</span>
+          <h3><a href="../investigating-softdelete-and-harddelete-mailbox-tampering-events/">Investigating SoftDelete and HardDelete Mailbox Tampering Events in M365</a></h3>
+          <p>Differentiate SoftDelete vs. HardDelete in Exchange Online audit logs, detect anti-forensic Sent Items purging, and recover deleted attacker messages.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098.002</span>
+          <h3><a href="../add-mailboxpermission-fullaccess-delegation-persistence-detection/">Add-MailboxPermission FullAccess Delegation Persistence Detection in M365</a></h3>
+          <p>Hunt silent Exchange Online persistence where attackers grant FullAccess mailbox delegation to secondary accounts via Add-MailboxPermission.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1566 / T1114 / T1098</span>
+          <h3><a href="../complete-bec-incident-response-playbook-from-first-alert-to-containment/">Complete BEC Incident Response Playbook: First Alert to Verified Containment</a></h3>
+          <p>Step-by-step Microsoft 365 Business Email Compromise triage playbook covering token revocation, inbox rules, OAuth apps, MFA cleanup, and UAL forensics.</p>
+          <span class="related-meta">12 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078.004 / T1110</span>
+          <h3><a href="../legacy-exchange-protocols-imap-pop3-smtp-auth-audit-log-hunting/">Legacy Exchange Protocols (IMAP, POP3, SMTP Auth) Audit Log Hunting</a></h3>
+          <p>Detect MFA-bypassing legacy protocol sign-ins (IMAP4, POP3, Authenticated SMTP, Exchange ActiveSync) across Entra Sign-In and Purview logs.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-05</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1070</span>
+          <h3><a href="../remove-inboxrule-cleanup-detection-m365/">Detecting Attacker Cleanup via Remove-InboxRule in Exchange Online Logs</a></h3>
+          <p>Identify threat actors erasing malicious mail rules with Remove-InboxRule in Purview UAL logs, recover lost rule context, and scope BEC containment.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1564</span>
+          <h3><a href="../disable-enable-inboxrule-audit-log-hunting/">Hunting Disable-InboxRule and Enable-InboxRule Toggles in M365 Logs</a></h3>
+          <p>Detect threat actors flipping existing Exchange inbox rules off and back on with Disable-InboxRule and Enable-InboxRule to evade static checks.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1070</span>
+          <h3><a href="../movetodeleteditems-exchange-audit-forensics/">Investigating MoveToDeletedItems Events in Exchange Online Audit Logs</a></h3>
+          <p>Analyze MoveToDeletedItems ExchangeItemGroup telemetry to catch BEC actors hiding warning emails, bounce notices, and phishing replies quickly.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../exchange-move-vs-copy-mailbox-audit-events/">Forensic Comparison of Move and Copy Events in Exchange Online Audit Logs</a></h3>
+          <p>Distinguish Exchange Move and Copy mailbox item audit records to detect silent staging, RSS Feeds hiding, and cross-mailbox email collection.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1564</span>
+          <h3><a href="../exchange-create-update-mailbox-audit-events/">Analyzing Create and Update Mailbox Item Events for BEC Draft Tampering</a></h3>
+          <p>Use Exchange Online Create and Update audit records to spot threat actors planting phishing drafts, altering notes, or staging stolen data.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1534</span>
+          <h3><a href="../exchange-send-operation-audit-log-forensics/">Forensic Analysis of Exchange Online Send Operations in Purview UAL</a></h3>
+          <p>Track attacker-sent phishing and wire-fraud emails using Exchange Send, SendAs, and SendOnBehalf audit records correlated with ClientIP and Message Trace.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../updatefolderpermissions-mailbox-audit-forensics/">Detecting Stealth Folder Access via UpdateFolderPermissions in UAL</a></h3>
+          <p>Hunt UpdateFolderPermissions Exchange audit logs to uncover attackers granting silent Inbox, Calendar, or Archive access without mailbox-level grants.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../add-mailboxfolderpermission-audit-log-hunting/">Hunting Add-MailboxFolderPermission Abuse in Exchange Online Audit Logs</a></h3>
+          <p>Detect unauthorized PowerShell and admin-portal folder delegation using Add-MailboxFolderPermission in Microsoft Purview Unified Audit Logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../set-mailboxfolderpermission-audit-escalation/">Detecting Folder Right Escalations via Set-MailboxFolderPermission in M365</a></h3>
+          <p>Spot privilege creep on Exchange mailbox folders when Set-MailboxFolderPermission upgrades FreeBusy or LimitedDetails into Reviewer or Owner.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1070</span>
+          <h3><a href="../remove-mailboxpermission-coverup-audit-logs/">Spotting FullAccess Cover-Ups with Remove-MailboxPermission in UAL</a></h3>
+          <p>Detect threat actors erasing delegated FullAccess mailbox grants with Remove-MailboxPermission after BEC data theft and reconstruct dwell time.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../new-transportrule-persistence-exchange-ual/">Detecting New-TransportRule Mail Hijacking Persistence in Exchange Online</a></h3>
+          <p>Catch tenant-wide mail redirection, hidden BCC copies, and spam bypasses created via New-TransportRule in Microsoft Purview Unified Audit Logs.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../set-transportrule-modification-audit-logs/">Hunting Silent Tampering via Set-TransportRule in Exchange Online Logs</a></h3>
+          <p>Catch attackers weaponizing existing mail-flow rules using Set-TransportRule to inject external BCC copies, weaken SCL, or add exceptions.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../remove-transportrule-defense-evasion-ual/">Detecting Defense Evasion via Remove-TransportRule in Exchange Online</a></h3>
+          <p>Spot threat actors deleting warning-banner, anti-spoof, or DLP transport rules via Remove-TransportRule in Purview UAL and recover rule intent.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1048</span>
+          <h3><a href="../new-outboundconnector-mail-relay-exfiltration/">Detecting Rogue Mail Relay Exfiltration via New-OutboundConnector in UAL</a></h3>
+          <p>Spot threat actors routing corporate emails through rogue smart hosts with New-OutboundConnector in Exchange Online audit logs and lock down relay paths.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../set-inboundconnector-phishing-bypass-ual/">Investigating Set-InboundConnector Phishing Bypass Tampering in Exchange</a></h3>
+          <p>Catch threat actors altering inbound mail connectors with Set-InboundConnector to whitelist spoofed IPs, relax TLS checks, or skip spam filtering.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../set-casmailbox-legacy-protocol-audit-logs/">Hunting Legacy Protocol Re-Enabling via Set-CASMailbox in Exchange Logs</a></h3>
+          <p>Detect attackers toggling IMAP, POP3, SMTP AUTH, or ActiveSync back on using Set-CASMailbox in Purview UAL to establish legacy mail access.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../set-organizationconfig-exchange-audit-tampering/">Detecting Tenant-Wide Tampering via Set-OrganizationConfig in Exchange</a></h3>
+          <p>Identify critical organization-level Exchange changes via Set-OrganizationConfig including AuditDisabled, DefaultAuditSet, and protocol weakens.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../set-owamailboxpolicy-weakening-audit-logs/">Detecting OWA Security Weakening via Set-OwaMailboxPolicy in Exchange</a></h3>
+          <p>Audit Set-OwaMailboxPolicy changes in Exchange Online to catch attackers relaxing attachment download blocks, offline access, or session controls.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../set-antiphishpolicy-tampering-exchange-ual/">Detecting Anti-Phishing Policy Tampering via Set-AntiPhishPolicy in UAL</a></h3>
+          <p>Catch threat actors disabling impersonation protection, spoofing checks, or adding exclusions with Set-AntiPhishPolicy in Exchange Online logs.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../set-hostedcontentfilterpolicy-bypass-hunting/">Hunting Spam Filter Bypasses via Set-HostedContentFilterPolicy in UAL</a></h3>
+          <p>Spot attackers adding AllowedSenderDomains, weakening HighConfidenceSpamAction, or disabling ZAP via Set-HostedContentFilterPolicy audit logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../set-hostedoutboundspamfilterpolicy-forwarding/">Detecting Auto-Forwarding Bypasses via Set-HostedOutboundSpamFilterPolicy</a></h3>
+          <p>Catch threat actors switching AutoForwardingMode to On or raising sending caps in Set-HostedOutboundSpamFilterPolicy audit logs under AV-008.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../set-malwarefilterpolicy-exclusion-audit-logs/">Detecting Attachment Filter Weakening via Set-MalwareFilterPolicy Logs</a></h3>
+          <p>Spot threat actors disabling Defender common attachment blocking, file filters, or ZAP using Set-MalwareFilterPolicy and Set-MalwareFilterRule.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../set-accepteddomain-exchange-audit-forensics/">Detecting Domain Type Hijacking via Set-AcceptedDomain in Exchange Logs</a></h3>
+          <p>Monitor Set-AcceptedDomain changes in Purview UAL to spot unauthorized ExternalRelay, InternalRelay, or MatchSubDomains edits enabling mail hijacking.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../new-accepteddomain-rogue-domain-audit-logs/">Detecting Rogue Tenant Domains via New-AcceptedDomain in Exchange UAL</a></h3>
+          <p>Identify threat actors registering unapproved accepted domains with New-AcceptedDomain to stage stealth replies, relays, or federated persistence.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../add-recipientpermission-sendas-audit-hunting/">Hunting SendAs Escalations via Add-RecipientPermission in Exchange UAL</a></h3>
+          <p>Detect attackers granting SendAs impersonation rights with Add-RecipientPermission in Exchange Online audit logs and lock down executive identities.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1070</span>
+          <h3><a href="../remove-recipientpermission-audit-forensics/">Uncovering Erased SendAs Trails via Remove-RecipientPermission in UAL</a></h3>
+          <p>Detect attackers stripping temporary SendAs grants with Remove-RecipientPermission after BEC impersonation and reconstruct active fraud windows.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-08</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../set-mailuser-external-forwarding-audit-logs/">Detecting External Forwarding &amp; Contact Hijacking via Set-MailUser</a></h3>
+          <p>Catch threat actors hijacking MailUser targets using Set-MailUser ExternalEmailAddress and ForwardingSmtpAddress mutations in Exchange UAL.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../add-distributiongroupmember-bec-audit-logs/">Hunting Unauthorized Group Additions via Add-DistributionGroupMember</a></h3>
+          <p>Catch threat actors adding attacker-controlled accounts or external contacts into finance, IT, or legal groups via Add-DistributionGroupMember.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-09</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../set-distributiongroup-moderation-bypass-ual/">Detecting Moderation Bypasses via Set-DistributionGroup in Exchange UAL</a></h3>
+          <p>Catch attackers disabling approval gates or opening internal distribution lists to external senders using Set-DistributionGroup audit telemetry.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1566</span>
+          <h3><a href="../set-mailboxautoreplyconfiguration-bec-lures/">Detecting Out-of-Office BEC Lures via Set-MailboxAutoReplyConfiguration</a></h3>
+          <p>Spot attackers abusing Exchange auto-reply settings via Set-MailboxAutoReplyConfiguration to broadcast fake payment instructions or phishing links.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-10</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1020</span>
+          <h3><a href="../new-journalrule-stealth-exfiltration-ual/">Detecting Stealth Email Exfiltration via New-JournalRule in Exchange UAL</a></h3>
+          <p>Catch threat actors cloning every corporate email off-tenant with New-JournalRule and JournalEmailAddress inside Microsoft Purview audit logs.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../set-remotedomain-auto-forwarding-audit-logs/">Monitoring External Mail Controls via Set-RemoteDomain in Exchange Logs</a></h3>
+          <p>Catch threat actors re-enabling AutoForwardEnabled or AutoReplyEnabled globally using Set-RemoteDomain in Purview Unified Audit Logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-11</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../add-rolegroupmember-exchange-rbac-escalation/">Detecting Exchange RBAC Escalation via Add-RoleGroupMember in UAL</a></h3>
+          <p>Catch stealth privilege escalation inside Exchange Online using Add-RoleGroupMember for Discovery Management, Organization Management, or Help Desk.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../new-managementroleassignment-exchange-ual/">Hunting Hidden RBAC Grants via New-ManagementRoleAssignment in UAL</a></h3>
+          <p>Detect direct Exchange Online role assignments and custom scopes created via New-ManagementRoleAssignment—including ApplicationImpersonation.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-12</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../set-mailboxjunkemailconfiguration-safelist-bec/">Detecting Phishing Safelist Abuse via Set-MailboxJunkEmailConfiguration</a></h3>
+          <p>Hunt attacker edits to user Safe Senders and Blocked Senders via Set-MailboxJunkEmailConfiguration to guarantee BEC lure delivery or mute alerts.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../set-mailboxauditbypassassociation-detection/">Detecting Audit Blind Spots via Set-MailboxAuditBypassAssociation</a></h3>
+          <p>Catch threat actors blinding Exchange mailbox auditing on compromised admin or service accounts using Set-MailboxAuditBypassAssociation.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-13</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../mailitemsaccessed-graph-vs-ews-signatures/">Distinguishing Graph API vs. EWS Abuse in MailItemsAccessed Telemetry</a></h3>
+          <p>Compare Microsoft Graph REST and Exchange Web Services (EWS) signatures inside MailItemsAccessed UAL records to pinpoint automated email exfiltration.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../mailitemsaccessed-owa-vs-mobile-sync-forensics/">Separating Attacker OWA Sessions from Mobile Sync in MailItemsAccessed</a></h3>
+          <p>Differentiate interactive browser hijacks (OWA) from legitimate phone sync inside Exchange MailItemsAccessed logs to eliminate false positives.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-14</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../mailitemsaccessed-isthrottled-gap-analysis/">Investigating MailItemsAccessed IsThrottled Log Gaps During BEC Scoping</a></h3>
+          <p>Understand what OperationProperties.IsThrottled=True means in Exchange MailItemsAccessed logs and how to scope legal exposure safely.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../exchange-message-trace-ual-correlation-guide/">Correlating Get-MessageTrace Results With Purview UAL Forensics Events</a></h3>
+          <p>Link Exchange Message Trace delivery telemetry to UAL Send, InboxRule, and MailItemsAccessed logs using MessageId and timestamps cleanly.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-15</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../exchange-messagetracedetail-hop-forensics/">Using Get-MessageTraceDetail to Trace Hidden Rules, Drops &amp; Mail Hops</a></h3>
+          <p>Inspect step-by-step Exchange routing actions using Get-MessageTraceDetail to confirm transport rules, inbox-rule drops, and forwarding hops.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1078</span>
+          <h3><a href="../shared-mailbox-compromise-audit-forensics/">Investigating Shared Mailbox Compromise in Exchange Online Audit Logs</a></h3>
+          <p>Trace unauthorized sign-ins, FullAccess/SendAs delegates, and stealth rules affecting shared AP, HR, and support mailboxes in Purview UAL.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-16</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1114</span>
+          <h3><a href="../delegate-mailbox-access-mailboxownerupn-ual/">Hunting Unauthorized Delegate Access Using MailboxOwnerUPN in Exchange UAL</a></h3>
+          <p>Surface cross-mailbox snooping and stealth lateral reads by comparing UserId against MailboxOwnerUPN and LogonType inside Purview audit logs.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-17</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1564</span>
+          <h3><a href="../hidden-mapi-inbox-rule-mfcmapi-remediation/">Inspecting and Removing Hidden MAPI Inbox Rules Safely with MFCMAPI</a></h3>
+          <p>Safely inspect, document, and delete corrupted hidden MAPI inbox rules that evade Outlook UI and standard Get-InboxRule using MFCMAPI.</p>
+          <span class="related-meta">8 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1534</span>
+          <h3><a href="../email-thread-hijacking-m365-log-indicators/">Spotting Email Thread Hijacking Indicators Inside M365 Audit Logs</a></h3>
+          <p>Detect BEC thread hijacking by chaining SearchQueryInitiatedExchange, MailItemsAccessed, Send, and inbox-rule suppression in Purview UAL.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-18</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1657</span>
+          <h3><a href="../vendor-payment-fraud-bec-m365-timeline/">Reconstructing a Vendor Payment Fraud BEC Timeline in M365 Logs</a></h3>
+          <p>Build an end-to-end forensic timeline for invoice and ACH diversion fraud across Entra SigninLogs, Exchange UAL, and Message Trace.</p>
+          <span class="related-meta">9 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1657</span>
+          <h3><a href="../payroll-diversion-bec-exchange-log-detection/">Detecting Payroll Direct-Deposit Diversion BEC in Exchange Audit Logs</a></h3>
+          <p>Hunt payroll-diversion lures targeting HR and Payroll mailboxes via keyword searches, hiding rules, and external spoof checks in Purview UAL.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-19</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1534</span>
+          <h3><a href="../internal-phishing-blast-exchange-ual-triage/">Rapid Triage of Internal Phishing Blasts From a Compromised M365 Inbox</a></h3>
+          <p>Contain compromised-user internal phishing blasts fast using Exchange Send volume spikes, Sent Items sweeps, Message Trace, and ZAP cleanup.</p>
+          <span class="related-meta">7 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1562</span>
+          <h3><a href="../exchange-message-encryption-access-auditing/">Auditing Purview Message Encryption (OME) Tampering &amp; Access in Exchange</a></h3>
+          <p>Monitor Set-OMEConfiguration, Set-IRMConfiguration, and encrypted-mail policy drift in Exchange Online UAL to protect confidential messages.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-20</span>
+        </article>
+        <article class="info-card guide-card">
+          <span class="pillar-tag">T1098</span>
+          <h3><a href="../dynamic-distribution-group-bec-audit-logs/">Hunting Dynamic Distribution Group Abuse in Exchange Online Audit Logs</a></h3>
+          <p>Detect attackers altering RecipientFilter queries, sender locks, or moderation via Set-DynamicDistributionGroup to hijack tenant broadcasts.</p>
+          <span class="related-meta">6 min read · Updated 2026-12-20</span>
+        </article>
+      </div>
+
+      <section style="max-width:920px;margin-top:38px;">
+        <h2>Frequently Asked Questions</h2>
+        
+        <details class="faq-item">
+          <summary>How do attackers hide Exchange inbox rules from Outlook?</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">Attackers create rules via EWS or MAPI manipulation (logged as UpdateInboxRules) or modify rule metadata directly so standard Outlook views hide them. Always inspect mailboxes using Get-InboxRule -IncludeHidden and audit Exchange telemetry.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What is the difference between SoftDelete and HardDelete in UAL?</summary>
+          <p style="margin:8px 0 0;color:var(--text-muted);">SoftDelete moves messages into Recoverable Items (Deletions), while HardDelete purges messages into Purges where recovery depends on Single Item Recovery or Litigation Hold settings.</p>
+        </details>
+      </section>
+
+      <section class="references-box" style="max-width:920px;">
+        <h2>Primary Documentation &amp; References</h2>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/powershell/exchange/exchange-online-powershell" target="_blank" rel="noopener noreferrer">Microsoft Learn: Exchange Online PowerShell</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/purview/audit-log-activities" target="_blank" rel="noopener noreferrer">Microsoft Learn: Purview Audit Log Activities</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1114/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Email Collection (T1114)</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../../" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="ftr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#ftr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM workbench backed by 525 technical DFIR guides.
+          </p>
+          <div class="footer-donate-wrap">
+            <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate via PayPal</span>
+        </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../../">Live Log Workbench</a></li>
+            <li><a href="../../guides/">525 DFIR Guides Hub</a></li>
+            <li><a href="../../methodology/">12 Detection Rules</a></li>
+            <li><a href="../../author/">Research Team</a></li>
+            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+            <li><a href="../../llms.txt">llms.txt Index</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../../guides/purview-ual/">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/entra-aitm/">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a></li>
+            <li><a href="../../guides/entra-roles-pim/">Entra Roles &amp; Governance</a></li>
+            <li><a href="../../guides/purview-dlp-compliance/">Purview DLP &amp; eDiscovery</a></li>
+            <li><a href="../../guides/defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a></li>
+            <li><a href="../../guides/power-platform-intune/">Power Platform, Intune &amp; Copilot</a></li>
+            <li><a href="../../guides/mitre-ir-playbooks/">MITRE ATT&amp;CK &amp; IR Playbooks</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../../about/">About AuditVane</a></li>
+            <li><a href="../../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+      <div class="footer-credit">
+        <span class="footer-credit-inner">
+          <span>Developed by</span>
+          <a class="dev-badge-link" href="https://github.com/xpert4cyber" target="_blank" rel="noopener noreferrer" aria-label="Developed by Xpert4Cyber on GitHub (opens in new tab)" title="Visit Xpert4Cyber on GitHub">
+            <svg class="dev-gh-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <span class="dev-badge-name">Xpert4Cyber</span>
+          </a>
+        </span>
+      </div>
+    </div>
+  </footer>
+  <button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Scroll back to top (0%)" title="Back to top">
+    <svg class="scroll-top-ring" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+      <defs>
+        <linearGradient id="av-scroll-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop class="scroll-grad-start" offset="0%" stop-color="#0284c7"/>
+          <stop class="scroll-grad-end" offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+      <circle class="scroll-top-track" cx="28" cy="28" r="24" fill="none" stroke-width="3.5"/>
+      <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <span class="scroll-top-center" aria-hidden="true">
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
+    </span>
+  </button>
+  <script src="../../assets/js/site.js" defer></script>
+  
+</body>
+</html>

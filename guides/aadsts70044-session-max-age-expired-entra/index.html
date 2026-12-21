@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AADSTS70044 Session Max Age Log Guide | AuditVane</title>
+  <meta name="description" content="Diagnose AADSTS70044 Conditional Access session max-age errors in Entra ID sign-in logs to spot expired stolen cookies and federated timestamp drift.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://www.auditvane.org/guides/aadsts70044-session-max-age-expired-entra/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="AADSTS70044 Session Max Age Log Guide | AuditVane">
+  <meta property="og:description" content="Diagnose AADSTS70044 Conditional Access session max-age errors in Entra ID sign-in logs to spot expired stolen cookies and federated timestamp drift.">
+  <meta property="og:url" content="https://www.auditvane.org/guides/aadsts70044-session-max-age-expired-entra/">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AuditVane client-side M365 Unified Audit Log and Entra Sign-In forensics workbench">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AADSTS70044 Session Max Age Log Guide | AuditVane">
+  <meta name="twitter:description" content="Diagnose AADSTS70044 Conditional Access session max-age errors in Entra ID sign-in logs to spot expired stolen cookies and federated timestamp drift.">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.auditvane.org/#org",
+      "name": "AuditVane Security Research",
+      "url": "https://www.auditvane.org/",
+      "sameAs": [
+        "https://github.com/xpert4cyber/auditvane",
+        "https://github.com/xpert4cyber"
+      ],
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/logo-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.auditvane.org/#website",
+      "name": "AuditVane",
+      "url": "https://www.auditvane.org/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://www.auditvane.org/guides/aadsts70044-session-max-age-expired-entra/#article",
+      "headline": "AADSTS70044 Forensics: CA Session Lifetime & Max Age Expirations in Entra",
+      "description": "Diagnose AADSTS70044 Conditional Access session max-age errors in Entra ID sign-in logs to spot expired stolen cookies and federated timestamp drift.",
+      "url": "https://www.auditvane.org/guides/aadsts70044-session-max-age-expired-entra/",
+      "inLanguage": "en",
+      "wordCount": 795,
+      "articleSection": "Entra ID & AiTM Detection",
+      "keywords": "AADSTS70044 session expired, T1550, Entra ID & AiTM Detection, Microsoft 365 Forensics, Entra ID",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-12",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/og-cover.png",
+        "width": 1200,
+        "height": 630
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "AuditVane Threat Research Team",
+        "url": "https://www.auditvane.org/author/"
+      },
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      },
+      "isPartOf": {
+        "@id": "https://www.auditvane.org/guides/entra-aitm/#collection"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://www.auditvane.org/guides/aadsts70044-session-max-age-expired-entra/"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "AADSTS70044 session expired"
+        },
+        {
+          "@type": "Thing",
+          "name": "MITRE ATT&CK T1550",
+          "sameAs": "https://attack.mitre.org/techniques/T1550/"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Workbench",
+          "item": "https://www.auditvane.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://www.auditvane.org/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Entra ID & AiTM Detection",
+          "item": "https://www.auditvane.org/guides/entra-aitm/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "AADSTS70044 Forensics: CA Session Lifetime & Max Age Expirations in Entra",
+          "item": "https://www.auditvane.org/guides/aadsts70044-session-max-age-expired-entra/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../../" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../../">Workbench</a>
+          <a href="../../guides/" aria-current="page">525 Guides</a>
+          <a href="../../methodology/">Detection Rules</a>
+          <a href="../../about/">About</a>
+          <a href="../../contact/">Contact</a>
+          <a class="donate-btn donate-btn-nav" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate</span>
+        </a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <div class="container article-shell">
+    <article class="article-main">
+      <div class="breadcrumbs">
+        <a href="../../">Workbench</a> / <a href="../">Guides</a> / <a href="../entra-aitm/">Entra ID &amp; AiTM Detection</a>
+      </div>
+      <span class="pillar-tag" style="margin-bottom:12px;">Entra ID &amp; AiTM Detection · T1550</span>
+      <h1>AADSTS70044 Forensics: CA Session Lifetime &amp; Max Age Expirations in Entra</h1>
+      <div class="article-meta">
+        <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
+        <span>Published: <time datetime="2026-12-08">2026-12-08</time></span>
+        <span>Updated: <time datetime="2026-12-12">2026-12-12</time></span>
+        <span>6 min read</span>
+      </div>
+
+      <section class="answer-box" aria-label="Quick Answer">
+        <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
+        <p style="margin:0;">AADSTS70044 (SessionExpiredDueToSignInFrequency) means an interactive Entra ID browser session expired or became invalid due to Conditional Access Sign-In Frequency max-age enforcement. In DFIR triage, inspect foreign IPs triggering AADSTS70044 for stolen ESTSAUTH cookies timing out at policy boundaries, and rule out missing federated LastPasswordChangeTimestamp attributes causing premature user prompts.</p>
+      </section>
+
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>When Conditional Access enforces Sign-In Frequency (SIF) on browser-based cloud applications, Entra ID caps how long the front-channel session cookie stays honored before forcing fresh interactive login. The moment a browser session exceeds that max-age limit, Microsoft Entra ID writes status.errorCode 70044 into interactive Sign-In logs.</p>
+      <p>Whereas AADSTS70043 centers on background OAuth refresh-token failures inside non-interactive logs, AADSTS70044 illuminates browser cookie lifetimes directly—making it highly relevant both when tracking stolen AiTM cookies expiring and when troubleshooting unexpected re-authentication storms after AD FS or Okta changes.</p>
+      <p>Forensic triage focuses on what follows AADSTS70044 under the same sessionId or IP address. A legitimate employee sitting inside the corporate office re-authenticates seamlessly and produces errorCode 0 seconds later. An attacker attempting to replay an expired stolen cookie jar from an external VPS hits 70044 repeatedly without ever completing fresh interactive MFA.</p>
+      <p>Remember to look backward across the session lifetime window before closing the ticket: a 24-hour SIF cutoff only ends the attacker’s cookie today after allowing unauthorized access during the prior day.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="AADSTS70044 Forensics: CA Session Lifetime &amp; Max Age Expirations in Entra forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra ID &amp; AiTM Detectio</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1550</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#d97706" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">AADSTS70044 session expired</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for AADSTS70044 session expired (T1550)</figcaption>
+  </figure>
+
+      <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
+        <span>AdSense-Ready In-Article Placement</span>
+      </div>
+
+      
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>Under an 8-hour CA Sign-In Frequency policy protecting the finance portal, payroll.mgr@contoso-demo.invalid emits four AADSTS70044 failures from 198.51.100.94 running Chrome on Linux with empty deviceId. AuditVane flags AV-006 and highlights an identical sessionId previously used on 203.0.113.12 eight hours earlier—exposing a stolen browser cookie reaching max age before the attacker could pivot further.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">Telemetry Field / Pattern</th>
+              <th scope="col">Meaning in M365 / Entra</th>
+              <th scope="col">High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>status.errorCode = 70044</code></td><td>Session expired under CA max-age rule</td><td>Check prior active window under same sessionId</td></tr>
+            <tr><td><code>sessionId</code></td><td>Original browser session GUID</td><td>Pivot backwards to detect cross-IP cookie reuse</td></tr>
+            <tr><td><code>ipAddress / ASN</code></td><td>Network submitting expired browser cookie</td><td>Foreign VPS vs employee office ISP</td></tr>
+            <tr><td><code>deviceDetail.isCompliant</code></td><td>Managed device state at expiration</td><td>Unmanaged browser + 70044 elevates triage</td></tr>
+            <tr><td><code>appliedConditionalAccessPolicies[]</code></td><td>SIF policy dictating max age</td><td>Shows exact timeout window enforced</td></tr>
+            <tr><td><code>isInteractive = true</code></td><td>Front-channel browser session check</td><td>Primarily surfaced in interactive SigninLogs</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="comparison">Stolen Cookie Expiry vs. Federated Timestamp Drift (AADSTS70044)</h2>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th scope="col">Pattern</th><th scope="col">Federated Sync Issue (Benign)</th><th scope="col">Stolen Cookie Reaching Max Age</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>User Scope</strong></td><td>Dozens of federated staff prompted repeatedly</td><td>Single user from unrecognized foreign IP</td></tr>
+            <tr><td><strong>Origin IP</strong></td><td>Trusted office/home corporate egress</td><td>VPS hosting ASN or anonymized proxy</td></tr>
+            <tr><td><strong>Follow-Up</strong></td><td>Immediate errorCode 0 (looping again later)</td><td>Abandoned 70044 retries, no fresh interactive 0</td></tr>
+            <tr><td><strong>Root Fix</strong></td><td>Sync LastPasswordChangeTimestamp / PwdLastSet</td><td>Revoke sessions, reset pwd, audit prior window</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="payload">Entra ID AADSTS70044 Session Max Age JSON Payload</h2>
+      <pre><code>{
+  &quot;id&quot;: &quot;signin-70044-a41&quot;,
+  &quot;createdDateTime&quot;: &quot;2026-12-08T22:15:04Z&quot;,
+  &quot;userPrincipalName&quot;: &quot;payroll.mgr@contoso-demo.invalid&quot;,
+  &quot;appDisplayName&quot;: &quot;Finance ERP SSO&quot;,
+  &quot;ipAddress&quot;: &quot;198.51.100.94&quot;,
+  &quot;sessionId&quot;: &quot;1122aa33-0000-4000-8000-700440000041&quot;,
+  &quot;deviceDetail&quot;: { &quot;deviceId&quot;: &quot;&quot;, &quot;operatingSystem&quot;: &quot;Linux&quot;, &quot;isCompliant&quot;: false },
+  &quot;conditionalAccessStatus&quot;: &quot;failure&quot;,
+  &quot;status&quot;: {
+    &quot;errorCode&quot;: 70044,
+    &quot;failureReason&quot;: &quot;The session has expired or is invalid due to sign-in frequency checks by conditional access.&quot;
+  }
+}</code></pre>
+      <p>Trace sessionId 1122aa33-0000-4000-8000-700440000041 across the preceding 8–24 hours inside AuditVane to verify whether a legitimate employee login minted the cookie later replayed from 198.51.100.94.</p>
+
+      <h2 id="hunting">KQL Query Correlating AADSTS70044 With Cross-IP Session Reuse</h2>
+      <pre><code>// Spot AADSTS70044 sessions whose original errorCode 0 occurred on a different IP
+let Exp = SigninLogs | where TimeGenerated &gt; ago(7d) and ResultType == &quot;70044&quot; | project ExpTime=TimeGenerated, ExpIP=IPAddress, UserPrincipalName, SessionId;
+SigninLogs | where TimeGenerated &gt; ago(14d) and ResultType == &quot;0&quot;
+| join kind=inner Exp on SessionId, UserPrincipalName
+| where IPAddress != ExpIP
+| project OrigTime=TimeGenerated, OrigIP=IPAddress, ExpTime, ExpIP, UserPrincipalName, SessionId</code></pre>
+      <h3>Sample KQL Cross-IP Session Max-Age Alert</h3><pre><code>OrigTime             OrigIP         ExpTime              ExpIP          UserPrincipalName                SessionId
+--------             ------         -------              -----          -----------------                ---------
+2026-12-08T14:14:52Z 203.0.113.12   2026-12-08T22:15:04Z 198.51.100.94  payroll.mgr@contoso-demo.invalid 1122aa33-0000-4000-8000-700440000041</code></pre>
+
+      <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
+      <ol>
+        <li style="margin-bottom:10px;">Load Entra Sign-In JSON exports into AuditVane and filter for errorCode 70044.</li>
+        <li style="margin-bottom:10px;">Pivot on sessionId to determine whether the cookie jumped IPs or ASNs during its lifetime.</li>
+        <li style="margin-bottom:10px;">If widespread across federated staff, verify LastPasswordChangeTimestamp sync from AD FS or third-party IdP.</li>
+        <li style="margin-bottom:10px;">For single-user foreign-IP expirations, reset credentials, revoke sessions, and audit all prior activity under that sessionId.</li>
+      </ol>
+      <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Audited full pre-expiry window for every cross-IP 70044 session.</li><li style="margin-bottom:6px;">Confirmed zero unauthorized inbox rules or file downloads occurred before timeout.</li><li style="margin-bottom:6px;">Verified federated password-change timestamp claims sync cleanly.</li></ul>
+
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Do not mistake 70044 for harmless user timeouts when an external IP replays a cookie stolen hours earlier.</p>
+      <p>Avoid overly short SIF durations on managed compliant devices, which increase prompt fatigue without adding phishing resistance like FIDO2 or Token Protection.</p>
+
+      <h2 id="faq">Frequently Asked Questions</h2>
+      
+      <details class="faq-item">
+        <summary>How does AADSTS70044 differ from AADSTS70043?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">70044 marks an expired interactive browser session failing CA Sign-In Frequency, whereas 70043 marks an expired OAuth refresh token failing SIF.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why do federated users see premature AADSTS70044 loops?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Missing or unsynced password-change timestamp attributes from external IdPs cause Entra to treat session age as stale and force early re-authentication.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does AADSTS70044 prove the attacker never accessed the app?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">No—it only signals the session crossed its max-age cutoff; inspect all preceding events sharing that sessionId or IP.</p>
+      </details>
+
+      <section class="references-box" aria-label="Primary Sources and References">
+        <h2>Primary Sources &amp; Official Documentation</h2>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-sign-in-error-codes" target="_blank" rel="noopener noreferrer">Microsoft Learn: Entra Sign-In Error Codes Reference</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1078/004/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Cloud Valid Accounts (T1078.004)</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1550/001/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Application Access Token (T1550.001)</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1550/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK Technique T1550</a></li>
+          <li><a href="../entra-aitm/">More Entra ID &amp; AiTM Detection Guides</a></li>
+        </ul>
+      </section>
+
+      <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
+        <h3 style="margin-top:0;">Related Forensics Guides</h3>
+        <div class="card-grid-3">
+          
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+            <h4 style="margin:4px 0;"><a href="../aadsts70043-sign-in-frequency-ca-token-logs/">AADSTS70043 Hunting: CA Sign-In Frequency Token Expirations in Entra Logs</a></h4>
+            <span class="related-meta">T1550</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+            <h4 style="margin:4px 0;"><a href="../aadsts50078-mfa-expired-reauth-entra-logs/">AADSTS50078 Forensics: Auditing Expired MFA Claims in Entra ID Sign-In Logs</a></h4>
+            <span class="related-meta">T1550</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+            <h4 style="margin:4px 0;"><a href="../estsauthpersistent-cookie-theft-entra-logs/">ESTSAUTHPERSISTENT Cookie Theft Detection in Entra ID Sign-In Logs</a></h4>
+            <span class="related-meta">T1539</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+            <h4 style="margin:4px 0;"><a href="../aadsts700082-expired-refresh-token-entra-logs/">AADSTS700082 Walkthrough: Expired Refresh Token Hunting in Entra ID Logs</a></h4>
+            <span class="related-meta">T1550</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Defender XDR &amp; Sentinel KQL</span>
+            <h4 style="margin:4px 0;"><a href="../sentinel-aadnoninteractive-signin-kql/">Hunting Token Replay in Sentinel AADNonInteractiveUserSignInLogs with KQL</a></h4>
+            <span class="related-meta">T1550</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+            <h4 style="margin:4px 0;"><a href="../aadsts50133-session-revoked-token-forensics/">AADSTS50133 Hunting: Tracing Revoked SSO Sessions in Entra ID Sign-In Logs</a></h4>
+            <span class="related-meta">T1550</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <aside class="sidebar-stack" aria-label="Article Sidebar">
+      <div class="cta-box">
+        <h3>Analyze Logs Locally Now</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 12px;">
+          Drop your Purview UAL CSV or Entra ID Sign-In JSON into AuditVane to flatten <code>AuditData</code> and run all 12 rules in browser memory.
+        </p>
+        <a class="btn-primary" href="../../#workbench" style="width:100%;">Open AuditVane Workbench</a>
+      </div>
+
+      <nav class="toc-box" aria-label="Table of Contents">
+        <h3>On This Page</h3>
+        <ul>
+          <li><a href="#overview">Why This Artifact Matters</a></li>
+          <li><a href="#scenario">Incident Walkthrough</a></li>
+          <li><a href="#fields">Telemetry Field Reference</a></li>
+          <li><a href="#comparison">Stolen Cookie Expiry vs. Federated Timestamp Drift (AADSTS70044)</a></li>
+          <li><a href="#payload">Sample Log Payload</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Queries</a></li>
+          <li><a href="#triage">Containment &amp; Verification</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="author-card">
+        <div style="font-size:0.74rem;font-family:var(--font-mono);color:var(--primary);font-weight:700;margin-bottom:4px;">AUTHOR &amp; REVIEWER</div>
+        <strong><a href="../../author/">AuditVane Threat Research Team</a></strong>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 0;">
+          Verified against Microsoft Purview UAL &amp; Entra ID telemetry schemas. Read our <a href="../../editorial-policy/">Editorial Policy</a>.
+        </p>
+      </div>
+    </aside>
+  </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../../" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="ftr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#ftr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM workbench backed by 525 technical DFIR guides.
+          </p>
+          <div class="footer-donate-wrap">
+            <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate via PayPal</span>
+        </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../../">Live Log Workbench</a></li>
+            <li><a href="../../guides/">525 DFIR Guides Hub</a></li>
+            <li><a href="../../methodology/">12 Detection Rules</a></li>
+            <li><a href="../../author/">Research Team</a></li>
+            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+            <li><a href="../../llms.txt">llms.txt Index</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../../guides/purview-ual/">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/entra-aitm/">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a></li>
+            <li><a href="../../guides/entra-roles-pim/">Entra Roles &amp; Governance</a></li>
+            <li><a href="../../guides/purview-dlp-compliance/">Purview DLP &amp; eDiscovery</a></li>
+            <li><a href="../../guides/defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a></li>
+            <li><a href="../../guides/power-platform-intune/">Power Platform, Intune &amp; Copilot</a></li>
+            <li><a href="../../guides/mitre-ir-playbooks/">MITRE ATT&amp;CK &amp; IR Playbooks</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../../about/">About AuditVane</a></li>
+            <li><a href="../../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+      <div class="footer-credit">
+        <span class="footer-credit-inner">
+          <span>Developed by</span>
+          <a class="dev-badge-link" href="https://github.com/xpert4cyber" target="_blank" rel="noopener noreferrer" aria-label="Developed by Xpert4Cyber on GitHub (opens in new tab)" title="Visit Xpert4Cyber on GitHub">
+            <svg class="dev-gh-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <span class="dev-badge-name">Xpert4Cyber</span>
+          </a>
+        </span>
+      </div>
+    </div>
+  </footer>
+  <button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Scroll back to top (0%)" title="Back to top">
+    <svg class="scroll-top-ring" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+      <defs>
+        <linearGradient id="av-scroll-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop class="scroll-grad-start" offset="0%" stop-color="#0284c7"/>
+          <stop class="scroll-grad-end" offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+      <circle class="scroll-top-track" cx="28" cy="28" r="24" fill="none" stroke-width="3.5"/>
+      <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <span class="scroll-top-center" aria-hidden="true">
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
+    </span>
+  </button>
+  <script src="../../assets/js/site.js" defer></script>
+  
+</body>
+</html>
