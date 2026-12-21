@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Investigating Illicit OAuth Consent Grants in Microsoft 365 &amp; Entra Logs | AuditVane</title>
+  <meta name="description" content="Detect rogue third-party OAuth app phishing (Mail.Read, Files.Read.All) in Purview and Entra Audit logs and revoke attacker permissions.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://www.auditvane.org/guides/investigating-illicit-oauth-consent-grants-in-m365-and-entra-logs/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:title" content="Investigating Illicit OAuth Consent Grants in Microsoft 365 &amp; Entra Logs | AuditVane">
+  <meta property="og:description" content="Detect rogue third-party OAuth app phishing (Mail.Read, Files.Read.All) in Purview and Entra Audit logs and revoke attacker permissions.">
+  <meta property="og:url" content="https://www.auditvane.org/guides/investigating-illicit-oauth-consent-grants-in-m365-and-entra-logs/">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Investigating Illicit OAuth Consent Grants in Microsoft 365 &amp; Entra Logs | AuditVane">
+  <meta name="twitter:description" content="Detect rogue third-party OAuth app phishing (Mail.Read, Files.Read.All) in Purview and Entra Audit logs and revoke attacker permissions.">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.svg">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Investigating Illicit OAuth Consent Grants in Microsoft 365 & Entra Logs",
+  "description": "Detect rogue third-party OAuth app phishing (Mail.Read, Files.Read.All) in Purview and Entra Audit logs and revoke attacker permissions.",
+  "url": "https://www.auditvane.org/guides/investigating-illicit-oauth-consent-grants-in-m365-and-entra-logs/",
+  "datePublished": "2026-11-18",
+  "dateModified": "2026-12-05",
+  "image": "https://www.auditvane.org/assets/images/og-cover.svg",
+  "author": {
+    "@type": "Person",
+    "name": "AuditVane Threat Research Team",
+    "url": "https://www.auditvane.org/author/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "AuditVane Security Research",
+    "url": "https://www.auditvane.org/about/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://www.auditvane.org/assets/images/favicon.svg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://www.auditvane.org/guides/investigating-illicit-oauth-consent-grants-in-m365-and-entra-logs/"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Workbench",
+      "item": "https://www.auditvane.org/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guides",
+      "item": "https://www.auditvane.org/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Investigating Illicit OAuth Consent Grants in Microsoft 365 & Entra Logs",
+      "item": "https://www.auditvane.org/guides/investigating-illicit-oauth-consent-grants-in-m365-and-entra-logs/"
+    }
+  ]
+}
+</script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../../index.html" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../../index.html">Workbench</a>
+          <a href="../../guides/" aria-current="page">50 Guides</a>
+          <a href="../../methodology/">Detection Rules</a>
+          <a href="../../about/">About</a>
+          <a href="../../contact/">Contact</a>
+          <a class="donate-btn donate-btn-nav" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate</span>
+        </a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <div class="container article-shell">
+    <article class="article-main">
+      <div class="breadcrumbs">
+        <a href="../../index.html">Workbench</a> / <a href="../index.html">Guides</a> / <span>OAuth &amp; Identity Persistence</span>
+      </div>
+      <span class="pillar-tag" style="margin-bottom:12px;">OAuth &amp; Identity Persistence · T1528 / T1550.001</span>
+      <h1>Investigating Illicit OAuth Consent Grants in Microsoft 365 &amp; Entra Logs</h1>
+      <div class="article-meta">
+        <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
+        <span>Published: <time datetime="2026-11-18">2026-11-18</time></span>
+        <span>Updated: <time datetime="2026-12-05">2026-12-05</time></span>
+        <span>11 min read</span>
+      </div>
+
+      <section class="answer-box" aria-label="Quick Answer">
+        <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
+        <p style="margin:0;">Illicit OAuth consent phishing tricks employees into approving a malicious multi-tenant cloud app requesting delegated Graph API permissions like Mail.Read, Mail.Send, or Files.Read.All—generating &quot;Consent to application&quot; and &quot;Add OAuth2PermissionGrant&quot; in Entra and Purview logs. Because tokens belong to the application, resetting the user’s password or MFA does NOT revoke attacker access.</p>
+      </section>
+
+      
+      <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
+      <p>Illicit OAuth consent phishing—sometimes called &quot;consent phishing&quot; or &quot;rogue app attacks&quot;—is one of the most resilient access techniques against passwordless and MFA-hardened tenants. Instead of stealing passwords on a lookalike login domain, the attacker redirects the employee to Microsoft’s genuine consent prompt for an external app named something plausible like &quot;Adobe Document Cloud Sync&quot; or &quot;DocuSign PDF Viewer&quot;.</p>
+      <p>When the employee clicks Accept, Entra ID grants the attacker’s external app an independent refresh token carrying permissions (`Mail.Read`, `Files.ReadWrite.All`, `offline_access`) to access emails and SharePoint continuously via Microsoft Graph—completely bypassing subsequent user password resets and MFA changes.</p>
+      <p>Whenever an OAuth consent completes, Microsoft Entra ID writes directory audit records across both the Entra Audit blade and Purview UAL (RecordType 8): `Add service principal` (registering the external app inside your tenant), `Consent to application` (logging the consenting user and IP), and `Add OAuth2PermissionGrant` (persisting the granted API scopes).</p>
+      <p>AuditVane rule `AV-005` automatically catches `Consent to application`, `Add OAuth2PermissionGrant`, `Add app role assignment to service principal`, and `Add service principal credentials`—surfacing both user-consented phishing apps and admin-consented backdoors inside one triage panel.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Investigating Illicit OAuth Consent Grants in Microsoft 365 &amp; Entra Logs forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persistence</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1528 / T1550.001</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">illicit OAuth consent grant M365 l</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for illicit OAuth consent grant M365 logs (T1528 / T1550.001)</figcaption>
+  </figure>
+
+      <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
+        <span>AdSense-Ready In-Article Placement</span>
+      </div>
+
+      
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>During an AiTM compromise—or standalone consent phish—an HR Lead receives a shared-file link and clicks Accept on &quot;DocuSign PDF Viewer Sync (Rogue App)&quot; at 14:15 UTC. Even though no Inbox Rule is created, the attacker’s remote server immediately begins calling Graph `/me/messages` using `Mail.Read` and `offline_access`.</p>
+      <p>Two days later, IT resets the HR Lead’s password after spotting an unfamiliar sign-in, yet confidential resumes continue leaking until the SOC drops Entra Audit JSON into AuditVane, catches `AV-005 Consent to application`, and deletes both the `OAuth2PermissionGrant` and the malicious `ServicePrincipal`.</p>
+
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Telemetry Field / Pattern</th>
+              <th>Meaning in M365 / Entra</th>
+              <th>High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Consent to application</code></td><td>User or Admin clicked Accept on OAuth prompt</td><td>Inspect IP &amp; targetResources.displayName (AV-005)</td></tr>
+            <tr><td><code>Add OAuth2PermissionGrant</code></td><td>Delegated OAuth grant written to Entra directory</td><td>Check Scope string for Mail.*, Files.*, offline_access</td></tr>
+            <tr><td><code>Add service principal</code></td><td>First time an external multi-tenant AppId enters tenant</td><td>Verify Publisher Verification &amp; AppId reputation</td></tr>
+            <tr><td><code>ConsentContext.IsAdminConsent = True</code></td><td>Privileged admin granted tenant-wide consent</td><td>App can access ALL employees—not just one victim!</td></tr>
+            <tr><td><code>offline_access scope</code></td><td>Issues refresh token for long-lived background access</td><td>Lets rogue app poll mailboxes continuously</td></tr>
+            <tr><td><code>AppAccessContext.ClientAppId</code></td><td>App GUID appearing inside Purview MailItemsAccessed</td><td>Proves exact mailboxes read by the illicit app</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="comparison">Standard Password Compromise vs. Illicit OAuth Consent Compromise</h2>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Security Aspect</th><th>Stolen Password / AiTM Cookie</th><th>Illicit OAuth App Consent</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Credential Stolen?</strong></td><td>User password / ESTSAUTH cookie</td><td>None — victim approves official Microsoft consent screen</td></tr>
+            <tr><td><strong>Stopped by Password Reset?</strong></td><td>Partially (with Revoke-MgUserSignInSession)</td><td>NO — OAuth2PermissionGrant stays valid independently</td></tr>
+            <tr><td><strong>Access Channel</strong></td><td>OWA, Outlook, IMAP, Graph interactive</td><td>Silent Microsoft Graph REST API (`Mail.Read`, `Files.Read`)</td></tr>
+            <tr><td><strong>Required Cleanup Command</strong></td><td>Reset Password + Revoke Sessions</td><td>Remove-MgOauth2PermissionGrant + Remove-MgServicePrincipal</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="payload">Illicit OAuth Consent Audit Record in Entra JSON</h2>
+      <pre><code>{
+  &quot;id&quot;: &quot;audit-9005&quot;,
+  &quot;activityDateTime&quot;: &quot;2026-12-02T14:15:09Z&quot;,
+  &quot;activityDisplayName&quot;: &quot;Consent to application&quot;,
+  &quot;category&quot;: &quot;ApplicationManagement&quot;,
+  &quot;result&quot;: &quot;success&quot;,
+  &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;hr.lead@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;194.26.135.210&quot; } },
+  &quot;targetResources&quot;: [{
+    &quot;displayName&quot;: &quot;DocuSign PDF Viewer Sync (Rogue App)&quot;,
+    &quot;modifiedProperties&quot;: [{ &quot;displayName&quot;: &quot;ConsentContext.Scope&quot;, &quot;newValue&quot;: &quot;Mail.Read Mail.Send offline_access&quot; }]
+  }]
+}</code></pre>
+      <p>Notice the dangerous combination inside `ConsentContext.Scope`: `Mail.Read`, `Mail.Send`, and `offline_access`—allowing the rogue app to both read every email AND send internal phishing indefinitely without ever logging in as the user interactively again.</p>
+
+      <h2 id="hunting">Audit, Scope &amp; Purge Illicit OAuth Grants via Microsoft Graph</h2>
+      <pre><code>Connect-MgGraph -Scopes &quot;DelegatedPermissionGrant.ReadWrite.All&quot;,&quot;Application.ReadWrite.All&quot;
+# 1. List all delegated OAuth grants containing Mail, Files, or offline_access:
+Get-MgOauth2PermissionGrant -All | Where-Object { $_.Scope -match &quot;Mail|Files|ReadWrite|offline_access&quot; } |
+  Select-Object Id, ClientId, ConsentType, PrincipalId, Scope
+
+# 2. Remove malicious grant AND enterprise service principal:
+Remove-MgOauth2PermissionGrant -OAuth2PermissionGrantId &quot;&lt;GrantId&gt;&quot;
+Remove-MgServicePrincipal -ServicePrincipalId &quot;&lt;ClientId&gt;&quot;</code></pre>
+      <h3>Sample Delegated Grant Discovery Output</h3><pre><code>Id                        ClientId                             ConsentType PrincipalId   Scope
+--                        --------                             ----------- -----------   -----
+xyz987654321              sp-rogue-app-object-id               Principal   hr-lead-guid  Mail.Read Mail.Send offline_access</code></pre>
+
+      <h2 id="triage">Step-by-Step Triage, Containment &amp; Verification</h2>
+      <ol>
+        <li style="margin-bottom:10px;">Drop Entra Directory Audit JSON or Purview UAL CSV (RecordType 8) into AuditVane and click AV-005 findings.</li>
+        <li style="margin-bottom:10px;">Inspect `ConsentContext.Scope` and `Target` AppId inside AuditVane’s Event Inspector.</li>
+        <li style="margin-bottom:10px;">Check `ConsentContext.IsAdminConsent` (`AllPrincipals`): if True, treat the entire tenant—not just one user—as exposed.</li>
+        <li style="margin-bottom:10px;">Run `Get-MgOauth2PermissionGrant` and delete the rogue grant via `Remove-MgOauth2PermissionGrant`.</li>
+        <li style="margin-bottom:10px;">Delete or disable (`AccountEnabled = $false`) the Enterprise Application ServicePrincipal so no user can re-consent silently.</li>
+        <li style="margin-bottom:10px;">Pivot on the rogue `ClientAppId` inside Purview `MailItemsAccessed` and `FileDownloaded` logs to scope every email and document fetched by the app.</li>
+        <li style="margin-bottom:10px;">Lock down Entra Enterprise Applications -&gt; Consent and permissions -&gt; set User Consent to **Do not allow user consent** (or **Allow user consent for apps from verified publishers, for selected permissions** with Mail/Files excluded) and enable **Admin Consent Workflow**.</li>
+      </ol>
+      <h3>How to Verify Containment Completed Cleanly</h3><ul><li style="margin-bottom:6px;">Malicious OAuth2PermissionGrant and ServicePrincipal completely removed from Entra ID.</li><li style="margin-bottom:6px;">Purview MailItemsAccessed swept for AppAccessContext.ClientAppId matching the rogue app.</li><li style="margin-bottom:6px;">Tenant-wide User OAuth Consent locked down so regular employees cannot approve Mail.Read or Files.Read.</li></ul>
+
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Disabling a user account temporarily or resetting their password leaves an approved OAuth2PermissionGrant untouched—the app will resume calling Graph API the instant the account is re-enabled unless you delete the OAuth grant explicitly.</p>
+      <p>Watch out for `AllPrincipals` grants: if a compromised Global Admin or Cloud App Admin consented to an app, it gains permissions across ALL mailboxes simultaneously.</p>
+
+      <h2 id="faq">Frequently Asked Questions</h2>
+      
+      <details class="faq-item">
+        <summary>Does Revoke-MgUserSignInSession revoke an approved third-party OAuth app?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">It revokes user refresh tokens, yet if the app holds Admin Consent, application permissions, or can silently re-request tokens, the grant persists until explicitly removed with Remove-MgOauth2PermissionGrant.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why do OAuth phishing kits request Mail.Read + offline_access?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Mail.Read grants full email retrieval while offline_access supplies a long-lived refresh token for continuous background access.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does AuditVane catch OAuth consent grants automatically?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes! Rule AV-005 triggers High severity on Consent to application, Add OAuth2PermissionGrant, Add app role assignment, and Add service principal credentials.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do I stop employees from falling for OAuth consent phishing?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Restrict User Consent in Entra ID to Admin-Consent-Only (or low-risk verified apps excluding Mail/Files scopes) so consent requests route to IT review.</p>
+      </details>
+
+      <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
+        <h3 style="margin-top:0;">Related Forensics Guides</h3>
+        <div class="card-grid-3">
+          
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">OAuth &amp; Identity Persistence</span>
+            <h4 style="margin:4px 0;"><a href="../consent-to-application-vs-add-oauth2permissiongrant-log-analysis/">Consent to Application vs. Add OAuth2PermissionGrant: Log Correlation Guide</a></h4>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">OAuth &amp; Identity Persistence</span>
+            <h4 style="margin:4px 0;"><a href="../detecting-rogue-service-principal-secrets-and-certificate-additions/">Detecting Rogue Service Principal Secrets &amp; Certificate Additions in Entra Logs</a></h4>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">OAuth &amp; Identity Persistence</span>
+            <h4 style="margin:4px 0;"><a href="../enterprise-application-enterprise-app-backdoor-persistence-checklist/">Enterprise Application Backdoor Persistence Checklist for Microsoft 365</a></h4>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <aside class="sidebar-stack" aria-label="Article Sidebar">
+      <div class="cta-box">
+        <h3>Analyze Logs Locally Now</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 12px;">
+          Drop your Purview UAL CSV or Entra ID Sign-In JSON into AuditVane to flatten <code>AuditData</code> and run all 12 rules in browser memory.
+        </p>
+        <a class="btn-primary" href="../../index.html#workbench" style="width:100%;">Open AuditVane Workbench</a>
+      </div>
+
+      <nav class="toc-box" aria-label="Table of Contents">
+        <h3>On This Page</h3>
+        <ul>
+          <li><a href="#overview">Why This Artifact Matters in M365 IR</a></li>
+          <li><a href="#scenario">Real-World Incident Walkthrough</a></li>
+          <li><a href="#fields">Forensic Telemetry Field Reference</a></li>
+          <li><a href="#comparison">Standard Password Compromise vs. Illicit OAuth Consent Compromise</a></li>
+          <li><a href="#payload">Sample Log Payload Anatomy</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Hunting Commands</a></li>
+          <li><a href="#triage">Containment &amp; Verification Steps</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="author-card">
+        <div style="font-size:0.74rem;font-family:var(--font-mono);color:var(--primary);font-weight:700;margin-bottom:4px;">AUTHOR &amp; REVIEWER</div>
+        <strong><a href="../../author/">AuditVane Threat Research Team</a></strong>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 0;">
+          Verified against Microsoft Purview UAL &amp; Entra ID JSON schemas. Read our <a href="../../editorial-policy/">Editorial Policy</a>.
+        </p>
+      </div>
+    </aside>
+  </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../../index.html" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM incident workbench built for SOC teams and DFIR practitioners.
+          </p>
+          <div class="footer-donate-wrap">
+            <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate via PayPal</span>
+        </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../../index.html">Live Log Workbench</a></li>
+            <li><a href="../../guides/">50 DFIR Guides Hub</a></li>
+            <li><a href="../../methodology/">12 Detection Rules</a></li>
+            <li><a href="../../author/">Research Team</a></li>
+            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../../guides/#purview-ual">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/#bec-exchange">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/#entra-aitm">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/#oauth-identity">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/#sharepoint-soc">SharePoint, Teams &amp; SOC</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../../about/">About AuditVane</a></li>
+            <li><a href="../../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+      <div class="footer-credit">
+        <span class="footer-credit-inner">
+          <span>Developed by</span>
+          <a class="dev-badge-link" href="https://github.com/xpert4cyber" target="_blank" rel="noopener noreferrer" aria-label="Developed by Xpert4Cyber on GitHub (opens in new tab)" title="Visit Xpert4Cyber on GitHub">
+            <svg class="dev-gh-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <span class="dev-badge-name">Xpert4Cyber</span>
+          </a>
+        </span>
+      </div>
+    </div>
+  </footer>
+  <button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Scroll back to top (0%)" title="Back to top">
+    <svg class="scroll-top-ring" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+      <defs>
+        <linearGradient id="av-scroll-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop class="scroll-grad-start" offset="0%" stop-color="#0284c7"/>
+          <stop class="scroll-grad-end" offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+      <circle class="scroll-top-track" cx="28" cy="28" r="24" fill="none" stroke-width="3.5"/>
+      <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <span class="scroll-top-center" aria-hidden="true">
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
+    </span>
+  </button>
+  <script src="../../assets/js/site.js" defer></script>
+  
+</body>
+</html>
