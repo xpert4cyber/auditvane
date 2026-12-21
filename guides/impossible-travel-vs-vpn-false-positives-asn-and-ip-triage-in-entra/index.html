@@ -206,8 +206,8 @@
       <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
       <p>Impossible travel alerts are the single biggest source of SOC alert fatigue in cloud identity monitoring. Remote employees running split-tunnel VPNs, Cloudflare WARP, Apple iCloud Private Relay, or 5G carrier gateways hop across state and national IP geolocation databases every day.</p>
       <p>Blindly treating every location shift as a breach wastes hours—yet blindly dismissing Impossible Travel as &quot;probably a VPN&quot; guarantees you miss real AiTM cookie replays. The key lies in triangulating ASN, deviceId/compliance, UserAgent, and immediate post-login Exchange actions.</p>
-      <p>AuditVane rule `AV-009` dynamically tracks distinct countries and non-private source IPs per user across all merged Purview CSV and Entra JSON files, surfacing any actor operating across `&gt;= 2` countries or `&gt;= 3` external IPs. From there, comparing the flagged rows inside the Event Inspector makes false-positive triage fast and objective.</p>
-      <p>Check four context fields before dismissing or escalating: `autonomousSystemNumber` (known corporate SASE/VPN ASN vs. rented hosting provider like DigitalOcean, OVH, M247, or foreign residential proxy), `deviceDetail.isCompliant` / `deviceId`, `userAgent` / `ClientInfoString`, and whether Inbox Rules (`AV-001`) or MFA additions (`AV-004`) happened right after the IP change.</p>
+      <p>AuditVane rule <code>AV-009</code> dynamically tracks distinct countries and non-private source IPs per user across all merged Purview CSV and Entra JSON files, surfacing any actor operating across <code>&gt;= 2</code> countries or <code>&gt;= 3</code> external IPs. From there, comparing the flagged rows inside the Event Inspector makes false-positive triage fast and objective.</p>
+      <p>Check four context fields before dismissing or escalating: <code>autonomousSystemNumber</code> (known corporate SASE/VPN ASN vs. rented hosting provider like DigitalOcean, OVH, M247, or foreign residential proxy), <code>deviceDetail.isCompliant</code> / <code>deviceId</code>, <code>userAgent</code> / <code>ClientInfoString</code>, and whether Inbox Rules (<code>AV-001</code>) or MFA additions (<code>AV-004</code>) happened right after the IP change.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Impossible Travel vs. VPN False Positives: ASN &amp; IP Triage in Entra Sign-In Logs forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -215,13 +215,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra ID &amp; AiTM Detectio</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra &amp; AiTM</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1078</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#d97706" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">impossible travel false positive A</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">impossible travel false…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -276,7 +276,7 @@ hr.lead@contoso.invalid       [&quot;US&quot;,&quot;DE&quot;,&quot;RO&quot;]   [
           </thead>
           <tbody>
             <tr><td><strong>ASN / Network Owner</strong></td><td>Known Zscaler, Palo Alto, Cloudflare, Apple Relay, local ISP</td><td>Hosting/VPS datacenter (M247, OVH, Contabo) or foreign residential ISP</td></tr>
-            <tr><td><strong>Device State</strong></td><td>Same Entra deviceId / compliant Windows or iOS device</td><td>Unmanaged / unknown device (`isCompliant: false`)</td></tr>
+            <tr><td><strong>Device State</strong></td><td>Same Entra deviceId / compliant Windows or iOS device</td><td>Unmanaged / unknown device (<code>isCompliant: false</code>)</td></tr>
             <tr><td><strong>UserAgent Continuity</strong></td><td>Matches baseline Safari/Edge/Outlook</td><td>Switches OS or reveals scripted library (python/axios/curl)</td></tr>
             <tr><td><strong>Post-Login Behavior</strong></td><td>Ordinary Outlook/Teams work</td><td>Immediate My Sign-Ins, InboxRule, or sensitive keyword search</td></tr>
           </tbody>
@@ -292,17 +292,17 @@ hr.lead@contoso.invalid       [&quot;US&quot;,&quot;DE&quot;,&quot;RO&quot;]   [
   &quot;deviceDetail&quot;: { &quot;browser&quot;: &quot;Edge 131&quot;, &quot;isCompliant&quot;: false, &quot;isManaged&quot;: false },
   &quot;userAgent&quot;: &quot;axios/1.7.7&quot;
 }</code></pre>
-      <p>Notice how looking strictly at city/country isn’t enough—combining ASN (`205100`), `isCompliant: false`, and `axios/1.7.7` removes any possibility of a harmless corporate VPN false positive.</p>
+      <p>Notice how looking strictly at city/country isn’t enough—combining ASN (<code>205100</code>), <code>isCompliant: false</code>, and <code>axios/1.7.7</code> removes any possibility of a harmless corporate VPN false positive.</p>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>Two alerts fire on the same morning. User A hops from Dallas (AT&amp;T Wireless) to Ashburn, VA (Zscaler Cloud ASN `22616`) within 3 minutes—same corporate Windows `deviceId`, `isCompliant: true`, same `Edg/131` browser, zero rule edits -&gt; clean corporate SASE egress.</p>
-      <p>User B hops from Austin, TX to Frankfurt, DE (`194.26.135.210`, hosting ASN) and Bucharest, RO (`45.155.205.19`) within 9 minutes—`isCompliant: false`, `python-requests/2.32.3` + `curl/8.7.1`, immediately opening `My Sign-Ins` -&gt; confirmed AiTM takeover.</p>
+      <p>Two alerts fire on the same morning. User A hops from Dallas (AT&amp;T Wireless) to Ashburn, VA (Zscaler Cloud ASN <code>22616</code>) within 3 minutes—same corporate Windows <code>deviceId</code>, <code>isCompliant: true</code>, same <code>Edg/131</code> browser, zero rule edits -&gt; clean corporate SASE egress.</p>
+      <p>User B hops from Austin, TX to Frankfurt, DE (<code>194.26.135.210</code>, hosting ASN) and Bucharest, RO (<code>45.155.205.19</code>) within 9 minutes—<code>isCompliant: false</code>, <code>python-requests/2.32.3</code> + <code>curl/8.7.1</code>, immediately opening <code>My Sign-Ins</code> -&gt; confirmed AiTM takeover.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
         <li style="margin-bottom:10px;">Load Entra Sign-In JSON and Purview UAL CSV together into AuditVane and click AV-009 (Multi-Country / IP Hopping).</li>
         <li style="margin-bottom:10px;">Compare every IP in AuditVane’s Top Source IPs chart against your organization’s documented SASE/VPN egress ranges.</li>
-        <li style="margin-bottom:10px;">Open two contrasting rows (home/office baseline vs. unfamiliar IP) in the Event Inspector to compare `deviceDetail.deviceId`, `isCompliant`, and `UserAgent`.</li>
+        <li style="margin-bottom:10px;">Open two contrasting rows (home/office baseline vs. unfamiliar IP) in the Event Inspector to compare <code>deviceDetail.deviceId</code>, <code>isCompliant</code>, and <code>UserAgent</code>.</li>
         <li style="margin-bottom:10px;">Check the UTC timeline immediately following the foreign IP event for AV-001 (InboxRule), AV-004 (MFA), AV-005 (OAuth), or AV-007 (Search/MailItemsAccessed).</li>
         <li style="margin-bottom:10px;">Verify travel or personal VPN usage directly with the user out-of-band if indicators look ambiguous.</li>
         <li style="margin-bottom:10px;">Maintain a documented Named Location allowlist of approved corporate VPN egress CIDRs in Entra ID to suppress future alert noise.</li>
@@ -325,7 +325,7 @@ hr.lead@contoso.invalid       [&quot;US&quot;,&quot;DE&quot;,&quot;RO&quot;]   [
       </details>
       <details class="faq-item">
         <summary>What makes a same-country IP still clearly malicious?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Sudden shifts in UserAgent, unmanaged deviceDetail (`isCompliant: false`), hosting/proxy ASN ownership, or immediate InboxRule/MFA tampering.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Sudden shifts in UserAgent, unmanaged deviceDetail (<code>isCompliant: false</code>), hosting/proxy ASN ownership, or immediate InboxRule/MFA tampering.</p>
       </details>
       <details class="faq-item">
         <summary>Should I exclude corporate VPN IPs from Named Locations?</summary>
@@ -509,7 +509,7 @@ hr.lead@contoso.invalid       [&quot;US&quot;,&quot;DE&quot;,&quot;RO&quot;]   [
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

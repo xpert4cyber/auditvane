@@ -211,8 +211,8 @@
       <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
       <p>Many organizations proudly report 100% Conditional Access MFA enforcement—until an incident investigation uncovers a forgotten printer exception, a legacy service mailbox, or a Conditional Access policy excluding &quot;Other clients&quot; that left IMAP4 or Authenticated SMTP exposed to the internet.</p>
       <p>Even though Microsoft deprecated legacy Basic Authentication globally across Exchange Online, OAuth-enabled legacy exceptions, SMTP Auth overrides, and residual non-modern protocol telemetry still surface regularly during password-spray sweeps and BEC investigations.</p>
-      <p>In Entra ID Sign-In JSON exports, inspect `clientAppUsed` carefully: modern browser and Office 365 clients log as `Browser` or `Mobile Apps and Desktop clients`, whereas legacy protocols log explicitly as `IMAP4`, `POP3`, `SMTP`, `Authenticated SMTP`, `Exchange ActiveSync`, `MAPI Over HTTP`, or `Other clients`.</p>
-      <p>AuditVane rule AV-002 flags all legacy `clientAppUsed` protocols as Critical—whether the login succeeded (`errorCode: 0`) or failed (`50126`/`53003`)—because failed legacy bursts prove automated password spraying targeting valid usernames.</p>
+      <p>In Entra ID Sign-In JSON exports, inspect <code>clientAppUsed</code> carefully: modern browser and Office 365 clients log as <code>Browser</code> or <code>Mobile Apps and Desktop clients</code>, whereas legacy protocols log explicitly as <code>IMAP4</code>, <code>POP3</code>, <code>SMTP</code>, <code>Authenticated SMTP</code>, <code>Exchange ActiveSync</code>, <code>MAPI Over HTTP</code>, or <code>Other clients</code>.</p>
+      <p>AuditVane rule AV-002 flags all legacy <code>clientAppUsed</code> protocols as Critical—whether the login succeeded (<code>errorCode: 0</code>) or failed (<code>50126</code>/<code>53003</code>)—because failed legacy bursts prove automated password spraying targeting valid usernames.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Legacy Exchange Protocols (IMAP, POP3, SMTP Auth) Audit Log Hunting forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -220,13 +220,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">BEC &amp; Exchange Forensics</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">BEC &amp; Exchange</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1078.004 / T1110</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#dc2626" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">IMAP4 POP3 SMTP Auth Entra sign-in</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">IMAP4 POP3 SMTP Auth…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -304,8 +304,8 @@ hr.lead@contoso-demo.invalid       IMAP4         4        1         [&quot;45.15
       <p>Notice conditionalAccessStatus = &quot;notApplied&quot; combined with clientAppUsed = &quot;IMAP4&quot; and status.errorCode = 0—proving the attacker found an unguarded legacy gap and authenticated directly without MFA.</p>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>A manufacturing firm blocks modern browser logins from outside the US via Conditional Access, yet forgets to enable Authenticated SMTP blocking on a legacy scan-to-email exception group. Attackers spray stolen breach-list credentials against `IMAP4` and `Authenticated SMTP` from Bucharest (`45.155.205.19`) using `curl/8.7.1`.</p>
-      <p>Dropping the Entra Sign-In JSON into AuditVane immediately fires `AV-002` (Critical) alongside `AV-003` (`curl/8.7.1`), exposing both the successful `errorCode: 0` IMAP session and 38 sprayed accounts.</p>
+      <p>A manufacturing firm blocks modern browser logins from outside the US via Conditional Access, yet forgets to enable Authenticated SMTP blocking on a legacy scan-to-email exception group. Attackers spray stolen breach-list credentials against <code>IMAP4</code> and <code>Authenticated SMTP</code> from Bucharest (<code>45.155.205.19</code>) using <code>curl/8.7.1</code>.</p>
+      <p>Dropping the Entra Sign-In JSON into AuditVane immediately fires <code>AV-002</code> (Critical) alongside <code>AV-003</code> (<code>curl/8.7.1</code>), exposing both the successful <code>errorCode: 0</code> IMAP session and 38 sprayed accounts.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
@@ -519,7 +519,7 @@ hr.lead@contoso-demo.invalid       IMAP4         4        1         [&quot;45.15
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

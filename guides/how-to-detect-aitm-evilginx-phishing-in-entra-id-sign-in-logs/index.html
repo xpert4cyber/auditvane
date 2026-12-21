@@ -210,9 +210,9 @@
       
       <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
       <p>Traditional push-notification and SMS Multi-Factor Authentication no longer stop modern Microsoft 365 credential phishing. Today’s dominant phishing-as-a-service toolkits—such as Evilginx, Tycoon 2FA, and Dadsec—act as live reverse proxies that relay the employee’s password and MFA prompt directly to login.microsoftonline.com in real time.</p>
-      <p>The moment the employee approves the Authenticator push or enters their 6-digit TOTP code, Microsoft issues valid `ESTSAUTH` and `ESTSAUTHPERSISTENT` session cookies back through the phishing server. The attacker saves those cookies and replays them directly into Outlook on the Web or My Sign-Ins without ever needing another MFA prompt.</p>
-      <p>Because the victim genuinely approved MFA during the reverse-proxy login, `conditionalAccessStatus` frequently reports `success` and `status.errorCode` reports `0`. That fools analysts who only hunt failed logins. Instead, detecting AiTM requires inspecting the surrounding behavioral telemetry across Entra Sign-Ins and Entra Directory Audits.</p>
-      <p>Look for three high-confidence indicators together: first, an unfamiliar hosting or residential proxy IP (`ipAddress` / `autonomousSystemNumber`) running an unmanaged browser or scripted `userAgent` (`python-requests`, `axios`, `HeadlessChrome`); second, an immediate hit to `My Sign-Ins` (`19db3b61-4251-459f-a8c5-222813d625a7` or `appDisplayName = My Sign-Ins`) followed by `User registered security info`; and third, identical `sessionId` GUIDs spanning two completely different locations or client browsers.</p>
+      <p>The moment the employee approves the Authenticator push or enters their 6-digit TOTP code, Microsoft issues valid <code>ESTSAUTH</code> and <code>ESTSAUTHPERSISTENT</code> session cookies back through the phishing server. The attacker saves those cookies and replays them directly into Outlook on the Web or My Sign-Ins without ever needing another MFA prompt.</p>
+      <p>Because the victim genuinely approved MFA during the reverse-proxy login, <code>conditionalAccessStatus</code> frequently reports <code>success</code> and <code>status.errorCode</code> reports <code>0</code>. That fools analysts who only hunt failed logins. Instead, detecting AiTM requires inspecting the surrounding behavioral telemetry across Entra Sign-Ins and Entra Directory Audits.</p>
+      <p>Look for three high-confidence indicators together: first, an unfamiliar hosting or residential proxy IP (<code>ipAddress</code> / <code>autonomousSystemNumber</code>) running an unmanaged browser or scripted <code>userAgent</code> (<code>python-requests</code>, <code>axios</code>, <code>HeadlessChrome</code>); second, an immediate hit to <code>My Sign-Ins</code> (<code>19db3b61-4251-459f-a8c5-222813d625a7</code> or <code>appDisplayName = My Sign-Ins</code>) followed by <code>User registered security info</code>; and third, identical <code>sessionId</code> GUIDs spanning two completely different locations or client browsers.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="How to Detect AiTM &amp; Evilginx Phishing in Microsoft Entra ID Sign-In Logs forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -220,13 +220,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra ID &amp; AiTM Detectio</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra &amp; AiTM</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1557 / T1550.004</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#d97706" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">detect AiTM Evilginx Entra ID logs</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">detect AiTM Evilginx…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -243,8 +243,8 @@
 
       
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>At 14:02 UTC, an HR Lead signs in normally from Austin, TX (`203.0.113.77`) using Edge on a compliant corporate Windows device. Seven minutes later, the HR Lead clicks a fake DocuSign link hosted behind Cloudflare Workers and completes MFA on an Evilginx proxy in Frankfurt (`194.26.135.210`).</p>
-      <p>At 14:09 UTC, Entra logs an initial MFA challenge (`errorCode 50074`, `riskLevelDuringSignIn = high`) from `python-requests/2.32.3` in Frankfurt, followed at 14:11 UTC by a successful `errorCode 0` sign-in to `My Sign-Ins`, at 14:12 UTC by `User registered security info` (Authenticator App - Pixel 8), and at 14:15 UTC by an illicit OAuth app consent. Loading the Entra JSON into AuditVane lights up rules `AV-003`, `AV-004`, `AV-005`, `AV-006`, and `AV-009` simultaneously.</p>
+      <p>At 14:02 UTC, an HR Lead signs in normally from Austin, TX (<code>203.0.113.77</code>) using Edge on a compliant corporate Windows device. Seven minutes later, the HR Lead clicks a fake DocuSign link hosted behind Cloudflare Workers and completes MFA on an Evilginx proxy in Frankfurt (<code>194.26.135.210</code>).</p>
+      <p>At 14:09 UTC, Entra logs an initial MFA challenge (<code>errorCode 50074</code>, <code>riskLevelDuringSignIn = high</code>) from <code>python-requests/2.32.3</code> in Frankfurt, followed at 14:11 UTC by a successful <code>errorCode 0</code> sign-in to <code>My Sign-Ins</code>, at 14:12 UTC by <code>User registered security info</code> (Authenticator App - Pixel 8), and at 14:15 UTC by an illicit OAuth app consent. Loading the Entra JSON into AuditVane lights up rules <code>AV-003</code>, <code>AV-004</code>, <code>AV-005</code>, <code>AV-006</code>, and <code>AV-009</code> simultaneously.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <div class="table-scroll">
@@ -324,8 +324,8 @@ SigninLogs | where TimeGenerated &gt; ago(7d) and (RiskLevelDuringSignIn == &quo
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Stolen AiTM sessions terminated via Revoke-MgUserSignInSession.</li><li style="margin-bottom:6px;">All newly added MFA methods and OAuth consents verified and removed.</li><li style="margin-bottom:6px;">FIDO2 / Compliant Device Conditional Access enforced to stop future AiTM cookie capture.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Never assume `conditionalAccessStatus == &quot;success&quot;` means the sign-in was legitimate! Conditional Access only measures whether your configured policies were satisfied—not whether the authentication happened through an attacker’s reverse proxy.</p>
-      <p>Also watch out for delayed Identity Protection risk verdicts: `riskLevelDuringSignIn` can read `none` in real time while `riskLevelAggregated` updates to `high` minutes later once token replay signals correlate.</p>
+      <p>Never assume <code>conditionalAccessStatus == &quot;success&quot;</code> means the sign-in was legitimate! Conditional Access only measures whether your configured policies were satisfied—not whether the authentication happened through an attacker’s reverse proxy.</p>
+      <p>Also watch out for delayed Identity Protection risk verdicts: <code>riskLevelDuringSignIn</code> can read <code>none</code> in real time while <code>riskLevelAggregated</code> updates to <code>high</code> minutes later once token replay signals correlate.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -524,7 +524,7 @@ SigninLogs | where TimeGenerated &gt; ago(7d) and (RiskLevelDuringSignIn == &quo
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

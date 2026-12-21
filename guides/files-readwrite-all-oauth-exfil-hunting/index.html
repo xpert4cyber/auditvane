@@ -204,9 +204,9 @@
 
       
       <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
-      <p>Third-party document viewers and cloud backup tools frequently request `Files.ReadWrite.All` even when narrower `Files.Read` or `Sites.Selected` access suffices. Broad permissions turn any unvetted app into a tenant-wide data risk.</p>
+      <p>Third-party document viewers and cloud backup tools frequently request <code>Files.ReadWrite.All</code> even when narrower <code>Files.Read</code> or <code>Sites.Selected</code> access suffices. Broad permissions turn any unvetted app into a tenant-wide data risk.</p>
       <p>Combining Entra grant telemetry with SharePoint download baselines isolates genuine anomalies quickly.</p>
-      <p>Look for `Files.ReadWrite.All` combined with `offline_access` on unverified multi-tenant apps. Pivot on `AppId` inside Purview `FileDownloaded`, `FileUploaded`, and `SharingSet` logs to verify accessed libraries.</p>
+      <p>Look for <code>Files.ReadWrite.All</code> combined with <code>offline_access</code> on unverified multi-tenant apps. Pivot on <code>AppId</code> inside Purview <code>FileDownloaded</code>, <code>FileUploaded</code>, and <code>SharingSet</code> logs to verify accessed libraries.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Hunting Files.ReadWrite.All OAuth Scope Access in SharePoint Logs forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0009 / T1530</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Files.ReadWrite.All OAuth hunting</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Files.ReadWrite.All OAuth…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -290,22 +290,22 @@ legal.docs@contoso-demo.invalid   7777ffff-0000-4000-8000-000000002042 142</code
   &quot;SourceFileName&quot;: &quot;Vendor_Contracts_2026.pdf&quot;,
   &quot;ApplicationId&quot;: &quot;7777ffff-0000-4000-8000-000000002042&quot;
 }</code></pre>
-      <p>Match `ApplicationId` inside Purview SharePoint/OneDrive records directly back to Entra `OAuth2PermissionGrant` entries.</p>
+      <p>Match <code>ApplicationId</code> inside Purview SharePoint/OneDrive records directly back to Entra <code>OAuth2PermissionGrant</code> entries.</p>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>AuditVane AV-010 highlighted a burst of `FileDownloaded` events on `legal.docs@contoso-demo.invalid` OneDrive files tied to a newly consented app holding `Files.ReadWrite.All` from `203.0.113.128`. Revoking the grant halted access immediately.</p>
+      <p>AuditVane AV-010 highlighted a burst of <code>FileDownloaded</code> events on <code>legal.docs@contoso-demo.invalid</code> OneDrive files tied to a newly consented app holding <code>Files.ReadWrite.All</code> from <code>203.0.113.128</code>. Revoking the grant halted access immediately.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
-        <li style="margin-bottom:10px;">Enumerate every delegated grant and app role carrying `Files.ReadWrite.All`.</li>
-        <li style="margin-bottom:10px;">Correlate `ApplicationId` in Purview SharePoint/OneDrive logs for downloads or edits.</li>
+        <li style="margin-bottom:10px;">Enumerate every delegated grant and app role carrying <code>Files.ReadWrite.All</code>.</li>
+        <li style="margin-bottom:10px;">Correlate <code>ApplicationId</code> in Purview SharePoint/OneDrive logs for downloads or edits.</li>
         <li style="margin-bottom:10px;">Check for newly created anonymous or external sharing links.</li>
-        <li style="margin-bottom:10px;">Revoke unapproved grants and migrate legitimate integrations to `Sites.Selected`.</li>
+        <li style="margin-bottom:10px;">Revoke unapproved grants and migrate legitimate integrations to <code>Sites.Selected</code>.</li>
       </ol>
-      <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Unauthorized `Files.ReadWrite.All` grants removed.</li><li style="margin-bottom:6px;">Affected documents scoped and reviewed for integrity or disclosure.</li><li style="margin-bottom:6px;">Approved SharePoint apps migrated toward `Sites.Selected`.</li></ul>
+      <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Unauthorized <code>Files.ReadWrite.All</code> grants removed.</li><li style="margin-bottom:6px;">Affected documents scoped and reviewed for integrity or disclosure.</li><li style="margin-bottom:6px;">Approved SharePoint apps migrated toward <code>Sites.Selected</code>.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>OneDrive sync clients generate legitimate high `FileSyncDownloadedFull` counts; distinguish approved Microsoft sync client IDs from unfamiliar third-party GUIDs.</p>
+      <p>OneDrive sync clients generate legitimate high <code>FileSyncDownloadedFull</code> counts; distinguish approved Microsoft sync client IDs from unfamiliar third-party GUIDs.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -315,7 +315,7 @@ legal.docs@contoso-demo.invalid   7777ffff-0000-4000-8000-000000002042 142</code
       </details>
       <details class="faq-item">
         <summary>What is the safest alternative for SharePoint app integrations?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Use `Sites.Selected` with explicit per-site read/write permissions.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Use <code>Sites.Selected</code> with explicit per-site read/write permissions.</p>
       </details>
       <details class="faq-item">
         <summary>Which AuditVane rule catches SharePoint download bursts?</summary>
@@ -499,7 +499,7 @@ legal.docs@contoso-demo.invalid   7777ffff-0000-4000-8000-000000002042 142</code
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

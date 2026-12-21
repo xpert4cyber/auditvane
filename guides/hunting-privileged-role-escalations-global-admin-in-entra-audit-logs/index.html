@@ -206,7 +206,7 @@
       <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
       <p>Privilege escalation in Microsoft 365 requires zero kernel exploits or malware. Compromising a single Privileged Role Administrator, Global Administrator, or misconfigured automation Service Principal lets an attacker grant Global Administrator or Exchange Administrator to a dormant test user or backdoor service principal in one API call.</p>
       <p>Even more subtly, attackers operating inside PIM-enabled organizations grant themselves *eligible* (dormant) role assignments rather than permanent active assignments so they stay invisible in standard active Global Admin exports until they choose to activate.</p>
-      <p>Monitor both Entra Directory Audit Logs and Purview UAL (RecordType 8) for `Add member to role`, `Add eligible member to role`, `Add scoped member to role`, and `Add member to role outside of PIM`. Inside `ModifiedProperties` or `Target`, look for `Role.DisplayName`—specifically Tier-0 roles capable of escalating or capturing data across the tenant.</p>
+      <p>Monitor both Entra Directory Audit Logs and Purview UAL (RecordType 8) for <code>Add member to role</code>, <code>Add eligible member to role</code>, <code>Add scoped member to role</code>, and <code>Add member to role outside of PIM</code>. Inside <code>ModifiedProperties</code> or <code>Target</code>, look for <code>Role.DisplayName</code>—specifically Tier-0 roles capable of escalating or capturing data across the tenant.</p>
       <p>Tier-0 Entra roles aren’t limited to Global Administrator: Privileged Role Administrator can assign Global Admin, Exchange Administrator can grant FullAccess/Transport Rules across every mailbox, Application Administrator can inject secrets onto privileged apps, and Authentication Administrator can reset MFA/TAP on non-Tier-0 targets.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Hunting Privileged Role Escalations (Global Admin &amp; Exchange Admin) in Entra Logs forensic pipeline diagram">
@@ -215,13 +215,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1098.003</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Add member to role Global Admin En</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Add member to role Global…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -238,8 +238,8 @@
 
       
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>After hijacking a contractor’s Entra session (`104.28.221.14`), the attacker discovers the contractor holds an unguarded Privileged Role Administrator assignment. At 19:05 UTC, the attacker assigns Exchange Administrator permanently to `svc-backup-sync@contoso-demo.invalid`, then uses that service account four minutes later to trigger a tenant-wide eDiscovery search.</p>
-      <p>Dropping the Purview UAL CSV into AuditVane triggers `AV-011` (Critical: `Add member to role -&gt; Exchange Administrator`) and `AV-012` (`New-ComplianceSearchAction`) side by side, linking both steps cleanly to the same IP.</p>
+      <p>After hijacking a contractor’s Entra session (<code>104.28.221.14</code>), the attacker discovers the contractor holds an unguarded Privileged Role Administrator assignment. At 19:05 UTC, the attacker assigns Exchange Administrator permanently to <code>svc-backup-sync@contoso-demo.invalid</code>, then uses that service account four minutes later to trigger a tenant-wide eDiscovery search.</p>
+      <p>Dropping the Purview UAL CSV into AuditVane triggers <code>AV-011</code> (Critical: <code>Add member to role -&gt; Exchange Administrator</code>) and <code>AV-012</code> (<code>New-ComplianceSearchAction</code>) side by side, linking both steps cleanly to the same IP.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <div class="table-scroll">
@@ -269,7 +269,7 @@
             <tr><th scope="col">Entra Role Name</th><th scope="col">What an Attacker Gains Immediately</th><th scope="col">AuditVane Detection</th></tr>
           </thead>
           <tbody>
-            <tr><td><strong>Global Administrator</strong></td><td>Complete control over Entra, M365, Azure &amp; eDiscovery</td><td>AV-011 Critical (`Add member to role`)</td></tr>
+            <tr><td><strong>Global Administrator</strong></td><td>Complete control over Entra, M365, Azure &amp; eDiscovery</td><td>AV-011 Critical (<code>Add member to role</code>)</td></tr>
             <tr><td><strong>Privileged Role Administrator</strong></td><td>Can promote any user/SP to Global Administrator</td><td>AV-011 Critical + PIM setting alerts</td></tr>
             <tr><td><strong>Exchange Administrator</strong></td><td>FullAccess to all mailboxes, Transport Rules &amp; Forwarding</td><td>AV-011 Critical + AV-008 forwarding</td></tr>
             <tr><td><strong>Application / Cloud App Admin</strong></td><td>Inject secrets onto existing apps &amp; grant OAuth consent</td><td>AV-011 Critical + AV-005 app alerts</td></tr>
@@ -289,7 +289,7 @@
   &quot;Target&quot;: [{ &quot;ID&quot;: &quot;svc-backup-sync@contoso-demo.invalid&quot; }],
   &quot;ModifiedProperties&quot;: [{ &quot;Name&quot;: &quot;Role.DisplayName&quot;, &quot;NewValue&quot;: &quot;Exchange Administrator&quot; }]
 }</code></pre>
-      <p>Here `UserId` (`it.contractor`) granted `Exchange Administrator` (`ModifiedProperties.Role.DisplayName`) to a completely different service account (`svc-backup-sync`)—classic lateral privilege persistence.</p>
+      <p>Here <code>UserId</code> (<code>it.contractor</code>) granted <code>Exchange Administrator</code> (<code>ModifiedProperties.Role.DisplayName</code>) to a completely different service account (<code>svc-backup-sync</code>)—classic lateral privilege persistence.</p>
 
       <h2 id="hunting">Audit All Permanent &amp; PIM-Eligible Entra Role Assignments via Graph</h2>
       <pre><code>Connect-MgGraph -Scopes &quot;RoleManagement.Read.Directory&quot;
@@ -309,17 +309,17 @@ Global Administrator   bg-emerg-9941-guid                   /</code></pre>
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
         <li style="margin-bottom:10px;">Drop Entra Directory Audit JSON or Purview UAL CSV into AuditVane and click AV-011 Critical findings.</li>
-        <li style="margin-bottom:10px;">Inspect `Role.DisplayName`, `Target`, and `UserId` inside AuditVane’s Event Inspector.</li>
-        <li style="margin-bottom:10px;">Sweep BOTH active role assignments (`Get-MgRoleManagementDirectoryRoleAssignment`) AND PIM eligible assignments (`Get-MgRoleManagementDirectoryRoleEligibilitySchedule`).</li>
-        <li style="margin-bottom:10px;">Also audit Role-Assignable Security Groups (`isAssignableToRole eq true`), because adding a user into a role-assignable group logs `Add member to group` rather than `Add member to role`!</li>
+        <li style="margin-bottom:10px;">Inspect <code>Role.DisplayName</code>, <code>Target</code>, and <code>UserId</code> inside AuditVane’s Event Inspector.</li>
+        <li style="margin-bottom:10px;">Sweep BOTH active role assignments (<code>Get-MgRoleManagementDirectoryRoleAssignment</code>) AND PIM eligible assignments (<code>Get-MgRoleManagementDirectoryRoleEligibilitySchedule</code>).</li>
+        <li style="margin-bottom:10px;">Also audit Role-Assignable Security Groups (<code>isAssignableToRole eq true</code>), because adding a user into a role-assignable group logs <code>Add member to group</code> rather than <code>Add member to role</code>!</li>
         <li style="margin-bottom:10px;">Remove unauthorized permanent/eligible assignments immediately and reset + revoke tokens on BOTH the initiating admin and the newly elevated account.</li>
-        <li style="margin-bottom:10px;">Audit Azure Subscription IAM (`User Access Administrator` toggle in Entra Properties) to confirm the compromised Global Admin did not elevate into Azure cloud VMs or Sentinel.</li>
+        <li style="margin-bottom:10px;">Audit Azure Subscription IAM (<code>User Access Administrator</code> toggle in Entra Properties) to confirm the compromised Global Admin did not elevate into Azure cloud VMs or Sentinel.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Active and PIM-eligible Global/Privileged/Exchange/App Admin lists reconciled 100% against approved IAM records.</li><li style="margin-bottom:6px;">Role-assignable Entra groups audited for unauthorized memberships.</li><li style="margin-bottom:6px;">Entra Azure-subscription &quot;Access management for Azure resources&quot; switch verified disabled.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>A classic detection blind spot: **Role-Assignable Groups**! If an organization grants Global Admin or Exchange Admin to an Entra group (`isAssignableToRole = true`), adding an attacker to that group emits `Add member to group` rather than `Add member to role`—always include role-assignable group IDs in your SIEM monitoring.</p>
-      <p>Also remember that a Global Administrator can flip &quot;Access management for Azure resources&quot; on inside Entra Properties to grant themselves `User Access Administrator` over every Azure subscription.</p>
+      <p>A classic detection blind spot: <strong>Role-Assignable Groups</strong>! If an organization grants Global Admin or Exchange Admin to an Entra group (<code>isAssignableToRole = true</code>), adding an attacker to that group emits <code>Add member to group</code> rather than <code>Add member to role</code>—always include role-assignable group IDs in your SIEM monitoring.</p>
+      <p>Also remember that a Global Administrator can flip &quot;Access management for Azure resources&quot; on inside Entra Properties to grant themselves <code>User Access Administrator</code> over every Azure subscription.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -517,7 +517,7 @@ Global Administrator   bg-emerg-9941-guid                   /</code></pre>
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

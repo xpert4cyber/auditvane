@@ -205,8 +205,8 @@
       
       <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
       <p>Few moments frustrate responders more than watching emails disappear straight into Deleted Items on a mailbox reporting zero rules inside Outlook Settings. Hidden MAPI rules weaponize missing or altered property tags to defeat casual inspection.</p>
-      <p>Combining PowerShell `-IncludeHidden` with structured MFCMAPI remediation removes even heavily corrupted hidden rules cleanly.</p>
-      <p>Exchange stores inbox rules as hidden Folder Associated Information (FAI) messages inside the Inbox Associated Contents table (`IPM.Rule.Version2.Message`). Legitimate Outlook rules carry `PR_RULE_MSG_PROVIDER` = `RuleOrganizer` and readable names; tampered rules blank or scramble those properties to evade client rendering.</p>
+      <p>Combining PowerShell <code>-IncludeHidden</code> with structured MFCMAPI remediation removes even heavily corrupted hidden rules cleanly.</p>
+      <p>Exchange stores inbox rules as hidden Folder Associated Information (FAI) messages inside the Inbox Associated Contents table (<code>IPM.Rule.Version2.Message</code>). Legitimate Outlook rules carry <code>PR_RULE_MSG_PROVIDER</code> = <code>RuleOrganizer</code> and readable names; tampered rules blank or scramble those properties to evade client rendering.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Inspecting and Removing Hidden MAPI Inbox Rules Safely with MFCMAPI forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">BEC &amp; Exchange Forensics</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">BEC &amp; Exchange</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1564</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#dc2626" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">hidden MAPI inbox rule MFCMAPI</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">hidden MAPI inbox rule…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -237,7 +237,7 @@
 
       
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>A finance lead (fin.lead@contoso-demo.invalid) notices supplier replies vanishing after an UpdateInboxRules event from 198.51.100.184 while Outlook displays zero rules. `Get-InboxRule -IncludeHidden` exposes one blank-named rule redirecting to RSS Feeds; after verifying corrupted MAPI metadata in MFCMAPI, responders export evidence and purge the rogue `IPM.Rule.Version2.Message` entry.</p>
+      <p>A finance lead (fin.lead@contoso-demo.invalid) notices supplier replies vanishing after an UpdateInboxRules event from 198.51.100.184 while Outlook displays zero rules. <code>Get-InboxRule -IncludeHidden</code> exposes one blank-named rule redirecting to RSS Feeds; after verifying corrupted MAPI metadata in MFCMAPI, responders export evidence and purge the rogue <code>IPM.Rule.Version2.Message</code> entry.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <div class="table-scroll">
@@ -287,7 +287,7 @@
     { &quot;Name&quot;: &quot;RuleActions&quot;, &quot;Value&quot;: &quot;MoveToFolder:RSS Feeds;MarkAsRead:True&quot; }
   ]
 }</code></pre>
-      <p>Seeing UpdateInboxRules via WebServices followed by an empty standard Get-InboxRule output signals responders to escalate immediately to `-IncludeHidden` and MFCMAPI.</p>
+      <p>Seeing UpdateInboxRules via WebServices followed by an empty standard Get-InboxRule output signals responders to escalate immediately to <code>-IncludeHidden</code> and MFCMAPI.</p>
 
       <h2 id="hunting">Check Hidden Rules via PowerShell Before MFCMAPI</h2>
       <pre><code>Get-InboxRule -Mailbox &quot;fin.lead@contoso-demo.invalid&quot; -IncludeHidden |
@@ -305,12 +305,12 @@ MoveToFolder  : RSS Feeds</code></pre>
         <li style="margin-bottom:10px;">Run Get-InboxRule -IncludeHidden and save output JSON/text for forensic evidence first.</li>
         <li style="margin-bottom:10px;">If a rule fails to show or remove cleanly, open the mailbox in MFCMAPI using an Online Mode Outlook profile.</li>
         <li style="margin-bottom:10px;">Navigate to Root Container -&gt; Top of Information Store -&gt; Inbox -&gt; Open Associated Contents Table.</li>
-        <li style="margin-bottom:10px;">Sort by PR_MESSAGE_CLASS (`IPM.Rule.Version2.Message`), export suspicious items as MSG for evidence, then delete only confirmed rogue rules and revoke user sessions.</li>
+        <li style="margin-bottom:10px;">Sort by PR_MESSAGE_CLASS (<code>IPM.Rule.Version2.Message</code>), export suspicious items as MSG for evidence, then delete only confirmed rogue rules and revoke user sessions.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Evidence copy saved (PowerShell dump or MSG export) prior to deletion.</li><li style="margin-bottom:6px;">Corrupted rule verified gone in both MFCMAPI and Get-InboxRule -IncludeHidden.</li><li style="margin-bottom:6px;">Test email routed cleanly to Inbox confirming diversion stopped.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Deleting non-rule FAI items inside Associated Contents (like view settings or out-of-office templates) breaks Outlook features—filter strictly to `IPM.Rule.Version2.Message`.</p>
+      <p>Deleting non-rule FAI items inside Associated Contents (like view settings or out-of-office templates) breaks Outlook features—filter strictly to <code>IPM.Rule.Version2.Message</code>.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -504,7 +504,7 @@ MoveToFolder  : RSS Feeds</code></pre>
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

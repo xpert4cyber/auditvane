@@ -204,9 +204,9 @@
 
       
       <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
-      <p>Apps holding `Mail.Send` bypass traditional SMTP authentication controls entirely, calling Microsoft Graph over HTTPS instead. Unapproved grants create a clean path for internal or external spoofing from real employee mailboxes.</p>
-      <p>Auditing both grant creation and Graph-based `Send` events catches anomalies quickly.</p>
-      <p>Prioritize external or newly added multi-tenant apps granted `Mail.Send`—especially application-only roles lacking Exchange RBAC restrictions. Cross-reference `AppAccessContext.ClientAppId` in Exchange `Send` events.</p>
+      <p>Apps holding <code>Mail.Send</code> bypass traditional SMTP authentication controls entirely, calling Microsoft Graph over HTTPS instead. Unapproved grants create a clean path for internal or external spoofing from real employee mailboxes.</p>
+      <p>Auditing both grant creation and Graph-based <code>Send</code> events catches anomalies quickly.</p>
+      <p>Prioritize external or newly added multi-tenant apps granted <code>Mail.Send</code>—especially application-only roles lacking Exchange RBAC restrictions. Cross-reference <code>AppAccessContext.ClientAppId</code> in Exchange <code>Send</code> events.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Investigating Mail.Send OAuth Scope Abuse in Microsoft 365 Logs forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0009 / T1114</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Mail.Send OAuth scope M365 logs</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Mail.Send OAuth scope…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -237,7 +237,7 @@
 
       
       <h2 id="scenario">Step-by-Step Attack Reconstruction Timeline</h2>
-      <p>Helpdesk escalated unusual outbound invoice messages sent from `ar.team@contoso-demo.invalid` despite zero suspicious interactive OWA logins. AuditVane AV-005 traced the sends to an unapproved `Mail.Send` OAuth grant approved earlier that morning from `198.51.100.188`.</p>
+      <p>Helpdesk escalated unusual outbound invoice messages sent from <code>ar.team@contoso-demo.invalid</code> despite zero suspicious interactive OWA logins. AuditVane AV-005 traced the sends to an unapproved <code>Mail.Send</code> OAuth grant approved earlier that morning from <code>198.51.100.188</code>.</p>
 
       <h2 id="payload">Sample Mail.Send Delegated Grant Audit Record</h2>
       <pre><code>{
@@ -249,7 +249,7 @@
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;ar.team@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;198.51.100.188&quot; } },
   &quot;targetResources&quot;: [{ &quot;type&quot;: &quot;ServicePrincipal&quot;, &quot;displayName&quot;: &quot;Microsoft Graph&quot;, &quot;modifiedProperties&quot;: [{ &quot;displayName&quot;: &quot;DelegatedPermissionGrant.Scope&quot;, &quot;newValue&quot;: &quot;Mail.Send offline_access&quot; }] }]
 }</code></pre>
-      <p>Notice `Mail.Send` paired with `offline_access` enables ongoing background sending without user interaction.</p>
+      <p>Notice <code>Mail.Send</code> paired with <code>offline_access</code> enables ongoing background sending without user interaction.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <div class="table-scroll">
@@ -297,15 +297,15 @@ ar.team@contoso-demo.invalid   sp-mailer-2041   38</code></pre>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
-        <li style="margin-bottom:10px;">Locate every app holding `Mail.Send` via delegated grants or application roles.</li>
-        <li style="margin-bottom:10px;">Correlate `ClientAppId` across Purview `Send` events and Exchange Message Trace.</li>
+        <li style="margin-bottom:10px;">Locate every app holding <code>Mail.Send</code> via delegated grants or application roles.</li>
+        <li style="margin-bottom:10px;">Correlate <code>ClientAppId</code> across Purview <code>Send</code> events and Exchange Message Trace.</li>
         <li style="margin-bottom:10px;">Revoke unauthorized grants and disable the enterprise application.</li>
         <li style="margin-bottom:10px;">Notify impacted recipients if unapproved outbound emails were dispatched.</li>
       </ol>
-      <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Unapproved `Mail.Send` grants purged from Entra ID.</li><li style="margin-bottom:6px;">Outbound recipient scope documented from Exchange Message Trace.</li><li style="margin-bottom:6px;">Approved mail automation restricted via Exchange RBAC scoping.</li></ul>
+      <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Unapproved <code>Mail.Send</code> grants purged from Entra ID.</li><li style="margin-bottom:6px;">Outbound recipient scope documented from Exchange Message Trace.</li><li style="margin-bottom:6px;">Approved mail automation restricted via Exchange RBAC scoping.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Blocking SMTP AUTH protects against legacy relays, not modern OAuth `Mail.Send` apps calling Microsoft Graph.</p>
+      <p>Blocking SMTP AUTH protects against legacy relays, not modern OAuth <code>Mail.Send</code> apps calling Microsoft Graph.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -315,7 +315,7 @@ ar.team@contoso-demo.invalid   sp-mailer-2041   38</code></pre>
       </details>
       <details class="faq-item">
         <summary>Does Message Trace always show the ClientAppId?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Use Purview `Send` audit records alongside Message Trace to capture exact `AppAccessContext`.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Use Purview <code>Send</code> audit records alongside Message Trace to capture exact <code>AppAccessContext</code>.</p>
       </details>
       <details class="faq-item">
         <summary>How can IT limit legitimate notification apps?</summary>
@@ -499,7 +499,7 @@ ar.team@contoso-demo.invalid   sp-mailer-2041   38</code></pre>
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>
