@@ -206,7 +206,7 @@
       <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
       <p>Unlike standard Authentication Administrator, Privileged Authentication Administrator crosses the Tier 0 boundary by allowing credential management for other administrators. That breadth makes it essential for tightly controlled recovery workflows, yet extremely sensitive if assigned broadly or left permanently active.</p>
       <p>Investigation focuses on verifying that every administrator credential reset or Temporary Access Pass creation correlates with verified identity proofing and an authorized service desk recovery ticket.</p>
-      <p>Directory audit logs capture admin-initiated security info registrations, MFA method deletions, and Temporary Access Pass lifecycle events under `UserManagement`. Correlating those records with subsequent `SigninLogs` confirms whether the modified account authenticated from an expected corporate location.</p>
+      <p>Directory audit logs capture admin-initiated security info registrations, MFA method deletions, and Temporary Access Pass lifecycle events under <code>UserManagement</code>. Correlating those records with subsequent <code>SigninLogs</code> confirms whether the modified account authenticated from an expected corporate location.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Privileged Authentication Administrator Forensics and Credential Audit forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#818cf8" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#818cf8" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra Roles &amp; Governance</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Roles &amp; PIM</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0004 / T1098</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#4f46e5" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#818cf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Privileged Authentication Administ</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Privileged Authentication…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -237,7 +237,7 @@
 
       
       <h2 id="scenario">Step-by-Step Attack Reconstruction Timeline</h2>
-      <p>A SOC webhook flags an admin-registered MFA device and Temporary Access Pass issued for `ciso.admin@contoso-demo.invalid` by `recovery.tier0@contoso-demo.invalid` from `192.0.2.55`. Analysts contact the executive out-of-band, discover no recovery request was filed, revoke the new authentication method and session tokens, and initiate account investigation.</p>
+      <p>A SOC webhook flags an admin-registered MFA device and Temporary Access Pass issued for <code>ciso.admin@contoso-demo.invalid</code> by <code>recovery.tier0@contoso-demo.invalid</code> from <code>192.0.2.55</code>. Analysts contact the executive out-of-band, discover no recovery request was filed, revoke the new authentication method and session tokens, and initiate account investigation.</p>
 
       <h2 id="payload">Entra AuditLogs Security Info Reset Payload</h2>
       <pre><code>{
@@ -306,7 +306,7 @@ Get-MgRoleManagementDirectoryRoleAssignment -Filter &quot;roleDefinitionId eq &#
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Privileged Authentication Administrator holds zero unnecessary standing members.</li><li style="margin-bottom:6px;">Out-of-band verification confirmed for all recent Tier 0 recovery events.</li><li style="margin-bottom:6px;">MFA registration and TAP alerts validated for immediate SOC triage.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Self-service password resets and routine helpdesk resets share similar phrasing in log searches; always filter on `InitiatedBy` versus `TargetResources` to separate admin-forced actions from user-initiated updates.</p>
+      <p>Self-service password resets and routine helpdesk resets share similar phrasing in log searches; always filter on <code>InitiatedBy</code> versus <code>TargetResources</code> to separate admin-forced actions from user-initiated updates.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -499,7 +499,7 @@ Get-MgRoleManagementDirectoryRoleAssignment -Filter &quot;roleDefinitionId eq &#
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

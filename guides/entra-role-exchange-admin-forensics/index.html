@@ -205,8 +205,8 @@
       
       <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
       <p>Exchange Administrator controls the core messaging backbone of Microsoft 365, including anti-phishing policies, outbound spam settings, accepted domains, and mailbox-level delegation. Unauthorized access under this scope affects far more than one mailbox because tenant-wide mail flow rules can redirect or copy messages broadly.</p>
-      <p>Monitoring combines Entra `AuditLogs` for role elevation with Microsoft Purview `OfficeActivity` telemetry for Exchange cmdlet executions, giving responders a unified timeline from privilege activation to mail configuration change.</p>
-      <p>Key high-signal operations include `New-TransportRule`, `Set-Mailbox`, `Add-MailboxPermission`, and `Set-HostedOutboundSpamFilterPolicy`. Evaluating the `Parameters` array inside Purview `AuditData` reveals destination domains, delegate accounts, and altered outbound forwarding controls.</p>
+      <p>Monitoring combines Entra <code>AuditLogs</code> for role elevation with Microsoft Purview <code>OfficeActivity</code> telemetry for Exchange cmdlet executions, giving responders a unified timeline from privilege activation to mail configuration change.</p>
+      <p>Key high-signal operations include <code>New-TransportRule</code>, <code>Set-Mailbox</code>, <code>Add-MailboxPermission</code>, and <code>Set-HostedOutboundSpamFilterPolicy</code>. Evaluating the <code>Parameters</code> array inside Purview <code>AuditData</code> reveals destination domains, delegate accounts, and altered outbound forwarding controls.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Exchange Administrator Forensics and Mail Flow Tampering Audit forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#818cf8" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#818cf8" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra Roles &amp; Governance</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Roles &amp; PIM</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0009 / T1114</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#4f46e5" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#818cf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Exchange Administrator forensics E</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Exchange Administrator…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -237,7 +237,7 @@
 
       
       <h2 id="scenario">Step-by-Step Attack Reconstruction Timeline</h2>
-      <p>An alert correlates a PIM activation of `Exchange Administrator` by `mail.ops@contoso-demo.invalid` from `198.51.100.73` with a `New-TransportRule` entry redirecting invoice replies externally. Analysts disable the transport rule, review recent `Add-MailboxPermission` changes, revoke active sessions, and verify outbound mail logs.</p>
+      <p>An alert correlates a PIM activation of <code>Exchange Administrator</code> by <code>mail.ops@contoso-demo.invalid</code> from <code>198.51.100.73</code> with a <code>New-TransportRule</code> entry redirecting invoice replies externally. Analysts disable the transport rule, review recent <code>Add-MailboxPermission</code> changes, revoke active sessions, and verify outbound mail logs.</p>
 
       <h2 id="payload">Purview OfficeActivity Exchange Transport Rule Sample</h2>
       <pre><code>{
@@ -251,7 +251,7 @@
     { &quot;Name&quot;: &quot;SentToScope&quot;, &quot;Value&quot;: &quot;NotInOrganization&quot; }
   ]
 }</code></pre>
-      <p>Flattening `Parameters` into key/value columns exposes rule names, scopes, and external targets immediately inside triage views.</p>
+      <p>Flattening <code>Parameters</code> into key/value columns exposes rule names, scopes, and external targets immediately inside triage views.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <div class="table-scroll">
@@ -303,13 +303,13 @@ Get-MgRoleManagementDirectoryRoleAssignment -Filter &quot;roleDefinitionId eq &#
       <ol>
         <li style="margin-bottom:10px;">Export Exchange admin operations for the full window following any unexpected role activation.</li>
         <li style="margin-bottom:10px;">Disable unauthorized transport rules, connectors, and mailbox forwarding configurations.</li>
-        <li style="margin-bottom:10px;">Remove unapproved `FullAccess` or `SendAs` delegations across sensitive executive and finance mailboxes.</li>
+        <li style="margin-bottom:10px;">Remove unapproved <code>FullAccess</code> or <code>SendAs</code> delegations across sensitive executive and finance mailboxes.</li>
         <li style="margin-bottom:10px;">Notify affected business owners and audit outbound message trace logs for impacted traffic.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Unauthorized transport rules and mailbox forwarding entries removed.</li><li style="margin-bottom:6px;">Outbound auto-forwarding policy confirmed restricted per corporate baseline.</li><li style="margin-bottom:6px;">Exchange Administrator PIM settings verified with alert notifications.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Purview `AuditData.ClientIP` may include an ephemeral port suffix; normalize addresses before correlating Exchange admin events with Entra `SigninLogs`.</p>
+      <p>Purview <code>AuditData.ClientIP</code> may include an ephemeral port suffix; normalize addresses before correlating Exchange admin events with Entra <code>SigninLogs</code>.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -502,7 +502,7 @@ Get-MgRoleManagementDirectoryRoleAssignment -Filter &quot;roleDefinitionId eq &#
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

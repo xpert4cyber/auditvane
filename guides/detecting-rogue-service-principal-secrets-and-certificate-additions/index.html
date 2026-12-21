@@ -204,10 +204,10 @@
 
       
       <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
-      <p>Creating a new malicious App Registration named &quot;BackdoorSync&quot; triggers immediate scrutiny from SIEM rules and enterprise application inventories. Advanced adversaries skip creating new apps altogether and instead target an existing, fully authorized internal automation app—such as an HR sync connector or Microsoft 365 backup tool that already holds `Mail.ReadWrite` or `Directory.ReadWrite.All`.</p>
-      <p>Because Microsoft Entra ID allows an application object or service principal to carry multiple simultaneous active `PasswordCredentials` (client secrets) and `KeyCredentials` (X.509 certificates), adding a second 24-month secret breaks zero production workflows and grants the attacker silent, passwordless daemon API access.</p>
-      <p>Monitor Entra Directory Audit logs and Purview RecordType 8 closely for `Add service principal credentials`, `Update application - Certificates and secrets management`, and `Update service principal`. Inside `ModifiedProperties`, inspect `KeyDescription`, `KeyType` (`Password` vs. `AsymmetricX509Cert`), `KeyUsage`, and `KeyIdentifier` (thumbprint/GUID).</p>
-      <p>Crucially, attackers don’t need Global Administrator to plant this backdoor: Application Administrator, Cloud Application Administrator, or simply being listed as an **Owner** of a powerful App Registration suffices!</p>
+      <p>Creating a new malicious App Registration named &quot;BackdoorSync&quot; triggers immediate scrutiny from SIEM rules and enterprise application inventories. Advanced adversaries skip creating new apps altogether and instead target an existing, fully authorized internal automation app—such as an HR sync connector or Microsoft 365 backup tool that already holds <code>Mail.ReadWrite</code> or <code>Directory.ReadWrite.All</code>.</p>
+      <p>Because Microsoft Entra ID allows an application object or service principal to carry multiple simultaneous active <code>PasswordCredentials</code> (client secrets) and <code>KeyCredentials</code> (X.509 certificates), adding a second 24-month secret breaks zero production workflows and grants the attacker silent, passwordless daemon API access.</p>
+      <p>Monitor Entra Directory Audit logs and Purview RecordType 8 closely for <code>Add service principal credentials</code>, <code>Update application - Certificates and secrets management</code>, and <code>Update service principal</code>. Inside <code>ModifiedProperties</code>, inspect <code>KeyDescription</code>, <code>KeyType</code> (<code>Password</code> vs. <code>AsymmetricX509Cert</code>), <code>KeyUsage</code>, and <code>KeyIdentifier</code> (thumbprint/GUID).</p>
+      <p>Crucially, attackers don’t need Global Administrator to plant this backdoor: Application Administrator, Cloud Application Administrator, or simply being listed as an <strong>Owner</strong> of a powerful App Registration suffices!</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Detecting Rogue Service Principal Secrets &amp; Certificate Additions in Entra Logs forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -215,13 +215,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1098.001</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Add service principal credentials </text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Add service principal…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -296,26 +296,26 @@ ci-temp-key          2026-12-02T14:22:00Z 2028-12-02T14:22:00Z 9999ffff-8888-eee
     &quot;modifiedProperties&quot;: [{ &quot;displayName&quot;: &quot;KeyDescription&quot;, &quot;newValue&quot;: &quot;[KeyIdentifier=9999ffff...,KeyType=Password,KeyUsage=Verify]&quot; }]
   }]
 }</code></pre>
-      <p>Notice `KeyIdentifier` inside `ModifiedProperties` identifies the exact `KeyId` added (`9999ffff...`) so engineers can surgically remove the malicious secret without breaking `Prod-Workday-Key` during business hours.</p>
+      <p>Notice <code>KeyIdentifier</code> inside <code>ModifiedProperties</code> identifies the exact <code>KeyId</code> added (<code>9999ffff...</code>) so engineers can surgically remove the malicious secret without breaking <code>Prod-Workday-Key</code> during business hours.</p>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>An attacker compromises a DevOps engineer who was left listed as an Owner on a legacy `HR-Workday-Connector` App Registration holding `User.ReadWrite.All` and `Mail.Read` app roles. The attacker runs a single Graph API call adding a new client secret named `ci-temp-key` valid for two years.</p>
-      <p>HR sync continues working uninterrupted, yet the attacker uses that client secret with `client_credentials` OAuth flow from a foreign VPS to query employee data—caught only when the SOC sweeps Entra logs in AuditVane (`AV-005`) and checks `ServicePrincipalSignInLogs` for unexpected source IPs.</p>
+      <p>An attacker compromises a DevOps engineer who was left listed as an Owner on a legacy <code>HR-Workday-Connector</code> App Registration holding <code>User.ReadWrite.All</code> and <code>Mail.Read</code> app roles. The attacker runs a single Graph API call adding a new client secret named <code>ci-temp-key</code> valid for two years.</p>
+      <p>HR sync continues working uninterrupted, yet the attacker uses that client secret with <code>client_credentials</code> OAuth flow from a foreign VPS to query employee data—caught only when the SOC sweeps Entra logs in AuditVane (<code>AV-005</code>) and checks <code>ServicePrincipalSignInLogs</code> for unexpected source IPs.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
         <li style="margin-bottom:10px;">Load Entra Directory Audit JSON and Purview UAL CSV into AuditVane and inspect all AV-005 findings.</li>
-        <li style="margin-bottom:10px;">Verify every `Add service principal credentials` and `Update application - Certificates and secrets` event against CI/CD rotation tickets.</li>
+        <li style="margin-bottom:10px;">Verify every <code>Add service principal credentials</code> and <code>Update application - Certificates and secrets</code> event against CI/CD rotation tickets.</li>
         <li style="margin-bottom:10px;">Run the PowerShell sweep above across ALL App Registrations and Enterprise Service Principals holding multiple secrets/certificates.</li>
-        <li style="margin-bottom:10px;">Audit `Add owner to application` and `Add owner to service principal` events to catch owner-level privilege escalation.</li>
-        <li style="margin-bottom:10px;">Remove unrecognized `KeyId` credentials via `Remove-MgApplicationPassword` / `Remove-MgServicePrincipalPassword` and check `Service Principal Sign-Ins` for that `AppId`.</li>
+        <li style="margin-bottom:10px;">Audit <code>Add owner to application</code> and <code>Add owner to service principal</code> events to catch owner-level privilege escalation.</li>
+        <li style="margin-bottom:10px;">Remove unrecognized <code>KeyId</code> credentials via <code>Remove-MgApplicationPassword</code> / <code>Remove-MgServicePrincipalPassword</code> and check <code>Service Principal Sign-Ins</code> for that <code>AppId</code>.</li>
         <li style="margin-bottom:10px;">Enforce Entra App Governance / Credential Policies banning &gt;1-year secrets and migrating internal apps to certificate or Federated Workload Identity credentials.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Unrecognized secrets and certificates removed by exact KeyId.</li><li style="margin-bottom:6px;">Service Principal Sign-Ins for affected AppIds confirmed clean of foreign VPS IPs.</li><li style="margin-bottom:6px;">App Registration Ownership restricted to dedicated engineering groups rather than individual accounts.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Remember that secrets added directly onto the **Service Principal** object (`Add service principal credentials`) do NOT appear on the parent **App Registration** blade in Entra Portal! Always inspect both `Get-MgApplication` AND `Get-MgServicePrincipal` credentials during an audit.</p>
-      <p>If a rogue secret was added to a multi-tenant Microsoft-owned or SaaS vendor ServicePrincipal, verify via `Get-MgServicePrincipal -ServicePrincipalId &lt;id&gt;`.</p>
+      <p>Remember that secrets added directly onto the <strong>Service Principal</strong> object (<code>Add service principal credentials</code>) do NOT appear on the parent <strong>App Registration</strong> blade in Entra Portal! Always inspect both <code>Get-MgApplication</code> AND <code>Get-MgServicePrincipal</code> credentials during an audit.</p>
+      <p>If a rogue secret was added to a multi-tenant Microsoft-owned or SaaS vendor ServicePrincipal, verify via <code>Get-MgServicePrincipal -ServicePrincipalId &lt;id&gt;</code>.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -329,7 +329,7 @@ ci-temp-key          2026-12-02T14:22:00Z 2028-12-02T14:22:00Z 9999ffff-8888-eee
       </details>
       <details class="faq-item">
         <summary>How do I check if a rogue secret was actually used to access data?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Export Entra Service Principal Sign-In logs (`AADServicePrincipalSignInLogs`) filtered by that AppId and inspect source IP addresses.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Export Entra Service Principal Sign-In logs (<code>AADServicePrincipalSignInLogs</code>) filtered by that AppId and inspect source IP addresses.</p>
       </details>
       <details class="faq-item">
         <summary>Who can add secrets to an App Registration?</summary>
@@ -513,7 +513,7 @@ ci-temp-key          2026-12-02T14:22:00Z 2028-12-02T14:22:00Z 9999ffff-8888-eee
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

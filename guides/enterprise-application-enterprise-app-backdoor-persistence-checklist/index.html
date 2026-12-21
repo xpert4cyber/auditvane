@@ -210,9 +210,9 @@
       
       <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
       <p>Whenever an attacker touches an account holding Global Administrator, Application Administrator, or Cloud Application Administrator—even for three minutes—assume they inspected Enterprise Applications to establish a silent daemon backdoor.</p>
-      <p>Unlike compromised employee accounts, a malicious Enterprise Application holding Microsoft Graph Application Permissions (`Mail.Read`, `Files.Read.All`, `RoleManagement.ReadWrite.Directory`) authenticates purely with a client secret or X.509 certificate—completely bypassing user MFA, user Conditional Access policies, and user password resets.</p>
-      <p>Understanding Entra’s dual-object model is essential for thorough eradication: an **App Registration** (`Application`) is the global blueprint defined in the creator’s tenant, whereas an **Enterprise Application** (`ServicePrincipal`) is the local runtime instance inside your tenant that holds granted permissions.</p>
-      <p>When an attacker invites an external multi-tenant app hosted inside *their own* attacker tenant, there is NO App Registration in your tenant to inspect—only a `ServicePrincipal` with `AppRoleAssignments` or `OAuth2PermissionGrants`! Deleting only App Registrations misses external multi-tenant backdoors completely.</p>
+      <p>Unlike compromised employee accounts, a malicious Enterprise Application holding Microsoft Graph Application Permissions (<code>Mail.Read</code>, <code>Files.Read.All</code>, <code>RoleManagement.ReadWrite.Directory</code>) authenticates purely with a client secret or X.509 certificate—completely bypassing user MFA, user Conditional Access policies, and user password resets.</p>
+      <p>Understanding Entra’s dual-object model is essential for thorough eradication: an <strong>App Registration</strong> (<code>Application</code>) is the global blueprint defined in the creator’s tenant, whereas an <strong>Enterprise Application</strong> (<code>ServicePrincipal</code>) is the local runtime instance inside your tenant that holds granted permissions.</p>
+      <p>When an attacker invites an external multi-tenant app hosted inside *their own* attacker tenant, there is NO App Registration in your tenant to inspect—only a <code>ServicePrincipal</code> with <code>AppRoleAssignments</code> or <code>OAuth2PermissionGrants</code>! Deleting only App Registrations misses external multi-tenant backdoors completely.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Enterprise Application Backdoor Persistence Checklist for Microsoft 365 forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -220,13 +220,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1098.001 / T1136.003</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Entra Enterprise Application backd</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Entra Enterprise…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -243,8 +243,8 @@
 
       
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>During a tenant breach, an attacker briefly captures an Application Admin’s AiTM session, registers an enterprise app named `TenantBackupSyncTool`, grants it the Graph Application Permission `Mail.Read`, and generates a client secret. Even after the Application Admin’s password and sessions are reset, the attacker continues polling executive mailboxes silently via Graph `client_credentials` calls.</p>
-      <p>Sweeping `Add application` and `Add app role assignment to service principal` inside AuditVane (`AV-005`) exposes `TenantBackupSyncTool`, and inspecting `Get-MgServicePrincipalAppRoleAssignment` allows instant removal.</p>
+      <p>During a tenant breach, an attacker briefly captures an Application Admin’s AiTM session, registers an enterprise app named <code>TenantBackupSyncTool</code>, grants it the Graph Application Permission <code>Mail.Read</code>, and generates a client secret. Even after the Application Admin’s password and sessions are reset, the attacker continues polling executive mailboxes silently via Graph <code>client_credentials</code> calls.</p>
+      <p>Sweeping <code>Add application</code> and <code>Add app role assignment to service principal</code> inside AuditVane (<code>AV-005</code>) exposes <code>TenantBackupSyncTool</code>, and inspecting <code>Get-MgServicePrincipalAppRoleAssignment</code> allows instant removal.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <div class="table-scroll">
@@ -294,7 +294,7 @@
     { &quot;displayName&quot;: &quot;TenantBackupSyncTool&quot;, &quot;type&quot;: &quot;ServicePrincipal&quot; }
   ]
 }</code></pre>
-      <p>Notice the two targetResources: the resource (`Microsoft Graph`) and the client (`TenantBackupSyncTool`). Any unexpected `Add app role assignment to service principal` fires AuditVane AV-005 immediately.</p>
+      <p>Notice the two targetResources: the resource (<code>Microsoft Graph</code>) and the client (<code>TenantBackupSyncTool</code>). Any unexpected <code>Add app role assignment to service principal</code> fires AuditVane AV-005 immediately.</p>
 
       <h2 id="hunting">Enumerate All Non-Microsoft Enterprise Apps Holding High-Risk Graph App Roles</h2>
       <pre><code>Connect-MgGraph -Scopes &quot;Application.Read.All&quot;,&quot;Directory.Read.All&quot;
@@ -318,15 +318,15 @@ TenantBackupSyncTool  a8812f10-1122-3344-5566-778899aabbcc Mail.Read            
       <ol>
         <li style="margin-bottom:10px;">Drop Entra Directory Audit JSON and Purview UAL CSV (RecordType 8) into AuditVane and review all AV-005 alerts.</li>
         <li style="margin-bottom:10px;">Run the Graph App Role audit script above across the entire tenant to list every third-party Service Principal holding Mail, Files, RoleManagement, or Directory write permissions.</li>
-        <li style="margin-bottom:10px;">Inspect `AppOwnerOrganizationId` to verify whether the app belongs to your home tenant, a verified SaaS vendor, or an unknown external tenant.</li>
-        <li style="margin-bottom:10px;">Check `Get-MgApplication` AND `Get-MgServicePrincipal` for newly added secrets, certificates, or unexpected Owners.</li>
-        <li style="margin-bottom:10px;">Disable (`Update-MgServicePrincipal -AccountEnabled:$false`) and remove unauthorized apps (`Remove-MgServicePrincipal` / `Remove-MgApplication`).</li>
-        <li style="margin-bottom:10px;">Inspect `AADServicePrincipalSignInLogs` for the suspicious `AppId` to track every IP and timestamp when the backdoor executed.</li>
+        <li style="margin-bottom:10px;">Inspect <code>AppOwnerOrganizationId</code> to verify whether the app belongs to your home tenant, a verified SaaS vendor, or an unknown external tenant.</li>
+        <li style="margin-bottom:10px;">Check <code>Get-MgApplication</code> AND <code>Get-MgServicePrincipal</code> for newly added secrets, certificates, or unexpected Owners.</li>
+        <li style="margin-bottom:10px;">Disable (<code>Update-MgServicePrincipal -AccountEnabled:$false</code>) and remove unauthorized apps (<code>Remove-MgServicePrincipal</code> / <code>Remove-MgApplication</code>).</li>
+        <li style="margin-bottom:10px;">Inspect <code>AADServicePrincipalSignInLogs</code> for the suspicious <code>AppId</code> to track every IP and timestamp when the backdoor executed.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">100% of third-party Enterprise Apps holding Mail.*, Files.*, or RoleManagement.* permissions verified with business owners.</li><li style="margin-bottom:6px;">Unauthorized Service Principals disabled and deleted cleanly.</li><li style="margin-bottom:6px;">Workload Identity Conditional Access (or Microsoft Entra Workload ID controls) evaluated for high-privilege apps.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Remember Microsoft’s first-party tenant GUID (`f8cdef31-a31e-4b4a-93e4-5f571e91255a`) owns native Microsoft services—excluding it cleans out noisy Microsoft platform apps while exposing every custom and third-party multi-tenant app clearly.</p>
+      <p>Remember Microsoft’s first-party tenant GUID (<code>f8cdef31-a31e-4b4a-93e4-5f571e91255a</code>) owns native Microsoft services—excluding it cleans out noisy Microsoft platform apps while exposing every custom and third-party multi-tenant app clearly.</p>
       <p>Never leave single-developer accounts as permanent Owners on production high-privilege App Registrations; transfer ownership to dedicated privileged security teams.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
@@ -526,7 +526,7 @@ TenantBackupSyncTool  a8812f10-1122-3344-5566-778899aabbcc Mail.Read            
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

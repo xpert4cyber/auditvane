@@ -206,7 +206,7 @@
       <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
       <p>Security Operator is designed for day-to-day SOC operations—triaging alerts, updating incident statuses, and responding to suspicious user risk flags. Although it lacks full policy-write control, modifying alert states or dismissing flagged users can delay detection of active incidents.</p>
       <p>Periodic integrity checks review how frequently operators resolve incidents as false positives, whether ticket notes justify closures, and whether any dismissed risk events later correlate with account compromise.</p>
-      <p>Audit monitoring tracks `Dismiss user risk`, alert classification changes, and unusual off-shift activity. Cross-referencing dismissed alerts with `SigninLogs` confirms whether remediation was validated independently before risk states were cleared.</p>
+      <p>Audit monitoring tracks <code>Dismiss user risk</code>, alert classification changes, and unusual off-shift activity. Cross-referencing dismissed alerts with <code>SigninLogs</code> confirms whether remediation was validated independently before risk states were cleared.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Security Operator Forensics and Alert Triage Integrity Auditing forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#818cf8" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#818cf8" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra Roles &amp; Governance</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Roles &amp; PIM</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0005 / T1562</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#4f46e5" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#818cf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Security Operator forensics Entra</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Security Operator…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -291,10 +291,10 @@ Get-MgRoleManagementDirectoryRoleAssignment -Filter &quot;roleDefinitionId eq &#
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;soc.tier1@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;203.0.113.27&quot; } },
   &quot;targetResources&quot;: [{ &quot;type&quot;: &quot;User&quot;, &quot;userPrincipalName&quot;: &quot;vp.sales@contoso-demo.invalid&quot; }]
 }</code></pre>
-      <p>Correlate every `Dismiss user risk` action against `SigninLogs` and ticket records to verify genuine false-positive confirmation.</p>
+      <p>Correlate every <code>Dismiss user risk</code> action against <code>SigninLogs</code> and ticket records to verify genuine false-positive confirmation.</p>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>A QA review discovers `soc.tier1@contoso-demo.invalid` dismissed four high-risk sign-in events from `203.0.113.27` without linked case notes or user confirmation. The SOC manager pauses the account, re-evaluates the underlying sign-ins, rotates credentials for the affected business user, and enforces mandatory closure notes.</p>
+      <p>A QA review discovers <code>soc.tier1@contoso-demo.invalid</code> dismissed four high-risk sign-in events from <code>203.0.113.27</code> without linked case notes or user confirmation. The SOC manager pauses the account, re-evaluates the underlying sign-ins, rotates credentials for the affected business user, and enforces mandatory closure notes.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
@@ -499,7 +499,7 @@ Get-MgRoleManagementDirectoryRoleAssignment -Filter &quot;roleDefinitionId eq &#
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

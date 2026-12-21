@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#818cf8" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#818cf8" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra Roles &amp; Governance</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Roles &amp; PIM</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0007 / T1087</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#4f46e5" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#818cf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Security Reader reconnaissance ris</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Security Reader…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -278,7 +278,7 @@
   &quot;ipAddress&quot;: &quot;192.0.2.144&quot;,
   &quot;conditionalAccessStatus&quot;: &quot;success&quot;
 }</code></pre>
-      <p>Review `appDisplayName` and `ipAddress` across Security Reader holders to identify inactive vendor accounts or unusual portal access locations.</p>
+      <p>Review <code>appDisplayName</code> and <code>ipAddress</code> across Security Reader holders to identify inactive vendor accounts or unusual portal access locations.</p>
 
       <h2 id="hunting">Inventory Security Reader Assignments &amp; Sign-Ins</h2>
       <pre><code>// Sentinel KQL
@@ -293,19 +293,19 @@ Get-MgRoleManagementDirectoryRoleAssignment -Filter &quot;roleDefinitionId eq &#
 9f12c0ab-1122-4455-8899-aabbccddeeff 5d6b6bb7-de71-4623-b4af-96380a352509</code></pre>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>During an access review, analysts notice a former audit consultant account, `audit.ext@contoso-demo.invalid`, retained standing Security Reader access from `192.0.2.144` two months past contract completion. Security removes the role, revokes refresh tokens, and schedules automatic PIM expiration for future vendor reviews.</p>
+      <p>During an access review, analysts notice a former audit consultant account, <code>audit.ext@contoso-demo.invalid</code>, retained standing Security Reader access from <code>192.0.2.144</code> two months past contract completion. Security removes the role, revokes refresh tokens, and schedules automatic PIM expiration for future vendor reviews.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
         <li style="margin-bottom:10px;">Export every active and eligible Security Reader assignment and verify business justification with managers.</li>
         <li style="margin-bottom:10px;">Remove expired consultants, dormant accounts, and unused shared identities from the role.</li>
-        <li style="margin-bottom:10px;">Inspect recent `SigninLogs` for anomalous locations or programmatic client access among remaining holders.</li>
+        <li style="margin-bottom:10px;">Inspect recent <code>SigninLogs</code> for anomalous locations or programmatic client access among remaining holders.</li>
         <li style="margin-bottom:10px;">Require MFA and compliant devices via Conditional Access for read-only security roles.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Vendor and external auditor assignments scoped with expiry dates.</li><li style="margin-bottom:6px;">MFA enforced across all Security Reader principals.</li><li style="margin-bottom:6px;">Quarterly access review task confirmed active.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Read-only roles produce fewer `AuditLogs` alerts than write roles, so stale consultant access easily goes unnoticed unless recurring access reviews run automatically.</p>
+      <p>Read-only roles produce fewer <code>AuditLogs</code> alerts than write roles, so stale consultant access easily goes unnoticed unless recurring access reviews run automatically.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -498,7 +498,7 @@ Get-MgRoleManagementDirectoryRoleAssignment -Filter &quot;roleDefinitionId eq &#
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

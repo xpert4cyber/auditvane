@@ -206,7 +206,7 @@
       <h2 id="overview">Architecture &amp; Telemetry Context</h2>
       <p>In hybrid enterprises, identity trust flows across Microsoft Entra Connect or federation servers bridging on-premises Active Directory and Microsoft Entra ID. Hybrid Identity Administrator controls those integration endpoints, making its configuration critical to cloud tenant integrity.</p>
       <p>Security monitoring pairs directory audit events on federation and sync changes with host-level hardening on synchronization servers so neither the cloud role nor its backing agent becomes an unmonitored trust pivot.</p>
-      <p>Inspect `AuditLogs` for changes to domain federation settings, password hash sync toggles, agent registrations, and directory synchronization enablement. Any unexpected switch from managed authentication to federated authentication warrants urgent Tier 0 review.</p>
+      <p>Inspect <code>AuditLogs</code> for changes to domain federation settings, password hash sync toggles, agent registrations, and directory synchronization enablement. Any unexpected switch from managed authentication to federated authentication warrants urgent Tier 0 review.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Hybrid Identity Administrator Forensics and Sync Configuration Audit forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#818cf8" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#818cf8" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra Roles &amp; Governance</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Roles &amp; PIM</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0004 / T1484</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#4f46e5" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#818cf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Hybrid Identity Administrator fore</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Hybrid Identity…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -279,7 +279,7 @@
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;sync.admin@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;192.0.2.177&quot; } },
   &quot;targetResources&quot;: [{ &quot;displayName&quot;: &quot;contoso-demo.invalid&quot;, &quot;modifiedProperties&quot;: [{ &quot;displayName&quot;: &quot;AuthenticationType&quot;, &quot;oldValue&quot;: &quot;Managed&quot;, &quot;newValue&quot;: &quot;Federated&quot; }] }]
 }</code></pre>
-      <p>A transition from `Managed` to `Federated` authentication on a primary verified domain always justifies immediate verification with identity architecture owners.</p>
+      <p>A transition from <code>Managed</code> to <code>Federated</code> authentication on a primary verified domain always justifies immediate verification with identity architecture owners.</p>
 
       <h2 id="hunting">Audit Hybrid Sync &amp; Federation Changes</h2>
       <pre><code>// Sentinel KQL
@@ -294,7 +294,7 @@ Get-MgDomain | Select-Object Id, AuthenticationType, IsDefault</code></pre>
 contoso-demo.invalid  Managed            True</code></pre>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>Monitoring flags a `Set domain authentication` update and new provisioning agent registration under `sync.admin@contoso-demo.invalid` from `192.0.2.177`. Analysts verify no server migration is scheduled, engage on-premises AD and cloud IR leads, suspend the unapproved agent registration, and audit domain trust configurations.</p>
+      <p>Monitoring flags a <code>Set domain authentication</code> update and new provisioning agent registration under <code>sync.admin@contoso-demo.invalid</code> from <code>192.0.2.177</code>. Analysts verify no server migration is scheduled, engage on-premises AD and cloud IR leads, suspend the unapproved agent registration, and audit domain trust configurations.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
@@ -306,7 +306,7 @@ contoso-demo.invalid  Managed            True</code></pre>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Domain authentication modes confirmed accurate across all verified domains.</li><li style="margin-bottom:6px;">Registered Entra Connect and cloud sync agents reconciled with asset inventory.</li><li style="margin-bottom:6px;">Alerts verified active for all domain federation and sync state mutations.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Sync server compromise on-premises can impact cloud identity without generating interactive human `SigninLogs`; monitor both cloud role telemetry and host-level server security.</p>
+      <p>Sync server compromise on-premises can impact cloud identity without generating interactive human <code>SigninLogs</code>; monitor both cloud role telemetry and host-level server security.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -316,7 +316,7 @@ contoso-demo.invalid  Managed            True</code></pre>
       </details>
       <details class="faq-item">
         <summary>What event indicates a domain authentication change?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">`Set domain authentication` and `Set federation settings` record changes in Entra `AuditLogs`.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);"><code>Set domain authentication</code> and <code>Set federation settings</code> record changes in Entra <code>AuditLogs</code>.</p>
       </details>
       <details class="faq-item">
         <summary>What template ID identifies Hybrid Identity Administrator?</summary>
@@ -499,7 +499,7 @@ contoso-demo.invalid  Managed            True</code></pre>
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

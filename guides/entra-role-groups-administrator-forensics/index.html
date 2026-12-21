@@ -206,7 +206,7 @@
       <h2 id="overview">Architecture &amp; Telemetry Context</h2>
       <p>Modern Microsoft Entra ID deployments delegate nearly everything—enterprise SaaS SSO, Intune profiles, licenses, SharePoint sites, and Conditional Access exclusions—through security groups. Groups Administrator can adjust memberships and dynamic rules across all standard groups.</p>
       <p>Forensic reviews verify that high-impact groups (especially CA exclusions, VPN access, and privileged app groups) are either flagged role-assignable where appropriate or watched closely for unexpected membership changes.</p>
-      <p>In `AuditLogs`, inspect `Add member to group`, `Add owner to group`, and `Update group` events containing `membershipRule` changes. Dynamic rule edits can add hundreds of unintended users instantaneously without firing individual `Add member to group` records.</p>
+      <p>In <code>AuditLogs</code>, inspect <code>Add member to group</code>, <code>Add owner to group</code>, and <code>Update group</code> events containing <code>membershipRule</code> changes. Dynamic rule edits can add hundreds of unintended users instantaneously without firing individual <code>Add member to group</code> records.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Groups Administrator Forensics and Security Group Membership Auditing forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#818cf8" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#818cf8" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra Roles &amp; Governance</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Roles &amp; PIM</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0004 / T1098</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#4f46e5" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#818cf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Groups Administrator forensics Ent</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Groups Administrator…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -279,7 +279,7 @@
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;group.mgr@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;203.0.113.112&quot; } },
   &quot;targetResources&quot;: [{ &quot;type&quot;: &quot;Group&quot;, &quot;displayName&quot;: &quot;SG-CA-Exclude-MFA&quot; }]
 }</code></pre>
-      <p>Maintain a watchlist of CA exclusion, VPN, and sensitive SaaS groups so any `Add member to group` event targeting them generates high-priority triage.</p>
+      <p>Maintain a watchlist of CA exclusion, VPN, and sensitive SaaS groups so any <code>Add member to group</code> event targeting them generates high-priority triage.</p>
 
       <h2 id="hunting">Audit Critical Group &amp; Dynamic Rule Edits</h2>
       <pre><code>// Sentinel KQL
@@ -294,19 +294,19 @@ Get-MgGroup -Filter &quot;isAssignableToRole eq true&quot; | Select-Object Displ
 2026-12-15T17:48:21Z Add member to group SG-CA-Exclude-MFA  success</code></pre>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>An alert catches an `Add member to group` update adding `contractor.qa@contoso-demo.invalid` to `SG-CA-Exclude-MFA` by `group.mgr@contoso-demo.invalid` from `203.0.113.112`. Security removes the user immediately, converts critical policy exclusion groups to stricter ownership controls, and audits sign-ins occurring during the gap.</p>
+      <p>An alert catches an <code>Add member to group</code> update adding <code>contractor.qa@contoso-demo.invalid</code> to <code>SG-CA-Exclude-MFA</code> by <code>group.mgr@contoso-demo.invalid</code> from <code>203.0.113.112</code>. Security removes the user immediately, converts critical policy exclusion groups to stricter ownership controls, and audits sign-ins occurring during the gap.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
         <li style="margin-bottom:10px;">Remove unapproved members or owners from sensitive exclusion, VPN, or SaaS access groups.</li>
-        <li style="margin-bottom:10px;">Diff any modified dynamic `membershipRule` expressions against baseline HR attribute logic.</li>
+        <li style="margin-bottom:10px;">Diff any modified dynamic <code>membershipRule</code> expressions against baseline HR attribute logic.</li>
         <li style="margin-bottom:10px;">Review sign-in and application access logs for accounts briefly included in the group.</li>
         <li style="margin-bottom:10px;">Migrate sensitive exclusion groups to Entitlement Management or Restricted Management Administrative Units.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">CA exclusion and privileged SaaS groups audited against approved rosters.</li><li style="margin-bottom:6px;">Dynamic group query expressions validated free of wildcard drift.</li><li style="margin-bottom:6px;">Real-time alerts verified for membership edits on Tier 0 security groups.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Groups Administrator cannot directly edit `isAssignableToRole` groups, yet many legacy Conditional Access exclusion groups are standard security groups—creating an indirect bypass path.</p>
+      <p>Groups Administrator cannot directly edit <code>isAssignableToRole</code> groups, yet many legacy Conditional Access exclusion groups are standard security groups—creating an indirect bypass path.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -499,7 +499,7 @@ Get-MgGroup -Filter &quot;isAssignableToRole eq true&quot; | Select-Object Displ
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

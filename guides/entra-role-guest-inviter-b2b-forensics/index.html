@@ -205,8 +205,8 @@
       
       <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
       <p>Even when organizations restrict default users from inviting guests, standing Guest Inviter assignments override that control cleanly. Without sponsor tracking and expiration rules, invited external accounts rapidly accumulate lasting access to internal collaboration workspaces.</p>
-      <p>Auditing correlates `Invite external user` logs against domain allow-lists, sponsor ownership, and subsequent SharePoint or Teams access.</p>
-      <p>Track `Invite external user` and `Redeem external user invite` inside `AuditLogs`. High-signal anomalies include bursts targeting consumer webmail providers, newly registered domains, or guests immediately added to sensitive internal groups.</p>
+      <p>Auditing correlates <code>Invite external user</code> logs against domain allow-lists, sponsor ownership, and subsequent SharePoint or Teams access.</p>
+      <p>Track <code>Invite external user</code> and <code>Redeem external user invite</code> inside <code>AuditLogs</code>. High-signal anomalies include bursts targeting consumer webmail providers, newly registered domains, or guests immediately added to sensitive internal groups.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Guest Inviter Forensics and External B2B Onboarding Auditing forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#818cf8" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#818cf8" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra Roles &amp; Governance</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Roles &amp; PIM</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0003 / T1199</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#4f46e5" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#818cf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Guest Inviter forensics B2B audit</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Guest Inviter forensics…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -291,10 +291,10 @@ Get-MgRoleManagementDirectoryRoleAssignment -Filter &quot;roleDefinitionId eq &#
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;project.coord@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;192.0.2.236&quot; } },
   &quot;targetResources&quot;: [{ &quot;type&quot;: &quot;User&quot;, &quot;userPrincipalName&quot;: &quot;partner1_example.invalid#EXT#@contoso-demo.invalid&quot; }]
 }</code></pre>
-      <p>Parse the external domain prefix before `#EXT#` to spot personal webmail domains or unapproved partner organizations rapidly.</p>
+      <p>Parse the external domain prefix before <code>#EXT#</code> to spot personal webmail domains or unapproved partner organizations rapidly.</p>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>Weekly hunting detects 18 external guest invitations sent to consumer webmail domains by `project.coord@contoso-demo.invalid` from `192.0.2.236` with no Entitlement Management package linked. Security pauses the unapproved invitations, audits shared Teams and SharePoint folders, and transitions partner onboarding to sponsored access packages.</p>
+      <p>Weekly hunting detects 18 external guest invitations sent to consumer webmail domains by <code>project.coord@contoso-demo.invalid</code> from <code>192.0.2.236</code> with no Entitlement Management package linked. Security pauses the unapproved invitations, audits shared Teams and SharePoint folders, and transitions partner onboarding to sponsored access packages.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
@@ -499,7 +499,7 @@ Get-MgRoleManagementDirectoryRoleAssignment -Filter &quot;roleDefinitionId eq &#
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

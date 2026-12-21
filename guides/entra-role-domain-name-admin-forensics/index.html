@@ -205,8 +205,8 @@
       
       <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
       <p>Custom verified domains anchor user sign-in names, Exchange Online mail routing, and brand trust across Microsoft 365. Although Domain Name Administrator appears narrowly scoped, unauthorized additions or deletions can destabilize authentication and outbound messaging across the organization.</p>
-      <p>Security monitoring tracks domain verification records, default-domain changes, and removals inside Entra `AuditLogs`, confirming every DNS change pairs with an approved domain registrar ticket.</p>
-      <p>Focus on `Add unverified domain`, `Verify domain`, `Set default domain`, and `Delete domain` operations. Newly verified lookalike domains or unexpected removal of subsidiary domains warrant immediate investigation alongside registrar audit logs.</p>
+      <p>Security monitoring tracks domain verification records, default-domain changes, and removals inside Entra <code>AuditLogs</code>, confirming every DNS change pairs with an approved domain registrar ticket.</p>
+      <p>Focus on <code>Add unverified domain</code>, <code>Verify domain</code>, <code>Set default domain</code>, and <code>Delete domain</code> operations. Newly verified lookalike domains or unexpected removal of subsidiary domains warrant immediate investigation alongside registrar audit logs.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Domain Name Administrator Forensics and Verified Domain Governance forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#818cf8" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#818cf8" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra Roles &amp; Governance</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Roles &amp; PIM</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0003 / T1484</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#4f46e5" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#818cf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Domain Name Administrator forensic</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Domain Name Administrator…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -237,7 +237,7 @@
 
       
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>An alert catches a newly verified external domain, `contoso-billing-demo.invalid`, added by `dns.ops@contoso-demo.invalid` from `192.0.2.61` with no marketing or legal ticket. Analysts verify registrar logs, remove the unapproved domain, suspend the operator session, and audit Exchange accepted domains.</p>
+      <p>An alert catches a newly verified external domain, <code>contoso-billing-demo.invalid</code>, added by <code>dns.ops@contoso-demo.invalid</code> from <code>192.0.2.61</code> with no marketing or legal ticket. Analysts verify registrar logs, remove the unapproved domain, suspend the operator session, and audit Exchange accepted domains.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <div class="table-scroll">
@@ -282,7 +282,7 @@
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;dns.ops@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;192.0.2.61&quot; } },
   &quot;targetResources&quot;: [{ &quot;type&quot;: &quot;Domain&quot;, &quot;displayName&quot;: &quot;contoso-billing-demo.invalid&quot; }]
 }</code></pre>
-      <p>Pair every `Verify domain` record in Entra with external DNS registrar change logs to validate authorized ownership.</p>
+      <p>Pair every <code>Verify domain</code> record in Entra with external DNS registrar change logs to validate authorized ownership.</p>
 
       <h2 id="hunting">Audit Verified Domains &amp; Domain Role Changes</h2>
       <pre><code>// Sentinel KQL
@@ -306,7 +306,7 @@ contoso-billing-demo.invalid True       False     Managed</code></pre>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Active domain roster verified against corporate registrar inventory.</li><li style="margin-bottom:6px;">Primary default domain confirmed unchanged and healthy.</li><li style="margin-bottom:6px;">PIM alert notifications routed for domain verification events.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Deleting a verified domain fails while objects remain attached, yet re-assigning mailboxes or aliases beforehand can quietly leave gaps; monitor `Update user` events paired with domain removals.</p>
+      <p>Deleting a verified domain fails while objects remain attached, yet re-assigning mailboxes or aliases beforehand can quietly leave gaps; monitor <code>Update user</code> events paired with domain removals.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -499,7 +499,7 @@ contoso-billing-demo.invalid True       False     Managed</code></pre>
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

@@ -205,9 +205,9 @@
       
       <h2 id="overview">Architecture &amp; Telemetry Context</h2>
       <p>Before running a single external IP reputation lookup, check what Microsoft’s own threat intelligence already flagged inside your exported Entra Sign-In JSON. Entra ID Identity Protection continuously scores authentications against Tor/proxy exits, leaked credential dumps, and AiTM phishing fingerprints—storing those risk flags right inside each sign-in event.</p>
-      <p>Knowing how to read `riskLevelDuringSignIn` vs. `riskLevelAggregated`, `riskState`, and `riskEventTypes_v2` separates noisy low-confidence alerts from urgent live takeovers.</p>
-      <p>Pay close attention to the distinction between `riskLevelDuringSignIn` (computed synchronously in real time at the millisecond of login) and `riskLevelAggregated` (which merges real-time risk with asynchronous offline detections computed minutes or hours later, such as impossible travel, malware-linked IPs, or confirmed AiTM token anomalies).</p>
-      <p>Even in tenants holding Entra ID P1 (which lacks automated risk-based Conditional Access blocking included in P2), Entra still logs many risk detections in JSON—meaning P1 organizations often show `riskLevelDuringSignIn: &quot;high&quot;` alongside `status.errorCode: 0` unless an analyst checks the logs!</p>
+      <p>Knowing how to read <code>riskLevelDuringSignIn</code> vs. <code>riskLevelAggregated</code>, <code>riskState</code>, and <code>riskEventTypes_v2</code> separates noisy low-confidence alerts from urgent live takeovers.</p>
+      <p>Pay close attention to the distinction between <code>riskLevelDuringSignIn</code> (computed synchronously in real time at the millisecond of login) and <code>riskLevelAggregated</code> (which merges real-time risk with asynchronous offline detections computed minutes or hours later, such as impossible travel, malware-linked IPs, or confirmed AiTM token anomalies).</p>
+      <p>Even in tenants holding Entra ID P1 (which lacks automated risk-based Conditional Access blocking included in P2), Entra still logs many risk detections in JSON—meaning P1 organizations often show <code>riskLevelDuringSignIn: &quot;high&quot;</code> alongside <code>status.errorCode: 0</code> unless an analyst checks the logs!</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Entra ID Identity Protection Risk Levels &amp; Risk Detections in Sign-In Logs forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -215,13 +215,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra ID &amp; AiTM Detectio</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra &amp; AiTM</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1078 / Identity Risk</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#d97706" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">riskLevelDuringSignIn riskEventTyp</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">riskLevelDuringSignIn…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -298,23 +298,23 @@ SigninLogs | where RiskLevelDuringSignIn in (&quot;high&quot;,&quot;medium&quot;
 2026-12-02T14:11:18Z hr.lead@contoso-demo.invalid  anonymizedIPAddress  194.26.135.210  realtime</code></pre>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>An organization licensed on Microsoft 365 Business Premium (Entra ID P1) exports Sign-In JSON during an email fraud investigation. Because P1 doesn’t auto-remediate high-risk sign-ins via Conditional Access, the attacker logged straight in with `errorCode: 0`.</p>
-      <p>Loading the JSON into AuditVane triggers `AV-006` immediately on three rows carrying `riskLevelDuringSignIn: &quot;high&quot;` and `riskEventTypes_v2: [&quot;anonymizedIPAddress&quot;, &quot;unfamiliarFeatures&quot;]`—pinpointing the exact compromise window in one click.</p>
+      <p>An organization licensed on Microsoft 365 Business Premium (Entra ID P1) exports Sign-In JSON during an email fraud investigation. Because P1 doesn’t auto-remediate high-risk sign-ins via Conditional Access, the attacker logged straight in with <code>errorCode: 0</code>.</p>
+      <p>Loading the JSON into AuditVane triggers <code>AV-006</code> immediately on three rows carrying <code>riskLevelDuringSignIn: &quot;high&quot;</code> and <code>riskEventTypes_v2: [&quot;anonymizedIPAddress&quot;, &quot;unfamiliarFeatures&quot;]</code>—pinpointing the exact compromise window in one click.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
         <li style="margin-bottom:10px;">Drop Entra Sign-In JSON exports into AuditVane and click AV-006 detections to isolate medium and high risk authentications.</li>
-        <li style="margin-bottom:10px;">Open the Event Inspector to inspect `riskEventTypes_v2` and `riskState` alongside `userAgent` and `deviceDetail`.</li>
-        <li style="margin-bottom:10px;">Prioritize any `riskLevelDuringSignIn: high` or `confirmedCompromised` event that returned `errorCode: 0`.</li>
-        <li style="margin-bottom:10px;">Revoke user sessions (`Revoke-MgUserSignInSession`), reset credentials, and inspect Exchange/SharePoint UAL logs.</li>
+        <li style="margin-bottom:10px;">Open the Event Inspector to inspect <code>riskEventTypes_v2</code> and <code>riskState</code> alongside <code>userAgent</code> and <code>deviceDetail</code>.</li>
+        <li style="margin-bottom:10px;">Prioritize any <code>riskLevelDuringSignIn: high</code> or <code>confirmedCompromised</code> event that returned <code>errorCode: 0</code>.</li>
+        <li style="margin-bottom:10px;">Revoke user sessions (<code>Revoke-MgUserSignInSession</code>), reset credentials, and inspect Exchange/SharePoint UAL logs.</li>
         <li style="margin-bottom:10px;">Only click &quot;Dismiss user risk&quot; or &quot;Confirm user safe&quot; in Entra Protection after verbally verifying the sign-in with the employee—dismissing resets Identity Protection risk scores.</li>
         <li style="margin-bottom:10px;">On Entra ID P2 tenants, configure Risk-Based Conditional Access requiring Password Change + MFA on High User Risk and Phishing-Resistant MFA on Medium/High Sign-In Risk.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">All atRisk and high riskLevelDuringSignIn users triaged and confirmed.</li><li style="margin-bottom:6px;">Compromised accounts explicitly marked Confirm compromised (or remediated) rather than dismissed prematurely.</li><li style="margin-bottom:6px;">Sign-in risk Conditional Access policies enabled where Entra P2 is licensed.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Clicking &quot;Confirm user safe&quot; prematurely in Entra ID Identity Protection clears `atRisk` status and tells Microsoft’s ML models that the attacker IP/behavior was benign—always confirm with the real employee first.</p>
-      <p>Remember that `Entra ID P1` / Business Premium tenants do NOT support Risk-Based Conditional Access policies, making active log inspection via Sentinel or AuditVane essential.</p>
+      <p>Clicking &quot;Confirm user safe&quot; prematurely in Entra ID Identity Protection clears <code>atRisk</code> status and tells Microsoft’s ML models that the attacker IP/behavior was benign—always confirm with the real employee first.</p>
+      <p>Remember that <code>Entra ID P1</code> / Business Premium tenants do NOT support Risk-Based Conditional Access policies, making active log inspection via Sentinel or AuditVane essential.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -512,7 +512,7 @@ SigninLogs | where RiskLevelDuringSignIn in (&quot;high&quot;,&quot;medium&quot;
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

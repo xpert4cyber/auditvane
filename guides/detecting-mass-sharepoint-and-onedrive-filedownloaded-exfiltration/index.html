@@ -209,10 +209,10 @@
 
       
       <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
-      <p>SharePoint Online and OneDrive for Business concentrate an enterprise’s intellectual property, M&amp;A models, customer CRM dumps, and source archives in one cloud repository. Whether an insider gives two weeks’ notice and copies the Finance folder, or an external AiTM attacker runs a Graph/browser scrape after landing in an employee session, `FileDownloaded` telemetry is your primary proof of data loss.</p>
+      <p>SharePoint Online and OneDrive for Business concentrate an enterprise’s intellectual property, M&amp;A models, customer CRM dumps, and source archives in one cloud repository. Whether an insider gives two weeks’ notice and copies the Finance folder, or an external AiTM attacker runs a Graph/browser scrape after landing in an employee session, <code>FileDownloaded</code> telemetry is your primary proof of data loss.</p>
       <p>Unlike email attachments capped at 35 MB, a single SharePoint browser click on &quot;Download&quot; over a top-level folder can export gigabytes of corporate spreadsheets as a ZIP bundle in seconds.</p>
-      <p>Inside Purview RecordType 6 (`SharePointFileOperation`), compare `FileAccessed` (viewing a document in the web viewer), `FileDownloaded` (pulling raw file bytes via browser, folder ZIP export, or Graph API), and `FileSyncDownloadedFull` (desktop OneDrive sync client writing offline copies locally). Each record exposes `SourceFileName`, `SourceRelativeUrl`, `SiteUrl`, `ClientIP`, and `UserAgent`.</p>
-      <p>AuditVane rule `AV-010` aggregates `FileDownloaded` and `FileSyncDownloadedFull` counts per actor and alerts whenever download bursts or external sharing links appear—letting analysts export an instant CSV list of every touched file for HR, legal, and DLP review.</p>
+      <p>Inside Purview RecordType 6 (<code>SharePointFileOperation</code>), compare <code>FileAccessed</code> (viewing a document in the web viewer), <code>FileDownloaded</code> (pulling raw file bytes via browser, folder ZIP export, or Graph API), and <code>FileSyncDownloadedFull</code> (desktop OneDrive sync client writing offline copies locally). Each record exposes <code>SourceFileName</code>, <code>SourceRelativeUrl</code>, <code>SiteUrl</code>, <code>ClientIP</code>, and <code>UserAgent</code>.</p>
+      <p>AuditVane rule <code>AV-010</code> aggregates <code>FileDownloaded</code> and <code>FileSyncDownloadedFull</code> counts per actor and alerts whenever download bursts or external sharing links appear—letting analysts export an instant CSV list of every touched file for HR, legal, and DLP review.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Detecting Mass SharePoint &amp; OneDrive FileDownloaded Exfiltration in UAL forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -220,13 +220,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">SharePoint, OneDrive &amp; T</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">SharePoint &amp; Teams</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1530 / T1567</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0f766e" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">FileDownloaded SharePoint audit lo</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">FileDownloaded SharePoint…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -285,9 +285,9 @@ it.contractor@contoso.invalid      38        [&quot;Q4-M&amp;A-Valuation-Model.x
           </thead>
           <tbody>
             <tr><td><strong>Access Timing &amp; Volume</strong></td><td>5–15 files across user’s own department during work hours</td><td>Dozens/hundreds of files across Finance, HR &amp; Legal after hours</td></tr>
-            <tr><td><strong>File Extensions</strong></td><td>Routine working `.docx` / `.pptx` drafts</td><td>Mass `.xlsx`, `.csv`, `.zip`, `.sql`, `Recovery-Codes.txt`</td></tr>
-            <tr><td><strong>UserAgent / Device</strong></td><td>Corporate Intune Windows/Mac Edge or Office desktop</td><td>Home ISP IP, unmanaged Chrome, or `FileSyncDownloadedFull` on personal PC</td></tr>
-            <tr><td><strong>Paired Sharing Events</strong></td><td>Internal link shares to coworkers</td><td>Paired with `AnonymousLinkCreated` or `AddedToSecureLink`</td></tr>
+            <tr><td><strong>File Extensions</strong></td><td>Routine working <code>.docx</code> / <code>.pptx</code> drafts</td><td>Mass <code>.xlsx</code>, <code>.csv</code>, <code>.zip</code>, <code>.sql</code>, <code>Recovery-Codes.txt</code></td></tr>
+            <tr><td><strong>UserAgent / Device</strong></td><td>Corporate Intune Windows/Mac Edge or Office desktop</td><td>Home ISP IP, unmanaged Chrome, or <code>FileSyncDownloadedFull</code> on personal PC</td></tr>
+            <tr><td><strong>Paired Sharing Events</strong></td><td>Internal link shares to coworkers</td><td>Paired with <code>AnonymousLinkCreated</code> or <code>AddedToSecureLink</code></td></tr>
           </tbody>
         </table>
       </div>
@@ -304,26 +304,26 @@ it.contractor@contoso.invalid      38        [&quot;Q4-M&amp;A-Valuation-Model.x
   &quot;SiteUrl&quot;: &quot;https://contoso.sharepoint.com/sites/HR&quot;,
   &quot;UserAgent&quot;: &quot;Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0&quot;
 }</code></pre>
-      <p>Notice how `SiteUrl` (`/sites/HR`) and `SourceFileName` (`Executive-Compensation-2026.csv`) immediately prove cross-department sensitive data access from external IP `104.28.221.14`.</p>
+      <p>Notice how <code>SiteUrl</code> (<code>/sites/HR</code>) and <code>SourceFileName</code> (<code>Executive-Compensation-2026.csv</code>) immediately prove cross-department sensitive data access from external IP <code>104.28.221.14</code>.</p>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>At 19:01 UTC—two days after submitting notice—an IT contractor downloads `Q4-M&amp;A-Valuation-Model.xlsx` from `/sites/Finance`, `Executive-Compensation-2026.csv` from `/sites/HR`, and `AWS-Root-Recovery-Codes.txt` from OneDrive via `104.28.221.14`, then generates a public anonymous link on `Customer-DB-Export`.</p>
-      <p>Dropping the contractor’s Purview CSV into AuditVane fires `AV-010` immediately, displaying every exact `SourceFileName` and `SiteUrl` in chronological order alongside `AV-011` role-escalation checks.</p>
+      <p>At 19:01 UTC—two days after submitting notice—an IT contractor downloads <code>Q4-M&amp;A-Valuation-Model.xlsx</code> from <code>/sites/Finance</code>, <code>Executive-Compensation-2026.csv</code> from <code>/sites/HR</code>, and <code>AWS-Root-Recovery-Codes.txt</code> from OneDrive via <code>104.28.221.14</code>, then generates a public anonymous link on <code>Customer-DB-Export</code>.</p>
+      <p>Dropping the contractor’s Purview CSV into AuditVane fires <code>AV-010</code> immediately, displaying every exact <code>SourceFileName</code> and <code>SiteUrl</code> in chronological order alongside <code>AV-011</code> role-escalation checks.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
-        <li style="margin-bottom:10px;">Export 30–90 days of `FileDownloaded`, `FileSyncDownloadedFull`, and sharing events (`RecordType 6` and `14`) for the suspected account.</li>
-        <li style="margin-bottom:10px;">Drop the CSV into AuditVane and click the `AV-010` finding card to isolate all download bursts and anonymous shares.</li>
-        <li style="margin-bottom:10px;">Click **Export Flattened CSV** to hand HR, Legal, and site owners a clean spreadsheet listing every downloaded `SourceFileName` and `SiteUrl`.</li>
-        <li style="margin-bottom:10px;">Correlate `ClientIP` values with Entra Sign-In JSON (`AV-009`) to identify whether downloads happened on an unmanaged personal laptop or a proxy.</li>
-        <li style="margin-bottom:10px;">Revoke user access (`Revoke-MgUserSignInSession` + disable account) and strip external sharing links.</li>
+        <li style="margin-bottom:10px;">Export 30–90 days of <code>FileDownloaded</code>, <code>FileSyncDownloadedFull</code>, and sharing events (<code>RecordType 6</code> and <code>14</code>) for the suspected account.</li>
+        <li style="margin-bottom:10px;">Drop the CSV into AuditVane and click the <code>AV-010</code> finding card to isolate all download bursts and anonymous shares.</li>
+        <li style="margin-bottom:10px;">Click <strong>Export Flattened CSV</strong> to hand HR, Legal, and site owners a clean spreadsheet listing every downloaded <code>SourceFileName</code> and <code>SiteUrl</code>.</li>
+        <li style="margin-bottom:10px;">Correlate <code>ClientIP</code> values with Entra Sign-In JSON (<code>AV-009</code>) to identify whether downloads happened on an unmanaged personal laptop or a proxy.</li>
+        <li style="margin-bottom:10px;">Revoke user access (<code>Revoke-MgUserSignInSession</code> + disable account) and strip external sharing links.</li>
         <li style="margin-bottom:10px;">Enforce Conditional Access App Enforced Restrictions (blocking downloads on unmanaged devices so employees can view via browser only).</li>
       </ol>
-      <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Complete chronological list of downloaded filenames and SharePoint sites exported.</li><li style="margin-bottom:6px;">Unmanaged-device download policies (`AppEnforcedRestrictions`) evaluated in Conditional Access.</li><li style="margin-bottom:6px;">Account disabled and OneDrive sync devices unlinked if insider exit case.</li></ul>
+      <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Complete chronological list of downloaded filenames and SharePoint sites exported.</li><li style="margin-bottom:6px;">Unmanaged-device download policies (<code>AppEnforcedRestrictions</code>) evaluated in Conditional Access.</li><li style="margin-bottom:6px;">Account disabled and OneDrive sync devices unlinked if insider exit case.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Opening a Word or Excel file inside desktop Office (&quot;Open in Desktop App&quot;) automatically emits a `FileDownloaded` event while Office fetches the editable copy! Differentiate desktop Office edits (which show `Microsoft Office` UserAgent and low counts) from browser ZIP downloads or `FileSyncDownloadedFull` bursts.</p>
-      <p>When an employee clicks Download on a folder containing 200 files, SharePoint logs 200 individual `FileDownloaded` records sharing near-identical timestamps—make sure your export window doesn’t hit the 50,000-row ceiling.</p>
+      <p>Opening a Word or Excel file inside desktop Office (&quot;Open in Desktop App&quot;) automatically emits a <code>FileDownloaded</code> event while Office fetches the editable copy! Differentiate desktop Office edits (which show <code>Microsoft Office</code> UserAgent and low counts) from browser ZIP downloads or <code>FileSyncDownloadedFull</code> bursts.</p>
+      <p>When an employee clicks Download on a folder containing 200 files, SharePoint logs 200 individual <code>FileDownloaded</code> records sharing near-identical timestamps—make sure your export window doesn’t hit the 50,000-row ceiling.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -520,7 +520,7 @@ it.contractor@contoso.invalid      38        [&quot;Q4-M&amp;A-Valuation-Model.x
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

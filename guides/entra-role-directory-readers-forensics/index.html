@@ -206,7 +206,7 @@
       <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
       <p>Directory Readers frequently accumulates unnoticed across years of SaaS integrations, scripts, and guest collaborations. While it grants no write authority, tenant-wide read visibility maps organizational hierarchies, group structures, device names, and service principal rosters.</p>
       <p>Periodic hygiene checks compare Directory Readers assignments—especially on non-interactive service principals and external accounts—against documented business dependencies.</p>
-      <p>Many applications request `Directory.Read.All` permissions instead of Directory Readers role membership, yet older Azure AD integrations still rely on the built-in role directly. Review both surfaces together to build an accurate view of who can enumerate tenant metadata.</p>
+      <p>Many applications request <code>Directory.Read.All</code> permissions instead of Directory Readers role membership, yet older Azure AD integrations still rely on the built-in role directly. Review both surfaces together to build an accurate view of who can enumerate tenant metadata.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Directory Readers Forensics and Directory Enumeration Risk Auditing forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#818cf8" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#818cf8" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra Roles &amp; Governance</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Roles &amp; PIM</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0007 / T1087</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#4f46e5" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#818cf8" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Directory Readers reconnaissance a</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Directory Readers…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -237,7 +237,7 @@
 
       
       <h2 id="scenario">Step-by-Step Attack Reconstruction Timeline</h2>
-      <p>An identity hygiene audit locates a legacy third-party sync app holding `Directory Readers` alongside an inactive contractor guest account signing in from `192.0.2.215`. Owners retire the unused integration, remove the guest assignment, and document remaining approved read-only service principals.</p>
+      <p>An identity hygiene audit locates a legacy third-party sync app holding <code>Directory Readers</code> alongside an inactive contractor guest account signing in from <code>192.0.2.215</code>. Owners retire the unused integration, remove the guest assignment, and document remaining approved read-only service principals.</p>
 
       <h2 id="payload">Entra Directory Readers Assignment Inventory Sample</h2>
       <pre><code>{
@@ -246,7 +246,7 @@
   &quot;principalType&quot;: &quot;ServicePrincipal&quot;,
   &quot;roleDefinitionId&quot;: &quot;88d8e3e3-8f55-4a1e-953a-9b9898b8876b&quot;
 }</code></pre>
-      <p>Review `principalType` carefully—service principals frequently outlive the engineers who originally granted them Directory Readers.</p>
+      <p>Review <code>principalType</code> carefully—service principals frequently outlive the engineers who originally granted them Directory Readers.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <div class="table-scroll">
@@ -297,7 +297,7 @@ Legacy-Reporting-Tool    ServicePrincipal</code></pre>
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
         <li style="margin-bottom:10px;">Export every user, guest, group, and service principal assigned Directory Readers.</li>
-        <li style="margin-bottom:10px;">Validate active usage via `SigninLogs` and `ServicePrincipalSignInLogs` over the past 90 days.</li>
+        <li style="margin-bottom:10px;">Validate active usage via <code>SigninLogs</code> and <code>ServicePrincipalSignInLogs</code> over the past 90 days.</li>
         <li style="margin-bottom:10px;">Remove dormant apps, former vendors, and external guests lacking documented business need.</li>
         <li style="margin-bottom:10px;">Harden tenant default user settings to restrict unauthorized enumeration by standard users.</li>
       </ol>
@@ -497,7 +497,7 @@ Legacy-Reporting-Tool    ServicePrincipal</code></pre>
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>
