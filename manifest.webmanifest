@@ -1,7 +1,7 @@
 {
   "name": "AuditVane — M365 & Entra ID Incident Forensics",
   "short_name": "AuditVane",
-  "description": "100% client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM forensics analyzer.",
+  "description": "100% client-side Microsoft 365 Unified Audit Log (UAL) flattener, Entra ID Sign-In BEC/AiTM analyzer, and 500+ DFIR forensics guides.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0b1120",
@@ -11,6 +11,18 @@
       "src": "assets/images/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/images/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/images/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

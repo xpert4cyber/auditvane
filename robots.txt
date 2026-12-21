@@ -1,20 +1,32 @@
 User-agent: Googlebot
 Allow: /
-
-User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: Claude-SearchBot
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: Applebot
-Allow: /
+Disallow: /_src/
+Disallow: /scripts/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /_src/
+Disallow: /scripts/
+
+User-agent: Applebot
+Allow: /
+Disallow: /_src/
+Disallow: /scripts/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /_src/
+Disallow: /scripts/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /_src/
+Disallow: /scripts/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /_src/
+Disallow: /scripts/
 
 User-agent: *
 Allow: /

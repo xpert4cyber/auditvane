@@ -20,15 +20,16 @@
     12: 'Sway',
     13: 'ComplianceDLPExchange',
     14: 'SharePointSharingOperation',
-    15: 'ExchangeItemAggregated',
+    15: 'AzureActiveDirectoryStsLogon',
     18: 'SecurityComplianceCenterEOPCmdlet',
     20: 'PowerBIAudit',
+    24: 'Discovery',
     25: 'MicrosoftTeams',
     28: 'ThreatIntelligence',
+    29: 'MailSubmission',
     30: 'MicrosoftFlow',
-    50: 'ComplianceSearch',
-    64: 'MailSubmission',
-    129: 'EntraIDManagedIdentity'
+    50: 'ExchangeItemAggregated',
+    64: 'AirInvestigation'
   };
 
   const ENTRA_ERROR_CODES = {

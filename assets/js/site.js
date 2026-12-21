@@ -19,6 +19,15 @@
     }
   }
 
+  function escapeHtml(str) {
+    return String(str === null || str === undefined ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   let savedTheme = 'light';
   try {
     savedTheme = localStorage.getItem(THEME_KEY) || 'light';
@@ -49,30 +58,155 @@
       });
     }
 
-    // Guides Hub live filter & search
-    const guideGrid = document.getElementById('guides-hub-grid');
+    // Progressive enhancement: Copy Code button on article <pre><code> blocks
+    document.querySelectorAll('.article-main pre').forEach(function (pre) {
+      const code = pre.querySelector('code');
+      if (!code || pre.parentElement.classList.contains('code-block-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'code-block-wrap';
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-copy-btn';
+      btn.textContent = 'Copy';
+      btn.setAttribute('aria-label', 'Copy code snippet to clipboard');
+      btn.addEventListener('click', function () {
+        const text = code.textContent || '';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            btn.textContent = 'Copied';
+            setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+          }).catch(function () {
+            btn.textContent = 'Select manually';
+            setTimeout(function () { btn.textContent = 'Copy'; }, 1800);
+          });
+        } else {
+          btn.textContent = 'Select manually';
+          setTimeout(function () { btn.textContent = 'Copy'; }, 1800);
+        }
+      });
+      wrap.appendChild(btn);
+    });
+
+    // Scaled Guides Hub live filter & search (supports 500+ guides cleanly via search-index.json + crawlable sections)
     const guideSearch = document.getElementById('guides-search-input');
     const pillarTabs = document.querySelectorAll('.pillar-tab');
     const guideCountEl = document.getElementById('guides-visible-count');
+    const dirSections = document.querySelectorAll('.guide-dir-section');
+    const resultsPanel = document.getElementById('guides-search-results');
+    const resultsGrid = document.getElementById('guides-search-grid');
+    const loadMoreBtn = document.getElementById('guides-load-more');
+    const legacyGrid = document.getElementById('guides-hub-grid');
 
-    if (guideGrid) {
+    if (guideSearch || pillarTabs.length > 0) {
       let activePillar = 'all';
       const tabsContainer = document.querySelector('.pillar-tabs');
+      let indexData = null;
+      let indexLoading = false;
+      let currentMatches = [];
+      let shownLimit = 36;
+      const PAGE_SIZE = 36;
+
+      function ensureSearchIndex(cb) {
+        if (indexData) {
+          cb(indexData);
+          return;
+        }
+        const indexUrl = guideSearch ? guideSearch.getAttribute('data-index-url') : '';
+        if (!indexUrl || indexLoading) return;
+        indexLoading = true;
+        fetch(indexUrl)
+          .then(function (r) { return r.ok ? r.json() : []; })
+          .then(function (data) {
+            indexData = Array.isArray(data) ? data : [];
+            indexLoading = false;
+            cb(indexData);
+          })
+          .catch(function () {
+            indexData = [];
+            indexLoading = false;
+            cb(indexData);
+          });
+      }
+
+      function renderSearchMatches(basePrefix) {
+        if (!resultsPanel || !resultsGrid) return;
+        const slice = currentMatches.slice(0, shownLimit);
+        resultsGrid.innerHTML = slice.map(function (g) {
+          return (
+            '<article class="info-card guide-card">' +
+            '<span class="pillar-tag">' + escapeHtml(g.l) + '</span>' +
+            '<h3><a href="' + escapeHtml((basePrefix || '') + g.s + '/') + '">' + escapeHtml(g.t) + '</a></h3>' +
+            '<p>' + escapeHtml(g.d) + '</p>' +
+            '<div class="related-meta">' + escapeHtml(g.m) + ' · ' + escapeHtml(g.r) + '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        if (currentMatches.length === 0) {
+          resultsGrid.innerHTML = '<p style="color:var(--text-muted);margin:0;">No guides match your filter. Try a broader term like <code>InboxRule</code>, <code>AADSTS50074</code>, <code>MailItemsAccessed</code>, or <code>KQL</code>.</p>';
+        }
+        if (loadMoreBtn) {
+          loadMoreBtn.hidden = currentMatches.length <= shownLimit;
+          loadMoreBtn.textContent = 'Show More Guides (' + (currentMatches.length - shownLimit) + ' remaining)';
+        }
+        resultsPanel.hidden = false;
+      }
+
+      function filterDirectoryFallback(query) {
+        let visible = 0;
+        if (legacyGrid) {
+          legacyGrid.querySelectorAll('.guide-card').forEach(function (card) {
+            const pillar = card.getAttribute('data-pillar') || '';
+            const text = (card.getAttribute('data-search') || '').toLowerCase();
+            const show = (activePillar === 'all' || pillar === activePillar) && (!query || text.indexOf(query) !== -1);
+            card.style.display = show ? '' : 'none';
+            if (show) visible++;
+          });
+        } else if (dirSections.length > 0) {
+          dirSections.forEach(function (sec) {
+            const secPillar = sec.getAttribute('data-pillar') || '';
+            const pillarOk = activePillar === 'all' || secPillar === activePillar;
+            let secVisible = 0;
+            sec.querySelectorAll('.guide-dir-item').forEach(function (item) {
+              const text = (item.getAttribute('data-search') || item.textContent || '').toLowerCase();
+              const show = pillarOk && (!query || text.indexOf(query) !== -1);
+              item.style.display = show ? '' : 'none';
+              if (show) {
+                secVisible++;
+                visible++;
+              }
+            });
+            sec.style.display = pillarOk && secVisible > 0 ? '' : 'none';
+          });
+        }
+        if (guideCountEl) guideCountEl.textContent = String(visible);
+      }
 
       function filterGuides() {
         const query = guideSearch ? guideSearch.value.trim().toLowerCase() : '';
-        const cards = guideGrid.querySelectorAll('.guide-card');
-        let visible = 0;
-        cards.forEach(function (card) {
-          const pillar = card.getAttribute('data-pillar') || '';
-          const text = (card.getAttribute('data-search') || '').toLowerCase();
-          const matchPillar = activePillar === 'all' || pillar === activePillar;
-          const matchText = !query || text.indexOf(query) !== -1;
-          const show = matchPillar && matchText;
-          card.style.display = show ? '' : 'none';
-          if (show) visible++;
-        });
-        if (guideCountEl) guideCountEl.textContent = String(visible);
+        const basePrefix = guideSearch ? (guideSearch.getAttribute('data-link-prefix') || '') : '';
+
+        if (resultsPanel && resultsGrid && query.length > 0 && guideSearch.getAttribute('data-index-url')) {
+          dirSections.forEach(function (sec) { sec.style.display = 'none'; });
+          ensureSearchIndex(function (items) {
+            const terms = query.split(/\s+/).filter(Boolean);
+            currentMatches = items.filter(function (g) {
+              if (activePillar !== 'all' && g.p !== activePillar) return false;
+              const hay = (g.t + ' ' + g.d + ' ' + g.k + ' ' + g.m + ' ' + g.l).toLowerCase();
+              return terms.every(function (term) { return hay.indexOf(term) !== -1; });
+            });
+            shownLimit = PAGE_SIZE;
+            if (guideCountEl) guideCountEl.textContent = String(currentMatches.length);
+            renderSearchMatches(basePrefix);
+          });
+          return;
+        }
+
+        if (resultsPanel) resultsPanel.hidden = true;
+        filterDirectoryFallback(query);
       }
 
       function activatePillar(pillarId, shouldScroll) {
@@ -82,8 +216,12 @@
         });
         if (!matchedTab) return false;
 
-        pillarTabs.forEach((t) => t.classList.remove('is-active'));
+        pillarTabs.forEach(function (t) {
+          t.classList.remove('is-active');
+          t.setAttribute('aria-selected', 'false');
+        });
         matchedTab.classList.add('is-active');
+        matchedTab.setAttribute('aria-selected', 'true');
         activePillar = pillarId;
         filterGuides();
 
@@ -115,19 +253,28 @@
         });
       });
 
-      if (guideSearch) {
-        guideSearch.addEventListener('input', filterGuides);
+      if (loadMoreBtn) {
+        loadMoreBtn.addEventListener('click', function () {
+          shownLimit += PAGE_SIZE;
+          const basePrefix = guideSearch ? (guideSearch.getAttribute('data-link-prefix') || '') : '';
+          renderSearchMatches(basePrefix);
+        });
       }
 
-      // Apply pillar filter on initial load when arriving via /guides/#pillar-id
+      if (guideSearch) {
+        let debounceTimer = null;
+        guideSearch.addEventListener('input', function () {
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(filterGuides, 90);
+        });
+      }
+
       syncFromHash(true);
 
-      // Apply pillar filter when clicking footer/in-page links while already on /guides/
       window.addEventListener('hashchange', function () {
         syncFromHash(true);
       });
 
-      // Handle clicking footer #pillar links smoothly when already on /guides/
       document.querySelectorAll('.site-footer a[href*="#"]').forEach(function (link) {
         link.addEventListener('click', function (e) {
           const hashPart = (link.getAttribute('href') || '').split('#')[1] || '';
