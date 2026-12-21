@@ -204,9 +204,9 @@
 
       
       <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
-      <p>In Entra ID, an application object defines software globally while a Service Principal represents that app inside a specific tenant. Seeing `Add service principal` marks the exact moment an external or newly registered app enters your directory.</p>
+      <p>In Entra ID, an application object defines software globally while a Service Principal represents that app inside a specific tenant. Seeing <code>Add service principal</code> marks the exact moment an external or newly registered app enters your directory.</p>
       <p>Not every entry indicates compromise—legitimate SaaS trials trigger it too—so context from paired permission grants and publisher metadata determines risk.</p>
-      <p>Cross-reference `AppId` against known first-party Microsoft IDs and approved SaaS catalogs. Unverified external apps immediately followed by `Consent to application` or `Add app role assignment to service principal` deserve priority review.</p>
+      <p>Cross-reference <code>AppId</code> against known first-party Microsoft IDs and approved SaaS catalogs. Unverified external apps immediately followed by <code>Consent to application</code> or <code>Add app role assignment to service principal</code> deserve priority review.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Analyzing Add Service Principal Events for Entra Persistence Risks forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0003 / T1098</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Add service principal Entra logs</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Add service principal…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -237,7 +237,7 @@
 
       
       <h2 id="scenario">Step-by-Step Attack Reconstruction Timeline</h2>
-      <p>A Finance analyst clicked a document-sharing link that silently provisioned an external multi-tenant app, generating `Add service principal` from `198.51.100.71` for `finance.user@contoso-demo.invalid`. AuditVane flagged AV-005, linking the new Service Principal to a subsequent delegated consent grant.</p>
+      <p>A Finance analyst clicked a document-sharing link that silently provisioned an external multi-tenant app, generating <code>Add service principal</code> from <code>198.51.100.71</code> for <code>finance.user@contoso-demo.invalid</code>. AuditVane flagged AV-005, linking the new Service Principal to a subsequent delegated consent grant.</p>
 
       <h2 id="payload">Sample Add Service Principal Audit Payload</h2>
       <pre><code>{
@@ -250,7 +250,7 @@
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;finance.user@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;198.51.100.71&quot; } },
   &quot;targetResources&quot;: [{ &quot;type&quot;: &quot;ServicePrincipal&quot;, &quot;displayName&quot;: &quot;PDF-Cloud-Preview&quot;, &quot;modifiedProperties&quot;: [{ &quot;displayName&quot;: &quot;ServicePrincipal.AppId&quot;, &quot;newValue&quot;: &quot;4444aaaa-5555-bbbb-6666-cccc7777dddd&quot; }] }]
 }</code></pre>
-      <p>Extracting `ServicePrincipal.AppId` lets responders pivot cleanly into `AADServicePrincipalSignInLogs` and `MailItemsAccessed` telemetry.</p>
+      <p>Extracting <code>ServicePrincipal.AppId</code> lets responders pivot cleanly into <code>AADServicePrincipalSignInLogs</code> and <code>MailItemsAccessed</code> telemetry.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <div class="table-scroll">
@@ -298,15 +298,15 @@ PDF-Cloud-Preview  4444aaaa-5555-bbbb-6666-cccc7777dddd True</code></pre>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
-        <li style="margin-bottom:10px;">Inspect AV-005 alerts for `Add service principal` events across Entra Audit JSON.</li>
-        <li style="margin-bottom:10px;">Check `AppOwnerOrganizationId` and publisher verification inside Enterprise Applications.</li>
-        <li style="margin-bottom:10px;">Pivot on `correlationId` to enumerate any delegated or application permissions attached.</li>
-        <li style="margin-bottom:10px;">Set `AccountEnabled` to `$false` or remove unapproved enterprise apps after owner check.</li>
+        <li style="margin-bottom:10px;">Inspect AV-005 alerts for <code>Add service principal</code> events across Entra Audit JSON.</li>
+        <li style="margin-bottom:10px;">Check <code>AppOwnerOrganizationId</code> and publisher verification inside Enterprise Applications.</li>
+        <li style="margin-bottom:10px;">Pivot on <code>correlationId</code> to enumerate any delegated or application permissions attached.</li>
+        <li style="margin-bottom:10px;">Set <code>AccountEnabled</code> to <code>$false</code> or remove unapproved enterprise apps after owner check.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Unapproved Service Principal disabled or removed from the tenant.</li><li style="margin-bottom:6px;">All associated OAuth grants and role assignments cleared.</li><li style="margin-bottom:6px;">User consent settings tightened to prevent repeat shadow IT onboarding.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Microsoft rolls out new first-party service principals automatically; verify `AppOwnerOrganizationId` before disabling unknown platform entries.</p>
+      <p>Microsoft rolls out new first-party service principals automatically; verify <code>AppOwnerOrganizationId</code> before disabling unknown platform entries.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -320,7 +320,7 @@ PDF-Cloud-Preview  4444aaaa-5555-bbbb-6666-cccc7777dddd True</code></pre>
       </details>
       <details class="faq-item">
         <summary>Is disabling a Service Principal safer than immediate deletion?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Disabling (`AccountEnabled = false`) stops sign-ins immediately while preserving metadata for investigation.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Disabling (<code>AccountEnabled = false</code>) stops sign-ins immediately while preserving metadata for investigation.</p>
       </details>
 
       <section class="references-box" aria-label="Primary Sources and References">
@@ -499,7 +499,7 @@ PDF-Cloud-Preview  4444aaaa-5555-bbbb-6666-cccc7777dddd True</code></pre>
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

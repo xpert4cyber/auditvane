@@ -209,10 +209,10 @@
 
       
       <h2 id="overview">Architecture &amp; Telemetry Context</h2>
-      <p>Seeing `conditionalAccessStatus: &quot;notApplied&quot;` on an external login to Microsoft Graph or Exchange Online is one of the fastest ways to spot an identity architecture blind spot during an incident. It literally tells you that every single Conditional Access guardrail in your tenant skipped that authentication flow.</p>
-      <p>Even more valuable, inspecting the nested `appliedConditionalAccessPolicies` array inside Entra Sign-In JSON explains policy by policy *why* a rule matched, blocked, passed, or skipped (`conditionsNotSatisfied`, `reportOnlyFailure`, or user exclusions).</p>
-      <p>Every Entra Sign-In record includes both the top-level `conditionalAccessStatus` summary (`success`, `failure`, `notApplied`) and an array `appliedConditionalAccessPolicies[]` listing each tenant policy’s `displayName`, `enforcedGrantControls`, `result`, and `conditionsNotSatisfied`.</p>
-      <p>Crucially, policies running in **Report-Only** mode leave `reportOnlyFailure` inside `appliedConditionalAccessPolicies`—allowing responders to spot active attacker sessions that *would* have been stopped had the policy been flipped from Report-Only to On. AuditVane flattens these policy arrays automatically and surfaces `failure` events under rule `AV-006`.</p>
+      <p>Seeing <code>conditionalAccessStatus: &quot;notApplied&quot;</code> on an external login to Microsoft Graph or Exchange Online is one of the fastest ways to spot an identity architecture blind spot during an incident. It literally tells you that every single Conditional Access guardrail in your tenant skipped that authentication flow.</p>
+      <p>Even more valuable, inspecting the nested <code>appliedConditionalAccessPolicies</code> array inside Entra Sign-In JSON explains policy by policy *why* a rule matched, blocked, passed, or skipped (<code>conditionsNotSatisfied</code>, <code>reportOnlyFailure</code>, or user exclusions).</p>
+      <p>Every Entra Sign-In record includes both the top-level <code>conditionalAccessStatus</code> summary (<code>success</code>, <code>failure</code>, <code>notApplied</code>) and an array <code>appliedConditionalAccessPolicies[]</code> listing each tenant policy’s <code>displayName</code>, <code>enforcedGrantControls</code>, <code>result</code>, and <code>conditionsNotSatisfied</code>.</p>
+      <p>Crucially, policies running in <strong>Report-Only</strong> mode leave <code>reportOnlyFailure</code> inside <code>appliedConditionalAccessPolicies</code>—allowing responders to spot active attacker sessions that *would* have been stopped had the policy been flipped from Report-Only to On. AuditVane flattens these policy arrays automatically and surfaces <code>failure</code> events under rule <code>AV-006</code>.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Conditional Access Status Explained: Success, Failure &amp; NotApplied in Forensics forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -220,13 +220,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra ID &amp; AiTM Detectio</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra &amp; AiTM</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1556 / T1078</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#d97706" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">conditionalAccessStatus notApplied</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">conditionalAccessStatus…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -292,7 +292,7 @@
   ],
   &quot;status&quot;: { &quot;errorCode&quot;: 0 }
 }</code></pre>
-      <p>The nested `conditionsNotSatisfied: &quot;clientApps&quot;` pinpoints the exact misconfiguration: the MFA rule never fired on IMAP4, leaving the door open.</p>
+      <p>The nested <code>conditionsNotSatisfied: &quot;clientApps&quot;</code> pinpoints the exact misconfiguration: the MFA rule never fired on IMAP4, leaving the door open.</p>
 
       <h2 id="hunting">Hunt Conditional Access Gaps &amp; Blocks in Sentinel KQL</h2>
       <pre><code>// Find successful logins where Conditional Access was NOT applied:
@@ -308,22 +308,22 @@ SigninLogs | where ResultType == &quot;53003&quot; | project TimeGenerated, User
 hr.lead@contoso-demo.invalid       3    [&quot;Legacy Mail Sync&quot;]         [&quot;IMAP4&quot;]        [&quot;45.155.205.19&quot;]</code></pre>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>After an incident hits a legacy service mailbox, the IT director insists &quot;MFA is mandatory for all users.&quot; Loading Entra Sign-In JSON into AuditVane reveals `conditionalAccessStatus: &quot;notApplied&quot;` on a successful login from Bucharest (`45.155.205.19`) via `IMAP4`.</p>
-      <p>Opening the Event Inspector shows `appliedConditionalAccessPolicies[0].conditionsNotSatisfied = &quot;clientApps&quot;` on the company’s MFA policy—proving the policy targeted Browser and Mobile/Desktop apps only, leaving IMAP4 completely unguarded.</p>
+      <p>After an incident hits a legacy service mailbox, the IT director insists &quot;MFA is mandatory for all users.&quot; Loading Entra Sign-In JSON into AuditVane reveals <code>conditionalAccessStatus: &quot;notApplied&quot;</code> on a successful login from Bucharest (<code>45.155.205.19</code>) via <code>IMAP4</code>.</p>
+      <p>Opening the Event Inspector shows <code>appliedConditionalAccessPolicies[0].conditionsNotSatisfied = &quot;clientApps&quot;</code> on the company’s MFA policy—proving the policy targeted Browser and Mobile/Desktop apps only, leaving IMAP4 completely unguarded.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
         <li style="margin-bottom:10px;">Drop Entra Sign-In JSON exports into AuditVane and check AV-006 (CA failures) and AV-002 (legacy client gaps).</li>
-        <li style="margin-bottom:10px;">Search AuditVane for `notApplied` across `conditionalAccessStatus` to spot any successful external login skipping Conditional Access.</li>
-        <li style="margin-bottom:10px;">Open the Event Inspector on `notApplied` rows and read `appliedConditionalAccessPolicies` -&gt; `conditionsNotSatisfied` to diagnose whether a user exclusion, app exclusion, or `clientApps` condition skipped enforcement.</li>
-        <li style="margin-bottom:10px;">Audit all Conditional Access user exclusion groups—ensure only true break-glass `.onmicrosoft.com` accounts are excluded.</li>
-        <li style="margin-bottom:10px;">Promote high-value `reportOnlyFailure` policies (like Device Code flow blocks or Risky Sign-In blocks) to On.</li>
+        <li style="margin-bottom:10px;">Search AuditVane for <code>notApplied</code> across <code>conditionalAccessStatus</code> to spot any successful external login skipping Conditional Access.</li>
+        <li style="margin-bottom:10px;">Open the Event Inspector on <code>notApplied</code> rows and read <code>appliedConditionalAccessPolicies</code> -&gt; <code>conditionsNotSatisfied</code> to diagnose whether a user exclusion, app exclusion, or <code>clientApps</code> condition skipped enforcement.</li>
+        <li style="margin-bottom:10px;">Audit all Conditional Access user exclusion groups—ensure only true break-glass <code>.onmicrosoft.com</code> accounts are excluded.</li>
+        <li style="margin-bottom:10px;">Promote high-value <code>reportOnlyFailure</code> policies (like Device Code flow blocks or Risky Sign-In blocks) to On.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Zero unexpected external logins showing conditionalAccessStatus = notApplied.</li><li style="margin-bottom:6px;">All CA user exclusion groups reviewed and stripped of ordinary employees or admins.</li><li style="margin-bottom:6px;">Accounts hitting 53003 from foreign IPs given mandatory password resets.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Tenants running **Microsoft Entra Security Defaults** (rather than Conditional Access) ALWAYS log `conditionalAccessStatus: &quot;notApplied&quot;` because Security Defaults enforces protections outside the Conditional Access policy engine. Confirm whether the tenant uses Conditional Access or Security Defaults before assuming an outage.</p>
-      <p>Certain Microsoft background token broker checks or Windows sign-in telemetry also legitimately emit `notApplied` when targeting non-user resource endpoints—check `appDisplayName` and `ipAddress` context first.</p>
+      <p>Tenants running <strong>Microsoft Entra Security Defaults</strong> (rather than Conditional Access) ALWAYS log <code>conditionalAccessStatus: &quot;notApplied&quot;</code> because Security Defaults enforces protections outside the Conditional Access policy engine. Confirm whether the tenant uses Conditional Access or Security Defaults before assuming an outage.</p>
+      <p>Certain Microsoft background token broker checks or Windows sign-in telemetry also legitimately emit <code>notApplied</code> when targeting non-user resource endpoints—check <code>appDisplayName</code> and <code>ipAddress</code> context first.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -332,7 +332,7 @@ hr.lead@contoso-demo.invalid       3    [&quot;Legacy Mail Sync&quot;]         [
         <p style="margin:8px 0 0;color:var(--text-muted);">Typical causes are excluded user groups, excluded cloud applications, legacy clientAppUsed protocols not targeted by the rule, or non-user resource registrations.</p>
       </details>
       <details class="faq-item">
-        <summary>Should I investigate failed CA sign-ins (`failure` / 53003)?</summary>
+        <summary>Should I investigate failed CA sign-ins (<code>failure</code> / 53003)?</summary>
         <p style="margin:8px 0 0;color:var(--text-muted);">Yes! When an external attacker triggers 53003, it frequently means they already possess the user’s valid password and only got stopped by a geo or device rule.</p>
       </details>
       <details class="faq-item">
@@ -522,7 +522,7 @@ hr.lead@contoso-demo.invalid       3    [&quot;Legacy Mail Sync&quot;]         [
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

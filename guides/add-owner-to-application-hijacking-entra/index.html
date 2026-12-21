@@ -204,7 +204,7 @@
 
       
       <h2 id="overview">Architecture &amp; Telemetry Context</h2>
-      <p>Application ownership delegates significant control over a single app object while bypassing broad directory role alerts. That is why SOC teams monitor `Add owner to application` alongside credential and permission logs.</p>
+      <p>Application ownership delegates significant control over a single app object while bypassing broad directory role alerts. That is why SOC teams monitor <code>Add owner to application</code> alongside credential and permission logs.</p>
       <p>Governance gaps arise when former employees, contractors, or shared accounts remain listed as owners on production automation apps.</p>
       <p>Prioritize ownership additions involving apps that hold elevated Microsoft Graph permissions or high user counts. Cross-check whether the newly added owner is an approved engineering team member or service principal.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0004 / T1098</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Add owner to application Entra</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Add owner to application…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -280,7 +280,7 @@
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;app.admin@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;192.0.2.74&quot; } },
   &quot;targetResources&quot;: [{ &quot;type&quot;: &quot;User&quot;, &quot;userPrincipalName&quot;: &quot;temp.qa@contoso-demo.invalid&quot; }, { &quot;type&quot;: &quot;Application&quot;, &quot;displayName&quot;: &quot;Prod-HR-Connector&quot; }]
 }</code></pre>
-      <p>Both the new owner and target application are listed cleanly in `targetResources`, simplifying asset-criticality triage.</p>
+      <p>Both the new owner and target application are listed cleanly in <code>targetResources</code>, simplifying asset-criticality triage.</p>
 
       <h2 id="hunting">Audit Current Owners of Privileged Apps</h2>
       <pre><code>AuditLogs
@@ -293,13 +293,13 @@ Get-MgApplicationOwner -ApplicationId &quot;&lt;app-obj-id&gt;&quot; | Select-Ob
 1111aaaa-0000-4000-8000-000000001011 temp.qa@contoso-demo.invalid</code></pre>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>An analyst spotted `Add owner to application` granting `temp.qa@contoso-demo.invalid` ownership of `Prod-HR-Connector` from `192.0.2.74`. Reviewing the event quickly prevented unauthorized credential or callback modifications.</p>
+      <p>An analyst spotted <code>Add owner to application</code> granting <code>temp.qa@contoso-demo.invalid</code> ownership of <code>Prod-HR-Connector</code> from <code>192.0.2.74</code>. Reviewing the event quickly prevented unauthorized credential or callback modifications.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
         <li style="margin-bottom:10px;">Identify the target application and enumerate its active Graph permissions.</li>
         <li style="margin-bottom:10px;">Validate the new owner’s business justification with the application steward.</li>
-        <li style="margin-bottom:10px;">Review subsequent `Update application` or credential events tied to the same app.</li>
+        <li style="margin-bottom:10px;">Review subsequent <code>Update application</code> or credential events tied to the same app.</li>
         <li style="margin-bottom:10px;">Remove unapproved owners and schedule quarterly ownership attestations.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Unapproved owners stripped from the App Registration.</li><li style="margin-bottom:6px;">No unauthorized secrets, certs, or redirect URIs added after ownership change.</li><li style="margin-bottom:6px;">Orphaned apps assigned to accountable business owner groups.</li></ul>
@@ -498,7 +498,7 @@ Get-MgApplicationOwner -ApplicationId &quot;&lt;app-obj-id&gt;&quot; | Select-Ob
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

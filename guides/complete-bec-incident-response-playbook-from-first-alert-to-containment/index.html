@@ -212,7 +212,7 @@
       <p>A partial containment in Microsoft 365 is worse than none at all: resetting a victim’s password without revoking active refresh tokens, deleting rogue Authenticator apps, or removing illicit OAuth consents gives the intruder a false sense of urgency to pivot faster before getting locked out.</p>
       <p>This end-to-end M365 BEC playbook orders every triage, eradication, scoping, and recovery step in strict sequence so small IT teams and enterprise SOCs close every backdoor simultaneously.</p>
       <p>Modern cloud compromises routinely span three planes at once: Identity (Entra ID Sign-In cookies, PRT, and MFA security info), Applications (OAuth2PermissionGrants and Graph CLI apps), and Exchange/SharePoint Data (stealth Inbox Rules, SendAs, ForwardingSmtpAddress, and FileDownloaded bursts).</p>
-      <p>Merging Entra Sign-In JSON, Entra Audit JSON, and Purview UAL CSV exports inside AuditVane gives responders one unified UTC kill chain—surfacing all 12 rules (`AV-001`–`AV-012`) and generating a client-side Markdown report ready for executive briefing or cyber insurance claims.</p>
+      <p>Merging Entra Sign-In JSON, Entra Audit JSON, and Purview UAL CSV exports inside AuditVane gives responders one unified UTC kill chain—surfacing all 12 rules (<code>AV-001</code>–<code>AV-012</code>) and generating a client-side Markdown report ready for executive briefing or cyber insurance claims.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Complete BEC Incident Response Playbook: First Alert to Verified Containment forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -220,13 +220,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">BEC &amp; Exchange Forensics</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">BEC &amp; Exchange</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1566 / T1114 / T1098</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#dc2626" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">BEC incident response playbook M36</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">BEC incident response…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -243,8 +243,8 @@
 
       
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>A finance lead reports receiving an unexpected MFA notification followed by a strange email draft. Within 10 minutes, the responder exports 30 days of Entra Sign-In + Directory Audit JSON and 90 days of Purview UAL CSV, temporarily blocks sign-in, resets credentials, runs `Revoke-MgUserSignInSession`, and drops the raw logs into AuditVane.</p>
-      <p>AuditVane immediately uncovers the full chain: Evilginx cookie replay from Frankfurt (`AV-003`/`AV-006`), a newly registered Pixel 8 Authenticator (`AV-004`), an illicit PDF Viewer OAuth consent (`AV-005`), a mailbox keyword search for &quot;wire&quot; (`AV-007`), and a stealth `..` rule moving replies to RSS Feeds (`AV-001`). All five persistence doors are purged in 25 minutes.</p>
+      <p>A finance lead reports receiving an unexpected MFA notification followed by a strange email draft. Within 10 minutes, the responder exports 30 days of Entra Sign-In + Directory Audit JSON and 90 days of Purview UAL CSV, temporarily blocks sign-in, resets credentials, runs <code>Revoke-MgUserSignInSession</code>, and drops the raw logs into AuditVane.</p>
+      <p>AuditVane immediately uncovers the full chain: Evilginx cookie replay from Frankfurt (<code>AV-003</code>/<code>AV-006</code>), a newly registered Pixel 8 Authenticator (<code>AV-004</code>), an illicit PDF Viewer OAuth consent (<code>AV-005</code>), a mailbox keyword search for &quot;wire&quot; (<code>AV-007</code>), and a stealth <code>..</code> rule moving replies to RSS Feeds (<code>AV-001</code>). All five persistence doors are purged in 25 minutes.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <div class="table-scroll">
@@ -313,16 +313,16 @@ Id                                   Type
       <ol>
         <li style="margin-bottom:10px;">Preserve raw telemetry first: export 30 days of Entra Interactive + Non-Interactive Sign-Ins (JSON), Entra Directory Audit (JSON), and 90+ days of Purview UAL (CSV).</li>
         <li style="margin-bottom:10px;">Contain the identity: reset the user’s password to a strong unique secret AND immediately run Revoke-MgUserSignInSession.</li>
-        <li style="margin-bottom:10px;">Purge rogue MFA: list all authentication methods (`Get-MgUserAuthenticationMethod`), verify each phone/authenticator device verbally with the employee, and delete unknown entries.</li>
-        <li style="margin-bottom:10px;">Purge OAuth grants: check `Get-MgOauth2PermissionGrant` and AuditVane AV-005 hits to delete any rogue Enterprise Applications.</li>
-        <li style="margin-bottom:10px;">Sanitize Exchange: inspect `Get-InboxRule -IncludeHidden`, `Get-Mailbox` forwarding, `Get-MailboxPermission` delegates, and restore any emails hidden in RSS Feeds or Recoverable Items\Purges.</li>
-        <li style="margin-bottom:10px;">Scope impact &amp; harden: drop all logs into AuditVane, review `MailItemsAccessed`, `Send`, and `FileDownloaded`, issue vendor fraud warnings if financial threads were exposed, and migrate the user to phishing-resistant FIDO2/Passkey MFA.</li>
+        <li style="margin-bottom:10px;">Purge rogue MFA: list all authentication methods (<code>Get-MgUserAuthenticationMethod</code>), verify each phone/authenticator device verbally with the employee, and delete unknown entries.</li>
+        <li style="margin-bottom:10px;">Purge OAuth grants: check <code>Get-MgOauth2PermissionGrant</code> and AuditVane AV-005 hits to delete any rogue Enterprise Applications.</li>
+        <li style="margin-bottom:10px;">Sanitize Exchange: inspect <code>Get-InboxRule -IncludeHidden</code>, <code>Get-Mailbox</code> forwarding, <code>Get-MailboxPermission</code> delegates, and restore any emails hidden in RSS Feeds or Recoverable Items\Purges.</li>
+        <li style="margin-bottom:10px;">Scope impact &amp; harden: drop all logs into AuditVane, review <code>MailItemsAccessed</code>, <code>Send</code>, and <code>FileDownloaded</code>, issue vendor fraud warnings if financial threads were exposed, and migrate the user to phishing-resistant FIDO2/Passkey MFA.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Zero active unrecognized sessions or Non-Interactive token refreshes after containment timestamp.</li><li style="margin-bottom:6px;">All MFA methods, OAuth grants, Inbox Rules, and Forwarding properties verified clean.</li><li style="margin-bottom:6px;">Final post-containment UAL + Entra sweep confirms zero lingering attacker IOCs.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
       <p>Always verify verbally by phone (never via email or Teams chat on the potentially compromised tenant!) before sending bank updates or confirming MFA devices with an affected employee.</p>
-      <p>Remember that `Revoke-MgUserSignInSession` invalidates refresh tokens immediately, while short-lived access tokens may persist up to 60 minutes unless Continuous Access Evaluation (CAE) revokes them instantly.</p>
+      <p>Remember that <code>Revoke-MgUserSignInSession</code> invalidates refresh tokens immediately, while short-lived access tokens may persist up to 60 minutes unless Continuous Access Evaluation (CAE) revokes them instantly.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -340,7 +340,7 @@ Id                                   Type
       </details>
       <details class="faq-item">
         <summary>What is the most common persistence method missed after password reset?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Illicit OAuth app consents (`Mail.Read`) and rogue secondary Authenticator app registrations.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Illicit OAuth app consents (<code>Mail.Read</code>) and rogue secondary Authenticator app registrations.</p>
       </details>
 
       <section class="references-box" aria-label="Primary Sources and References">
@@ -520,7 +520,7 @@ Id                                   Type
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

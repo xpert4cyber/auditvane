@@ -199,9 +199,9 @@
 
       
       <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
-      <p>In the middle of a live Business Email Compromise, SOC teams routinely rush to extract IP addresses from raw logs and shove them into an Entra Conditional Access Named Location block list or perimeter firewall deny list. Without clean deduplication and false-positive filtering, two disasters happen: Purview’s `185.220.101.45:51422` port syntax breaks firewall parsers, OR an analyst accidentally blocks their own company VPN gateway and locks out 500 employees!</p>
+      <p>In the middle of a live Business Email Compromise, SOC teams routinely rush to extract IP addresses from raw logs and shove them into an Entra Conditional Access Named Location block list or perimeter firewall deny list. Without clean deduplication and false-positive filtering, two disasters happen: Purview’s <code>185.220.101.45:51422</code> port syntax breaks firewall parsers, OR an analyst accidentally blocks their own company VPN gateway and locks out 500 employees!</p>
       <p>Building a clean, verified IOC bundle prevents self-inflicted outages while letting you pivot across SIEM watchlists and threat-intel feeds.</p>
-      <p>Notice how Purview UAL formats IPv4 and IPv6 addresses inconsistently: `ClientIP` frequently appends an ephemeral TCP port (`185.220.101.45:51422` or `[2001:db8::1]:44312`), whereas Entra Sign-In logs omit ports. AuditVane automatically strips trailing port numbers cleanly during normalization, deduplicates every IP, UPN, UserAgent, and suspicious Target, and ranks them by frequency inside the Extracted IOCs panel and **Export IOCs JSON** download.</p>
+      <p>Notice how Purview UAL formats IPv4 and IPv6 addresses inconsistently: <code>ClientIP</code> frequently appends an ephemeral TCP port (<code>185.220.101.45:51422</code> or <code>[2001:db8::1]:44312</code>), whereas Entra Sign-In logs omit ports. AuditVane automatically strips trailing port numbers cleanly during normalization, deduplicates every IP, UPN, UserAgent, and suspicious Target, and ranks them by frequency inside the Extracted IOCs panel and <strong>Export IOCs JSON</strong> download.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Building a Clean IOC List from M365 Incident Logs for Firewall &amp; CA Blocks forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -209,13 +209,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">SharePoint, OneDrive &amp; T</text>
-      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">Threat Intelligence / Contai</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">SharePoint &amp; Teams</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">Threat Intelligence /…</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0f766e" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">extract IOCs from M365 audit logs</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">extract IOCs from M365…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -232,7 +232,7 @@
 
       
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>After triaging a merged BEC + AiTM incident across 3 Purview CSVs and 2 Entra Sign-In JSON exports, an analyst clicks **Export IOCs JSON** in AuditVane. They inspect the deduplicated list—confirming `194.26.135.210` (hosting ASN, tied to `python-requests`) and `45.155.205.19` (tied to `IMAP4` `curl`) are pure attacker infrastructure, while excluding `203.0.113.77` (the employee’s verified Austin home ISP)—and push those two IPs cleanly into an Entra Named Location Block.</p>
+      <p>After triaging a merged BEC + AiTM incident across 3 Purview CSVs and 2 Entra Sign-In JSON exports, an analyst clicks <strong>Export IOCs JSON</strong> in AuditVane. They inspect the deduplicated list—confirming <code>194.26.135.210</code> (hosting ASN, tied to <code>python-requests</code>) and <code>45.155.205.19</code> (tied to <code>IMAP4</code> <code>curl</code>) are pure attacker infrastructure, while excluding <code>203.0.113.77</code> (the employee’s verified Austin home ISP)—and push those two IPs cleanly into an Entra Named Location Block.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <div class="table-scroll">
@@ -283,7 +283,7 @@
     &quot;suspiciousTargets&quot;: [&quot;..&quot;, &quot;smtp:accounting-audit@external-drop.invalid&quot;]
   }
 }</code></pre>
-      <p>Notice how `185.220.101.45:51422` normalized cleanly to `185.220.101.45` (`count: 5`), while `suspiciousTargets` isolated both the stealth rule name (`..`) and the external SMTP drop address.</p>
+      <p>Notice how <code>185.220.101.45:51422</code> normalized cleanly to <code>185.220.101.45</code> (<code>count: 5</code>), while <code>suspiciousTargets</code> isolated both the stealth rule name (<code>..</code>) and the external SMTP drop address.</p>
 
       <h2 id="hunting">Push Verified Attacker IPs into an Entra Named Location Block via Graph</h2>
       <pre><code>Connect-MgGraph -Scopes &quot;Policy.ReadWrite.ConditionalAccess&quot;
@@ -298,23 +298,23 @@ aa119988-7766-5544-3322-1100ffeeddcc IR-Blocked-Attacker-IPs False</code></pre>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
-        <li style="margin-bottom:10px;">Filter AuditVane to **Flagged Only** events before reviewing Extracted IOCs so clean employee home/office IPs don’t pollute your block list.</li>
-        <li style="margin-bottom:10px;">Click **Export IOCs JSON** in AuditVane to download deduplicated IPs, UPNs, UserAgents, and suspicious targets.</li>
+        <li style="margin-bottom:10px;">Filter AuditVane to <strong>Flagged Only</strong> events before reviewing Extracted IOCs so clean employee home/office IPs don’t pollute your block list.</li>
+        <li style="margin-bottom:10px;">Click <strong>Export IOCs JSON</strong> in AuditVane to download deduplicated IPs, UPNs, UserAgents, and suspicious targets.</li>
         <li style="margin-bottom:10px;">Cross-reference every candidate IP against your corporate SASE/VPN allowlist and ASN lookup (avoiding global blocks on T-Mobile/AT&amp;T CG-NAT or Cloudflare ranges).</li>
-        <li style="margin-bottom:10px;">Sweep all other users across your tenant for those confirmed attacker IPs (`SigninLogs | where IPAddress in (...)`) to verify no second victim clicked the same phishing kit!</li>
-        <li style="margin-bottom:10px;">Push verified attacker IPs into an Entra Conditional Access **Blocked Named Location** policy (targeting All Users -&gt; All Cloud Apps -&gt; Block Access) and block external drop domains in Defender Tenant Allow/Block Lists.</li>
+        <li style="margin-bottom:10px;">Sweep all other users across your tenant for those confirmed attacker IPs (<code>SigninLogs | where IPAddress in (...)</code>) to verify no second victim clicked the same phishing kit!</li>
+        <li style="margin-bottom:10px;">Push verified attacker IPs into an Entra Conditional Access <strong>Blocked Named Location</strong> policy (targeting All Users -&gt; All Cloud Apps -&gt; Block Access) and block external drop domains in Defender Tenant Allow/Block Lists.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Every candidate IP verified NOT to match corporate office, VPN, or legitimate employee ISP before blocking.</li><li style="margin-bottom:6px;">Tenant-wide retrospective sweep completed across all users for every extracted attacker IP.</li><li style="margin-bottom:6px;">External forwarding drop domains added to Microsoft Defender Tenant Block List.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Don’t rely solely on IP block lists as long-term remediation! Modern phishing kits rotate residential proxy IPs daily—so IP blocks only slow down an active operator for hours, whereas `Revoke-MgUserSignInSession` + Phishing-Resistant MFA + OAuth cleanup close the root vulnerability permanently.</p>
-      <p>When sweeping IPs across Purview CSVs in Excel/PowerShell, always strip `:port` suffixes first (`$ip -replace &quot;:\d+$&quot;,&quot;&quot;`).</p>
+      <p>Don’t rely solely on IP block lists as long-term remediation! Modern phishing kits rotate residential proxy IPs daily—so IP blocks only slow down an active operator for hours, whereas <code>Revoke-MgUserSignInSession</code> + Phishing-Resistant MFA + OAuth cleanup close the root vulnerability permanently.</p>
+      <p>When sweeping IPs across Purview CSVs in Excel/PowerShell, always strip <code>:port</code> suffixes first (<code>$ip -replace &quot;:\d+$&quot;,&quot;&quot;</code>).</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
       <details class="faq-item">
         <summary>Why does AuditVane strip port numbers from Purview ClientIP fields?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Purview frequently appends ephemeral TCP source ports like `185.220.101.45:51422`. Stripping ports ensures accurate deduplication, matching against Entra Sign-Ins, and firewall-ready CIDR formatting.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Purview frequently appends ephemeral TCP source ports like <code>185.220.101.45:51422</code>. Stripping ports ensures accurate deduplication, matching against Entra Sign-Ins, and firewall-ready CIDR formatting.</p>
       </details>
       <details class="faq-item">
         <summary>Can I export IOCs directly from AuditVane?</summary>
@@ -505,7 +505,7 @@ aa119988-7766-5544-3322-1100ffeeddcc IR-Blocked-Attacker-IPs False</code></pre>
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

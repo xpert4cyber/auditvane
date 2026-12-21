@@ -206,7 +206,7 @@
       <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
       <p>One of the sneakiest post-compromise persistence traps in Exchange Online occurs when an attacker breaks into an Exchange Admin or executive account, quietly adds another compromised test or contractor account as a FullAccess delegate on the CEO’s mailbox, and steps back.</p>
       <p>Days later, the SOC detects the initial phishing click on the CEO’s account, resets the CEO’s password, revokes the CEO’s sessions, and declares containment complete—completely unaware that the attacker continues opening every CEO email directly from the forgotten delegate mailbox.</p>
-      <p>In Purview UAL (RecordType 1), administrative delegation writes Add-MailboxPermission (FullAccess/ReadPermission) and Add-RecipientPermission (SendAs/SendOnBehalf), while user-configured Outlook Delegate Access records Add-MailboxFolderPermission or Set-Mailbox -GrantSendOnBehalfTo. Attackers frequently pass `-AutoMapping $false` so the executive mailbox does not automatically appear in the delegate’s desktop Outlook sidebar.</p>
+      <p>In Purview UAL (RecordType 1), administrative delegation writes Add-MailboxPermission (FullAccess/ReadPermission) and Add-RecipientPermission (SendAs/SendOnBehalf), while user-configured Outlook Delegate Access records Add-MailboxFolderPermission or Set-Mailbox -GrantSendOnBehalfTo. Attackers frequently pass <code>-AutoMapping $false</code> so the executive mailbox does not automatically appear in the delegate’s desktop Outlook sidebar.</p>
       <p>Even after delegation is planted, MailItemsAccessed logs expose it when MailboxOwnerUPN differs from the accessing UserId (with LogonType=2 Delegate).</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Add-MailboxPermission FullAccess Delegation Persistence Detection in M365 forensic pipeline diagram">
@@ -215,13 +215,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">BEC &amp; Exchange Forensics</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">BEC &amp; Exchange</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1098.002</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#dc2626" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f87171" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Add-MailboxPermission audit log</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Add-MailboxPermission…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -303,8 +303,8 @@ ceo@contoso-demo.invalid    svc-legacy-sync@contoso.invalid    {FullAccess}</cod
       <p>Notice AutoMapping: False alongside FullAccess for svc-legacy-sync—a deliberate anti-detection parameter used to prevent desktop Outlook prompts while maintaining silent REST/OWA access.</p>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>Following a helpdesk account compromise, the intruder executes `Add-MailboxPermission -Identity ceo@company.com -User svc-legacy-sync@company.com -AccessRights FullAccess -AutoMapping $false`.</p>
-      <p>Three weeks later, the SOC audits `RecordType 1` exports inside AuditVane, catches `Add-MailboxPermission`, discovers `svc-legacy-sync` was reading the CEO’s mailbox cleanly via LogonType 2 Delegate sessions, and revokes both the ACL entry and the rogue service account.</p>
+      <p>Following a helpdesk account compromise, the intruder executes <code>Add-MailboxPermission -Identity ceo@company.com -User svc-legacy-sync@company.com -AccessRights FullAccess -AutoMapping $false</code>.</p>
+      <p>Three weeks later, the SOC audits <code>RecordType 1</code> exports inside AuditVane, catches <code>Add-MailboxPermission</code>, discovers <code>svc-legacy-sync</code> was reading the CEO’s mailbox cleanly via LogonType 2 Delegate sessions, and revokes both the ACL entry and the rogue service account.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
@@ -318,7 +318,7 @@ ceo@contoso-demo.invalid    svc-legacy-sync@contoso.invalid    {FullAccess}</cod
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Get-MailboxPermission shows only approved executive assistants and authorized apps.</li><li style="margin-bottom:6px;">Rogue trustee account disabled and sessions revoked.</li><li style="margin-bottom:6px;">All SendAs and Inbox folder permissions verified clean.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Security teams frequently forget Add-MailboxFolderPermission (such as granting Reviewer/Editor directly on `executive@domain.com:\Inbox`). Check folder-level permissions as well as top-level mailbox FullAccess.</p>
+      <p>Security teams frequently forget Add-MailboxFolderPermission (such as granting Reviewer/Editor directly on <code>executive@domain.com:\Inbox</code>). Check folder-level permissions as well as top-level mailbox FullAccess.</p>
       <p>Shared mailboxes legitimately grant FullAccess to security groups—focus on newly added individual users or anomalous service accounts.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
@@ -517,7 +517,7 @@ ceo@contoso-demo.invalid    svc-legacy-sync@contoso.invalid    {FullAccess}</cod
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

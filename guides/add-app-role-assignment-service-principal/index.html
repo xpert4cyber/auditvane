@@ -204,9 +204,9 @@
 
       
       <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
-      <p>Unlike delegated permissions tied to a single user’s rights, Application Permissions operate directly as a background identity across the entire tenant. Entra emits `Add app role assignment to service principal` whenever one is granted.</p>
+      <p>Unlike delegated permissions tied to a single user’s rights, Application Permissions operate directly as a background identity across the entire tenant. Entra emits <code>Add app role assignment to service principal</code> whenever one is granted.</p>
       <p>Because these permissions bypass user MFA and continue working silently for automated scripts, strict auditing is essential.</p>
-      <p>Examine `AppRole.Value` inside `modifiedProperties` and verify the recipient Service Principal against approved automation inventories. Treat directory write, role management, and tenant-wide mail or file grants as critical.</p>
+      <p>Examine <code>AppRole.Value</code> inside <code>modifiedProperties</code> and verify the recipient Service Principal against approved automation inventories. Treat directory write, role management, and tenant-wide mail or file grants as critical.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Detecting Add App Role Assignment to Service Principal in Entra Logs forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0004 / T1098</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Add app role assignment to service</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Add app role assignment…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -290,22 +290,22 @@ Microsoft Graph     e2a3a72e-5f79-4c64-b1b1-878b674786c9 2026-12-10T23:05:40Z</c
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;app.admin@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;198.51.100.12&quot; } },
   &quot;targetResources&quot;: [{ &quot;type&quot;: &quot;ServicePrincipal&quot;, &quot;displayName&quot;: &quot;Microsoft Graph&quot;, &quot;modifiedProperties&quot;: [{ &quot;displayName&quot;: &quot;AppRole.Value&quot;, &quot;newValue&quot;: &quot;Mail.ReadWrite&quot; }, { &quot;displayName&quot;: &quot;ServicePrincipal.DisplayName&quot;, &quot;newValue&quot;: &quot;Invoice-Export-Worker&quot; }] }]
 }</code></pre>
-      <p>Notice the permission name `Mail.ReadWrite` paired with `Invoice-Export-Worker` inside `modifiedProperties`, confirming app-only tenant-wide mailbox write access.</p>
+      <p>Notice the permission name <code>Mail.ReadWrite</code> paired with <code>Invoice-Export-Worker</code> inside <code>modifiedProperties</code>, confirming app-only tenant-wide mailbox write access.</p>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>An overnight audit review spotted `Add app role assignment to service principal` granting `Mail.ReadWrite` to `Invoice-Export-Worker` initiated by `app.admin@contoso-demo.invalid` from `198.51.100.12`. AuditVane raised AV-005 immediately so responders could verify and remove the unapproved tenant-wide scope.</p>
+      <p>An overnight audit review spotted <code>Add app role assignment to service principal</code> granting <code>Mail.ReadWrite</code> to <code>Invoice-Export-Worker</code> initiated by <code>app.admin@contoso-demo.invalid</code> from <code>198.51.100.12</code>. AuditVane raised AV-005 immediately so responders could verify and remove the unapproved tenant-wide scope.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
-        <li style="margin-bottom:10px;">Filter AV-005 findings for `Add app role assignment to service principal`.</li>
-        <li style="margin-bottom:10px;">Translate `AppRoleId` to its permission string and assess tenant blast radius.</li>
-        <li style="margin-bottom:10px;">Check `AADServicePrincipalSignInLogs` for unexpected source IPs using the app.</li>
+        <li style="margin-bottom:10px;">Filter AV-005 findings for <code>Add app role assignment to service principal</code>.</li>
+        <li style="margin-bottom:10px;">Translate <code>AppRoleId</code> to its permission string and assess tenant blast radius.</li>
+        <li style="margin-bottom:10px;">Check <code>AADServicePrincipalSignInLogs</code> for unexpected source IPs using the app.</li>
         <li style="margin-bottom:10px;">Remove unapproved role assignments and review the granting administrator account.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Unapproved application permissions removed from the Service Principal.</li><li style="margin-bottom:6px;">High-privilege Graph roles documented and restricted via least privilege.</li><li style="margin-bottom:6px;">Managed identities or scoped Exchange RBAC evaluated where possible.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>App role assignments do not show up when querying `Get-MgOauth2PermissionGrant`; always inspect `AppRoleAssignments` separately.</p>
+      <p>App role assignments do not show up when querying <code>Get-MgOauth2PermissionGrant</code>; always inspect <code>AppRoleAssignments</code> separately.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -498,7 +498,7 @@ Microsoft Graph     e2a3a72e-5f79-4c64-b1b1-878b674786c9 2026-12-10T23:05:40Z</c
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

@@ -204,9 +204,9 @@
 
       
       <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
-      <p>Modern Entra tenants tie directory roles, MFA exclusions, and SaaS admin access directly to security groups. Consequently, `Add member to group` can carry the same security weight as direct role escalation.</p>
+      <p>Modern Entra tenants tie directory roles, MFA exclusions, and SaaS admin access directly to security groups. Consequently, <code>Add member to group</code> can carry the same security weight as direct role escalation.</p>
       <p>Alerting selectively on Tier-0 groups keeps SOC volume low while catching high-impact membership drift immediately.</p>
-      <p>Maintain a watchlist of `isAssignableToRole = true` groups, CA exclusion groups, and privileged app groups. Correlate `targetResources` membership adds with unexpected user accounts or off-hours admin actions.</p>
+      <p>Maintain a watchlist of <code>isAssignableToRole = true</code> groups, CA exclusion groups, and privileged app groups. Correlate <code>targetResources</code> membership adds with unexpected user accounts or off-hours admin actions.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Hunting Add Member to Group for Entra Privilege Escalation forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0004 / T1098</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Add member to group Entra audit</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Add member to group Entra…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -291,10 +291,10 @@ AuditLogs
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;iam.helper@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;203.0.113.84&quot; } },
   &quot;targetResources&quot;: [{ &quot;type&quot;: &quot;User&quot;, &quot;userPrincipalName&quot;: &quot;sales.temp@contoso-demo.invalid&quot; }, { &quot;type&quot;: &quot;Group&quot;, &quot;displayName&quot;: &quot;CA-Exclude-Legacy-Apps&quot; }]
 }</code></pre>
-      <p>Cross-referencing `CA-Exclude-Legacy-Apps` against the tenant’s Tier-0 group list immediately elevates this routine-looking operation.</p>
+      <p>Cross-referencing <code>CA-Exclude-Legacy-Apps</code> against the tenant’s Tier-0 group list immediately elevates this routine-looking operation.</p>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>An analyst monitoring Tier-0 groups spotted `Add member to group` placing `sales.temp@contoso-demo.invalid` into `CA-Exclude-Legacy-Apps` initiated from `203.0.113.84`. Rapid rollback closed the policy exemption before sign-in exposure widened.</p>
+      <p>An analyst monitoring Tier-0 groups spotted <code>Add member to group</code> placing <code>sales.temp@contoso-demo.invalid</code> into <code>CA-Exclude-Legacy-Apps</code> initiated from <code>203.0.113.84</code>. Rapid rollback closed the policy exemption before sign-in exposure widened.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
@@ -306,7 +306,7 @@ AuditLogs
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Unapproved member removed from the privileged or exclusion group.</li><li style="margin-bottom:6px;">No lingering sessions or policy bypass sign-ins detected.</li><li style="margin-bottom:6px;">Sensitive group watchlist updated with new policy exemptions.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Avoid alerting on every `Add member to group` tenant-wide; high noise hides genuine additions to exclusion and role-assignable groups.</p>
+      <p>Avoid alerting on every <code>Add member to group</code> tenant-wide; high noise hides genuine additions to exclusion and role-assignable groups.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -499,7 +499,7 @@ AuditLogs
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>
