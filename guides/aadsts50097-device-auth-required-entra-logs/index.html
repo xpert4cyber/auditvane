@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AADSTS50097 Device Auth Log Hunting Guide | AuditVane</title>
+  <meta name="description" content="Hunt AADSTS50097 device authentication required logs in Entra ID to spot valid credentials or stolen tokens replayed from unmanaged attacker devices.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://www.auditvane.org/guides/aadsts50097-device-auth-required-entra-logs/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#0284c7">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AuditVane">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="AADSTS50097 Device Auth Log Hunting Guide | AuditVane">
+  <meta property="og:description" content="Hunt AADSTS50097 device authentication required logs in Entra ID to spot valid credentials or stolen tokens replayed from unmanaged attacker devices.">
+  <meta property="og:url" content="https://www.auditvane.org/guides/aadsts50097-device-auth-required-entra-logs/">
+  <meta property="og:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AuditVane client-side M365 Unified Audit Log and Entra Sign-In forensics workbench">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AADSTS50097 Device Auth Log Hunting Guide | AuditVane">
+  <meta name="twitter:description" content="Hunt AADSTS50097 device authentication required logs in Entra ID to spot valid credentials or stolen tokens replayed from unmanaged attacker devices.">
+  <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.png">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.auditvane.org/#org",
+      "name": "AuditVane Security Research",
+      "url": "https://www.auditvane.org/",
+      "sameAs": [
+        "https://github.com/xpert4cyber/auditvane",
+        "https://github.com/xpert4cyber"
+      ],
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/logo-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.auditvane.org/#website",
+      "name": "AuditVane",
+      "url": "https://www.auditvane.org/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://www.auditvane.org/guides/aadsts50097-device-auth-required-entra-logs/#article",
+      "headline": "AADSTS50097 Hunting: Detecting Unmanaged Device Access Attempts in Entra ID",
+      "description": "Hunt AADSTS50097 device authentication required logs in Entra ID to spot valid credentials or stolen tokens replayed from unmanaged attacker devices.",
+      "url": "https://www.auditvane.org/guides/aadsts50097-device-auth-required-entra-logs/",
+      "inLanguage": "en",
+      "wordCount": 829,
+      "articleSection": "Entra ID & AiTM Detection",
+      "keywords": "AADSTS50097 device authentication, T1550, Entra ID & AiTM Detection, Microsoft 365 Forensics, Entra ID",
+      "datePublished": "2026-12-11",
+      "dateModified": "2026-12-13",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://www.auditvane.org/assets/images/og-cover.png",
+        "width": 1200,
+        "height": 630
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "AuditVane Threat Research Team",
+        "url": "https://www.auditvane.org/author/"
+      },
+      "publisher": {
+        "@id": "https://www.auditvane.org/#org"
+      },
+      "isPartOf": {
+        "@id": "https://www.auditvane.org/guides/entra-aitm/#collection"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://www.auditvane.org/guides/aadsts50097-device-auth-required-entra-logs/"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "AADSTS50097 device authentication"
+        },
+        {
+          "@type": "Thing",
+          "name": "MITRE ATT&CK T1550",
+          "sameAs": "https://attack.mitre.org/techniques/T1550/"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Workbench",
+          "item": "https://www.auditvane.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://www.auditvane.org/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Entra ID & AiTM Detection",
+          "item": "https://www.auditvane.org/guides/entra-aitm/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "AADSTS50097 Hunting: Detecting Unmanaged Device Access Attempts in Entra ID",
+          "item": "https://www.auditvane.org/guides/aadsts50097-device-auth-required-entra-logs/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="../../" aria-label="AuditVane Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="hdr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#hdr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+        <span class="brand-wordmark">
+          <span class="brand-name">Audit<span>Vane</span></span>
+          <span class="brand-sub">M365 · Entra Forensics</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+          <a href="../../">Workbench</a>
+          <a href="../../guides/" aria-current="page">525 Guides</a>
+          <a href="../../methodology/">Detection Rules</a>
+          <a href="../../about/">About</a>
+          <a href="../../contact/">Contact</a>
+          <a class="donate-btn donate-btn-nav" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate</span>
+        </a>
+      </nav>
+      <div class="header-actions">
+        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
+          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+        </span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        </button>
+        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">
+    
+  <div class="container article-shell">
+    <article class="article-main">
+      <div class="breadcrumbs">
+        <a href="../../">Workbench</a> / <a href="../">Guides</a> / <a href="../entra-aitm/">Entra ID &amp; AiTM Detection</a>
+      </div>
+      <span class="pillar-tag" style="margin-bottom:12px;">Entra ID &amp; AiTM Detection · T1550</span>
+      <h1>AADSTS50097 Hunting: Detecting Unmanaged Device Access Attempts in Entra ID</h1>
+      <div class="article-meta">
+        <span>By <a href="../../author/">AuditVane Threat Research Team</a></span>
+        <span>Published: <time datetime="2026-12-11">2026-12-11</time></span>
+        <span>Updated: <time datetime="2026-12-13">2026-12-13</time></span>
+        <span>7 min read</span>
+      </div>
+
+      <section class="answer-box" aria-label="Quick Answer">
+        <div class="answer-box-label">Direct Answer (Key Forensic Takeaway)</div>
+        <p style="margin:0;">AADSTS50097 (DeviceAuthenticationRequired) indicates a Conditional Access policy demanded cryptographic device authentication—such as an Entra Joined, Hybrid Joined, or Intune-compliant device—that the requesting client did not supply. In threat hunting, AADSTS50097 is a high-value canary exposing valid stolen credentials or AiTM session cookies being replayed from an attacker’s unmanaged workstation.</p>
+      </section>
+
+      
+      <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
+      <p>Enforcing device compliance or Hybrid Entra Join inside Conditional Access is one of the strongest defenses against token theft and AiTM phishing. Even if a threat actor captures a victim’s password and MFA cookie, an attacker-controlled Linux VM or browser cannot present the corporate device certificate stored inside the employee’s TPM.</p>
+      <p>When that gap stops an intruder mid-session, Entra ID records status.errorCode 50097. For SOC analysts, every unexpected 50097 on an employee who normally works exclusively on a managed laptop signals potential credential or cookie compromise waiting on the wrong side of the device gate.</p>
+      <p>Unlike AADSTS53000 (which fires when a known device checks in as non-compliant) or AADSTS53001 (domain join missing), AADSTS50097 means no valid device authentication artifact was presented at all—often because the caller used an Incognito browser, unsupported Linux desktop, or raw token-replay script lacking a Primary Refresh Token (PRT).</p>
+      <p>Watch closely for users who suddenly generate 50097 from a foreign hosting IP alongside deviceDetail.deviceId = empty while simultaneously succeeding normally on their corporate Windows device.</p>
+      <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
+    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="AADSTS50097 Hunting: Detecting Unmanaged Device Access Attempts in Entra ID forensic pipeline diagram">
+      <rect width="720" height="150" rx="8" fill="#0b1120"/>
+      <line x1="190" y1="75" x2="262" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="452" y1="75" x2="524" y2="75" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
+      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">1. RAW TELEMETRY</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">Entra ID &amp; AiTM Detectio</text>
+      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1550</text>
+
+      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#d97706" stroke-width="2"/>
+      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#fbbf24" font-weight="700">2. CLIENT-SIDE PARSE</text>
+      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">AADSTS50097 device authentication</text>
+      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+
+      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
+      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
+      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
+      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+    </svg>
+    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for AADSTS50097 device authentication (T1550)</figcaption>
+  </figure>
+
+      <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
+        <span>AdSense-Ready In-Article Placement</span>
+      </div>
+
+      
+      <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">Telemetry Field / Pattern</th>
+              <th scope="col">Meaning in M365 / Entra</th>
+              <th scope="col">High-Signal Threat Indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>status.errorCode = 50097</code></td><td>Missing cryptographic device authentication</td><td>Unmanaged attacker VM blocked by device CA policy</td></tr>
+            <tr><td><code>deviceDetail.deviceId</code></td><td>Entra ID device GUID if presented</td><td>Empty/null GUID confirms zero device claim sent</td></tr>
+            <tr><td><code>deviceDetail.operatingSystem</code></td><td>OS parsed from User-Agent</td><td>Sudden Linux/Android shift vs Windows corporate fleet</td></tr>
+            <tr><td><code>deviceDetail.isCompliant</code></td><td>Intune compliance verdict</td><td>False/null contrasts with employee baseline</td></tr>
+            <tr><td><code>ipAddress / ASN</code></td><td>Network lacking device certificate</td><td>External hosting/VPN ASN confirms replay</td></tr>
+            <tr><td><code>appDisplayName</code></td><td>Protected corporate resource targeted</td><td>OWA, SharePoint, or Azure Portal targeted by actor</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="hunting">KQL Hunt for External Unmanaged Replays Blocked by AADSTS50097</h2>
+      <pre><code>// Spot users hitting 50097 from foreign/unmanaged hosts while also active on compliant devices
+let CompliantUsers = SigninLogs | where TimeGenerated &gt; ago(7d) and DeviceDetail.isCompliant == true | summarize CompOS=make_set(tostring(DeviceDetail.operatingSystem)) by UserPrincipalName;
+SigninLogs
+| where TimeGenerated &gt; ago(7d) and ResultType == &quot;50097&quot; and isempty(DeviceDetail.deviceId)
+| join kind=inner CompliantUsers on UserPrincipalName
+| project TimeGenerated, UserPrincipalName, IPAddress, OS=DeviceDetail.operatingSystem, CompOS, AppDisplayName
+| order by TimeGenerated desc</code></pre>
+      <h3>Sample KQL Device-Mismatch Hit Output</h3><pre><code>TimeGenerated        UserPrincipalName             IPAddress     OS     CompOS           AppDisplayName
+-------------        -----------------             ---------     --     ------           --------------
+2026-12-11T14:27:05Z sys.eng@contoso-demo.invalid  192.0.2.210   Linux  [&quot;Windows10&quot;]    Azure Portal</code></pre>
+
+      <h2 id="comparison">Device-Enforcement Conditional Access Error Codes Compared</h2>
+      <div class="table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr><th scope="col">Error Code</th><th scope="col">Device Artifact State</th><th scope="col">Forensic Interpretation</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>50097</strong></td><td>No device authentication provided</td><td>Browser/script/unjoined host lacked TPM/PRT claim</td></tr>
+            <tr><td><strong>53000</strong></td><td>Device known, marked non-compliant</td><td>Expired Intune check-in, OS patch gap, or jailbreak</td></tr>
+            <tr><td><strong>53001</strong></td><td>Device not Hybrid Entra Joined</td><td>Unjoined machine hit AD-join requirement</td></tr>
+            <tr><td><strong>53002</strong></td><td>App protection policy missing</td><td>Unapproved mobile client blocked by Intune MAM</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="payload">Entra ID AADSTS50097 Device Authentication Required JSON</h2>
+      <pre><code>{
+  &quot;id&quot;: &quot;signin-50097-l12&quot;,
+  &quot;createdDateTime&quot;: &quot;2026-12-11T14:27:05Z&quot;,
+  &quot;userPrincipalName&quot;: &quot;sys.eng@contoso-demo.invalid&quot;,
+  &quot;appDisplayName&quot;: &quot;Azure Portal&quot;,
+  &quot;ipAddress&quot;: &quot;192.0.2.210&quot;,
+  &quot;clientAppUsed&quot;: &quot;Browser&quot;,
+  &quot;deviceDetail&quot;: { &quot;deviceId&quot;: &quot;&quot;, &quot;operatingSystem&quot;: &quot;Linux&quot;, &quot;browser&quot;: &quot;Chrome 131.0&quot;, &quot;isCompliant&quot;: false, &quot;isManaged&quot;: false },
+  &quot;conditionalAccessStatus&quot;: &quot;failure&quot;,
+  &quot;riskLevelDuringSignIn&quot;: &quot;medium&quot;,
+  &quot;status&quot;: {
+    &quot;errorCode&quot;: 50097,
+    &quot;failureReason&quot;: &quot;Device authentication is required.&quot;,
+    &quot;additionalDetails&quot;: &quot;The resource requires device authentication which was not satisfied by the client.&quot;
+  }
+}</code></pre>
+      <p>Empty deviceId alongside Linux + Chrome 131.0 against Azure Portal shows an unmanaged host passed earlier auth checks only to hit the device-authentication wall.</p>
+
+      <h2 id="scenario">Real-World Incident Walkthrough</h2>
+      <p>At 14:27 UTC, a systems engineer account (sys.eng@contoso-demo.invalid) emits AADSTS50097 from 192.0.2.210 running Chrome on Linux with no deviceId, even though the engineer’s managed Windows laptop (isCompliant = true) stayed online at 198.51.100.12 all afternoon. AuditVane raises AV-006 and AV-009, proving Conditional Access blocked a stolen credential replay—and prompting immediate password reset and PRT audit.</p>
+
+      <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
+      <ol>
+        <li style="margin-bottom:10px;">Import Entra Sign-In JSON into AuditVane and review AV-006 alongside device OS mismatches.</li>
+        <li style="margin-bottom:10px;">Confirm with the employee whether they attempted access from a personal phone, browser profile, or unsupported browser (like Firefox without SSO extension).</li>
+        <li style="margin-bottom:10px;">Check prior authenticationDetails steps to confirm if a valid password or MFA cookie was supplied before 50097 triggered.</li>
+        <li style="margin-bottom:10px;">Reset credentials and revoke refresh tokens if the IP, ASN, or OS does not match the user’s known devices.</li>
+      </ol>
+      <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Verified no alternative cloud apps exempted from device CA accepted the same attacker IP.</li><li style="margin-bottom:6px;">Confirmed user password reset and session revocation if IP was unrecognized.</li><li style="margin-bottom:6px;">Audited Windows Sign-In/Edge browser SSO extension health for false positives.</li></ul>
+
+      <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
+      <p>Firefox on Windows/macOS and Chrome without the Microsoft Single Sign-On extension frequently omit device PRTs and trigger benign AADSTS50097 hits—confirm browser metadata before panicking.</p>
+      <p>Remember that device-compliance CA blocks protect only the apps in scope; check if the same attacker IP succeeded against an excluded legacy app or portal.</p>
+
+      <h2 id="faq">Frequently Asked Questions</h2>
+      
+      <details class="faq-item">
+        <summary>Does AADSTS50097 stop AiTM reverse-proxy phishing?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Yes, when enforced on all target apps, an AiTM proxy server lacks the corporate device identity and fails at 50097 even after capturing MFA cookies.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How does AADSTS50097 differ from AADSTS53000?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">AADSTS50097 means no device auth proof was presented at all; AADSTS53000 means a device identified itself but failed Intune compliance evaluation.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why do Firefox users hit 50097 on Entra-joined laptops?</summary>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Firefox requires explicit Windows SSO/account-token integration settings enabled to pass the device Primary Refresh Token during Entra sign-in.</p>
+      </details>
+
+      <section class="references-box" aria-label="Primary Sources and References">
+        <h2>Primary Sources &amp; Official Documentation</h2>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-sign-in-error-codes" target="_blank" rel="noopener noreferrer">Microsoft Learn: Entra Sign-In Error Codes Reference</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1078/004/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Cloud Valid Accounts (T1078.004)</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1550/001/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK: Application Access Token (T1550.001)</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1550/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK Technique T1550</a></li>
+          <li><a href="../entra-aitm/">More Entra ID &amp; AiTM Detection Guides</a></li>
+        </ul>
+      </section>
+
+      <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border);">
+        <h3 style="margin-top:0;">Related Forensics Guides</h3>
+        <div class="card-grid-3">
+          
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+            <h4 style="margin:4px 0;"><a href="../entra-token-protection-bound-token-logs/">Entra ID Token Protection Logs: Monitoring Device-Bound Sign-In Telemetry</a></h4>
+            <span class="related-meta">T1550</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+            <h4 style="margin:4px 0;"><a href="../aadsts53001-domain-joined-device-required-logs/">AADSTS53001 Hunting: Domain-Joined Device Required Blocks in Entra ID Logs</a></h4>
+            <span class="related-meta">T1550</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+            <h4 style="margin:4px 0;"><a href="../aadsts53000-compliant-device-required-ca-logs/">AADSTS53000 Walkthrough: Triaging Non-Compliant Device CA Blocks in Entra</a></h4>
+            <span class="related-meta">T1078</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+            <h4 style="margin:4px 0;"><a href="../aadsts50173-revoked-token-post-password-reset/">AADSTS50173 Hunting: Detecting Revoked Grants After Password Resets in Entra</a></h4>
+            <span class="related-meta">T1550</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">MITRE ATT&amp;CK &amp; IR Playbooks</span>
+            <h4 style="margin:4px 0;"><a href="../mitre-t1550-001-app-access-token-replay/">MITRE ATT&amp;CK T1550 Walkthrough: Detecting Application Access Token Replay</a></h4>
+            <span class="related-meta">T1550</span>
+          </div>
+          <div class="info-card" style="padding:14px;">
+            <span class="pillar-tag">Entra ID &amp; AiTM Detection</span>
+            <h4 style="margin:4px 0;"><a href="../continuous-access-evaluation-cae-entra-logs/">Continuous Access Evaluation (CAE) Logs: Near-Real-Time Token Revocation</a></h4>
+            <span class="related-meta">T1550</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <aside class="sidebar-stack" aria-label="Article Sidebar">
+      <div class="cta-box">
+        <h3>Analyze Logs Locally Now</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 12px;">
+          Drop your Purview UAL CSV or Entra ID Sign-In JSON into AuditVane to flatten <code>AuditData</code> and run all 12 rules in browser memory.
+        </p>
+        <a class="btn-primary" href="../../#workbench" style="width:100%;">Open AuditVane Workbench</a>
+      </div>
+
+      <nav class="toc-box" aria-label="Table of Contents">
+        <h3>On This Page</h3>
+        <ul>
+          <li><a href="#overview">Detection Objective &amp; Scope</a></li>
+          <li><a href="#fields">Telemetry Field Reference</a></li>
+          <li><a href="#hunting">PowerShell &amp; KQL Queries</a></li>
+          <li><a href="#comparison">Device-Enforcement Conditional Access Error Codes Compared</a></li>
+          <li><a href="#payload">Sample Log Payload</a></li>
+          <li><a href="#scenario">Incident Walkthrough</a></li>
+          <li><a href="#triage">Containment &amp; Verification</a></li>
+          <li><a href="#pitfalls">False Positives &amp; Blind Spots</a></li>
+          <li><a href="#faq">Technical FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="author-card">
+        <div style="font-size:0.74rem;font-family:var(--font-mono);color:var(--primary);font-weight:700;margin-bottom:4px;">AUTHOR &amp; REVIEWER</div>
+        <strong><a href="../../author/">AuditVane Threat Research Team</a></strong>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 0;">
+          Verified against Microsoft Purview UAL &amp; Entra ID telemetry schemas. Read our <a href="../../editorial-policy/">Editorial Policy</a>.
+        </p>
+      </div>
+    </aside>
+  </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="../../" style="margin-bottom:12px;">
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="ftr-sh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#ftr-sh)" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="#f8fafc"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  </svg>
+            <span class="brand-wordmark">
+              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+            </span>
+          </a>
+          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
+            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM workbench backed by 525 technical DFIR guides.
+          </p>
+          <div class="footer-donate-wrap">
+            <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Donate via PayPal via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
+          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate via PayPal</span>
+        </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="../../">Live Log Workbench</a></li>
+            <li><a href="../../guides/">525 DFIR Guides Hub</a></li>
+            <li><a href="../../methodology/">12 Detection Rules</a></li>
+            <li><a href="../../author/">Research Team</a></li>
+            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+            <li><a href="../../llms.txt">llms.txt Index</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Guide Pillars</h4>
+          <ul>
+            <li><a href="../../guides/purview-ual/">Purview UAL &amp; Parsing</a></li>
+            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange Forensics</a></li>
+            <li><a href="../../guides/entra-aitm/">Entra ID &amp; AiTM Detection</a></li>
+            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity Persistence</a></li>
+            <li><a href="../../guides/sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a></li>
+            <li><a href="../../guides/entra-roles-pim/">Entra Roles &amp; Governance</a></li>
+            <li><a href="../../guides/purview-dlp-compliance/">Purview DLP &amp; eDiscovery</a></li>
+            <li><a href="../../guides/defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a></li>
+            <li><a href="../../guides/power-platform-intune/">Power Platform, Intune &amp; Copilot</a></li>
+            <li><a href="../../guides/mitre-ir-playbooks/">MITRE ATT&amp;CK &amp; IR Playbooks</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <ul>
+            <li><a href="../../about/">About AuditVane</a></li>
+            <li><a href="../../editorial-policy/">Editorial Policy</a></li>
+            <li><a href="../../privacy-policy/">Privacy Policy</a></li>
+            <li><a href="../../terms-of-service/">Terms of Service</a></li>
+            <li><a href="../../disclaimer/">Security Disclaimer</a></li>
+            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
+        <span>All log parsing runs 100% locally in your browser.</span>
+      </div>
+      <div class="footer-credit">
+        <span class="footer-credit-inner">
+          <span>Developed by</span>
+          <a class="dev-badge-link" href="https://github.com/xpert4cyber" target="_blank" rel="noopener noreferrer" aria-label="Developed by Xpert4Cyber on GitHub (opens in new tab)" title="Visit Xpert4Cyber on GitHub">
+            <svg class="dev-gh-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <span class="dev-badge-name">Xpert4Cyber</span>
+          </a>
+        </span>
+      </div>
+    </div>
+  </footer>
+  <button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Scroll back to top (0%)" title="Back to top">
+    <svg class="scroll-top-ring" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+      <defs>
+        <linearGradient id="av-scroll-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop class="scroll-grad-start" offset="0%" stop-color="#0284c7"/>
+          <stop class="scroll-grad-end" offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+      <circle class="scroll-top-track" cx="28" cy="28" r="24" fill="none" stroke-width="3.5"/>
+      <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <span class="scroll-top-center" aria-hidden="true">
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
+    </span>
+  </button>
+  <script src="../../assets/js/site.js" defer></script>
+  
+</body>
+</html>
