@@ -211,8 +211,8 @@
       <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
       <p>Deploying Microsoft Entra Privileged Identity Management (PIM) eliminates standing Global Administrators—dramatically shrinking day-to-day attack surface. Yet PIM is not magic armor against session hijacking: if an eligible admin falls for an Evilginx AiTM lure while un-elevated, the attacker sitting inside that stolen session can click straight into PIM and activate Global Administrator unless PIM enforces a fresh Conditional Access Authentication Context with Phishing-Resistant MFA.</p>
       <p>Investigating PIM audit trails lets defenders catch both unauthorized admin activations and stealth policy weakening.</p>
-      <p>In Entra Audit Logs (and Purview RecordType 8), watch three distinct PIM signals: `Add member to role requested (PIM activation)` / `Add member to role completed (PIM activation)`, `Update role setting in PIM` (which exposes someone turning off approval gates, dropping MFA on activation, or extending maximum activation windows to 24 hours), and `Add eligible member to role`.</p>
-      <p>Always correlate the PIM activation timestamp against the administrator’s Entra Interactive and Non-Interactive Sign-In logs over the preceding 15 minutes: if the admin signed in from Houston at 13:50 UTC, yet PIM activation came from a Frankfurt IP (`194.26.135.210`) at 14:04 UTC, you have undeniable proof of AiTM privilege elevation.</p>
+      <p>In Entra Audit Logs (and Purview RecordType 8), watch three distinct PIM signals: <code>Add member to role requested (PIM activation)</code> / <code>Add member to role completed (PIM activation)</code>, <code>Update role setting in PIM</code> (which exposes someone turning off approval gates, dropping MFA on activation, or extending maximum activation windows to 24 hours), and <code>Add eligible member to role</code>.</p>
+      <p>Always correlate the PIM activation timestamp against the administrator’s Entra Interactive and Non-Interactive Sign-In logs over the preceding 15 minutes: if the admin signed in from Houston at 13:50 UTC, yet PIM activation came from a Frankfurt IP (<code>194.26.135.210</code>) at 14:04 UTC, you have undeniable proof of AiTM privilege elevation.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="PIM (Privileged Identity Management) Activation Forensics &amp; Anomaly Hunting forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -220,13 +220,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1078 / T1098.003</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Entra PIM activation audit log for</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Entra PIM activation…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -243,8 +243,8 @@
 
       
       <h2 id="scenario">Step-by-Step Attack Reconstruction Timeline</h2>
-      <p>An eligible Exchange Administrator opens a phishing PDF at 13:55 UTC on an AiTM proxy. At 14:04 UTC, the attacker triggers `Add member to role completed (PIM activation)` for `Exchange Administrator` with `resultReason: &quot;urgent maintenance&quot;` from `194.26.135.210`.</p>
-      <p>Because PIM only checked whether the existing browser cookie already contained an MFA claim rather than demanding a fresh FIDO2 tap via Conditional Access Authentication Context, elevation succeeds immediately—until AuditVane (`AV-011` + `AV-009`) correlates the Frankfurt IP with the PIM event.</p>
+      <p>An eligible Exchange Administrator opens a phishing PDF at 13:55 UTC on an AiTM proxy. At 14:04 UTC, the attacker triggers <code>Add member to role completed (PIM activation)</code> for <code>Exchange Administrator</code> with <code>resultReason: &quot;urgent maintenance&quot;</code> from <code>194.26.135.210</code>.</p>
+      <p>Because PIM only checked whether the existing browser cookie already contained an MFA claim rather than demanding a fresh FIDO2 tap via Conditional Access Authentication Context, elevation succeeds immediately—until AuditVane (<code>AV-011</code> + <code>AV-009</code>) correlates the Frankfurt IP with the PIM event.</p>
 
       <h2 id="payload">PIM Activation Event in Entra Directory Audit JSON</h2>
       <pre><code>{
@@ -255,7 +255,7 @@
   &quot;targetResources&quot;: [{ &quot;displayName&quot;: &quot;Exchange Administrator&quot;, &quot;type&quot;: &quot;Role&quot; }],
   &quot;resultReason&quot;: &quot;urgent maintenance&quot;
 }</code></pre>
-      <p>Notice `initiatedBy.user.ipAddress` (`194.26.135.210`) alongside `resultReason: &quot;urgent maintenance&quot;`—comparing this IP directly against the admin’s Entra Sign-In JSON exposes the compromised session instantly.</p>
+      <p>Notice <code>initiatedBy.user.ipAddress</code> (<code>194.26.135.210</code>) alongside <code>resultReason: &quot;urgent maintenance&quot;</code>—comparing this IP directly against the admin’s Entra Sign-In JSON exposes the compromised session instantly.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <div class="table-scroll">
@@ -311,16 +311,16 @@ Get-MgAuditLogDirectoryAudit -Filter &quot;category eq &#39;RoleManagement&#39;&
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
         <li style="margin-bottom:10px;">Drop Entra Directory Audit JSON and Sign-In JSON together into AuditVane and inspect AV-011 findings.</li>
-        <li style="margin-bottom:10px;">Review every `PIM activation` and `Update role setting` event alongside the actor’s Entra Sign-In IP and `riskLevelDuringSignIn`.</li>
-        <li style="margin-bottom:10px;">Verify `resultReason` strings directly against approved change-management / helpdesk tickets.</li>
-        <li style="margin-bottom:10px;">If suspicious, immediately deactivate the active PIM assignment in Entra PIM, revoke user sessions (`Revoke-MgUserSignInSession`), and reset admin credentials.</li>
-        <li style="margin-bottom:10px;">Upgrade PIM role settings for Global Admin, Privileged Role Admin, and Exchange Admin to require **Conditional Access Authentication Context** enforcing Phishing-Resistant MFA (FIDO2) and peer approval.</li>
+        <li style="margin-bottom:10px;">Review every <code>PIM activation</code> and <code>Update role setting</code> event alongside the actor’s Entra Sign-In IP and <code>riskLevelDuringSignIn</code>.</li>
+        <li style="margin-bottom:10px;">Verify <code>resultReason</code> strings directly against approved change-management / helpdesk tickets.</li>
+        <li style="margin-bottom:10px;">If suspicious, immediately deactivate the active PIM assignment in Entra PIM, revoke user sessions (<code>Revoke-MgUserSignInSession</code>), and reset admin credentials.</li>
+        <li style="margin-bottom:10px;">Upgrade PIM role settings for Global Admin, Privileged Role Admin, and Exchange Admin to require <strong>Conditional Access Authentication Context</strong> enforcing Phishing-Resistant MFA (FIDO2) and peer approval.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">All currently Activated PIM assignments checked and unauthorized ones deactivated.</li><li style="margin-bottom:6px;">Update role setting in PIM audited to verify MFA, approval, and max duration weren’t weakened.</li><li style="margin-bottom:6px;">Tier-0 PIM roles linked to Conditional Access Authentication Context (Phishing-Resistant MFA).</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>A widely misunderstood quirk in Entra PIM: checking &quot;Require Azure MFA on activation&quot; inside PIM role settings ONLY checks whether the user’s current session token already holds an MFA claim—meaning a stolen AiTM session satisfies it silently with zero prompt! Only Conditional Access **Authentication Context** with Sign-In Frequency (`Every time`) + Phishing-Resistant MFA forces a fresh hardware key check at activation.</p>
-      <p>Also watch `Update role setting in PIM`: an attacker who already holds Privileged Role Admin can lower activation rules first before elevating.</p>
+      <p>A widely misunderstood quirk in Entra PIM: checking &quot;Require Azure MFA on activation&quot; inside PIM role settings ONLY checks whether the user’s current session token already holds an MFA claim—meaning a stolen AiTM session satisfies it silently with zero prompt! Only Conditional Access <strong>Authentication Context</strong> with Sign-In Frequency (<code>Every time</code>) + Phishing-Resistant MFA forces a fresh hardware key check at activation.</p>
+      <p>Also watch <code>Update role setting in PIM</code>: an attacker who already holds Privileged Role Admin can lower activation rules first before elevating.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -519,7 +519,7 @@ Get-MgAuditLogDirectoryAudit -Filter &quot;category eq &#39;RoleManagement&#39;&
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

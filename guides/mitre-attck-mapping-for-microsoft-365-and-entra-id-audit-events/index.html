@@ -199,10 +199,10 @@
 
       
       <h2 id="overview">Architecture &amp; Telemetry Context</h2>
-      <p>Raw Microsoft Purview cmdlet names (`UpdateInboxRules`, `Set-HostedOutboundSpamFilterPolicy`, `Add OAuth2PermissionGrant`) mean plenty to Exchange and Entra engineers—yet CISO briefings, purple-team scorecards, and SIEM coverage gap audits require a shared taxonomy.</p>
-      <p>Mapping every M365 and Entra audit signal cleanly to **MITRE ATT&amp;CK Enterprise (Cloud / Office 365 / Identity Provider)** turns raw event dumps into structured attack-chain reporting and reveals blind spots across Initial Access, Persistence, Collection, and Defense Evasion.</p>
-      <p>AuditVane maps every one of its 12 detection engines (`AV-001` through `AV-012`) explicitly to MITRE ATT&amp;CK sub-technique IDs. When you click **Export Markdown Report**, triggered findings automatically document the exact MITRE tactic/technique alongside affected actors, IPs, and remediation steps.</p>
-      <p>Mapping logs to ATT&amp;CK also exposes collection gaps during an incident: if your current dataset only proves Collection (`T1114.002 MailItemsAccessed`) and Defense Evasion (`T1564.008 RSS Feeds rule`), the ATT&amp;CK kill chain reminds you to pull Entra Audit logs to check Persistence (`T1098.005` / `T1528`) before closing containment!</p>
+      <p>Raw Microsoft Purview cmdlet names (<code>UpdateInboxRules</code>, <code>Set-HostedOutboundSpamFilterPolicy</code>, <code>Add OAuth2PermissionGrant</code>) mean plenty to Exchange and Entra engineers—yet CISO briefings, purple-team scorecards, and SIEM coverage gap audits require a shared taxonomy.</p>
+      <p>Mapping every M365 and Entra audit signal cleanly to <strong>MITRE ATT&amp;CK Enterprise (Cloud / Office 365 / Identity Provider)</strong> turns raw event dumps into structured attack-chain reporting and reveals blind spots across Initial Access, Persistence, Collection, and Defense Evasion.</p>
+      <p>AuditVane maps every one of its 12 detection engines (<code>AV-001</code> through <code>AV-012</code>) explicitly to MITRE ATT&amp;CK sub-technique IDs. When you click <strong>Export Markdown Report</strong>, triggered findings automatically document the exact MITRE tactic/technique alongside affected actors, IPs, and remediation steps.</p>
+      <p>Mapping logs to ATT&amp;CK also exposes collection gaps during an incident: if your current dataset only proves Collection (<code>T1114.002 MailItemsAccessed</code>) and Defense Evasion (<code>T1564.008 RSS Feeds rule</code>), the ATT&amp;CK kill chain reminds you to pull Entra Audit logs to check Persistence (<code>T1098.005</code> / <code>T1528</code>) before closing containment!</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="MITRE ATT&amp;CK Mapping for Microsoft 365 &amp; Entra ID Audit Events forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -210,13 +210,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">SharePoint, OneDrive &amp; T</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">SharePoint &amp; Teams</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">Cloud Matrix Reference</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0f766e" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">MITRE ATT&amp;CK Microsoft 365 Entra I</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">MITRE ATT&amp;CK Microsoft…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -295,7 +295,7 @@
 - **Remediation:** Run Get-InboxRule -Mailbox &lt;UPN&gt; -IncludeHidden...</code></pre>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>During a post-incident tabletop review, leadership asks which stage of the compromise went undetected longest. Grouping AuditVane findings by MITRE ATT&amp;CK immediately shows that Initial Access (`T1557 / T1550.004` AiTM) and Persistence (`T1098.005` Pixel 8 MFA add) succeeded silently 6 hours before Collection (`T1114.002`) triggered an alert—justifying immediate budget for FIDO2 keys and CA Security-Info protection.</p>
+      <p>During a post-incident tabletop review, leadership asks which stage of the compromise went undetected longest. Grouping AuditVane findings by MITRE ATT&amp;CK immediately shows that Initial Access (<code>T1557 / T1550.004</code> AiTM) and Persistence (<code>T1098.005</code> Pixel 8 MFA add) succeeded silently 6 hours before Collection (<code>T1114.002</code>) triggered an alert—justifying immediate budget for FIDO2 keys and CA Security-Info protection.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
@@ -307,7 +307,7 @@
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Initial Access, Persistence, Defense Evasion, Discovery, and Collection stages all investigated.</li><li style="margin-bottom:6px;">MITRE ATT&amp;CK technique IDs included cleanly in final incident documentation.</li><li style="margin-bottom:6px;">Preventive controls mapped to highest-impact gaps (e.g., FIDO2 for T1557, User Consent lock for T1528).</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Treating MITRE mapping purely as an executive slide checkbox misses its real operational value: checking which tactics have ZERO coverage in your tenant telemetry (for instance, failing to ingest Non-Interactive logs blinds you to `T1550.004` dwell time!).</p>
+      <p>Treating MITRE mapping purely as an executive slide checkbox misses its real operational value: checking which tactics have ZERO coverage in your tenant telemetry (for instance, failing to ingest Non-Interactive logs blinds you to <code>T1550.004</code> dwell time!).</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -504,7 +504,7 @@
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

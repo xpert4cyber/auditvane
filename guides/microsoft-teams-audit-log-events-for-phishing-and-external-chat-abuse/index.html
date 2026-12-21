@@ -210,9 +210,9 @@
       
       <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
       <p>Email security gateways and DMARC policies have grown strong enough that ransomware affiliates (including groups impersonating corporate Helpdesk staff) increasingly bypass email altogether—reaching employees directly inside Microsoft Teams via open external federation.</p>
-      <p>By registering a generic Microsoft 365 developer/trial tenant named &quot;Helpdesk Support&quot; and messaging targets directly on Teams, attackers trigger immediate trust and avoid email filters completely. Purview RecordType 25 (`MicrosoftTeams`) gives defenders the exact metadata needed to trace external chat initiation.</p>
-      <p>When analyzing Purview UAL exports, understand the boundary between **RecordType 25 (MicrosoftTeams)** and **RecordType 6 (SharePointFileOperation)**: Teams UAL records metadata (`ChatCreated`, `MemberAdded`, `AppInstalled`, `BotAddedToTeam`, `TeamsSessionStarted`) including `CommunicationType` (`OneOnOne` vs. `GroupChat`) and `ParticipantInfo.HasForeignTenantUsers` / `ParticipatingTenantIds`.</p>
-      <p>Meanwhile, if someone sends or downloads a file inside a Teams chat, the underlying storage is SharePoint/OneDrive—generating `FileUploaded` or `FileDownloaded` under RecordType 6. Plaintext message text requires Purview eDiscovery Content Search rather than standard UAL.</p>
+      <p>By registering a generic Microsoft 365 developer/trial tenant named &quot;Helpdesk Support&quot; and messaging targets directly on Teams, attackers trigger immediate trust and avoid email filters completely. Purview RecordType 25 (<code>MicrosoftTeams</code>) gives defenders the exact metadata needed to trace external chat initiation.</p>
+      <p>When analyzing Purview UAL exports, understand the boundary between <strong>RecordType 25 (MicrosoftTeams)</strong> and <strong>RecordType 6 (SharePointFileOperation)</strong>: Teams UAL records metadata (<code>ChatCreated</code>, <code>MemberAdded</code>, <code>AppInstalled</code>, <code>BotAddedToTeam</code>, <code>TeamsSessionStarted</code>) including <code>CommunicationType</code> (<code>OneOnOne</code> vs. <code>GroupChat</code>) and <code>ParticipantInfo.HasForeignTenantUsers</code> / <code>ParticipatingTenantIds</code>.</p>
+      <p>Meanwhile, if someone sends or downloads a file inside a Teams chat, the underlying storage is SharePoint/OneDrive—generating <code>FileUploaded</code> or <code>FileDownloaded</code> under RecordType 6. Plaintext message text requires Purview eDiscovery Content Search rather than standard UAL.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Microsoft Teams Audit Log Events for Phishing, External Chat &amp; Malware Delivery forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -220,13 +220,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">SharePoint, OneDrive &amp; T</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">SharePoint &amp; Teams</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1566 / T1204</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0f766e" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Microsoft Teams audit log phishing</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Microsoft Teams audit log…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -244,7 +244,7 @@
       
       <h2 id="scenario">Step-by-Step Attack Reconstruction Timeline</h2>
       <p>An employee’s laptop launches Quick Assist followed by an unauthorized RMM agent after someone messaged them on Teams claiming to fix &quot;an urgent MFA sync error.&quot; Checking Email Message Trace turns up zero suspicious emails.</p>
-      <p>Pulling RecordType 25 (`MicrosoftTeams`) from Purview UAL into AuditVane and searching `HasForeignTenantUsers` instantly surfaces a `ChatCreated` event 18 minutes prior to Quick Assist launch—capturing the exact external tenant GUID inside `ParticipatingTenantIds` so the SOC blocks that tenant across Teams Admin Center.</p>
+      <p>Pulling RecordType 25 (<code>MicrosoftTeams</code>) from Purview UAL into AuditVane and searching <code>HasForeignTenantUsers</code> instantly surfaces a <code>ChatCreated</code> event 18 minutes prior to Quick Assist launch—capturing the exact external tenant GUID inside <code>ParticipatingTenantIds</code> so the SOC blocks that tenant across Teams Admin Center.</p>
 
       <h2 id="payload">External Teams ChatCreated AuditData Sample</h2>
       <pre><code>{
@@ -260,7 +260,7 @@
     &quot;ParticipatingTenantIds&quot;: [&quot;ext-attacker-tenant-8821&quot;]
   }
 }</code></pre>
-      <p>Notice `ParticipantInfo.HasForeignTenantUsers: true` and `ParticipatingTenantIds`—AuditVane flattens nested `ParticipantInfo` keys automatically so searching `HasForeignTenantUsers` or `true` filters external chats immediately.</p>
+      <p>Notice <code>ParticipantInfo.HasForeignTenantUsers: true</code> and <code>ParticipatingTenantIds</code>—AuditVane flattens nested <code>ParticipantInfo</code> keys automatically so searching <code>HasForeignTenantUsers</code> or <code>true</code> filters external chats immediately.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <div class="table-scroll">
@@ -306,23 +306,23 @@ AllowedDomains      : AllowAllKnownDomains  &lt;-- OPEN FEDERATION RISK</code></
             <tr><td><strong>Allow all external domains (Default!)</strong></td><td>ANY Microsoft 365 tenant worldwide including attacker trial tenants</td><td>High Risk — Replace immediately unless public sales/support mandates it</td></tr>
             <tr><td><strong>Allow only specific domains</strong></td><td>Explicitly allowlisted partner/vendor domains only</td><td>Best Enterprise Default — eliminates random Teams phishing</td></tr>
             <tr><td><strong>Block only specific domains</strong></td><td>Everyone except known blocked tenants</td><td>Reactive — attackers spin up fresh trial domains in minutes</td></tr>
-            <tr><td><strong>Allow external unmanaged Teams users</strong></td><td>Consumer free Teams accounts (Gmail/Outlook.com)</td><td>Disable (`AllowPublicUsers = False`) unless explicitly required</td></tr>
+            <tr><td><strong>Allow external unmanaged Teams users</strong></td><td>Consumer free Teams accounts (Gmail/Outlook.com)</td><td>Disable (<code>AllowPublicUsers = False</code>) unless explicitly required</td></tr>
           </tbody>
         </table>
       </div>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
-        <li style="margin-bottom:10px;">Pull RecordType 25 (`MicrosoftTeams`) exports from Purview UAL whenever investigating Quick Assist, AnyDesk, or suspicious helpdesk social engineering.</li>
-        <li style="margin-bottom:10px;">Drop the CSV into AuditVane and filter by `Workload = MicrosoftTeams` or search `HasForeignTenantUsers` in the search box.</li>
-        <li style="margin-bottom:10px;">Extract `ParticipatingTenantIds` and external participant UPNs from flagged `ChatCreated` / `MemberAdded` events.</li>
+        <li style="margin-bottom:10px;">Pull RecordType 25 (<code>MicrosoftTeams</code>) exports from Purview UAL whenever investigating Quick Assist, AnyDesk, or suspicious helpdesk social engineering.</li>
+        <li style="margin-bottom:10px;">Drop the CSV into AuditVane and filter by <code>Workload = MicrosoftTeams</code> or search <code>HasForeignTenantUsers</code> in the search box.</li>
+        <li style="margin-bottom:10px;">Extract <code>ParticipatingTenantIds</code> and external participant UPNs from flagged <code>ChatCreated</code> / <code>MemberAdded</code> events.</li>
         <li style="margin-bottom:10px;">Search Purview eDiscovery Content Search for the external participant’s UPN if you need the exact chat messages sent during the attack.</li>
-        <li style="margin-bottom:10px;">Block the attacker’s domain/tenant immediately in Teams Admin Center -&gt; Users -&gt; External access, and strongly consider switching from Open Federation to **Allow only specific external domains** with `AllowPublicUsers = False`.</li>
+        <li style="margin-bottom:10px;">Block the attacker’s domain/tenant immediately in Teams Admin Center -&gt; Users -&gt; External access, and strongly consider switching from Open Federation to <strong>Allow only specific external domains</strong> with <code>AllowPublicUsers = False</code>.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">ParticipatingTenantIds from vishing attacks blocked in Teams Federation settings.</li><li style="margin-bottom:6px;">Endpoint EDR checked for Quick Assist, AnyDesk, ScreenConnect, or RMM drops timed right after ChatCreated.</li><li style="margin-bottom:6px;">Teams External Access reviewed for AllowPublicUsers and domain allowlisting.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>By default, newly provisioned Microsoft 365 tenants leave Teams External Access open to ALL external domains (`AllowAllKnownDomains`) AND consumer Teams users (`AllowPublicUsers = True`)! Check `Get-CsTenantFederationConfiguration` proactively rather than waiting for an incident.</p>
+      <p>By default, newly provisioned Microsoft 365 tenants leave Teams External Access open to ALL external domains (<code>AllowAllKnownDomains</code>) AND consumer Teams users (<code>AllowPublicUsers = True</code>)! Check <code>Get-CsTenantFederationConfiguration</code> proactively rather than waiting for an incident.</p>
       <p>Remember that UAL RecordType 25 does NOT store message bodies—only participant metadata and timestamps. Use Purview Content Search / eDiscovery when message text is needed.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
@@ -333,7 +333,7 @@ AllowedDomains      : AllowAllKnownDomains  &lt;-- OPEN FEDERATION RISK</code></
       </details>
       <details class="faq-item">
         <summary>How can we stop external attackers impersonating Helpdesk on Microsoft Teams?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Switch Teams External Access from Open Federation to &quot;Allow only specific domains&quot; and disable communication with unmanaged consumer Teams accounts (`AllowPublicUsers = False`).</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Switch Teams External Access from Open Federation to &quot;Allow only specific domains&quot; and disable communication with unmanaged consumer Teams accounts (<code>AllowPublicUsers = False</code>).</p>
       </details>
       <details class="faq-item">
         <summary>Does AuditVane flatten MicrosoftTeams RecordType 25 JSON?</summary>
@@ -522,7 +522,7 @@ AllowedDomains      : AllowAllKnownDomains  &lt;-- OPEN FEDERATION RISK</code></
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

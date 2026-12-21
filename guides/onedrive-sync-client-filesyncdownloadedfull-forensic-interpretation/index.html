@@ -204,10 +204,10 @@
 
       
       <h2 id="overview">Architecture &amp; Telemetry Context</h2>
-      <p>Many organizations focus SharePoint monitoring strictly on browser `FileDownloaded` events—forgetting that the OneDrive desktop sync client uses an entirely separate operation name: `FileSyncDownloadedFull`.</p>
-      <p>Whether a departing executive silently signs into OneDrive on a personal home MacBook and syncs an entire SharePoint library, or malware on an infected workstation bulk-reads synced OneDrive files (forcing Files On-Demand to hydrate locally), `FileSyncDownloadedFull` exposes exact file movement onto local disks.</p>
-      <p>Understanding Windows/macOS OneDrive **Files On-Demand** makes `FileSyncDownloadedFull` dramatically easier to interpret: placeholders sitting in File Explorer emit ZERO `FileSyncDownloadedFull` logs until an application or user actually reads or downloads the file’s content bytes.</p>
-      <p>As a result, a sudden burst of 500 `FileSyncDownloadedFull` records from a home IP address indicates either a brand-new sync partnership on an unmanaged device, the user clicking &quot;Always keep on this device&quot; to copy files offline, or local ransomware/infostealer scanning every synced corporate folder. Conversely, `FileSyncUploadedFull` spikes can indicate ransomware encrypting synced files and syncing `.locked` copies back up to SharePoint!</p>
+      <p>Many organizations focus SharePoint monitoring strictly on browser <code>FileDownloaded</code> events—forgetting that the OneDrive desktop sync client uses an entirely separate operation name: <code>FileSyncDownloadedFull</code>.</p>
+      <p>Whether a departing executive silently signs into OneDrive on a personal home MacBook and syncs an entire SharePoint library, or malware on an infected workstation bulk-reads synced OneDrive files (forcing Files On-Demand to hydrate locally), <code>FileSyncDownloadedFull</code> exposes exact file movement onto local disks.</p>
+      <p>Understanding Windows/macOS OneDrive <strong>Files On-Demand</strong> makes <code>FileSyncDownloadedFull</code> dramatically easier to interpret: placeholders sitting in File Explorer emit ZERO <code>FileSyncDownloadedFull</code> logs until an application or user actually reads or downloads the file’s content bytes.</p>
+      <p>As a result, a sudden burst of 500 <code>FileSyncDownloadedFull</code> records from a home IP address indicates either a brand-new sync partnership on an unmanaged device, the user clicking &quot;Always keep on this device&quot; to copy files offline, or local ransomware/infostealer scanning every synced corporate folder. Conversely, <code>FileSyncUploadedFull</code> spikes can indicate ransomware encrypting synced files and syncing <code>.locked</code> copies back up to SharePoint!</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="OneDrive Sync Client FileSyncDownloadedFull: Forensic Interpretation Guide forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -215,13 +215,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">SharePoint, OneDrive &amp; T</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">SharePoint &amp; Teams</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">T1530</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#0f766e" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#2dd4bf" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">FileSyncDownloadedFull OneDrive au</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">FileSyncDownloadedFull…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -245,7 +245,7 @@
           </thead>
           <tbody>
             <tr><td><strong>Browser File / Folder ZIP Download</strong></td><td>FileDownloaded</td><td>Conditional Access App Enforced Restrictions (web-only view)</td></tr>
-            <tr><td><strong>OneDrive Sync Client Hydration</strong></td><td>FileSyncDownloadedFull</td><td>CA Compliant Device targeting SharePoint + `Set-SPOTenantSyncClientRestriction`</td></tr>
+            <tr><td><strong>OneDrive Sync Client Hydration</strong></td><td>FileSyncDownloadedFull</td><td>CA Compliant Device targeting SharePoint + <code>Set-SPOTenantSyncClientRestriction</code></td></tr>
             <tr><td><strong>Local Ransomware Encrypting Synced Files</strong></td><td>FileSyncUploadedFull + FileRenamed / FileModified</td><td>Enable SharePoint Version History &amp; OneDrive Ransomware Recovery</td></tr>
           </tbody>
         </table>
@@ -283,7 +283,7 @@
   &quot;SourceFileName&quot;: &quot;Customer-Renewal-Pricing-2026.xlsx&quot;,
   &quot;UserAgent&quot;: &quot;Microsoft OneDrive (24.206.1013)&quot;
 }</code></pre>
-      <p>Notice the explicit `UserAgent` (`Microsoft OneDrive`) paired with residential IP `73.162.40.19`—allowing effortless correlation against Entra Sign-Ins for `OneDriveSyncEngine` (`ab9b8c07-8f02-4f72-87fa-80105867a763`).</p>
+      <p>Notice the explicit <code>UserAgent</code> (<code>Microsoft OneDrive</code>) paired with residential IP <code>73.162.40.19</code>—allowing effortless correlation against Entra Sign-Ins for <code>OneDriveSyncEngine</code> (<code>ab9b8c07-8f02-4f72-87fa-80105867a763</code>).</p>
 
       <h2 id="hunting">Audit OneDrive Sync Activity &amp; Block Unmanaged Sync Devices</h2>
       <pre><code># 1. Pull FileSyncDownloadedFull &amp; FileSyncUploadedFull from Purview:
@@ -298,22 +298,22 @@ Set-SPOTenantSyncClientRestriction -Enable -DomainGuids @(&quot;&lt;Your-AD-Doma
 2026-12-03T20:11:09Z FileSyncDownloadedFull 73.162.40.19 Customer-Renewal-Pricing-2026.xlsx</code></pre>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>Two days before resigning, a VP of Sales signs into Microsoft OneDrive from an unmanaged MacBook at home (`73.162.40.19`) and clicks &quot;Sync&quot; on the corporate Proposals SharePoint site. Over 20 minutes, Purview logs 340 `FileSyncDownloadedFull` events with `UserAgent: Microsoft OneDrive`.</p>
-      <p>Even though browser download telemetry shows zero `FileDownloaded` hits, dropping the UAL CSV into AuditVane fires `AV-010` on `FileSyncDownloadedFull` and flags the home IP—and checking Entra Sign-In JSON for AppId `ab9b8c07-8f02-4f72-87fa-80105867a763` (`Microsoft OneDriveSyncEngine`) confirms `deviceDetail.isCompliant: false`.</p>
+      <p>Two days before resigning, a VP of Sales signs into Microsoft OneDrive from an unmanaged MacBook at home (<code>73.162.40.19</code>) and clicks &quot;Sync&quot; on the corporate Proposals SharePoint site. Over 20 minutes, Purview logs 340 <code>FileSyncDownloadedFull</code> events with <code>UserAgent: Microsoft OneDrive</code>.</p>
+      <p>Even though browser download telemetry shows zero <code>FileDownloaded</code> hits, dropping the UAL CSV into AuditVane fires <code>AV-010</code> on <code>FileSyncDownloadedFull</code> and flags the home IP—and checking Entra Sign-In JSON for AppId <code>ab9b8c07-8f02-4f72-87fa-80105867a763</code> (<code>Microsoft OneDriveSyncEngine</code>) confirms <code>deviceDetail.isCompliant: false</code>.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
-        <li style="margin-bottom:10px;">Drop Purview UAL CSV exports into AuditVane and review `AV-010` detections including `FileSyncDownloadedFull`.</li>
-        <li style="margin-bottom:10px;">Pivot on the `ClientIP` inside Entra Sign-In JSON (`OneDriveSyncEngine` / `Office 365 SharePoint Online`) to inspect `deviceDetail.isCompliant` and `deviceDetail.displayName`.</li>
-        <li style="margin-bottom:10px;">Check `FileSyncUploadedFull` and `FileRenamed` spikes concurrently to rule out endpoint ransomware encrypting synced folders.</li>
-        <li style="margin-bottom:10px;">Revoke sessions via `Revoke-MgUserSignInSession` and disable syncing on personal devices.</li>
-        <li style="margin-bottom:10px;">Enable **Conditional Access requiring Compliant / Hybrid-Joined Devices** for Office 365 SharePoint Online (or configure `Set-SPOTenantSyncClientRestriction` + Mac MDM sync restriction).</li>
+        <li style="margin-bottom:10px;">Drop Purview UAL CSV exports into AuditVane and review <code>AV-010</code> detections including <code>FileSyncDownloadedFull</code>.</li>
+        <li style="margin-bottom:10px;">Pivot on the <code>ClientIP</code> inside Entra Sign-In JSON (<code>OneDriveSyncEngine</code> / <code>Office 365 SharePoint Online</code>) to inspect <code>deviceDetail.isCompliant</code> and <code>deviceDetail.displayName</code>.</li>
+        <li style="margin-bottom:10px;">Check <code>FileSyncUploadedFull</code> and <code>FileRenamed</code> spikes concurrently to rule out endpoint ransomware encrypting synced folders.</li>
+        <li style="margin-bottom:10px;">Revoke sessions via <code>Revoke-MgUserSignInSession</code> and disable syncing on personal devices.</li>
+        <li style="margin-bottom:10px;">Enable <strong>Conditional Access requiring Compliant / Hybrid-Joined Devices</strong> for Office 365 SharePoint Online (or configure <code>Set-SPOTenantSyncClientRestriction</code> + Mac MDM sync restriction).</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Personal/unmanaged endpoint sync sessions terminated via Entra and OneDrive Admin.</li><li style="margin-bottom:6px;">Downloaded filenames inventoried for Legal/HR exit interviews.</li><li style="margin-bottom:6px;">Tenant sync restriction or Conditional Access Compliant-Device rule enforced.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Remember `Set-SPOTenantSyncClientRestriction -DomainGuids` only validates Active Directory domain join on Windows—macOS endpoints require Entra Conditional Access **Require device to be marked as compliant** (via Intune/Jamf) or explicit Jamf/Intune Mac `AllowedTenantList` MDM profiles.</p>
-      <p>Also watch `FileSyncDownloadedFull` on ordinary corporate laptops after OS re-imaging—legitimate OneDrive setup hydrating a user’s desktop/documents creates normal initial download activity.</p>
+      <p>Remember <code>Set-SPOTenantSyncClientRestriction -DomainGuids</code> only validates Active Directory domain join on Windows—macOS endpoints require Entra Conditional Access <strong>Require device to be marked as compliant</strong> (via Intune/Jamf) or explicit Jamf/Intune Mac <code>AllowedTenantList</code> MDM profiles.</p>
+      <p>Also watch <code>FileSyncDownloadedFull</code> on ordinary corporate laptops after OS re-imaging—legitimate OneDrive setup hydrating a user’s desktop/documents creates normal initial download activity.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -331,7 +331,7 @@ Set-SPOTenantSyncClientRestriction -Enable -DomainGuids @(&quot;&lt;Your-AD-Doma
       </details>
       <details class="faq-item">
         <summary>What is the Entra AppId for OneDrive Sync?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Microsoft OneDriveSyncEngine uses AppId `ab9b8c07-8f02-4f72-87fa-80105867a763` (and sometimes Office 365 SharePoint Online flows).</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Microsoft OneDriveSyncEngine uses AppId <code>ab9b8c07-8f02-4f72-87fa-80105867a763</code> (and sometimes Office 365 SharePoint Online flows).</p>
       </details>
 
       <section class="references-box" aria-label="Primary Sources and References">
@@ -510,7 +510,7 @@ Set-SPOTenantSyncClientRestriction -Enable -DomainGuids @(&quot;&lt;Your-AD-Doma
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

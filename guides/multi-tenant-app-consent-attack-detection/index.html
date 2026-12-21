@@ -205,8 +205,8 @@
       
       <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
       <p>Multi-tenant architecture powers legitimate SaaS ecosystems—and simultaneously allows external unvetted apps to prompt employees with genuine Microsoft login screens.</p>
-      <p>Tracking external `AppOwnerOrganizationId` values helps separate trusted SaaS vendors from sudden shadow-IT or phishing apps.</p>
-      <p>Correlate newly created Service Principals where `AppOwnerOrganizationId` differs from both your tenant GUID and Microsoft’s first-party tenant ID. Prioritize apps requesting `offline_access` with mail or document scopes.</p>
+      <p>Tracking external <code>AppOwnerOrganizationId</code> values helps separate trusted SaaS vendors from sudden shadow-IT or phishing apps.</p>
+      <p>Correlate newly created Service Principals where <code>AppOwnerOrganizationId</code> differs from both your tenant GUID and Microsoft’s first-party tenant ID. Prioritize apps requesting <code>offline_access</code> with mail or document scopes.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Detecting Multi-Tenant OAuth App Consent Risks in Entra Audit Logs forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0006 / T1528</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">multi-tenant app consent detection</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">multi-tenant app consent…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -287,22 +287,22 @@ Secure-Docs-Viewer  8888aaaa-0000-4000-8000-000000002049 9999bbbb-0000-4000-8000
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;hr.recruiter@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;198.51.100.241&quot; } },
   &quot;targetResources&quot;: [{ &quot;displayName&quot;: &quot;Secure-Docs-Viewer&quot;, &quot;modifiedProperties&quot;: [{ &quot;displayName&quot;: &quot;ConsentContext.Scope&quot;, &quot;newValue&quot;: &quot;Mail.Read Files.Read offline_access&quot; }] }]
 }</code></pre>
-      <p>Always resolve the target app’s `AppOwnerOrganizationId` and publisher metadata rather than trusting `displayName` strings alone.</p>
+      <p>Always resolve the target app’s <code>AppOwnerOrganizationId</code> and publisher metadata rather than trusting <code>displayName</code> strings alone.</p>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>SOC hunting in AuditVane AV-005 noticed an unverified external app from an unfamiliar `AppOwnerOrganizationId` consented by `hr.recruiter@contoso-demo.invalid` via `198.51.100.241`. Disabling the Service Principal and deleting the grant contained exposure before bulk reads occurred.</p>
+      <p>SOC hunting in AuditVane AV-005 noticed an unverified external app from an unfamiliar <code>AppOwnerOrganizationId</code> consented by <code>hr.recruiter@contoso-demo.invalid</code> via <code>198.51.100.241</code>. Disabling the Service Principal and deleting the grant contained exposure before bulk reads occurred.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
-        <li style="margin-bottom:10px;">Filter AV-005 findings for new `Add service principal` and `Consent to application` events.</li>
-        <li style="margin-bottom:10px;">Check `AppOwnerOrganizationId` and verified publisher metadata.</li>
-        <li style="margin-bottom:10px;">Audit exact granted scopes and check Purview for `ClientAppId` data access.</li>
+        <li style="margin-bottom:10px;">Filter AV-005 findings for new <code>Add service principal</code> and <code>Consent to application</code> events.</li>
+        <li style="margin-bottom:10px;">Check <code>AppOwnerOrganizationId</code> and verified publisher metadata.</li>
+        <li style="margin-bottom:10px;">Audit exact granted scopes and check Purview for <code>ClientAppId</code> data access.</li>
         <li style="margin-bottom:10px;">Disable unapproved apps, revoke grants, and enforce Admin Consent Workflow.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Malicious or unapproved multi-tenant Service Principals removed.</li><li style="margin-bottom:6px;">Impacted user mailboxes and OneDrive items inspected.</li><li style="margin-bottom:6px;">User consent restricted to admin approval or low-risk verified scopes.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Display names are freely customizable by external app developers—always pivot on `AppId` and `AppOwnerOrganizationId`.</p>
+      <p>Display names are freely customizable by external app developers—always pivot on <code>AppId</code> and <code>AppOwnerOrganizationId</code>.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -495,7 +495,7 @@ Secure-Docs-Viewer  8888aaaa-0000-4000-8000-000000002049 9999bbbb-0000-4000-8000
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>
