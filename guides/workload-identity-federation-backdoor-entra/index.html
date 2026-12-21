@@ -204,9 +204,9 @@
 
       
       <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
-      <p>Migrating from static client secrets to Workload Identity Federation eliminates long-lived password storage. However, an overly broad `subject` or unverified `issuer` claim grants external pipelines silent token access.</p>
+      <p>Migrating from static client secrets to Workload Identity Federation eliminates long-lived password storage. However, an overly broad <code>subject</code> or unverified <code>issuer</code> claim grants external pipelines silent token access.</p>
       <p>Because federated credentials do not show up in PasswordCredentials sweeps, monitoring them explicitly closes a major blind spot.</p>
-      <p>Inspect `issuer`, `subject`, and `audiences` inside `federatedIdentityCredentials` updates. Ensure subjects pin strictly to exact repositories, branches, or environments rather than broad wildcard or organization-wide claims.</p>
+      <p>Inspect <code>issuer</code>, <code>subject</code>, and <code>audiences</code> inside <code>federatedIdentityCredentials</code> updates. Ensure subjects pin strictly to exact repositories, branches, or environments rather than broad wildcard or organization-wide claims.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Detecting Workload Identity Federation Changes in Entra Audit Logs forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0003 / T1098</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Workload identity federation Entra</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Workload identity…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -237,7 +237,7 @@
 
       
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>During app governance review, an analyst spotted a new federated credential on `Deploy-Prod-App` trusting an unapproved external OIDC issuer, added by `ci.owner@contoso-demo.invalid` from `198.51.100.219`. Removing the unverified trust closed the secretless access path.</p>
+      <p>During app governance review, an analyst spotted a new federated credential on <code>Deploy-Prod-App</code> trusting an unapproved external OIDC issuer, added by <code>ci.owner@contoso-demo.invalid</code> from <code>198.51.100.219</code>. Removing the unverified trust closed the secretless access path.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <div class="table-scroll">
@@ -283,7 +283,7 @@
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;ci.owner@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;198.51.100.219&quot; } },
   &quot;targetResources&quot;: [{ &quot;type&quot;: &quot;Application&quot;, &quot;displayName&quot;: &quot;Deploy-Prod-App&quot;, &quot;modifiedProperties&quot;: [{ &quot;displayName&quot;: &quot;FederatedIdentityCredentials&quot;, &quot;newValue&quot;: &quot;{\&quot;issuer\&quot;:\&quot;https://oidc.example-ci.invalid\&quot;,\&quot;subject\&quot;:\&quot;repo:org/app:ref:refs/heads/main\&quot;}&quot; }] }]
 }</code></pre>
-      <p>Always validate both the `issuer` URL and the exact `subject` scoping string against approved CI/CD ownership.</p>
+      <p>Always validate both the <code>issuer</code> URL and the exact <code>subject</code> scoping string against approved CI/CD ownership.</p>
 
       <h2 id="hunting">Enumerate Federated Credentials Across Apps</h2>
       <pre><code>Get-MgApplication -All | ForEach-Object {
@@ -297,15 +297,15 @@ Deploy-Prod-App ext-ci-trust https://oidc.example-ci.invalid repo:org/app:ref:re
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
-        <li style="margin-bottom:10px;">Audit all `federatedIdentityCredentials` additions across Entra directory logs.</li>
-        <li style="margin-bottom:10px;">Confirm every `issuer` and `subject` matches an approved repository or workload.</li>
-        <li style="margin-bottom:10px;">Review `AADServicePrincipalSignInLogs` for tokens issued via the federated credential.</li>
+        <li style="margin-bottom:10px;">Audit all <code>federatedIdentityCredentials</code> additions across Entra directory logs.</li>
+        <li style="margin-bottom:10px;">Confirm every <code>issuer</code> and <code>subject</code> matches an approved repository or workload.</li>
+        <li style="margin-bottom:10px;">Review <code>AADServicePrincipalSignInLogs</code> for tokens issued via the federated credential.</li>
         <li style="margin-bottom:10px;">Remove unapproved federated trusts and tighten app ownership.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">All federated credentials map to verified CI/CD repositories and environments.</li><li style="margin-bottom:6px;">No unapproved external issuers remain trusted.</li><li style="margin-bottom:6px;">Periodic scans inspect secrets, certs, and federated credentials together.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Inventory scripts that only check `PasswordCredentials` and `KeyCredentials` completely miss secretless federated identity trusts.</p>
+      <p>Inventory scripts that only check <code>PasswordCredentials</code> and <code>KeyCredentials</code> completely miss secretless federated identity trusts.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -319,7 +319,7 @@ Deploy-Prod-App ext-ci-trust https://oidc.example-ci.invalid repo:org/app:ref:re
       </details>
       <details class="faq-item">
         <summary>Where do federated token usages appear?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Inside `AADServicePrincipalSignInLogs` alongside workload IP telemetry.</p>
+        <p style="margin:8px 0 0;color:var(--text-muted);">Inside <code>AADServicePrincipalSignInLogs</code> alongside workload IP telemetry.</p>
       </details>
 
       <section class="references-box" aria-label="Primary Sources and References">
@@ -498,7 +498,7 @@ Deploy-Prod-App ext-ci-trust https://oidc.example-ci.invalid repo:org/app:ref:re
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

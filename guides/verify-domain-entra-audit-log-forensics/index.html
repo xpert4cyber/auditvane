@@ -204,9 +204,9 @@
 
       
       <h2 id="overview">Architecture &amp; Telemetry Context</h2>
-      <p>Custom domains anchor employee sign-ins, Exchange Online mail routing, and federation boundaries. Tracking `Verify domain` confirms exactly which domain names become active inside your tenant.</p>
+      <p>Custom domains anchor employee sign-ins, Exchange Online mail routing, and federation boundaries. Tracking <code>Verify domain</code> confirms exactly which domain names become active inside your tenant.</p>
       <p>Because corporate domains change rarely, unexpected additions warrant immediate DNS and administrative validation.</p>
-      <p>Check `authenticationType` (Managed vs. Federated), DNS ownership records, and whether newly verified domains become default domains or receive assigned Exchange/federation configurations shortly after verification.</p>
+      <p>Check <code>authenticationType</code> (Managed vs. Federated), DNS ownership records, and whether newly verified domains become default domains or receive assigned Exchange/federation configurations shortly after verification.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Verify Domain Audit Log Forensics in Microsoft Entra ID forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0003 / T1484</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Verify domain Entra audit log</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Verify domain Entra audit…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -280,7 +280,7 @@
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;domain.admin@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;203.0.113.221&quot; } },
   &quot;targetResources&quot;: [{ &quot;type&quot;: &quot;Domain&quot;, &quot;displayName&quot;: &quot;corp-mail-alias.example&quot;, &quot;modifiedProperties&quot;: [{ &quot;displayName&quot;: &quot;AuthenticationType&quot;, &quot;newValue&quot;: &quot;Managed&quot; }] }]
 }</code></pre>
-      <p>Correlate this `Verify domain` timestamp forward to verify whether `Set domain authentication` or Exchange accepted-domain changes follow.</p>
+      <p>Correlate this <code>Verify domain</code> timestamp forward to verify whether <code>Set domain authentication</code> or Exchange accepted-domain changes follow.</p>
 
       <h2 id="hunting">Audit Verified Domains in Entra via Graph</h2>
       <pre><code>AuditLogs
@@ -294,13 +294,13 @@ contoso-demo.invalid     True       True      Managed
 corp-mail-alias.example  True       False     Managed</code></pre>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>A SOC monitor caught `Verify domain` confirming `corp-mail-alias.example` initiated by `domain.admin@contoso-demo.invalid` from `203.0.113.221`. Because brand management had not requested the domain, IT checked registrar logs and quarantined the change pending investigation.</p>
+      <p>A SOC monitor caught <code>Verify domain</code> confirming <code>corp-mail-alias.example</code> initiated by <code>domain.admin@contoso-demo.invalid</code> from <code>203.0.113.221</code>. Because brand management had not requested the domain, IT checked registrar logs and quarantined the change pending investigation.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
         <li style="margin-bottom:10px;">Cross-check the verified FQDN against corporate registrar and legal domain inventories.</li>
         <li style="margin-bottom:10px;">Validate the initiating Domain Name or Global Administrator session.</li>
-        <li style="margin-bottom:10px;">Monitor for follow-on `Set domain authentication` or new accepted domain edits.</li>
+        <li style="margin-bottom:10px;">Monitor for follow-on <code>Set domain authentication</code> or new accepted domain edits.</li>
         <li style="margin-bottom:10px;">Remove unauthorized domains once verified unused across tenant objects.</li>
       </ol>
       <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Tenant domain list matches approved corporate domains only.</li><li style="margin-bottom:6px;">No unapproved users or mailboxes provisioned under the new domain.</li><li style="margin-bottom:6px;">DNS registrar access audited for unauthorized TXT records.</li></ul>
@@ -500,7 +500,7 @@ corp-mail-alias.example  True       False     Managed</code></pre>
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

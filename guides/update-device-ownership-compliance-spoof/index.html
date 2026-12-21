@@ -204,9 +204,9 @@
 
       
       <h2 id="overview">Architecture &amp; Telemetry Context</h2>
-      <p>Conditional Access policies frequently grant smooth SSO access only when `isCompliant = true` or `isManaged = true`. Consequently, integrity of device attributes is critical to Zero Trust enforcement.</p>
-      <p>Monitoring `Update device` ensures only authorized MDM connectors modify compliance states.</p>
-      <p>Inspect `initiatedBy.app` to verify compliance flips originate from Microsoft Intune or approved partner MDM services—never unexpected user principals or custom scripts.</p>
+      <p>Conditional Access policies frequently grant smooth SSO access only when <code>isCompliant = true</code> or <code>isManaged = true</code>. Consequently, integrity of device attributes is critical to Zero Trust enforcement.</p>
+      <p>Monitoring <code>Update device</code> ensures only authorized MDM connectors modify compliance states.</p>
+      <p>Inspect <code>initiatedBy.app</code> to verify compliance flips originate from Microsoft Intune or approved partner MDM services—never unexpected user principals or custom scripts.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Auditing Update Device Ownership and Compliance Changes in Entra forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0005 / T1562</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Update device isCompliant Entra au</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Update device isCompliant…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -280,7 +280,7 @@
   &quot;initiatedBy&quot;: { &quot;app&quot;: { &quot;displayName&quot;: &quot;Custom-Asset-Script&quot;, &quot;servicePrincipalId&quot;: &quot;sp-custom-2033&quot; } },
   &quot;targetResources&quot;: [{ &quot;type&quot;: &quot;Device&quot;, &quot;displayName&quot;: &quot;LAPTOP-OLD-22&quot;, &quot;modifiedProperties&quot;: [{ &quot;displayName&quot;: &quot;IsCompliant&quot;, &quot;oldValue&quot;: &quot;[false]&quot;, &quot;newValue&quot;: &quot;[true]&quot; }] }]
 }</code></pre>
-      <p>Confirm `initiatedBy.app.displayName` matches Microsoft Intune or your approved partner MDM service.</p>
+      <p>Confirm <code>initiatedBy.app.displayName</code> matches Microsoft Intune or your approved partner MDM service.</p>
 
       <h2 id="hunting">Audit Device Compliance Attribute Updates</h2>
       <pre><code>AuditLogs
@@ -294,11 +294,11 @@
 2026-12-09T18:05:41Z LAPTOP-OLD-22 IsCompliant [false] [true]</code></pre>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>Audit review spotted `Update device` setting `IsCompliant` to `true` on `LAPTOP-OLD-22` from an unexpected custom automation app rather than Intune. Responders disabled the device object and audited the automation principal’s directory permissions.</p>
+      <p>Audit review spotted <code>Update device</code> setting <code>IsCompliant</code> to <code>true</code> on <code>LAPTOP-OLD-22</code> from an unexpected custom automation app rather than Intune. Responders disabled the device object and audited the automation principal’s directory permissions.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
-        <li style="margin-bottom:10px;">Verify whether `initiatedBy` corresponds to Intune or an approved MDM integration.</li>
+        <li style="margin-bottom:10px;">Verify whether <code>initiatedBy</code> corresponds to Intune or an approved MDM integration.</li>
         <li style="margin-bottom:10px;">Check the target device’s last check-in timestamp inside Intune.</li>
         <li style="margin-bottom:10px;">Review Conditional Access sign-ins using the device shortly after the update.</li>
         <li style="margin-bottom:10px;">Remove excessive device-write permissions from non-MDM service principals.</li>
@@ -500,7 +500,7 @@
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

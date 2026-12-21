@@ -205,8 +205,8 @@
       
       <h2 id="overview">Detection Objective &amp; Threat Scope</h2>
       <p>Deleting a policy creates obvious noise, whereas editing an existing Conditional Access policy to exclude one user or revert to report-only mode attracts far less attention.</p>
-      <p>Fortunately, Entra includes both `oldValue` and `newValue` JSON snapshots inside `Update conditional access policy` audit events.</p>
-      <p>Diff policy attributes programmatically rather than reading summaries alone. Focus on `state` downgrades, additions to `excludeUsers`/`excludeGroups`/`excludeLocations`, and removals inside `grantControls.builtInControls`.</p>
+      <p>Fortunately, Entra includes both <code>oldValue</code> and <code>newValue</code> JSON snapshots inside <code>Update conditional access policy</code> audit events.</p>
+      <p>Diff policy attributes programmatically rather than reading summaries alone. Focus on <code>state</code> downgrades, additions to <code>excludeUsers</code>/<code>excludeGroups</code>/<code>excludeLocations</code>, and removals inside <code>grantControls.builtInControls</code>.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Detecting Conditional Access Policy Weakening in Entra Update Logs forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0005 / T1562</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Update conditional access policy E</text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Update conditional access…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -290,22 +290,22 @@
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;net.admin@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;203.0.113.149&quot; } },
   &quot;targetResources&quot;: [{ &quot;type&quot;: &quot;Policy&quot;, &quot;displayName&quot;: &quot;Require-MFA-All-Users&quot;, &quot;modifiedProperties&quot;: [{ &quot;displayName&quot;: &quot;ConditionalAccessPolicy&quot;, &quot;oldValue&quot;: &quot;{\&quot;state\&quot;:\&quot;enabled\&quot;}&quot;, &quot;newValue&quot;: &quot;{\&quot;state\&quot;:\&quot;enabledForReportingButNotEnforced\&quot;}&quot; }] }]
 }</code></pre>
-      <p>A policy switched to `enabledForReportingButNotEnforced` still appears intact in overview lists while no longer blocking or prompting sign-ins.</p>
+      <p>A policy switched to <code>enabledForReportingButNotEnforced</code> still appears intact in overview lists while no longer blocking or prompting sign-ins.</p>
 
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>At 02:14 UTC, `Update conditional access policy` edited `Require-MFA-All-Users`, switching `state` from `enabled` to `enabledForReportingButNotEnforced` via `net.admin@contoso-demo.invalid` from `203.0.113.149`. Diffing the snapshot revealed the silent downgrade immediately.</p>
+      <p>At 02:14 UTC, <code>Update conditional access policy</code> edited <code>Require-MFA-All-Users</code>, switching <code>state</code> from <code>enabled</code> to <code>enabledForReportingButNotEnforced</code> via <code>net.admin@contoso-demo.invalid</code> from <code>203.0.113.149</code>. Diffing the snapshot revealed the silent downgrade immediately.</p>
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
-        <li style="margin-bottom:10px;">Compare `oldValue` and `newValue` JSON snapshots inside AuditVane or Sentinel.</li>
-        <li style="margin-bottom:10px;">Check if `state`, `exclude*`, or `grantControls` reduced enforcement strength.</li>
+        <li style="margin-bottom:10px;">Compare <code>oldValue</code> and <code>newValue</code> JSON snapshots inside AuditVane or Sentinel.</li>
+        <li style="margin-bottom:10px;">Check if <code>state</code>, <code>exclude*</code>, or <code>grantControls</code> reduced enforcement strength.</li>
         <li style="margin-bottom:10px;">Verify whether the administrator account exhibits suspicious sign-ins.</li>
         <li style="margin-bottom:10px;">Restore the previous baseline policy and review sign-ins during the exposure window.</li>
       </ol>
-      <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Policy restored to `enabled` with approved exclusions only.</li><li style="margin-bottom:6px;">Sign-in logs inspected across the window of weakened enforcement.</li><li style="margin-bottom:6px;">SIEM rule monitors all CA policy state downgrades and new exclusions.</li></ul>
+      <h3>Post-Containment Verification Checklist</h3><ul><li style="margin-bottom:6px;">Policy restored to <code>enabled</code> with approved exclusions only.</li><li style="margin-bottom:6px;">Sign-in logs inspected across the window of weakened enforcement.</li><li style="margin-bottom:6px;">SIEM rule monitors all CA policy state downgrades and new exclusions.</li></ul>
 
       <h2 id="pitfalls">Analyst Blind Spots, Licensing Quirks &amp; False Positives</h2>
-      <p>Switching a policy to report-only mode keeps it visible with green audit status; always alert on the exact `state` field rather than deletion alone.</p>
+      <p>Switching a policy to report-only mode keeps it visible with green audit status; always alert on the exact <code>state</code> field rather than deletion alone.</p>
 
       <h2 id="faq">Frequently Asked Questions</h2>
       
@@ -499,7 +499,7 @@
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>

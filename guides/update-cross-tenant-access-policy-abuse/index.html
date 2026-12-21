@@ -206,7 +206,7 @@
       <h2 id="overview">Why This Artifact Matters in M365 Incident Response</h2>
       <p>Cross-tenant access settings streamline B2B collaboration by letting partners trust each other’s MFA and compliant device claims. Misconfiguring those inbound trust flags transfers authentication assurance to an external tenant.</p>
       <p>Monitoring policy updates ensures trust relationships remain strictly limited to vetted partner organizations.</p>
-      <p>Inspect partner `tenantId`, `inboundTrust.isMfaAccepted`, `isCompliantDeviceAccepted`, and `b2bCollaborationInbound` rules. Reject broad default trust settings that accept MFA claims from all unknown external tenants.</p>
+      <p>Inspect partner <code>tenantId</code>, <code>inboundTrust.isMfaAccepted</code>, <code>isCompliantDeviceAccepted</code>, and <code>b2bCollaborationInbound</code> rules. Reject broad default trust settings that accept MFA claims from all unknown external tenants.</p>
       <figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
     <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="Auditing Update Cross-Tenant Access Policy Events in Entra ID forensic pipeline diagram">
       <rect width="720" height="150" rx="8" fill="#0b1120"/>
@@ -214,13 +214,13 @@
       <line x1="452" y1="75" x2="524" y2="75" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
       <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
       <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity Persist</text>
+      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">OAuth &amp; Identity</text>
       <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">TA0003 / T1078</text>
 
       <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="#7c3aed" stroke-width="2"/>
       <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#a78bfa" font-weight="700">2. CLIENT-SIDE PARSE</text>
       <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Update cross-tenant access policy </text>
+      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">Update cross-tenant…</text>
       <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
 
       <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
@@ -237,7 +237,7 @@
 
       
       <h2 id="scenario">Real-World Incident Walkthrough</h2>
-      <p>An audit record showed an inbound cross-tenant rule trusting MFA and device claims from an unknown external tenant GUID, edited by `b2b.admin@contoso-demo.invalid` from `203.0.113.175`. Removing the unapproved partner trust restored local MFA enforcement immediately.</p>
+      <p>An audit record showed an inbound cross-tenant rule trusting MFA and device claims from an unknown external tenant GUID, edited by <code>b2b.admin@contoso-demo.invalid</code> from <code>203.0.113.175</code>. Removing the unapproved partner trust restored local MFA enforcement immediately.</p>
 
       <h2 id="fields">Forensic Telemetry Fields &amp; High-Signal Indicators</h2>
       <div class="table-scroll">
@@ -283,7 +283,7 @@
   &quot;initiatedBy&quot;: { &quot;user&quot;: { &quot;userPrincipalName&quot;: &quot;b2b.admin@contoso-demo.invalid&quot;, &quot;ipAddress&quot;: &quot;203.0.113.175&quot; } },
   &quot;targetResources&quot;: [{ &quot;type&quot;: &quot;Policy&quot;, &quot;displayName&quot;: &quot;Partner-CrossTenant-Config&quot;, &quot;modifiedProperties&quot;: [{ &quot;displayName&quot;: &quot;InboundTrust.IsMfaAccepted&quot;, &quot;oldValue&quot;: &quot;[false]&quot;, &quot;newValue&quot;: &quot;[true]&quot; }] }]
 }</code></pre>
-      <p>Enabling `InboundTrust.IsMfaAccepted` shifts MFA verification trust to the partner tenant’s identity controls.</p>
+      <p>Enabling <code>InboundTrust.IsMfaAccepted</code> shifts MFA verification trust to the partner tenant’s identity controls.</p>
 
       <h2 id="hunting">Inspect Partner Cross-Tenant Trust Settings</h2>
       <pre><code>AuditLogs
@@ -297,7 +297,7 @@ Get-MgPolicyCrossTenantAccessPolicyPartner | Select-Object TenantId, InboundTrus
 
       <h2 id="triage">How to Triage, Contain &amp; Verify Remediation</h2>
       <ol>
-        <li style="margin-bottom:10px;">Identify the external `tenantId` and verify partner relationship with business stakeholders.</li>
+        <li style="margin-bottom:10px;">Identify the external <code>tenantId</code> and verify partner relationship with business stakeholders.</li>
         <li style="margin-bottom:10px;">Check whether inbound MFA, compliant device, or auto-redemption flags changed.</li>
         <li style="margin-bottom:10px;">Audit guest sign-ins originating from that partner tenant GUID.</li>
         <li style="margin-bottom:10px;">Revert unapproved trust settings to force local MFA enforcement.</li>
@@ -499,7 +499,7 @@ Get-MgPolicyCrossTenantAccessPolicyPartner | Select-Object TenantId, InboundTrus
       <circle class="scroll-top-progress" cx="28" cy="28" r="24" fill="none" stroke="url(#av-scroll-grad)" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
     <span class="scroll-top-center" aria-hidden="true">
-      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg class="scroll-top-arrow" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       <span id="scroll-top-pct" class="scroll-top-pct">0%</span>
     </span>
   </button>
