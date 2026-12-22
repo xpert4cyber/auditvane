@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { PILLARS, PILLAR_MAP, EXISTING_SEO_OVERRIDES } from './posts/pillar_meta.mjs';
 
@@ -39,9 +40,19 @@ import { PILLAR_9_B } from './posts/pillar9_b.mjs';
 import { PILLAR_10_A } from './posts/pillar10_a.mjs';
 import { PILLAR_10_B } from './posts/pillar10_b.mjs';
 
+const require = createRequire(import.meta.url);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
+
+const engine = require(path.join(ROOT_DIR, 'assets', 'js', 'engine.js'));
+const DETECTION_RULES = engine.DETECTION_RULES;
+const RULE_PACKS = engine.RULE_PACKS;
+const TOTAL_RULES = DETECTION_RULES.length;
+const TOTAL_PACKS = RULE_PACKS.length;
+const LOG_SCHEMAS = ['Purview UAL', 'Entra Sign-In', 'Entra Audit', 'Defender XDR', 'Graph / Intune'];
+const LAST_RULE_ID = DETECTION_RULES[DETECTION_RULES.length - 1].id;
+const PACK_LABEL_MAP = new Map(RULE_PACKS.map((p) => [p.id, p.label]));
 
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'site.config.json'), 'utf8'));
 const BASE_URL = config.baseUrl.replace(/\/+$/, '');
@@ -91,21 +102,6 @@ for (const post of ALL_POSTS) {
 }
 
 const TOTAL_GUIDES = ALL_POSTS.length;
-
-const DETECTION_RULES_DOC = [
-  { id: 'AV-001', sev: 'Critical', mitre: 'T1114.003', title: 'Stealth or Forwarding Inbox Rule', trigger: 'New-InboxRule, Set-InboxRule, UpdateInboxRules with DeleteMessage, MarkAsRead, MoveToFolder (RSS Feeds / Conversation History / Deleted Items), ForwardTo, or RedirectTo.', kql: 'OfficeActivity | where Operation in ("New-InboxRule","Set-InboxRule","UpdateInboxRules") | project TimeGenerated, UserId, ClientIP, Parameters', guide: 'auditvane-rule-av-001-stealth-inboxrule' },
-  { id: 'AV-002', sev: 'Critical', mitre: 'T1078.004', title: 'Legacy Auth Protocol Sign-In', trigger: 'clientAppUsed matching IMAP4, POP3, SMTP, Authenticated SMTP, Exchange ActiveSync, or Other clients.', kql: 'SigninLogs | where ClientAppUsed in ("IMAP4","POP3","SMTP","Authenticated SMTP","Exchange ActiveSync","Other clients")', guide: 'auditvane-rule-av-002-legacy-auth-tuning' },
-  { id: 'AV-003', sev: 'Critical', mitre: 'T1550.001', title: 'Programmatic or Phishing-Kit User-Agent', trigger: 'python-requests, axios, node-fetch, Go-http-client, curl, Boto3, PostmanRuntime, PowerShell, or legacy Edge/18 spoofs.', kql: 'SigninLogs | where UserAgent has_any ("python","axios","curl","go-http","node-fetch","postman","powershell")', guide: 'auditvane-rule-av-003-scripted-user-agent' },
-  { id: 'AV-004', sev: 'Critical', mitre: 'T1098.005', title: 'Unauthorized MFA or Security Info Change', trigger: 'User registered security info, Admin registered security info, User deleted security info, or StrongAuthenticationMethod mutations.', kql: 'AuditLogs | where OperationName has_any ("security info","StrongAuthentication")', guide: 'auditvane-rule-av-004-rogue-mfa-forensics' },
-  { id: 'AV-005', sev: 'High', mitre: 'T1528', title: 'Illicit OAuth Consent or Service Principal Credential', trigger: 'Consent to application, Add OAuth2PermissionGrant, Add app role assignment to service principal, Add service principal credentials, Add application.', kql: 'AuditLogs | where OperationName in ("Consent to application","Add OAuth2PermissionGrant","Add app role assignment to service principal","Add service principal credentials")', guide: 'auditvane-rule-av-005-oauth-consent-triage' },
-  { id: 'AV-006', sev: 'High', mitre: 'T1110 / T1556', title: 'High-Risk or Conditional Access Anomaly Sign-In', trigger: 'riskLevelDuringSignIn/Aggregated = medium/high, conditionalAccessStatus = failure, or errorCodes 50126, 50074, 50076, 53003.', kql: 'SigninLogs | where RiskLevelDuringSignIn in ("high","medium") or ConditionalAccessStatus == "failure"', guide: 'auditvane-rule-av-006-risk-ca-anomaly' },
-  { id: 'AV-007', sev: 'High', mitre: 'T1114.002', title: 'Mailbox Search & MailItemsAccessed Recon', trigger: 'MailItemsAccessed telemetry or SearchQueryInitiated queries matching wire, invoice, bank, ACH, IBAN, password, MFA, payroll.', kql: 'OfficeActivity | where Operation in ("MailItemsAccessed","SearchQueryInitiatedExchange","SearchQueryInitiatedSharePoint")', guide: 'auditvane-rule-av-007-mailbox-recon-triage' },
-  { id: 'AV-008', sev: 'High', mitre: 'T1114.003', title: 'Transport Rule & Mailbox Auto-Forwarding', trigger: 'New-TransportRule, Set-TransportRule, Set-HostedOutboundSpamFilterPolicy, or Set-Mailbox with ForwardingSmtpAddress.', kql: 'OfficeActivity | where Operation in ("New-TransportRule","Set-TransportRule","Set-Mailbox","Set-HostedOutboundSpamFilterPolicy")', guide: 'auditvane-rule-av-008-transport-forwarding' },
-  { id: 'AV-009', sev: 'High', mitre: 'T1078', title: 'Multi-Country / Rapid IP Hopping Geo-Velocity', trigger: 'Cross-event correlation flagging single actors operating across >=2 countries or >=3 distinct external IPs.', kql: 'SigninLogs | summarize Countries=make_set(LocationDetails.countryOrRegion), IPs=dcount(IPAddress) by UserPrincipalName | where IPs >= 3', guide: 'auditvane-rule-av-009-geo-velocity-hopping' },
-  { id: 'AV-010', sev: 'High', mitre: 'T1530 / T1567', title: 'SharePoint / OneDrive Exfil & Anonymous Sharing', trigger: 'AnonymousLinkCreated, CompanyLinkCreated, AddedToSecureLink, SharingSet, or >=3 FileDownloaded/FileSyncDownloadedFull bursts per actor.', kql: 'OfficeActivity | where Operation in ("AnonymousLinkCreated","SharingSet","FileDownloaded","FileSyncDownloadedFull")', guide: 'auditvane-rule-av-010-sharepoint-exfil-rule' },
-  { id: 'AV-011', sev: 'Critical', mitre: 'T1098.003', title: 'Privileged Role Escalation or Password Reset', trigger: 'Add member to role, Add eligible member to role, Update role setting, or Reset user password.', kql: 'AuditLogs | where OperationName has_any ("Add member to role","Add eligible member to role","Reset user password")', guide: 'auditvane-rule-av-011-role-escalation-reset' },
-  { id: 'AV-012', sev: 'High', mitre: 'T1562.008', title: 'Audit Log or eDiscovery Tampering', trigger: 'Set-AdminAuditLogConfig, Remove-MailboxSearch, New-ComplianceSearchAction, or HardDelete purge events.', kql: 'OfficeActivity | where Operation in ("Set-AdminAuditLogConfig","Remove-MailboxSearch","New-ComplianceSearchAction","HardDelete")', guide: 'auditvane-rule-av-012-audit-tampering-rule' }
-];
 
 const STOPWORDS = new Set(['the', 'and', 'for', 'with', 'how', 'from', 'that', 'this', 'into', 'your', 'about', 'what', 'when', 'why', 'using', 'guide', 'audit', 'log', 'logs', 'm365', 'microsoft', 'entra', 'forensics', 'hunting', 'detection', 'analysis', 'investigation', 'triage', 'playbook']);
 
@@ -323,21 +319,18 @@ function websiteNode() {
 }
 
 function inlineLogoSvg(darkModeText) {
-  const textColor = darkModeText ? '#f8fafc' : 'currentColor';
-  return `<svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
-    <defs>
-      <linearGradient id="${darkModeText ? 'ftr-sh' : 'hdr-sh'}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
-    </defs>
-    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a"/>
-    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#${darkModeText ? 'ftr-sh' : 'hdr-sh'})" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.6"/>
-    <path d="M23 41L32 20L41 41L32 35.5L23 41Z" fill="${textColor === 'currentColor' ? '#ffffff' : textColor}"/>
-    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
+  const accent = darkModeText ? '#0ea5e9' : '#3b82f6';
+  return `<svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <rect x="3" y="3" width="58" height="58" rx="10" fill="#0d131c" stroke="#2c3a4f" stroke-width="2.5"/>
+    <path d="M32 11L49 18.5V33C49 43.4 41.8 50.6 32 53.5C22.2 50.6 15 43.4 15 33V18.5L32 11Z" fill="#121a26" stroke="${accent}" stroke-width="2.6"/>
+    <path d="M23.5 40.5L32 21L40.5 40.5L32 35.5L23.5 40.5Z" fill="#e6edf3"/>
+    <circle cx="32" cy="31.5" r="2.3" fill="#0d131c" stroke="${accent}" stroke-width="1.6"/>
   </svg>`;
 }
 
-function renderDonateButton(variant, label = 'Donate') {
-  return `<a class="donate-btn donate-btn-${variant}" href="${esc(DONATE_URL)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)} via PayPal (opens in new tab)" title="Support AuditVane open-source DFIR research via PayPal">
-          <svg class="donate-heart" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+function renderDonateButton(variant, label = 'Support') {
+  return `<a class="donate-btn donate-btn-${variant}" href="${esc(DONATE_URL)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)} AuditVane via PayPal (opens in new tab)" title="Support open-source DFIR tooling via PayPal">
+          <svg class="donate-heart" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
           <span>${esc(label)}</span>
         </a>`;
 }
@@ -345,8 +338,8 @@ function renderDonateButton(variant, label = 'Donate') {
 function renderHeader(prefix, activeNav) {
   const nav = [
     { key: 'home', label: 'Workbench', href: homeHref(prefix) },
-    { key: 'guides', label: `${TOTAL_GUIDES} Guides`, href: `${prefix}guides/` },
-    { key: 'methodology', label: 'Detection Rules', href: `${prefix}methodology/` },
+    { key: 'methodology', label: `Rules (${TOTAL_RULES})`, href: `${prefix}methodology/` },
+    { key: 'guides', label: `Guides (${TOTAL_GUIDES})`, href: `${prefix}guides/` },
     { key: 'about', label: 'About', href: `${prefix}about/` },
     { key: 'contact', label: 'Contact', href: `${prefix}contact/` }
   ];
@@ -363,23 +356,23 @@ function renderHeader(prefix, activeNav) {
         ${inlineLogoSvg(false)}
         <span class="brand-wordmark">
           <span class="brand-name">Audit<span>Vane</span></span>
-          <span class="brand-sub">M365 · Entra Forensics</span>
+          <span class="brand-sub">DFIR · SOC Console</span>
         </span>
       </a>
       <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
           ${linksHtml}
-          ${renderDonateButton('nav', 'Donate')}
+          ${renderDonateButton('nav', 'Support')}
       </nav>
       <div class="header-actions">
         <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
-          <span class="zero-dot" aria-hidden="true"></span>0 Bytes Uploaded
+          <span class="zero-dot" aria-hidden="true"></span>0 B Uploaded
         </span>
-        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Toggle Dark SOC Mode">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          <span class="theme-label" style="font-size:0.8rem;">Dark SOC</span>
+        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Switch to Light Brief Mode">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+          <span class="theme-label">Light</span>
         </button>
         <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
       </div>
     </div>
@@ -391,26 +384,26 @@ function renderFooter(prefix) {
     <div class="container">
       <div class="footer-grid">
         <div class="footer-col">
-          <a class="brand-link" href="${homeHref(prefix)}" style="margin-bottom:12px;">
+          <a class="brand-link" href="${homeHref(prefix)}" style="margin-bottom:10px;">
             ${inlineLogoSvg(true)}
             <span class="brand-wordmark">
-              <span class="brand-name" style="color:#f8fafc;">Audit<span>Vane</span></span>
-              <span class="brand-sub" style="color:#94a3b8;">Zero-Upload Cloud DFIR</span>
+              <span class="brand-name" style="color:#e6edf3;">Audit<span>Vane</span></span>
+              <span class="brand-sub" style="color:#6b7e96;">Zero-Upload DFIR + SOC</span>
             </span>
           </a>
-          <p style="font-size:0.9rem;color:#94a3b8;max-width:34ch;margin:10px 0 0;">
-            Client-side Microsoft 365 Unified Audit Log (UAL) flattener and Entra ID Sign-In BEC/AiTM workbench backed by ${TOTAL_GUIDES} technical DFIR guides.
+          <p style="font-size:0.82rem;color:#94a3b8;max-width:36ch;margin:8px 0 0;">
+            Client-side forensics console normalizing ${LOG_SCHEMAS.length} Microsoft telemetry schemas with ${TOTAL_RULES} deterministic ATT&amp;CK rules across ${TOTAL_PACKS} packs and ${TOTAL_GUIDES} playbooks.
           </p>
           <div class="footer-donate-wrap">
-            ${renderDonateButton('footer', 'Donate via PayPal')}
+            ${renderDonateButton('footer', 'Support via PayPal')}
           </div>
         </div>
         <div class="footer-col">
           <h4>Platform</h4>
           <ul>
-            <li><a href="${homeHref(prefix)}">Live Log Workbench</a></li>
+            <li><a href="${homeHref(prefix)}">DFIR + SOC Workbench</a></li>
+            <li><a href="${prefix}methodology/">${TOTAL_RULES} Detection Rules (${esc(DETECTION_RULES[0].id)}–${esc(LAST_RULE_ID)})</a></li>
             <li><a href="${prefix}guides/">${TOTAL_GUIDES} DFIR Guides Hub</a></li>
-            <li><a href="${prefix}methodology/">12 Detection Rules</a></li>
             <li><a href="${prefix}author/">Research Team</a></li>
             <li><a href="${prefix}sitemap.xml">XML Sitemap</a></li>
             <li><a href="${prefix}llms.txt">llms.txt Index</a></li>
@@ -419,8 +412,7 @@ function renderFooter(prefix) {
         <div class="footer-col">
           <h4>Guide Pillars</h4>
           <ul>
-            ${PILLARS.slice(0, 5).map((p) => `<li><a href="${prefix}guides/${esc(p.id)}/">${esc(p.label)}</a></li>`).join('\n            ')}
-            ${PILLARS.slice(5).map((p) => `<li><a href="${prefix}guides/${esc(p.id)}/">${esc(p.label)}</a></li>`).join('\n            ')}
+            ${PILLARS.map((p) => `<li><a href="${prefix}guides/${esc(p.id)}/">${esc(p.label)}</a></li>`).join('\n            ')}
           </ul>
         </div>
         <div class="footer-col">
@@ -437,14 +429,14 @@ function renderFooter(prefix) {
       </div>
       <div class="footer-bottom">
         <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
-        <span>All log parsing runs 100% locally in your browser.</span>
+        <span>All log parsing runs 100% locally in browser memory.</span>
       </div>
       <div class="footer-credit">
         <span class="footer-credit-inner">
           <span>Developed by</span>
           <a class="dev-badge-link" href="${esc(DEV_URL)}" target="_blank" rel="noopener noreferrer" aria-label="Developed by ${esc(DEV_NAME)} on GitHub (opens in new tab)" title="Visit ${esc(DEV_NAME)} on GitHub">
-            <svg class="dev-gh-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
-            <span class="dev-badge-name">${esc(DEV_NAME)}</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <span>${esc(DEV_NAME)}</span>
           </a>
         </span>
       </div>
@@ -467,7 +459,7 @@ function renderHead({ title, description, canonicalUrl, prefix, ogType = 'websit
   <link rel="icon" type="image/png" sizes="192x192" href="${prefix}assets/images/favicon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="${prefix}assets/images/apple-touch-icon.png">
   <link rel="manifest" href="${prefix}manifest.webmanifest">
-  <meta name="theme-color" content="#0284c7">
+  <meta name="theme-color" content="#080c12">
   <meta property="og:type" content="${esc(ogType)}">
   <meta property="og:site_name" content="${esc(config.siteName)}">
   <meta property="og:locale" content="en_US">
@@ -523,8 +515,96 @@ function wrapPage(opts, bodyContent) {
 </html>`;
 }
 
+const PILLAR_ICON_SVGS = {
+  'purview-ual': `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>`,
+  'bec-exchange': `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/><circle cx="18.5" cy="6.5" r="2.2" fill="currentColor" stroke="none"/></svg>`,
+  'entra-aitm': `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3.5V12c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6.5L12 3z"/><path d="M9.5 12h5M12 9.5v5"/></svg>`,
+  'oauth-identity': `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16 7l2.5 2.5M13.5 9.5l2 2"/></svg>`,
+  'sharepoint-soc': `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M12 16v-5m0 0l-2.5 2.5M12 11l2.5 2.5"/></svg>`,
+  'entra-roles-pim': `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg>`,
+  'purview-dlp-compliance': `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/></svg>`,
+  'defender-xdr-kql': `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7.5 9.5L10.5 12l-3 2.5M12.5 14.5h4"/></svg>`,
+  'power-platform-intune': `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>`,
+  'mitre-ir-playbooks': `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>`
+};
+
+const PILLAR_TELEMETRY_TAGS = {
+  'purview-ual': ['AuditData', 'RecordType'],
+  'bec-exchange': ['InboxRule', 'MailItemsAccessed'],
+  'entra-aitm': ['AADSTS', 'SessionId'],
+  'oauth-identity': ['OAuth2Grant', 'ServicePrincipal'],
+  'sharepoint-soc': ['FileDownloaded', 'Teams'],
+  'entra-roles-pim': ['RoleAssign', 'PIM'],
+  'purview-dlp-compliance': ['DLP', 'eDiscovery'],
+  'defender-xdr-kql': ['EmailEvents', 'KQL'],
+  'power-platform-intune': ['Copilot', 'Intune'],
+  'mitre-ir-playbooks': ['AV-001–108', 'ATT&CK']
+};
+
+function renderPillarDistributionSvg() {
+  const total = Math.max(1, TOTAL_GUIDES);
+  const w = 1200;
+  const gap = 3;
+  const usable = w - gap * (PILLARS.length - 1);
+  let x = 0;
+  const segs = PILLARS.map((p) => {
+    const count = (POSTS_BY_PILLAR.get(p.id) || []).length;
+    const sw = Math.max(24, Math.round((count / total) * usable));
+    const rect = `<g><title>${esc(p.label)}: ${count} guides (${Math.round((count / total) * 100)}%)</title><rect x="${x}" y="0" width="${sw}" height="10" rx="2" fill="${esc(p.accent)}" opacity="0.9"/></g>`;
+    x += sw + gap;
+    return rect;
+  }).join('');
+  return `<div class="pillar-dist-bar">
+        <div class="pillar-dist-meta">
+          <span class="mono"><strong>${TOTAL_GUIDES}</strong> Published Playbooks Across <strong>${PILLARS.length}</strong> Pillars</span>
+          <span class="mono" style="color:var(--clean);">0 Orphan Guides · Min 3 Inbound Links</span>
+        </div>
+        <svg class="pillar-dist-svg" viewBox="0 0 ${Math.max(w, x)} 10" preserveAspectRatio="none" role="img" aria-label="Proportional distribution of ${TOTAL_GUIDES} guides across ${PILLARS.length} forensic pillars">${segs}</svg>
+      </div>`;
+}
+
+function renderPillarHubGrid(linkPrefix, headingTag = 'h3') {
+  const maxCount = Math.max(1, ...PILLARS.map((p) => (POSTS_BY_PILLAR.get(p.id) || []).length));
+  return `<div class="pillar-hub-grid" aria-label="Topic Pillar Hubs">
+        ${PILLARS.map((p, idx) => {
+          const count = (POSTS_BY_PILLAR.get(p.id) || []).length;
+          const pct = Math.max(18, Math.round((count / maxCount) * 100));
+          const num = String(idx + 1).padStart(2, '0');
+          const icon = PILLAR_ICON_SVGS[p.id] || PILLAR_ICON_SVGS['purview-ual'];
+          const chips = PILLAR_TELEMETRY_TAGS[p.id] || [];
+          return `
+        <article class="pillar-hub-card" style="--pillar-accent:${esc(p.accent)};">
+          <svg class="pillar-card-grid-bg" viewBox="0 0 96 64" aria-hidden="true">
+            <path d="M24 0v64M48 0v64M72 0v64M0 24h96M0 48h96" stroke="currentColor" stroke-width="0.6" opacity="0.14"/>
+          </svg>
+          <div class="pillar-card-head">
+            <span class="pillar-icon-box" aria-hidden="true">${icon}</span>
+            <div class="pillar-card-titles">
+              <div class="pillar-card-eyebrow">
+                <span class="mono">PILLAR ${num}</span>
+                <span class="pillar-count-pill">${count} Guides</span>
+              </div>
+              <${headingTag}><a href="${esc(linkPrefix + p.id)}/">${esc(p.label)}</a></${headingTag}>
+            </div>
+          </div>
+          <p>${esc(p.description)}</p>
+          <div class="pillar-card-meter">
+            <svg viewBox="0 0 180 6" preserveAspectRatio="none" aria-hidden="true">
+              <rect x="0" y="0" width="180" height="6" rx="1.5" fill="var(--surface-alt)"/>
+              <rect x="0" y="0" width="${Math.round((pct / 100) * 180)}" height="6" rx="1.5" fill="${esc(p.accent)}"/>
+            </svg>
+            <span class="mono">${Math.round((count / TOTAL_GUIDES) * 100)}%</span>
+          </div>
+          <div class="pillar-card-foot">
+            <div class="pillar-card-chips">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>
+            <a class="pillar-open-link" href="${esc(linkPrefix + p.id)}/">Explore <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          </div>
+        </article>`;
+        }).join('')}
+      </div>`;
+}
+
 function buildHomePage() {
-  // Feature 1 flagship guide from 6 key pillars
   const featuredSlugs = [
     'how-to-flatten-auditdata-json-in-microsoft-365-unified-audit-log-csv',
     'detecting-malicious-new-inboxrule-and-set-inboxrule-in-m365-logs',
@@ -537,61 +617,6 @@ function buildHomePage() {
   while (featuredGuides.length < 6 && ALL_POSTS[featuredGuides.length]) {
     featuredGuides.push(ALL_POSTS[featuredGuides.length]);
   }
-
-  const heroSvg = `<svg viewBox="0 0 500 320" width="500" height="320" role="img" aria-label="Diagram showing Purview CSV and Entra Sign-In logs parsed inside the AuditVane browser sandbox with zero network uploads">
-    <defs>
-      <linearGradient id="hs-box" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/></linearGradient>
-      <linearGradient id="hs-core" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
-    </defs>
-    <g stroke="#1e293b" stroke-width="1">
-      <line x1="0" y1="64" x2="500" y2="64"/><line x1="0" y1="128" x2="500" y2="128"/>
-      <line x1="0" y1="192" x2="500" y2="192"/><line x1="0" y1="256" x2="500" y2="256"/>
-      <line x1="125" y1="0" x2="125" y2="320"/><line x1="250" y1="0" x2="250" y2="320"/>
-      <line x1="375" y1="0" x2="375" y2="320"/>
-    </g>
-    <path d="M134 64 C180 64, 185 155, 224 155" fill="none" stroke="#38bdf8" stroke-width="2.2" class="svg-flow-line"/>
-    <path d="M134 155 L224 155" fill="none" stroke="#2dd4bf" stroke-width="2.2" class="svg-flow-line"/>
-    <path d="M134 246 C180 246, 185 155, 224 155" fill="none" stroke="#60a5fa" stroke-width="2.2" class="svg-flow-line"/>
-    <path d="M276 155 C325 155, 325 82, 355 82" fill="none" stroke="#f87171" stroke-width="2.2" class="svg-flow-line"/>
-    <path d="M276 155 L355 155" fill="none" stroke="#fbbf24" stroke-width="2.2" class="svg-flow-line"/>
-    <path d="M276 155 C325 155, 325 228, 355 228" fill="none" stroke="#34d399" stroke-width="2.2" class="svg-flow-line"/>
-    <g font-family="ui-monospace, Consolas, monospace" font-size="11" fill="#e2e8f0">
-      <rect x="18" y="42" width="116" height="44" rx="8" fill="url(#hs-box)" stroke="#334155"/>
-      <text x="30" y="61" fill="#38bdf8" font-weight="700">Purview UAL</text>
-      <text x="30" y="76" fill="#94a3b8" font-size="9.5">AuditData.csv</text>
-      <rect x="18" y="133" width="116" height="44" rx="8" fill="url(#hs-box)" stroke="#334155"/>
-      <text x="30" y="152" fill="#2dd4bf" font-weight="700">Entra Sign-Ins</text>
-      <text x="30" y="167" fill="#94a3b8" font-size="9.5">Interactive.json</text>
-      <rect x="18" y="224" width="116" height="44" rx="8" fill="url(#hs-box)" stroke="#334155"/>
-      <text x="30" y="243" fill="#60a5fa" font-weight="700">Entra Audit</text>
-      <text x="30" y="258" fill="#94a3b8" font-size="9.5">DirectoryLogs</text>
-    </g>
-    <g>
-      <circle cx="250" cy="155" r="52" fill="none" stroke="#14b8a6" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="5 5" class="svg-radar-ring"/>
-      <path d="M250 112L284 127V157C284 179 269 194 250 200C231 194 216 179 216 157V127L250 112Z" fill="url(#hs-core)" fill-opacity="0.28" stroke="#38bdf8" stroke-width="2.2"/>
-      <path d="M236 172L250 135L264 172L250 164L236 172Z" fill="#ffffff"/>
-      <circle cx="250" cy="158" r="3" fill="#0b1120"/>
-      <rect x="195" y="218" width="110" height="22" rx="11" fill="#064e3b" stroke="#10b981"/>
-      <text x="250" y="233" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10" font-weight="700" fill="#6ee7b7">0 B UPLOADED</text>
-    </g>
-    <g font-family="ui-monospace, Consolas, monospace" font-size="10.5">
-      <g class="svg-alert-float">
-        <rect x="355" y="58" width="130" height="46" rx="8" fill="#1e1b2e" stroke="#ef4444"/>
-        <text x="366" y="77" fill="#fca5a5" font-weight="700">AV-001 CRITICAL</text>
-        <text x="366" y="93" fill="#cbd5e1" font-size="9.5">Stealth InboxRule</text>
-      </g>
-      <g class="svg-alert-float-delay">
-        <rect x="355" y="132" width="130" height="46" rx="8" fill="#1f1a17" stroke="#f59e0b"/>
-        <text x="366" y="151" fill="#fcd34d" font-weight="700">AV-003 / AV-004</text>
-        <text x="366" y="167" fill="#cbd5e1" font-size="9.5">AiTM UA + MFA Add</text>
-      </g>
-      <g class="svg-alert-float">
-        <rect x="355" y="206" width="130" height="46" rx="8" fill="#0f2922" stroke="#10b981"/>
-        <text x="366" y="225" fill="#6ee7b7" font-weight="700">EXPORT READY</text>
-        <text x="366" y="241" fill="#cbd5e1" font-size="9.5">Flat CSV · IOCs · MD</text>
-      </g>
-    </g>
-  </svg>`;
 
   const graphLd = {
     '@context': 'https://schema.org',
@@ -607,150 +632,432 @@ function buildHomePage() {
         operatingSystem: 'Any (Browser-Based)',
         browserRequirements: 'Requires JavaScript and Web Workers',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        description: `Zero-upload browser workbench to flatten Purview AuditData JSON CSVs, correlate Entra Sign-In logs, trigger 12 BEC/AiTM rules, and browse ${TOTAL_GUIDES} M365 DFIR guides.`,
+        description: `Zero-upload DFIR and SOC browser workbench normalizing ${LOG_SCHEMAS.length} Microsoft telemetry schemas, evaluating ${TOTAL_RULES} deterministic ATT&CK rules across ${TOTAL_PACKS} packs, and linking ${TOTAL_GUIDES} technical playbooks.`,
         publisher: { '@id': ORG_ID },
         isPartOf: { '@id': WEBSITE_ID }
       }
     ]
   };
 
+  const renderSeverityBarsSvg = (severities) => {
+    const n = severities.length;
+    const gap = 3;
+    const w = Math.floor((184 - gap * (n - 1)) / n);
+    const rects = severities.map((sev, idx) => {
+      const fill = sev === 'critical' ? '#ef4444' : (sev === 'high' ? '#f59e0b' : '#3b82f6');
+      const h = sev === 'critical' ? 12 : 8;
+      const y = 13 - h;
+      const x = idx * (w + gap);
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${fill}" opacity="${sev === 'critical' ? '0.95' : '0.8'}"/>`;
+    }).join('');
+    return `<svg class="preset-spark" viewBox="0 0 184 14" preserveAspectRatio="none" aria-hidden="true">${rects}</svg>`;
+  };
+
+  const presetMeta = [
+    {
+      key: 'bec', idx: '01', sevCls: 'critical', badge: '3 crit', title: 'BEC Inbox Rule',
+      meta: 'Purview UAL · 7 ev · 6 rules', tags: ['AV-001', 'AV-002', 'AV-007', '+3'],
+      sevs: ['critical', 'high', 'high', 'critical', 'high', 'high', 'critical'],
+      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="15" height="11" rx="2"/><path d="M2.5 7l7.5 5 7.5-5"/><path d="M15 16l4 4m0-4l-4 4" stroke="#ef4444" stroke-width="2"/><circle cx="19" cy="6" r="2.2" fill="#ef4444" stroke="none"/></svg>`
+    },
+    {
+      key: 'aitm', idx: '02', sevCls: 'critical', badge: '6 crit', title: 'AiTM & Rogue MFA',
+      meta: 'Entra Logs · 6 ev · 9 rules', tags: ['AV-003', 'AV-004', 'AV-044', '+6'],
+      sevs: ['critical', 'critical', 'critical', 'critical', 'critical', 'critical'],
+      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4.5" cy="12" r="2.2"/><circle cx="19.5" cy="12" r="2.2"/><path d="M7 12h2.5M14.5 12H17" stroke-dasharray="2 2"/><rect x="9.5" y="8.5" width="5" height="7" rx="1" stroke="#ef4444" fill="rgba(239,68,68,0.16)"/><path d="M12 4.5v2M12 17.5v2" stroke="#f59e0b"/></svg>`
+    },
+    {
+      key: 'exfil', idx: '03', sevCls: 'high', badge: '2 crit', title: 'SP Exfil & Role Priv',
+      meta: 'Purview UAL · 6 ev · 3 rules', tags: ['AV-010', 'AV-011', 'AV-029'],
+      sevs: ['high', 'high', 'high', 'high', 'critical', 'critical'],
+      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M12 15V9.5m0 0l-2.8 2.8M12 9.5l2.8 2.8" stroke="#f59e0b" stroke-width="2"/></svg>`
+    },
+    {
+      key: 'xdr', idx: '04', sevCls: 'critical', badge: '6 crit', title: 'XDR, Graph & Intune',
+      meta: 'XDR + Graph · 8 ev · 10 rules', tags: ['AV-091', 'AV-101', 'AV-103', '+7'],
+      sevs: ['critical', 'critical', 'critical', 'critical', 'high', 'critical', 'high', 'critical'],
+      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M10.8 6.2L6.2 16.2M13.2 6.2l4.6 10M7.2 18h9.6" stroke-opacity="0.75"/><circle cx="12" cy="13" r="2.6" stroke="#0ea5e9" fill="rgba(14,165,233,0.2)"/></svg>`
+    }
+  ];
+
+  const presetCardsHtml = presetMeta.map((p) => {
+    const isDefault = p.key === 'bec';
+    return `<button class="preset-card sev-left-${p.sevCls}${isDefault ? ' is-active' : ''}" type="button" data-sample-key="${p.key}" aria-pressed="${isDefault ? 'true' : 'false'}">
+              <svg class="preset-bg-grid" viewBox="0 0 120 72" aria-hidden="true">
+                <path d="M24 0v72M48 0v72M72 0v72M96 0v72M0 24h120M0 48h120" stroke="currentColor" stroke-width="0.6" opacity="0.16"/>
+                <rect x="94" y="2" width="24" height="20" fill="currentColor" opacity="0.06"/>
+              </svg>
+              <div class="preset-head">
+                <span class="preset-svg-icon preset-icon-${p.sevCls}">${p.icon}</span>
+                <div class="preset-heading">
+                  <div class="preset-card-top">
+                    <span class="preset-idx">SCENARIO ${p.idx}</span>
+                    <span class="sev-badge ${p.sevCls}">${p.badge}</span>
+                  </div>
+                  <div class="preset-name">${esc(p.title)}</div>
+                </div>
+              </div>
+              <div class="preset-meta">${esc(p.meta)}</div>
+              <div class="preset-spark-wrap">
+                <span class="preset-spark-label">Event Sev</span>
+                ${renderSeverityBarsSvg(p.sevs)}
+              </div>
+              <div class="preset-foot">
+                <div class="preset-tags">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+                <span class="preset-btn-state">
+                  <span class="preset-state-idle">Load <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+                  <span class="preset-state-on"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5"/></svg> Active</span>
+                </span>
+              </div>
+            </button>`;
+  }).join('\n            ');
+
+  const heroPipelineSvg = `<svg class="hero-pipeline-svg" viewBox="0 0 560 212" width="560" height="212" role="img" aria-label="Animated architecture diagram showing 5 normalized Microsoft log schemas flowing into the local AuditVane 108-rule browser engine with zero network egress and exporting CSV, KQL, and Markdown evidence">
+    <defs>
+      <clipPath id="hero-core-clip">
+        <rect x="224" y="48" width="114" height="104" rx="4"/>
+      </clipPath>
+    </defs>
+
+    <!-- Subtle drafting background lines -->
+    <g stroke="#1e293b" stroke-width="0.8" opacity="0.55">
+      <line x1="0" y1="52" x2="560" y2="52"/><line x1="0" y1="100" x2="560" y2="100"/><line x1="0" y1="148" x2="560" y2="148"/>
+      <line x1="140" y1="0" x2="140" y2="212"/><line x1="280" y1="0" x2="280" y2="212"/><line x1="420" y1="0" x2="420" y2="212"/>
+    </g>
+
+    <!-- Calibration orbit ring -->
+    <g class="hero-orbit-ring">
+      <circle cx="281" cy="100" r="65" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="5 9" opacity="0.34"/>
+      <circle cx="281" cy="35" r="2.2" fill="#0ea5e9" opacity="0.85"/>
+      <circle cx="281" cy="165" r="2" fill="#14b8a6" opacity="0.75"/>
+    </g>
+
+    <!-- Data bus paths (Inputs -> Core) -->
+    <g fill="none" stroke-width="1.35">
+      <path id="hp-in-1" class="hero-flow-line" d="M154,32 C188,32 188,100 224,100" stroke="#3b82f6" opacity="0.8"/>
+      <path id="hp-in-2" class="hero-flow-line" d="M154,66 C188,66 188,100 224,100" stroke="#0ea5e9" opacity="0.8"/>
+      <path id="hp-in-3" class="hero-flow-line" d="M154,100 L224,100" stroke="#14b8a6" opacity="0.85"/>
+      <path id="hp-in-4" class="hero-flow-line" d="M154,134 C188,134 188,100 224,100" stroke="#f59e0b" opacity="0.8"/>
+      <path id="hp-in-5" class="hero-flow-line" d="M154,168 C188,168 188,100 224,100" stroke="#94a3b8" opacity="0.75"/>
+    </g>
+
+    <!-- Data bus paths (Core -> Outputs) -->
+    <g fill="none" stroke-width="1.45">
+      <path id="hp-out-1" class="hero-flow-line" d="M338,100 C372,100 372,52 404,52" stroke="#f59e0b" opacity="0.88"/>
+      <path id="hp-out-2" class="hero-flow-line" d="M338,100 L404,100" stroke="#3b82f6" opacity="0.88"/>
+      <path id="hp-out-3" class="hero-flow-line" d="M338,100 C372,100 372,148 404,148" stroke="#10b981" opacity="0.9"/>
+    </g>
+
+    <!-- Traveling telemetry packet dots -->
+    <g class="hero-packets">
+      <circle r="2.5" fill="#60a5fa"><animateMotion dur="2.6s" begin="0s" repeatCount="indefinite" path="M154,32 C188,32 188,100 224,100"/></circle>
+      <circle r="2.5" fill="#38bdf8"><animateMotion dur="2.6s" begin="0.5s" repeatCount="indefinite" path="M154,66 C188,66 188,100 224,100"/></circle>
+      <circle r="2.5" fill="#2dd4bf"><animateMotion dur="2.4s" begin="1.0s" repeatCount="indefinite" path="M154,100 L224,100"/></circle>
+      <circle r="2.5" fill="#fbbf24"><animateMotion dur="2.6s" begin="1.4s" repeatCount="indefinite" path="M154,134 C188,134 188,100 224,100"/></circle>
+      <circle r="2.5" fill="#cbd5e1"><animateMotion dur="2.8s" begin="1.9s" repeatCount="indefinite" path="M154,168 C188,168 188,100 224,100"/></circle>
+      <circle r="2.6" fill="#fbbf24"><animateMotion dur="2.2s" begin="0.3s" repeatCount="indefinite" path="M338,100 C372,100 372,52 404,52"/></circle>
+      <circle r="2.6" fill="#60a5fa"><animateMotion dur="2.2s" begin="0.9s" repeatCount="indefinite" path="M338,100 L404,100"/></circle>
+      <circle r="2.6" fill="#34d399"><animateMotion dur="2.2s" begin="1.5s" repeatCount="indefinite" path="M338,100 C372,100 372,148 404,148"/></circle>
+    </g>
+
+    <!-- 5 Input Schema Nodes -->
+    <g font-family="ui-monospace, Consolas, Menlo, monospace" font-size="9.8" font-weight="700">
+      <rect x="12" y="18" width="142" height="28" rx="3" fill="#0d131c" stroke="#2c3a4f"/>
+      <rect x="12" y="18" width="3" height="28" rx="1" fill="#3b82f6"/>
+      <text x="23" y="35.5" fill="#e6edf3">1. Purview UAL</text>
+
+      <rect x="12" y="52" width="142" height="28" rx="3" fill="#0d131c" stroke="#2c3a4f"/>
+      <rect x="12" y="52" width="3" height="28" rx="1" fill="#0ea5e9"/>
+      <text x="23" y="69.5" fill="#e6edf3">2. Entra Sign-In</text>
+
+      <rect x="12" y="86" width="142" height="28" rx="3" fill="#0d131c" stroke="#2c3a4f"/>
+      <rect x="12" y="86" width="3" height="28" rx="1" fill="#14b8a6"/>
+      <text x="23" y="103.5" fill="#e6edf3">3. Entra Audit</text>
+
+      <rect x="12" y="120" width="142" height="28" rx="3" fill="#0d131c" stroke="#2c3a4f"/>
+      <rect x="12" y="120" width="3" height="28" rx="1" fill="#f59e0b"/>
+      <text x="23" y="137.5" fill="#e6edf3">4. Defender XDR</text>
+
+      <rect x="12" y="154" width="142" height="28" rx="3" fill="#0d131c" stroke="#2c3a4f"/>
+      <rect x="12" y="154" width="3" height="28" rx="1" fill="#94a3b8"/>
+      <text x="23" y="171.5" fill="#e6edf3">5. Graph / Intune</text>
+    </g>
+
+    <!-- Local Engine Core -->
+    <rect x="224" y="48" width="114" height="104" rx="4" fill="#111926" stroke="#3b82f6" stroke-width="1.6"/>
+    <g clip-path="url(#hero-core-clip)">
+      <rect class="hero-scan-bar" x="224" y="48" width="114" height="18" fill="#0ea5e9" opacity="0.14"/>
+    </g>
+    <path d="M281 59 L294 64.5 V75.5 C294 83.2 288.4 88.6 281 91 C273.6 88.6 268 83.2 268 75.5 V64.5 L281 59 Z" fill="#0d131c" stroke="#0ea5e9" stroke-width="1.5"/>
+    <path d="M275.5 81 L281 67.5 L286.5 81 L281 77.6 L275.5 81 Z" fill="#e6edf3"/>
+    <g font-family="ui-monospace, Consolas, Menlo, monospace" text-anchor="middle">
+      <text x="281" y="108" font-size="9.2" font-weight="700" fill="#0ea5e9" letter-spacing="0.7">WEB WORKER</text>
+      <text x="281" y="124" font-size="11.5" font-weight="700" fill="#e6edf3">${TOTAL_RULES} RULES</text>
+      <rect x="242" y="131" width="78" height="14" rx="2" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="0.8"/>
+      <text x="281" y="141" font-size="7.6" font-weight="700" fill="#34d399">LOCAL RAM</text>
+    </g>
+
+    <!-- 3 SOC Output Nodes -->
+    <g font-family="ui-monospace, Consolas, Menlo, monospace">
+      <rect x="404" y="31" width="144" height="42" rx="3" fill="#0d131c" stroke="#2c3a4f"/>
+      <rect x="404" y="31" width="3" height="42" rx="1" fill="#f59e0b"/>
+      <text x="415" y="49" font-size="9.2" font-weight="700" fill="#fbbf24">CORRELATE</text>
+      <text x="415" y="64" font-size="8.8" fill="#94a3b8">Session · IP · UA</text>
+
+      <rect x="404" y="79" width="144" height="42" rx="3" fill="#0d131c" stroke="#2c3a4f"/>
+      <rect x="404" y="79" width="3" height="42" rx="1" fill="#3b82f6"/>
+      <text x="415" y="97" font-size="9.2" font-weight="700" fill="#60a5fa">ATT&amp;CK MAP</text>
+      <text x="415" y="112" font-size="8.8" fill="#94a3b8">${TOTAL_PACKS} Packs · T-IDs</text>
+
+      <rect x="404" y="127" width="144" height="42" rx="3" fill="#0d131c" stroke="#2c3a4f"/>
+      <rect x="404" y="127" width="3" height="42" rx="1" fill="#10b981"/>
+      <text x="415" y="145" font-size="9.2" font-weight="700" fill="#34d399">EVIDENCE OUT</text>
+      <text x="415" y="160" font-size="8.8" fill="#94a3b8">CSV · IOC · KQL · MD</text>
+    </g>
+
+    <line x1="12" y1="191" x2="548" y2="191" stroke="#1e293b" stroke-width="1"/>
+    <text x="280" y="204" text-anchor="middle" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="8.3" fill="#6b7e96" letter-spacing="0.8">UTC NORMALIZED  ·  SHA-256 LOCAL DIGEST  ·  ZERO SERVER UPLOADS</text>
+  </svg>`;
+
   const body = `
-  <section class="hero-section">
-    <div class="container hero-grid">
-      <div>
-        <div class="hero-badge">100% CLIENT-SIDE M365 &amp; ENTRA ID FORENSICS</div>
-        <h1 class="hero-title">Flatten <span class="accent">AuditData JSON</span> &amp; Catch BEC / AiTM Attacks in Seconds</h1>
+  <section class="ops-hero">
+    <div class="container ops-hero-grid">
+      <div class="hero-copy">
+        <div class="hero-badge">Local Browser DFIR + SOC Triage Console · Zero Telemetry Uploaded</div>
+        <h1 class="hero-title">Microsoft 365, Entra ID, <span class="accent">Defender XDR &amp; Graph</span> Log Workbench</h1>
         <p class="hero-lead">
-          AuditVane is a zero-upload browser forensics workbench for Microsoft Purview Unified Audit Logs (CSV/JSON) and Entra ID Sign-In logs. Unpack nested JSON, correlate stolen sessions, trigger 12 BEC/AiTM rules, and explore ${TOTAL_GUIDES} DFIR guides—without sending a single byte to any server.
+          Drop raw Purview UAL CSVs, Entra Sign-In/Audit JSON, Defender XDR exports, or Graph/Intune logs to flatten nested schemas, correlate UTC timelines, evaluate ${TOTAL_RULES} deterministic ATT&amp;CK rules across ${TOTAL_PACKS} packs, and export formula-safe CSV, IOCs, KQL hunting packs, and Markdown reports in memory.
         </p>
         <div class="hero-actions">
-          <a class="btn-primary" href="#workbench">Open Live Workbench</a>
-          <button class="btn-secondary" type="button" data-sample-key="aitm">Load AiTM Sample</button>
-          <a class="btn-ghost" href="guides/">Explore ${TOTAL_GUIDES} DFIR Guides &rarr;</a>
+          <a class="btn-primary hero-btn" href="#workbench">Launch Workbench</a>
+          <button class="btn-secondary hero-btn" type="button" data-sample-key="xdr">Load XDR + Graph Preset</button>
+          <a class="btn-ghost hero-btn" href="methodology/">Browse ${TOTAL_RULES} Rules &rarr;</a>
         </div>
         <div class="hero-metrics">
           <span><strong>0 Bytes</strong> Uploaded</span>
-          <span><strong>12 Rules</strong> ATT&amp;CK Mapped</span>
-          <span><strong>CSV + JSON</strong> Multi-Merge</span>
+          <span><strong>${TOTAL_RULES} Rules</strong> ATT&amp;CK Mapped</span>
+          <span><strong>${LOG_SCHEMAS.length} Schemas</strong> Multi-Merge</span>
           <span><strong>${TOTAL_GUIDES} Guides</strong> ${PILLARS.length} Pillars</span>
         </div>
       </div>
-      <div class="hero-visual-card">
-        ${heroSvg}
+      <div class="ops-spec-card ops-visual-card" aria-label="Live Telemetry Pipeline and Engine Specifications">
+        <div class="ops-spec-head">
+          <span>Telemetry Pipeline Architecture</span>
+          <span class="hero-live-status"><span class="hero-live-dot" aria-hidden="true"></span>0 B Egress</span>
+        </div>
+        <div class="hero-svg-stage">
+          ${heroPipelineSvg}
+        </div>
+        <div class="ops-spec-grid">
+          <div class="ops-spec-cell"><div class="ops-spec-label">Detection Rules</div><div class="ops-spec-val">${TOTAL_RULES}</div></div>
+          <div class="ops-spec-cell"><div class="ops-spec-label">Rule Packs</div><div class="ops-spec-val">${TOTAL_PACKS}</div></div>
+          <div class="ops-spec-cell"><div class="ops-spec-label">Log Schemas</div><div class="ops-spec-val">${LOG_SCHEMAS.length}</div></div>
+          <div class="ops-spec-cell"><div class="ops-spec-label">Network Egress</div><div class="ops-spec-val">0 B</div></div>
+          <div class="ops-spec-cell"><div class="ops-spec-label">Integrity</div><div class="ops-spec-val">SHA-256</div></div>
+          <div class="ops-spec-cell"><div class="ops-spec-label">DFIR Guides</div><div class="ops-spec-val">${TOTAL_GUIDES}</div></div>
+        </div>
       </div>
     </div>
   </section>
 
   <section id="workbench" class="workbench-section">
     <div class="container">
-      <div class="workbench-shell">
+      <div class="wb-shell">
         <div class="workbench-topbar">
-          <div class="sample-bar">
-            <span class="sample-label">Try Incident Presets:</span>
-            <button class="btn-ghost" type="button" data-sample-key="bec">Sample 1: BEC Inbox Rule (UAL CSV)</button>
-            <button class="btn-ghost" type="button" data-sample-key="aitm">Sample 2: AiTM + Rogue MFA (Entra JSON)</button>
-            <button class="btn-ghost" type="button" data-sample-key="exfil">Sample 3: SharePoint Exfil + Admin Role</button>
+          <div class="preset-head-row">
+            <div class="preset-title-group">
+              <span class="sample-label">Incident Scenario Presets</span>
+              <span class="preset-subtitle">Load sanitized telemetry locally to test correlations &amp; exports immediately</span>
+            </div>
+            <span id="parse-status" class="parse-status">Initializing local parser...</span>
           </div>
-          <span id="parse-status" style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted);">Initializing local parser...</span>
+          <div class="sample-bar preset-grid" role="group" aria-label="Sample incident scenarios">
+            ${presetCardsHtml}
+          </div>
         </div>
 
         <div class="dropzone-wrap">
-          <div id="log-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop Purview UAL CSV or Entra Sign-In JSON files">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <h2>Drop Microsoft Purview UAL CSV / JSON or Entra Sign-In JSON Files Here</h2>
-            <p>Supports multi-file merge, RFC 4180 escaped <code>AuditData</code> JSON, Entra <code>value[]</code> arrays, and <code>.csv</code> / <code>.json</code> / <code>.jsonl</code> / <code>.txt</code> / <code>.log</code> exports. Runs locally in a Web Worker.</p>
-            <label id="btn-select-files" for="log-file-input" class="btn-secondary">Select Local Log Files</label>
+          <div class="ingest-grid">
+            <div id="log-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop Purview UAL CSV, Entra JSON, Defender XDR, or Graph/Intune log files">
+              <div class="dropzone-icon-box" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div class="dropzone-copy">
+                <h2>Drop Log Files Here or Select From Disk</h2>
+                <p>Multi-file UTC merge with RFC 4180 <code>AuditData</code> JSON flattening inside a local Web Worker.</p>
+                <div class="dropzone-cta-row">
+                  <label id="btn-select-files" for="log-file-input" class="btn-upload-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+                    <span>Select Local Log Files</span>
+                  </label>
+                  <span class="dropzone-or">or drag &amp; drop multiple files anywhere in this box</span>
+                </div>
+                <div class="dropzone-formats">
+                  <span class="ext-chip">.CSV</span>
+                  <span class="ext-chip">.JSON</span>
+                  <span class="ext-chip">.JSONL</span>
+                  <span class="ext-chip">.TXT</span>
+                  <span class="ext-chip">.LOG</span>
+                  <span class="dropzone-trust">SHA-256 local digest · 0 bytes uploaded</span>
+                </div>
+              </div>
+            </div>
+
+            <aside class="ingest-side" aria-label="Supported Telemetry Schemas">
+              <div class="ingest-side-head">
+                <span>Normalized Schemas</span>
+                <span class="mono" style="color:var(--clean);">5 Ready</span>
+              </div>
+              <ul class="ingest-schema-list">
+                <li><strong>Purview UAL</strong><span>AuditData CSV / JSON</span></li>
+                <li><strong>Entra Sign-In</strong><span>Interactive / AADSTS</span></li>
+                <li><strong>Entra Audit</strong><span>Directory &amp; OAuth</span></li>
+                <li><strong>Defender XDR</strong><span>Email, URL &amp; Attach</span></li>
+                <li><strong>Graph / Intune</strong><span>Activity &amp; MDM</span></li>
+              </ul>
+              <div class="ingest-side-foot">Runs 100% in browser RAM. Confidential &amp; NDA exports never leave this device.</div>
+            </aside>
           </div>
-          <input id="log-file-input" class="sr-file-input" type="file" multiple aria-label="Select local M365 or Entra log files">
+          <input id="log-file-input" class="sr-file-input" type="file" multiple aria-label="Select local M365, Entra, Defender XDR, or Graph log files">
 
           <details class="paste-panel">
-            <summary style="cursor:pointer;font-weight:600;font-size:0.9rem;color:var(--primary);">Or paste raw CSV / AuditData JSON / Entra JSON snippet directly</summary>
+            <summary>Paste raw CSV / AuditData JSON / Entra / Defender XDR / Graph JSONL snippet</summary>
             <label for="paste-log-input" class="skip-link">Paste M365 or Entra logs</label>
-            <textarea id="paste-log-input" placeholder="Paste Purview CSV rows, raw AuditData JSON, or Entra ID Sign-In JSON..."></textarea>
+            <textarea id="paste-log-input" placeholder="Paste Purview UAL CSV rows, AuditData JSON, Entra Sign-In/Audit JSON, Defender XDR EmailEvents, or Graph activity logs..."></textarea>
             <div class="paste-actions">
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button id="btn-parse-paste" class="btn-primary" type="button">Analyze Pasted Logs</button>
+                <button id="btn-parse-paste" class="btn-primary" type="button">Analyze Snippet</button>
                 <button id="btn-clear-workbench" class="btn-ghost" type="button">Clear Workspace</button>
               </div>
-              <span style="font-size:0.82rem;color:var(--text-soft);">CSV Export automatically sanitizes Excel formula injection (=, +, -, @).</span>
+              <span class="sub-line">Exports automatically sanitize spreadsheet formula prefixes (=, +, -, @, tab, CR).</span>
             </div>
           </details>
         </div>
 
         <div id="workbench-results">
-          <div class="kpi-grid">
-            <div class="kpi-card"><div class="kpi-label">Events Parsed</div><div id="kpi-total" class="kpi-value">0</div></div>
-            <div class="kpi-card"><div class="kpi-label">Flattened Keys</div><div id="kpi-keys" class="kpi-value">0</div></div>
-            <div class="kpi-card"><div class="kpi-label">Unique Actors</div><div id="kpi-actors" class="kpi-value">0</div></div>
-            <div class="kpi-card"><div class="kpi-label">Unique IPs</div><div id="kpi-ips" class="kpi-value">0</div></div>
-            <div class="kpi-card"><div class="kpi-label">Critical Hits</div><div id="kpi-critical" class="kpi-value is-critical">0</div></div>
-            <div class="kpi-card"><div class="kpi-label">Rules Fired</div><div id="kpi-rules" class="kpi-value is-high">0</div></div>
+          <div class="meta-strip">
+            <div class="meta-strip-left">
+              <span class="meta-chip" id="evidence-sha256">SHA-256: local</span>
+              <span class="meta-chip">Rules Active: <strong id="active-rules-count">${TOTAL_RULES}/${TOTAL_RULES}</strong></span>
+              <div id="schema-pills" style="display:inline-flex;flex-wrap:wrap;gap:6px;"></div>
+            </div>
+            <div class="meta-strip-right">
+              <label class="defang-toggle" for="toggle-defang">
+                <input id="toggle-defang" type="checkbox">
+                <span>Defang IOCs [.]</span>
+              </label>
+            </div>
           </div>
 
-          <div class="analytics-grid">
-            <div class="panel-card">
-              <h3>Event &amp; Anomaly Spike Timeline (UTC) <span style="font-size:0.75rem;color:var(--text-soft);font-weight:500;">Red = Flagged | Blue = Clean</span></h3>
+          <div class="kpi-strip">
+            <div class="kpi-cell"><div class="kpi-label">Events Parsed</div><div id="kpi-total" class="kpi-value">0</div></div>
+            <div class="kpi-cell"><div class="kpi-label">Flattened Keys</div><div id="kpi-keys" class="kpi-value">0</div></div>
+            <div class="kpi-cell"><div class="kpi-label">Unique Actors</div><div id="kpi-actors" class="kpi-value">0</div></div>
+            <div class="kpi-cell"><div class="kpi-label">Unique IPs</div><div id="kpi-ips" class="kpi-value">0</div></div>
+            <div class="kpi-cell"><div class="kpi-label">Critical Hits</div><div id="kpi-critical" class="kpi-value is-critical">0</div></div>
+            <div class="kpi-cell"><div class="kpi-label">Rules Fired</div><div id="kpi-rules" class="kpi-value is-high">0/${TOTAL_RULES}</div></div>
+          </div>
+
+          <div class="analytics-3">
+            <div class="analytics-pane">
+              <h3>Event Timeline (UTC) <span style="font-weight:500;text-transform:none;">Red: Crit · Amber: Flagged · Blue: Clean</span></h3>
               <div id="timeline-chart"></div>
             </div>
-            <div class="panel-card">
-              <h3>Top Source Client IPs</h3>
+            <div class="analytics-pane">
+              <h3>Top Client IPs</h3>
               <div id="ip-chart"></div>
             </div>
-          </div>
-
-          <div class="findings-section">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-              <h3 style="margin:0;">Triggered Detection Findings (Click any card to filter timeline)</h3>
-              <a href="methodology/" style="font-size:0.86rem;font-weight:600;">View Full Rule Logic &amp; KQL &rarr;</a>
-            </div>
-            <div id="findings-container" class="findings-grid"></div>
-          </div>
-
-          <div class="filter-bar">
-            <input id="filter-search" type="search" placeholder="Search UPN, Operation, IP, Folder, QueryText, SessionId..." aria-label="Search parsed events">
-            <select id="filter-severity" aria-label="Filter by severity">
-              <option value="all">All Severities</option>
-              <option value="flagged">Flagged Only</option>
-              <option value="critical">Critical Only</option>
-              <option value="high">High &amp; Critical</option>
-            </select>
-            <select id="filter-source" aria-label="Filter by source">
-              <option value="all">All Sources</option>
-              <option value="Purview UAL">Purview UAL</option>
-              <option value="Entra Sign-In">Entra Sign-In</option>
-              <option value="Entra Audit">Entra Audit</option>
-            </select>
-            <div class="export-bar">
-              <button id="btn-export-csv" class="btn-secondary" type="button">Export Flattened CSV</button>
-              <button id="btn-export-json" class="btn-ghost" type="button">Export IOCs JSON</button>
-              <button id="btn-export-md" class="btn-ghost" type="button">Export Markdown Report</button>
+            <div class="analytics-pane">
+              <h3>Top ATT&amp;CK Tactics</h3>
+              <div id="tactic-chart"></div>
             </div>
           </div>
 
-          <div style="padding:8px 20px;background:var(--surface-alt);border-bottom:1px solid var(--border);font-size:0.82rem;color:var(--text-soft);">
-            <span id="table-filter-count">0 events</span> — Click any event row to inspect all flattened <code>AuditData</code> keys and raw JSON.
+          <div class="wb-tabs" role="tablist" aria-label="Workbench Views">
+            <button type="button" class="wb-tab is-active" role="tab" aria-selected="true" data-wb-tab="detections">Detections <span id="tab-count-detections" class="wb-tab-badge">0</span></button>
+            <button type="button" class="wb-tab" role="tab" aria-selected="false" data-wb-tab="events">Events <span id="tab-count-events" class="wb-tab-badge">0</span></button>
+            <button type="button" class="wb-tab" role="tab" aria-selected="false" data-wb-tab="iocs">IOCs <span id="tab-count-iocs" class="wb-tab-badge">0</span></button>
+            <button type="button" class="wb-tab" role="tab" aria-selected="false" data-wb-tab="packs">Rule Packs <span class="wb-tab-badge">${TOTAL_RULES}</span></button>
           </div>
 
-          <div class="table-scroll">
-            <table class="events-table">
-              <thead>
-                <tr>
-                  <th scope="col">Timestamp (UTC)</th>
-                  <th scope="col">Detections</th>
-                  <th scope="col">Source</th>
-                  <th scope="col">Operation</th>
-                  <th scope="col">Actor / UPN</th>
-                  <th scope="col">Client IP &amp; Geo</th>
-                  <th scope="col">Target / Status</th>
-                </tr>
-              </thead>
-              <tbody id="events-tbody"></tbody>
-            </table>
+          <div class="wb-pane" data-wb-pane="detections">
+            <div class="pane-toolbar">
+              <div id="finding-pack-filters" class="pack-filter-bar"></div>
+              <a href="methodology/" class="row-link">Full ${TOTAL_RULES}-Rule Catalog &rarr;</a>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Rule ID</th>
+                    <th scope="col">Severity</th>
+                    <th scope="col">Detection &amp; Logic</th>
+                    <th scope="col">MITRE / Tactic</th>
+                    <th scope="col">Pack</th>
+                    <th scope="col">Hits</th>
+                    <th scope="col">Guide</th>
+                  </tr>
+                </thead>
+                <tbody id="findings-container"></tbody>
+              </table>
+            </div>
           </div>
 
-          <div class="ioc-panel">
-            <strong style="font-size:0.86rem;">Extracted Indicators &amp; Entities:</strong>
-            <div id="ioc-chips" class="ioc-chips"></div>
+          <div class="wb-pane" data-wb-pane="events" hidden>
+            <div class="filter-bar">
+              <input id="filter-search" type="search" placeholder="Search UPN, Operation, IP, Folder, SessionId, URL..." aria-label="Search parsed events">
+              <select id="filter-severity" aria-label="Filter by severity">
+                <option value="all">All Severities</option>
+                <option value="flagged">Flagged Only</option>
+                <option value="critical">Critical Only</option>
+                <option value="high">High &amp; Critical</option>
+                <option value="medium">Medium+</option>
+              </select>
+              <select id="filter-source" aria-label="Filter by log schema">
+                <option value="all">All Schemas</option>
+                ${LOG_SCHEMAS.map((sc) => `<option value="${esc(sc)}">${esc(sc)}</option>`).join('\n                ')}
+              </select>
+              <button id="btn-clear-rule-filter" class="mini-btn" type="button" hidden>Clear Rule Filter</button>
+              <div class="export-bar">
+                <button id="btn-export-csv" class="mini-btn" type="button">Flat CSV</button>
+                <button id="btn-export-json" class="mini-btn" type="button">IOCs JSON</button>
+                <button id="btn-export-kql" class="mini-btn" type="button">KQL Pack</button>
+                <button id="btn-export-md" class="mini-btn" type="button">MD Report</button>
+              </div>
+            </div>
+            <div class="filter-status-bar">
+              <span id="table-filter-count">0 events</span>
+              <span>Select any row to open the Case Inspector drawer</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">UTC</th>
+                    <th scope="col">Severity</th>
+                    <th scope="col">Rules</th>
+                    <th scope="col">Schema</th>
+                    <th scope="col">Operation</th>
+                    <th scope="col">Actor</th>
+                    <th scope="col">IP / Geo</th>
+                    <th scope="col">Target / Status</th>
+                  </tr>
+                </thead>
+                <tbody id="events-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="wb-pane" data-wb-pane="iocs" hidden>
+            <div id="ioc-matrix-body" class="ioc-matrix"></div>
+          </div>
+
+          <div class="wb-pane" data-wb-pane="packs" hidden>
+            <div class="pane-toolbar">
+              <span class="sub-line" style="margin:0;">Toggle individual rule packs to re-evaluate the loaded dataset live in local memory.</span>
+              <a href="methodology/" class="row-link">Rule Engineering Specs &rarr;</a>
+            </div>
+            <div id="rule-packs-grid" class="pack-grid"></div>
           </div>
         </div>
       </div>
@@ -761,26 +1068,18 @@ function buildHomePage() {
     </div>
   </section>
 
-  <section class="section-block" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <section class="section-block section-block-alt">
     <div class="container">
       <div class="section-head">
         <div>
-          <h2>Browse ${PILLARS.length} Microsoft 365 &amp; Entra Forensics Knowledge Pillars (${TOTAL_GUIDES} Guides)</h2>
-          <p>Structured hub-and-spoke playbooks spanning Purview UAL, Exchange BEC, Entra error codes, DLP, Defender XDR KQL, Intune, Copilot, and MITRE ATT&amp;CK.</p>
+          <div class="ops-eyebrow">Knowledge Architecture · ${PILLARS.length} Topical Pillars</div>
+          <h2>Telemetry Knowledge Pillars (${TOTAL_GUIDES} Guides)</h2>
+          <p>Structured playbooks spanning Purview UAL, Exchange BEC, Entra AADSTS error codes, OAuth, SharePoint, Defender XDR KQL, Intune, Copilot, and MITRE ATT&amp;CK.</p>
         </div>
-        <a class="btn-secondary" href="guides/">Open Full Guides Hub &rarr;</a>
+        <a class="btn-secondary" href="guides/">Open Guides Hub &rarr;</a>
       </div>
-      <div class="pillar-hub-grid">
-        ${PILLARS.map((p) => {
-          const count = (POSTS_BY_PILLAR.get(p.id) || []).length;
-          return `
-        <article class="pillar-hub-card" style="--pillar-accent:${esc(p.accent)};">
-          <span class="pillar-tag">${count} Guides</span>
-          <h3><a href="guides/${esc(p.id)}/">${esc(p.label)}</a></h3>
-          <p>${esc(p.description)}</p>
-        </article>`;
-        }).join('')}
-      </div>
+      ${renderPillarDistributionSvg()}
+      ${renderPillarHubGrid('guides/', 'h3')}
     </div>
   </section>
 
@@ -788,8 +1087,8 @@ function buildHomePage() {
     <div class="container">
       <div class="section-head">
         <div>
-          <h2>Featured Microsoft 365 &amp; Entra ID Forensics Playbooks</h2>
-          <p>Start with high-signal investigations covering JSON flattening, stealth InboxRules, AiTM replay, privileged roles, KQL, and Copilot audits.</p>
+          <h2>Priority Investigation Playbooks</h2>
+          <p>Reference runbooks covering JSON flattening, stealth InboxRules, AiTM replay, privileged roles, KQL hunting, and Copilot audits.</p>
         </div>
         <a class="btn-secondary" href="guides/">Browse All ${TOTAL_GUIDES} Guides &rarr;</a>
       </div>
@@ -806,36 +1105,36 @@ function buildHomePage() {
   </section>
 
   <section class="section-block" style="padding-top:0;">
-    <div class="container" style="max-width:920px;">
-      <h2 style="margin-bottom:16px;">Frequently Asked Questions</h2>
+    <div class="container" style="max-width:960px;">
+      <h2 style="margin:0 0 12px;font-size:1.15rem;">Technical FAQ</h2>
       <details class="faq-item" open>
-        <summary>What is AuditVane and how does it protect sensitive M365 logs?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">AuditVane is a static client-side incident response workbench hosted on GitHub Pages. All CSV parsing, AuditData JSON flattening, BEC/AiTM rule matching, and CSV/Markdown exports run locally inside your browser’s memory with zero bytes sent to external servers.</p>
+        <summary>How does AuditVane protect confidential or NDA-covered logs?</summary>
+        <p style="margin:6px 0 0;color:var(--text-muted);font-size:0.86rem;">AuditVane runs purely as a static client-side application. CSV/JSON parsing, SHA-256 hashing, all ${TOTAL_RULES} detection rules, and exports execute inside browser memory with zero bytes transmitted to any external server.</p>
       </details>
       <details class="faq-item">
-        <summary>Which Microsoft 365 and Entra ID export formats does AuditVane support?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">AuditVane parses Microsoft Purview Audit Search CSV exports, <code>Search-UnifiedAuditLog</code> PowerShell CSV/JSON dumps, Entra ID Sign-In Logs JSON (<code>value[]</code> arrays), Entra Directory Audit JSON, and newline-delimited JSONL files.</p>
+        <summary>Which Microsoft telemetry schemas are normalized?</summary>
+        <p style="margin:6px 0 0;color:var(--text-muted);font-size:0.86rem;">Five schemas: <code>Purview UAL</code> (CSV/JSON/JSONL), <code>Entra Sign-In</code>, <code>Entra Audit</code>, <code>Defender XDR</code> (<code>EmailEvents</code>, <code>UrlClickEvents</code>, <code>EmailAttachmentInfo</code>, <code>AlertEvidence</code>), and <code>Graph / Intune</code> (<code>MicrosoftGraphActivityLogs</code> and Intune audit actions).</p>
       </details>
       <details class="faq-item">
-        <summary>Can I combine Entra Sign-In JSON and Purview UAL CSV in a single timeline?</summary>
-        <p style="margin:8px 0 0;color:var(--text-muted);">Yes. Select or drag multiple CSV and JSON files onto the dropzone simultaneously to merge, sort chronologically in UTC, and correlate <code>SessionId</code>, <code>ClientIP</code>, and <code>UserAgent</code> indicators across workloads.</p>
+        <summary>Can I merge multiple heterogeneous exports into one timeline?</summary>
+        <p style="margin:6px 0 0;color:var(--text-muted);font-size:0.86rem;">Yes. Drop or select multiple files simultaneously to merge across schemas, sort chronologically in UTC, correlate <code>sessionId</code> flips across IPs and OS families, and export a unified flattened CSV or KQL hunting pack.</p>
       </details>
     </div>
   </section>
 
-  <div id="inspector-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-card">
-      <div class="modal-head">
-        <strong id="modal-title">Event Inspector</strong>
-        <button id="modal-close-btn" class="btn-ghost" type="button">Close</button>
+  <div id="inspector-modal" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="drawer-card">
+      <div class="drawer-head">
+        <strong id="modal-title">Case Inspector</strong>
+        <button id="modal-close-btn" class="mini-btn" type="button">Close (Esc)</button>
       </div>
-      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-body" class="drawer-body"></div>
     </div>
   </div>`;
 
   const html = wrapPage({
-    title: 'AuditVane — M365 UAL & Entra Sign-In Forensics Workbench',
-    description: `Free zero-upload browser workbench to flatten Purview AuditData JSON, detect BEC/AiTM attacks, and search ${TOTAL_GUIDES} Microsoft 365 DFIR guides.`,
+    title: 'AuditVane — M365 & Entra DFIR + SOC Workbench',
+    description: `Free zero-upload DFIR and SOC browser workbench to parse ${LOG_SCHEMAS.length} M365, Entra, and XDR log schemas, run ${TOTAL_RULES} ATT&CK rules, and search ${TOTAL_GUIDES} guides.`,
     canonicalUrl: `${BASE_URL}/`,
     prefix: '',
     activeNav: 'home',
@@ -920,21 +1219,8 @@ function buildGuidesHub() {
         </div>
       </div>
 
-      <div class="pillar-hub-grid" aria-label="Topic Pillar Hubs">
-        ${PILLARS.map((p) => {
-          const count = (POSTS_BY_PILLAR.get(p.id) || []).length;
-          return `
-        <article class="pillar-hub-card" style="--pillar-accent:${esc(p.accent)};">
-          <span class="pillar-tag">${count} Guides</span>
-          <h2><a href="${esc(p.id)}/">${esc(p.label)}</a></h2>
-          <p>${esc(p.description)}</p>
-          <div class="pillar-hub-meta">
-            <span>Dedicated Pillar Hub</span>
-            <a href="${esc(p.id)}/">Explore Pillar &rarr;</a>
-          </div>
-        </article>`;
-        }).join('')}
-      </div>
+      ${renderPillarDistributionSvg()}
+      ${renderPillarHubGrid('', 'h2')}
 
       ${PILLARS.map((p) => {
         const list = POSTS_BY_PILLAR.get(p.id) || [];
@@ -1022,7 +1308,7 @@ function buildPillarHubs() {
       ]
     };
 
-    const body = `
+  const body = `
   <section class="section-block">
     <div class="container">
       <div class="breadcrumbs">
@@ -1121,28 +1407,28 @@ function renderGuideDiagramSvg(post) {
   const kwShort = truncateWord(post.primaryKeyword || post.pillarLabel, 26);
   const mitreShort = truncateWord(post.mitreId || 'M365 Telemetry', 24);
 
-  return `<figure style="margin:22px 0;background:#0b1120;border:1px solid #1e293b;border-radius:12px;padding:14px;">
-    <svg viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="${esc(post.title)} forensic pipeline diagram">
-      <rect width="720" height="150" rx="8" fill="#0b1120"/>
-      <line x1="190" y1="75" x2="262" y2="75" stroke="${c2}" stroke-width="2" stroke-dasharray="5 4"/>
-      <line x1="452" y1="75" x2="524" y2="75" stroke="${c2}" stroke-width="2" stroke-dasharray="5 4"/>
-      <rect x="18" y="32" width="172" height="86" rx="10" fill="#111827" stroke="#334155"/>
-      <text x="32" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="${c2}" font-weight="700">1. RAW TELEMETRY</text>
-      <text x="32" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#f8fafc" font-weight="700">${esc(shortPillar)}</text>
-      <text x="32" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">${esc(mitreShort)}</text>
+  return `<figure style="margin:18px 0;background:#0d131c;border:1px solid #1e293b;border-radius:6px;padding:12px;">
+    <svg viewBox="0 0 720 140" width="720" height="140" role="img" aria-label="${esc(post.title)} forensic pipeline diagram">
+      <rect width="720" height="140" rx="4" fill="#0d131c"/>
+      <line x1="194" y1="70" x2="262" y2="70" stroke="${c2}" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <line x1="454" y1="70" x2="522" y2="70" stroke="${c2}" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <rect x="18" y="26" width="176" height="88" rx="4" fill="#121a26" stroke="#2c3a4f"/>
+      <text x="32" y="50" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="${c2}" font-weight="700">01 · TELEMETRY</text>
+      <text x="32" y="72" font-family="system-ui,sans-serif" font-size="12" fill="#e6edf3" font-weight="700">${esc(shortPillar)}</text>
+      <text x="32" y="94" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#94a3b8">${esc(mitreShort)}</text>
 
-      <rect x="262" y="24" width="190" height="102" rx="12" fill="#0f172a" stroke="${c1}" stroke-width="2"/>
-      <text x="357" y="50" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="${c2}" font-weight="700">2. CLIENT-SIDE PARSE</text>
-      <text x="357" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#ffffff" font-weight="800">AuditVane Engine</text>
-      <text x="357" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#cbd5e1">${esc(kwShort)}</text>
-      <text x="357" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#34d399">0 Bytes Uploaded</text>
+      <rect x="262" y="22" width="192" height="96" rx="4" fill="#080c12" stroke="${c1}" stroke-width="1.5"/>
+      <text x="358" y="46" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="${c2}" font-weight="700">02 · LOCAL ENGINE</text>
+      <text x="358" y="68" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="#e6edf3" font-weight="700">AuditVane Web Worker</text>
+      <text x="358" y="88" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#94a3b8">${esc(kwShort)}</text>
+      <text x="358" y="105" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9" fill="#10b981">0 Bytes Uploaded · ${TOTAL_RULES} Rules</text>
 
-      <rect x="524" y="32" width="178" height="86" rx="10" fill="#111827" stroke="#10b981"/>
-      <text x="538" y="56" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#34d399" font-weight="700">3. SOC OUTCOME</text>
-      <text x="538" y="78" font-family="system-ui,sans-serif" font-size="12.5" fill="#f8fafc" font-weight="700">Scoped Containment</text>
-      <text x="538" y="99" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#94a3b8">IOCs · CSV · KQL</text>
+      <rect x="522" y="26" width="180" height="88" rx="4" fill="#121a26" stroke="#2c3a4f"/>
+      <text x="536" y="50" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#10b981" font-weight="700">03 · TRIAGE OUTPUT</text>
+      <text x="536" y="72" font-family="system-ui,sans-serif" font-size="12" fill="#e6edf3" font-weight="700">Scoped Containment</text>
+      <text x="536" y="94" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#94a3b8">CSV · IOCs · KQL · MD</text>
     </svg>
-    <figcaption style="font-size:0.8rem;color:#94a3b8;text-align:center;margin-top:6px;">Local browser DFIR workflow for ${esc(post.primaryKeyword)} (${esc(post.mitreId)})</figcaption>
+    <figcaption style="font-size:0.76rem;color:#94a3b8;text-align:center;margin-top:6px;font-family:ui-monospace,Consolas,monospace;">Local browser DFIR workflow for ${esc(post.primaryKeyword)} (${esc(post.mitreId)})</figcaption>
   </figure>`;
 }
 
@@ -1387,7 +1673,7 @@ function buildPostPage(post) {
       <div class="cta-box">
         <h3>Analyze Logs Locally Now</h3>
         <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 12px;">
-          Drop your Purview UAL CSV or Entra ID Sign-In JSON into AuditVane to flatten <code>AuditData</code> and run all 12 rules in browser memory.
+          Drop your Purview UAL CSV, Entra ID JSON, Defender XDR, or Graph logs into AuditVane to flatten nested fields and run all ${TOTAL_RULES} rules locally.
         </p>
         <a class="btn-primary" href="../../#workbench" style="width:100%;">Open AuditVane Workbench</a>
       </div>
@@ -1423,7 +1709,7 @@ function buildPostPage(post) {
 }
 
 function buildStaticPages() {
-  // 1. Methodology / Detection Rules page
+  // 1. Methodology / 108-Rule Detection Engineering Catalog
   const methGraph = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -1431,7 +1717,7 @@ function buildStaticPages() {
       websiteNode(),
       {
         '@type': 'TechArticle',
-        headline: 'AuditVane Detection Engine & MITRE ATT&CK Methodology',
+        headline: `AuditVane ${TOTAL_RULES}-Rule Detection Engineering Catalog`,
         url: `${BASE_URL}/methodology/`,
         inLanguage: 'en',
         datePublished: config.publishedDate,
@@ -1442,34 +1728,72 @@ function buildStaticPages() {
       }
     ]
   };
+  const sevCounts = DETECTION_RULES.reduce((acc, r) => { acc[r.severity] = (acc[r.severity] || 0) + 1; return acc; }, {});
   const methBody = `
   <section class="section-block">
     <div class="container">
-      <div class="breadcrumbs"><a href="../">Workbench</a> / <span>Detection Rules</span></div>
-      <h1 style="margin:0 0 10px;">AuditVane Detection Engine &amp; MITRE ATT&amp;CK Methodology</h1>
-      <p style="color:var(--text-muted);max-width:74ch;margin-bottom:24px;">
-        Every rule runs deterministically inside a local browser Web Worker across both Microsoft Purview UAL CSV/JSON exports and Microsoft Entra ID Sign-In/Audit JSON files. Zero cloud models, zero telemetry transmission.
+      <div class="breadcrumbs"><a href="../">Workbench</a> / <span>Detection Rules (${TOTAL_RULES})</span></div>
+      <h1 style="margin:0 0 8px;font-size:clamp(1.5rem,2.6vw,2.05rem);">${TOTAL_RULES}-Rule Detection Engineering Catalog (${esc(DETECTION_RULES[0].id)}–${esc(LAST_RULE_ID)})</h1>
+      <p style="color:var(--text-muted);max-width:78ch;margin:0 0 16px;">
+        Deterministic client-side rule catalog compiled directly from <code>assets/js/engine.js</code> across <strong>${TOTAL_PACKS} rule packs</strong> and <strong>${LOG_SCHEMAS.length} normalized log schemas</strong> (<code>Purview UAL</code>, <code>Entra Sign-In</code>, <code>Entra Audit</code>, <code>Defender XDR</code>, <code>Graph / Intune</code>): ${sevCounts.critical || 0} Critical, ${sevCounts.high || 0} High, ${sevCounts.medium || 0} Medium, and ${sevCounts.hunting || 0} Hunting.
       </p>
-      <div class="table-scroll">
-        <table class="doc-table">
+
+      <div class="method-pack-summary" aria-label="Rule Pack Distribution">
+        ${RULE_PACKS.map((p) => {
+          const cnt = DETECTION_RULES.filter((r) => r.pack === p.id).length;
+          return `<div class="method-pack-item"><strong>${esc(p.label)}</strong><span class="mono" style="color:var(--accent);font-weight:700;">${cnt} rules</span></div>`;
+        }).join('\n        ')}
+      </div>
+
+      <div class="method-toolbar" role="region" aria-label="Filter detection rules">
+        <input id="method-search" type="search" placeholder="Search rule ID, title, MITRE T-ID, operation, or KQL..." aria-label="Search detection rules">
+        <select id="method-severity" aria-label="Filter by severity">
+          <option value="all">All Severities</option>
+          <option value="critical">Critical (${sevCounts.critical || 0})</option>
+          <option value="high">High (${sevCounts.high || 0})</option>
+          <option value="medium">Medium (${sevCounts.medium || 0})</option>
+          <option value="hunting">Hunting (${sevCounts.hunting || 0})</option>
+        </select>
+        <select id="method-pack" aria-label="Filter by rule pack">
+          <option value="all">All Packs (${TOTAL_PACKS})</option>
+          ${RULE_PACKS.map((p) => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('\n          ')}
+        </select>
+        <select id="method-source" aria-label="Filter by log schema">
+          <option value="all">All Schemas (${LOG_SCHEMAS.length})</option>
+          ${LOG_SCHEMAS.map((sc) => `<option value="${esc(sc)}">${esc(sc)}</option>`).join('\n          ')}
+        </select>
+        <span class="mono" style="font-size:0.74rem;color:var(--text-soft);">Showing <strong id="method-visible-count">${TOTAL_RULES}</strong> / ${TOTAL_RULES}</span>
+      </div>
+
+      <div class="table-scroll" style="max-height:none;">
+        <table class="data-table">
           <thead>
             <tr>
               <th scope="col">Rule ID</th>
               <th scope="col">Severity</th>
-              <th scope="col">MITRE</th>
-              <th scope="col">Detection Name &amp; Trigger Logic</th>
-              <th scope="col">Sentinel KQL Equivalent</th>
+              <th scope="col">MITRE / Tactic</th>
+              <th scope="col">Pack &amp; Schemas</th>
+              <th scope="col">Detection Logic, FP Notes &amp; Remediation</th>
+              <th scope="col">Sentinel / XDR KQL</th>
             </tr>
           </thead>
-          <tbody>
-            ${DETECTION_RULES_DOC.map((r) => `
-            <tr>
-              <td><code>${esc(r.id)}</code></td>
-              <td><span class="sev-badge ${esc(r.sev.toLowerCase())}">${esc(r.sev)}</span></td>
-              <td><code>${esc(r.mitre)}</code></td>
-              <td><strong>${POST_BY_SLUG.has(r.guide) ? `<a href="../guides/${esc(r.guide)}/">${esc(r.title)}</a>` : esc(r.title)}</strong><br><span style="color:var(--text-muted);font-size:0.85rem;">${esc(r.trigger)}</span></td>
-              <td><code style="font-size:0.78rem;">${esc(r.kql)}</code></td>
-            </tr>`).join('')}
+          <tbody id="method-rules-tbody">
+            ${DETECTION_RULES.map((r) => {
+              const packLabel = PACK_LABEL_MAP.get(r.pack) || r.pack;
+              const hay = `${r.id} ${r.title} ${r.description} ${r.mitre} ${r.tactic} ${packLabel} ${r.sources.join(' ')} ${r.kql} ${r.fpNote}`.toLowerCase();
+              const titleHtml = POST_BY_SLUG.has(r.guide)
+                ? `<a href="../guides/${esc(r.guide)}/"><strong>${esc(r.title)}</strong></a>`
+                : `<strong>${esc(r.title)}</strong>`;
+              return `
+            <tr id="${esc(r.id.toLowerCase())}" class="sev-row-${esc(r.severity)}" data-rule-id="${esc(r.id)}" data-severity="${esc(r.severity)}" data-pack="${esc(r.pack)}" data-sources="${esc(r.sources.join('|'))}" data-search="${esc(hay)}">
+              <td class="mono"><strong>${esc(r.id)}</strong></td>
+              <td><span class="sev-badge ${esc(r.severity)}">${esc(r.severity)}</span></td>
+              <td class="mono">${esc(r.mitre)}<div class="sub-line">${esc(r.tactic)}</div></td>
+              <td><span class="pack-chip">${esc(packLabel)}</span><div class="sub-line">${esc(r.sources.join(', '))}</div></td>
+              <td>${titleHtml}<div class="sub-line" style="color:var(--text-muted);margin-top:3px;">${esc(r.description)}</div><div class="sub-line"><strong>FP:</strong> ${esc(r.fpNote)}</div><div class="sub-line"><strong>Fix:</strong> ${esc(r.remediation)}</div></td>
+              <td class="method-kql-cell"><code class="method-kql-code">${esc(r.kql)}</code><button type="button" class="mini-btn" data-copy-kql="${esc(r.kql)}">Copy KQL</button></td>
+            </tr>`;
+            }).join('')}
           </tbody>
         </table>
       </div>
@@ -1477,8 +1801,8 @@ function buildStaticPages() {
   </section>`;
 
   writeOut('methodology/index.html', wrapPage({
-    title: 'Detection Rules AV-001 to AV-012 | AuditVane',
-    description: 'Complete reference of AuditVane client-side M365 BEC, AiTM phishing, rogue MFA, OAuth consent, and SharePoint exfiltration detection rules.',
+    title: `${TOTAL_RULES} Detection Rules (${DETECTION_RULES[0].id}–${LAST_RULE_ID}) | AuditVane`,
+    description: `Complete enterprise catalog of ${TOTAL_RULES} deterministic M365, Entra ID, Defender XDR, and Graph detection rules with MITRE ATT&CK mappings, FP notes, and KQL.`,
     canonicalUrl: `${BASE_URL}/methodology/`,
     prefix: '../',
     activeNav: 'methodology',
@@ -1513,7 +1837,7 @@ function buildStaticPages() {
       <p>Investigating a Business Email Compromise (BEC) or Adversary-in-the-Middle (AiTM) intrusion in Microsoft 365 frequently hits an immediate bottleneck: Purview CSV exports trap dozens of critical fields inside escaped <code>AuditData</code> JSON strings, while Microsoft Entra Sign-In JSON exports use nested objects and numeric error codes.</p>
       <p>Analysts on macOS, Linux, or restricted jump hosts shouldn’t have to choose between writing fragile throwaway scripts or uploading confidential employee telemetry to opaque third-party cloud converters. AuditVane moves the entire parser, recursive flattener, MITRE-mapped rule engine, and CSV/Markdown exporter straight into your browser’s memory.</p>
       <h2>Independence &amp; Transparency</h2>
-      <p>AuditVane is an independent open-source cybersecurity project and is not affiliated with, endorsed by, or sponsored by Microsoft Corporation. All rule definitions are publicly documented in our <a href="../methodology/">Detection Rules Reference</a>, backed by <a href="../guides/">${TOTAL_GUIDES} technical DFIR guides</a> and our <a href="../editorial-policy/">Editorial Policy</a>.</p>
+      <p>AuditVane is an independent open-source cybersecurity project and is not affiliated with, endorsed by, or sponsored by Microsoft Corporation. All ${TOTAL_RULES} deterministic rules across ${TOTAL_PACKS} packs and ${LOG_SCHEMAS.length} normalized log schemas are publicly documented in our <a href="../methodology/">Detection Rules Catalog</a>, backed by <a href="../guides/">${TOTAL_GUIDES} technical DFIR guides</a> and our <a href="../editorial-policy/">Editorial Policy</a>.</p>
     </div>
   </section>`;
 
@@ -1647,7 +1971,7 @@ function buildStaticPages() {
       <h2>2. Authorized Use Only</h2>
       <p>You represent that any Microsoft 365 or Entra ID logs analyzed inside your browser are logs you are authorized to inspect under your organization’s policies or client engagement agreements.</p>
       <h2>3. Open-Source &amp; Informational Nature</h2>
-      <p>AuditVane is provided "as is" without warranties of any kind. Detection rules (<code>AV-001</code> through <code>AV-012</code>) and KQL/PowerShell examples are defensive heuristics intended to assist trained security practitioners and should be validated within your environment prior to production remediation.</p>
+      <p>AuditVane is provided "as is" without warranties of any kind. Detection rules (<code>${esc(DETECTION_RULES[0].id)}</code> through <code>${esc(LAST_RULE_ID)}</code>) and KQL/PowerShell examples are defensive heuristics intended to assist trained security practitioners and should be validated within your environment prior to production remediation.</p>
       <h2>4. Intellectual Property</h2>
       <p>Microsoft, Microsoft 365, Microsoft Purview, Microsoft Entra, Exchange Online, SharePoint, and Sentinel are trademarks of Microsoft Corporation. AuditVane is an independent community security tool.</p>
     </div>
@@ -1717,13 +2041,13 @@ function buildStaticPages() {
           <input type="hidden" name="_next" value="${esc(BASE_URL)}/contact/?sent=true">
           <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
           <label for="contact-name" style="font-weight:600;font-size:0.9rem;">Your Name</label>
-          <input id="contact-name" name="name" type="text" required placeholder="Alex Rivera, SOC Analyst" style="padding:10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--bg);color:var(--text);">
-          <label for="contact-email" style="font-weight:600;font-size:0.9rem;">Reply Email</label>
-          <input id="contact-email" name="email" type="email" required placeholder="analyst@example.com" style="padding:10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--bg);color:var(--text);">
-          <label for="contact-topic" style="font-weight:600;font-size:0.9rem;">Topic</label>
-          <input id="contact-topic" name="topic" type="text" required placeholder="New Detection Rule Suggestion / Parser Edge Case" style="padding:10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--bg);color:var(--text);">
-          <label for="contact-message" style="font-weight:600;font-size:0.9rem;">Message (Sanitized Sample Only)</label>
-          <textarea id="contact-message" name="message" rows="4" required placeholder="Describe your feedback..." style="padding:10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--bg);color:var(--text);"></textarea>
+          <input id="contact-name" name="name" type="text" required placeholder="Alex Rivera, SOC Analyst" style="padding:9px 11px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);">
+          <label for="contact-email" style="font-weight:600;font-size:0.86rem;">Reply Email</label>
+          <input id="contact-email" name="email" type="email" required placeholder="analyst@example.com" style="padding:9px 11px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);">
+          <label for="contact-topic" style="font-weight:600;font-size:0.86rem;">Topic</label>
+          <input id="contact-topic" name="topic" type="text" required placeholder="New Detection Rule Suggestion / Parser Edge Case" style="padding:9px 11px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);">
+          <label for="contact-message" style="font-weight:600;font-size:0.86rem;">Message (Sanitized Sample Only)</label>
+          <textarea id="contact-message" name="message" rows="4" required placeholder="Describe your feedback..." style="padding:9px 11px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);"></textarea>
           <button class="btn-primary" type="submit" style="align-self:flex-start;">Send Message</button>
           <p id="contact-status" style="font-size:0.86rem;color:var(--clean);margin:0;"></p>
         </form>
@@ -1750,20 +2074,21 @@ function buildStaticPages() {
   <meta name="robots" content="noindex, follow">
   <link rel="icon" type="image/svg+xml" href="${BASE_URL}/assets/images/favicon.svg">
   <style>
-    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#0b1120;color:#f1f5f9;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;text-align:center}
-    .card{max-width:560px;background:#111827;border:1px solid #1e293b;border-radius:16px;padding:36px}
-    a.btn{display:inline-block;margin:8px;padding:10px 18px;border-radius:8px;background:#0284c7;color:#fff;text-decoration:none;font-weight:600}
-    a.btn.sec{background:#1e293b;border:1px solid #334155}
+    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#080c12;color:#e6edf3;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;text-align:center}
+    .card{max-width:560px;background:#0d131c;border:1px solid #1e293b;border-radius:6px;padding:32px}
+    a.btn{display:inline-block;margin:8px;padding:8px 16px;border-radius:4px;background:#3b82f6;color:#fff;text-decoration:none;font-weight:600;font-size:0.88rem}
+    a.btn.sec{background:#121a26;border:1px solid #2c3a4f;color:#e6edf3}
   </style>
 </head>
 <body>
   <div class="card">
-    <div style="font-family:ui-monospace,monospace;color:#38bdf8;font-weight:700;margin-bottom:8px;">HTTP 404</div>
-    <h1 style="margin:0 0 12px;">Forensic Page Not Found</h1>
-    <p style="color:#94a3b8;margin:0 0 22px;">The requested guide or URL could not be located on AuditVane. Jump back to the client-side workbench or browse all ${TOTAL_GUIDES} M365 &amp; Entra guides.</p>
+    <div style="font-family:ui-monospace,monospace;color:#0ea5e9;font-weight:700;font-size:0.82rem;margin-bottom:8px;">HTTP 404</div>
+    <h1 style="margin:0 0 12px;font-size:1.5rem;">Resource Not Found</h1>
+    <p style="color:#94a3b8;margin:0 0 20px;font-size:0.9rem;">The requested guide or URL could not be located on AuditVane. Return to the ${TOTAL_RULES}-rule DFIR + SOC workbench or browse all ${TOTAL_GUIDES} guides.</p>
     <div>
       <a class="btn" href="${BASE_URL}/">Open Workbench</a>
-      <a class="btn sec" href="${BASE_URL}/guides/">Browse ${TOTAL_GUIDES} Guides</a>
+      <a class="btn sec" href="${BASE_URL}/methodology/">${TOTAL_RULES} Detection Rules</a>
+      <a class="btn sec" href="${BASE_URL}/guides/">${TOTAL_GUIDES} Guides</a>
     </div>
   </div>
 </body>
@@ -1845,9 +2170,9 @@ Sitemap: ${BASE_URL}/sitemap.xml
     `> Free, 100% client-side Microsoft 365 Unified Audit Log (UAL) flattener, Entra ID Sign-In BEC/AiTM incident workbench, and ${TOTAL_GUIDES}-guide DFIR knowledge base. Zero bytes uploaded to any server.`,
     '',
     '## Core Pages',
-    `- [Live Log Workbench](${BASE_URL}/): Browser-based Purview UAL CSV/JSON and Entra Sign-In analyzer with 12 MITRE ATT&CK rules.`,
+    `- [Live DFIR + SOC Workbench](${BASE_URL}/): Browser-based analyzer normalizing ${LOG_SCHEMAS.length} schemas (${LOG_SCHEMAS.join(', ')}) with ${TOTAL_RULES} deterministic ATT&CK rules across ${TOTAL_PACKS} packs.`,
     `- [All ${TOTAL_GUIDES} DFIR Guides](${BASE_URL}/guides/): Complete hub organized across ${PILLARS.length} topical pillars.`,
-    `- [Detection Rules (AV-001 to AV-012)](${BASE_URL}/methodology/): Trigger logic, MITRE ATT&CK mappings, and Sentinel KQL queries.`,
+    `- [${TOTAL_RULES} Detection Rules (${DETECTION_RULES[0].id} to ${LAST_RULE_ID})](${BASE_URL}/methodology/): Trigger logic, FP notes, remediation, MITRE ATT&CK mappings, and Sentinel/XDR KQL queries.`,
     `- [Search Index JSON](${BASE_URL}/guides/search-index.json): Machine-readable index of all ${TOTAL_GUIDES} guide URLs, titles, descriptions, keywords, and MITRE IDs.`,
     `- [About AuditVane](${BASE_URL}/about/): Architecture, privacy guarantees, and open-source mission.`,
     `- [Editorial Policy](${BASE_URL}/editorial-policy/): Technical verification and accuracy standards.`,

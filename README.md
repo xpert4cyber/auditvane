@@ -1,13 +1,13 @@
 <div align="center">
   <a href="https://www.auditvane.org/" title="Open AuditVane — Live Zero-Upload M365 &amp; Entra ID Forensics Workbench">
-    <img src="assets/images/readme-hero.svg" alt="AuditVane animated banner showing client-side Microsoft 365 Unified Audit Log CSV and Entra ID Sign-In JSON analysis with zero bytes uploaded, 12 MITRE ATT&amp;CK detection rules, and 525 DFIR guides across 10 pillars" width="100%">
+    <img src="assets/images/readme-hero.svg" alt="AuditVane enterprise DFIR and SOC banner showing 5 normalized Microsoft log schemas, 108 MITRE ATT&amp;CK detection rules across 9 packs, and 525 DFIR guides with zero bytes uploaded" width="100%">
   </a>
 </div>
 
 <p align="center">
   <a href="https://www.auditvane.org/"><strong>Open Live Workbench</strong></a> &nbsp;·&nbsp;
   <a href="https://www.auditvane.org/guides/"><strong>Browse 525 DFIR Guides</strong></a> &nbsp;·&nbsp;
-  <a href="https://www.auditvane.org/methodology/"><strong>12 Detection Rules</strong></a> &nbsp;·&nbsp;
+  <a href="https://www.auditvane.org/methodology/"><strong>108 Detection Rules</strong></a> &nbsp;·&nbsp;
   <a href="https://www.auditvane.org/guides/search-index.json"><strong>Search Index JSON</strong></a> &nbsp;·&nbsp;
   <a href="https://www.auditvane.org/llms.txt"><strong>llms.txt</strong></a> &nbsp;·&nbsp;
   <a href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G"><strong>Support / Donate</strong></a>
@@ -15,8 +15,9 @@
 
 <p align="center">
   <a href="https://www.auditvane.org/"><img alt="Zero-Upload Processing" src="https://img.shields.io/badge/Upload-0%20Bytes%20(Client--Side)-059669?style=flat-square"></a>
-  <a href="https://www.auditvane.org/methodology/"><img alt="MITRE ATT&amp;CK Detection Rules" src="https://img.shields.io/badge/Detection%20Rules-12%20(AV--001%E2%80%93AV--012)-0284c7?style=flat-square"></a>
+  <a href="https://www.auditvane.org/methodology/"><img alt="MITRE ATT&amp;CK Detection Rules" src="https://img.shields.io/badge/Detection%20Rules-108%20(AV--001%E2%80%93AV--108)-1d4ed8?style=flat-square"></a>
   <a href="https://www.auditvane.org/guides/"><img alt="Technical DFIR Guides" src="https://img.shields.io/badge/DFIR%20Guides-525%20Across%2010%20Pillars-0f766e?style=flat-square"></a>
+  <a href="https://www.auditvane.org/"><img alt="Log Schemas" src="https://img.shields.io/badge/Schemas-5%20Normalized-0369a1?style=flat-square"></a>
   <a href="https://www.auditvane.org/sitemap.xml"><img alt="Indexed Static URLs" src="https://img.shields.io/badge/Sitemap%20URLs-545%20Static%20HTTPS-4f46e5?style=flat-square"></a>
   <a href="https://github.com/xpert4cyber/auditvane"><img alt="Zero Dependencies" src="https://img.shields.io/badge/Build-Node.js%20Static%20Site-1e293b?style=flat-square"></a>
 </p>
@@ -25,7 +26,7 @@
 
 ## What Is AuditVane?
 
-**AuditVane** ([www.auditvane.org](https://www.auditvane.org/)) is a free, open-source, **100% client-side Microsoft 365 Unified Audit Log (`AuditData` JSON) flattener and Entra ID Sign-In BEC/AiTM incident forensics workbench**. Every CSV parse, JSON flattening pass, rule evaluation (`AV-001`–`AV-012`), timeline chart, and export runs locally inside a browser Web Worker with **zero bytes uploaded to any server**, backed by **525 technical DFIR guides** organized across **10 topical pillars**.
+**AuditVane** ([www.auditvane.org](https://www.auditvane.org/)) is a free, open-source, **enterprise DFIR + SOC browser console** for Microsoft 365 Unified Audit Logs (`AuditData` JSON), Entra ID Sign-In/Audit logs, Defender XDR exports, and Graph/Intune activity logs. Every CSV parse, SHA-256 local evidence digest, JSON flattening pass, rule evaluation (**108 rules: `AV-001`–`AV-108` across 9 rule packs**), UTC timeline, IOC defanging pass, and export runs locally inside a browser Web Worker with **zero bytes uploaded to any server**, backed by **525 technical DFIR guides** organized across **10 topical pillars**.
 
 > **Who / How / Why:** Built and maintained by the [AuditVane Threat Research Team](https://www.auditvane.org/author/) ([Xpert4Cyber](https://github.com/xpert4cyber)) as an independent, privacy-first tool for SOC analysts, DFIR responders, and Microsoft 365 administrators who need instant triage of sensitive tenant exports on Windows, macOS, or Linux without exposing corporate logs to third-party servers. Not affiliated with Microsoft Corporation.
 
@@ -34,13 +35,13 @@
 ## How Does Zero-Upload M365 Log Flattening Work?
 
 <div align="center">
-  <img src="assets/images/readme-pipeline.svg" alt="AuditVane four-stage local Web Worker pipeline: Drop Local Logs, Flatten and Merge AuditData JSON, Run 12 MITRE ATT&amp;CK Rules, and Export Clean Evidence with zero server uploads" width="100%">
+  <img src="assets/images/readme-pipeline.svg" alt="AuditVane four-stage local Web Worker pipeline: Ingest 5 Microsoft Log Schemas, Flatten/Hash/Merge AuditData JSON, Run 108 MITRE ATT&amp;CK Rules across 9 packs, and Export Clean Evidence with zero server uploads" width="100%">
 </div>
 
-1. **Drop or paste local log files:** Select one or more Microsoft Purview UAL `.csv` / `.json` / `.jsonl` exports alongside Microsoft Entra ID Interactive Sign-In and Directory Audit JSON files (`.csv`, `.json`, `.jsonl`, `.txt`, `.log`).
-2. **Recursive `AuditData` JSON flattening & UTC merge:** Parses RFC 4180 escaped quotes, strips UTF-8 BOMs, normalizes ephemeral `:port` suffixes on `ClientIP`, collapses `{Name, Value}` arrays (`Parameters`, `ExtendedProperties`, `OperationProperties`) into clean dotted keys, and sorts all heterogeneous records chronologically in UTC.
-3. **Deterministic rule evaluation (`AV-001`–`AV-012`):** Flags stealth/forwarding Inbox Rules, legacy auth protocols, scripted AiTM User-Agents, rogue MFA changes, illicit OAuth grants, Entra risk/error anomalies, mailbox reconnaissance, external forwarding, multi-country IP hopping, SharePoint/OneDrive exfiltration, privileged role escalation, and audit/eDiscovery tampering.
-4. **Safe offline exports:** Neutralizes Excel CSV Formula Injection (`=`, `+`, `-`, `@`, `\t`, `\r`) and exports **Flattened CSV**, **IOCs JSON**, and a **Markdown Incident Triage Report** directly from browser memory.
+1. **Drop or paste local log files:** Select one or more exports across 5 normalized schemas: `Purview UAL`, `Entra Sign-In`, `Entra Audit`, `Defender XDR`, and `Graph / Intune` (`.csv`, `.json`, `.jsonl`, `.txt`, `.log`).
+2. **Recursive `AuditData` JSON flattening, SHA-256 digest & UTC merge:** Computes a local SHA-256 evidence digest via Web Crypto, parses RFC 4180 escaped quotes, strips UTF-8 BOMs, normalizes ephemeral `:port` suffixes on `ClientIP`, collapses `{Name, Value}` arrays (`Parameters`, `ExtendedProperties`, `OperationProperties`), and sorts heterogeneous records chronologically in UTC.
+3. **Deterministic rule evaluation (`AV-001`–`AV-108` across 9 packs):** Toggle individual rule packs live to evaluate Core BEC & AiTM (12), Exchange Online (18), Entra ID & AADSTS (16), OAuth & Persistence (16), SharePoint & Teams (13), DLP/Labels/eDiscovery (9), Power Platform & Copilot (6), Defender XDR (10), and Graph API & Intune (8) — including cross-event `sessionId` IP/OS flips, password spray, user enumeration, MFA fatigue, and mass download/sync correlations.
+4. **Safe offline exports & optional defanging:** Neutralizes Excel CSV Formula Injection (`=`, `+`, `-`, `@`, `\t`, `\r`) and exports **Flattened CSV**, **IOCs JSON**, **Sentinel/XDR KQL Hunt Pack (`.kql`)**, and a **Markdown Incident Triage Report** (with optional `[.]` / `hxxp` defanging).
 
 ---
 
@@ -63,29 +64,28 @@
 | **`Search-UnifiedAuditLog` Dump** | `.csv` / `.json` / `.jsonl` | Multi-chunk merge, chronological UTC ordering, port stripping |
 | **Entra ID Sign-In Logs** | `.json` (`value[]` or raw array) | Interactive/non-interactive sign-in error codes, risk levels, CA status &amp; User-Agents |
 | **Entra Directory Audit Logs** | `.json` (`activityDisplayName`) | MFA changes, OAuth consents, service principal secrets &amp; role escalations |
-| **Built-In Incident Presets** | 3 Interactive Samples | Test BEC Inbox Rules, AiTM + Rogue MFA, and SharePoint Exfil immediately |
-| **Exported Evidence** | Flattened `.csv` · IOCs `.json` · Report `.md` | Formula-safe spreadsheets, blocklist IOCs &amp; stakeholder Markdown summaries |
+| **Defender XDR Exports** | `.json` / `.jsonl` / `.csv` | `EmailEvents`, `UrlClickEvents`, `EmailAttachmentInfo`, `AlertEvidence` |
+| **Graph &amp; Intune Logs** | `.json` / `.jsonl` | `MicrosoftGraphActivityLogs` scraping/role paths &amp; Intune scripts/policies |
+| **Built-In Incident Presets** | 4 Interactive Samples | BEC Inbox Rule, AiTM + MFA, SP Exfil + Role, and XDR + Graph + Intune |
+| **Exported Evidence** | `.csv` · `.json` · `.kql` · `.md` | Formula-safe spreadsheets, IOC blocklists, KQL hunt packs &amp; defanged reports |
 
 ---
 
-## What Are AuditVane's 12 Detection Rules (`AV-001`–`AV-012`)?
+## What Are AuditVane's 9 Rule Packs &amp; 108 Detection Rules (`AV-001`–`AV-108`)?
 
-All rules run deterministically in local browser memory with zero cloud AI dependencies. View complete trigger logic and Sentinel KQL equivalents on the [Detection Rules Reference](https://www.auditvane.org/methodology/).
+All 108 rules run deterministically in local browser memory with zero cloud AI dependencies. Search, filter by pack/severity/schema, copy KQL queries, and inspect FP notes &amp; remediation on the [108-Rule Detection Engineering Catalog](https://www.auditvane.org/methodology/).
 
-| Rule ID | Severity | MITRE ATT&amp;CK | Detection Name | Deep-Dive Guide |
-| :--- | :--- | :--- | :--- | :--- |
-| `AV-001` | Critical | `T1114.003` | Stealth or Forwarding Inbox Rule | [AV-001 Guide](https://www.auditvane.org/guides/auditvane-rule-av-001-stealth-inboxrule/) |
-| `AV-002` | Critical | `T1078.004` | Legacy Auth Protocol Sign-In (`IMAP4`/`POP3`/`SMTP`) | [AV-002 Guide](https://www.auditvane.org/guides/auditvane-rule-av-002-legacy-auth-tuning/) |
-| `AV-003` | Critical | `T1550.001` | Programmatic or Phishing-Kit User-Agent | [AV-003 Guide](https://www.auditvane.org/guides/auditvane-rule-av-003-scripted-user-agent/) |
-| `AV-004` | Critical | `T1098.005` | Unauthorized MFA or Security Info Change | [AV-004 Guide](https://www.auditvane.org/guides/auditvane-rule-av-004-rogue-mfa-forensics/) |
-| `AV-005` | High | `T1528` | Illicit OAuth Consent or App Role Grant | [AV-005 Guide](https://www.auditvane.org/guides/auditvane-rule-av-005-oauth-consent-triage/) |
-| `AV-006` | High | `T1110` / `T1556` | High-Risk or Conditional Access Anomaly Sign-In | [AV-006 Guide](https://www.auditvane.org/guides/auditvane-rule-av-006-risk-ca-anomaly/) |
-| `AV-007` | High | `T1114.002` | Mailbox Recon (`MailItemsAccessed` / Search) | [AV-007 Guide](https://www.auditvane.org/guides/auditvane-rule-av-007-mailbox-recon-triage/) |
-| `AV-008` | High | `T1114.003` | Transport Rule &amp; Mailbox Auto-Forwarding | [AV-008 Guide](https://www.auditvane.org/guides/auditvane-rule-av-008-transport-forwarding/) |
-| `AV-009` | High | `T1078` | Multi-Country / Rapid IP Hopping Geo-Velocity | [AV-009 Guide](https://www.auditvane.org/guides/auditvane-rule-av-009-geo-velocity-hopping/) |
-| `AV-010` | High | `T1530` / `T1567` | SharePoint / OneDrive Exfil &amp; Anonymous Link | [AV-010 Guide](https://www.auditvane.org/guides/auditvane-rule-av-010-sharepoint-exfil-rule/) |
-| `AV-011` | Critical | `T1098.003` | Privileged Role Escalation or Password Reset | [AV-011 Guide](https://www.auditvane.org/guides/auditvane-rule-av-011-role-escalation-reset/) |
-| `AV-012` | High | `T1562.008` | Audit Logging or eDiscovery Tampering | [AV-012 Guide](https://www.auditvane.org/guides/auditvane-rule-av-012-audit-tampering-rule/) |
+| Rule Pack | Range | Rules | Telemetry Focus |
+| :--- | :--- | :---: | :--- |
+| **Core BEC &amp; AiTM** | `AV-001`–`AV-012` | **12** | Stealth InboxRules, legacy auth, scripted UAs, rogue MFA, OAuth consent, geo-velocity, exfil &amp; audit tamper |
+| **Exchange Online** | `AV-013`–`AV-030` | **18** | Forwarding, SendAs/FullAccess, connectors, EWS/MAPI access, mailbox audit bypass &amp; transport drift |
+| **Entra ID &amp; AADSTS** | `AV-031`–`AV-046` | **16** | User enumeration (`50034`), password spray (`50126`), MFA fatigue (`500121`), `sessionId` IP/OS flips &amp; CA |
+| **OAuth &amp; Persistence** | `AV-047`–`AV-062` | **16** | App credentials, federation/PTA changes, privileged roles, PIM, device join &amp; high-risk Graph scopes |
+| **SharePoint &amp; Teams** | `AV-063`–`AV-075` | **13** | Mass deletes/moves/previews, anonymous links, ransomware extensions, sync bursts &amp; Teams guest/bot risk |
+| **DLP, Labels &amp; eDiscovery** | `AV-076`–`AV-084` | **9** | Label downgrades, DLP overrides, litigation holds, ComplianceSearch exports &amp; retention tampering |
+| **Power Platform &amp; Copilot** | `AV-085`–`AV-090` | **6** | `CopilotInteraction`, Power Automate external flows, Power BI exports &amp; phishing Microsoft Forms |
+| **Defender XDR** | `AV-091`–`AV-100` | **10** | `EmailEvents`, Safe Links `UrlClickEvents`, risky attachments, ZAP overrides &amp; XDR alert correlation |
+| **Graph API &amp; Intune** | `AV-101`–`AV-108` | **8** | Graph `/messages` &amp; `/drive` scraping, role/policy API 403/writes, Intune scripts, wipe &amp; BitLocker/LAPS |
 
 ---
 
@@ -125,7 +125,7 @@ Yes. Drop or select multiple CSV, JSON, and JSONL files simultaneously onto the 
 Microsoft Purview's official `AuditLogRecordType` enum maps `15` to `AzureActiveDirectoryStsLogon`, `24` to `Discovery`, `29` to `MailSubmission`, `50` to `ExchangeItemAggregated` (`MailItemsAccessed`), and `64` to `AirInvestigation`. AuditVane's `assets/js/engine.js` dictionary and `purview-ual` guides align with these documented mappings.
 
 ### How does AuditVane verify guide accuracy and SEO/agent accessibility?
-Every build runs `scripts/verify.mjs`, executing forensic engine unit tests across all 12 rules plus automated checks across all `546` HTML files for broken links, JSON-LD `@graph` validity (no retired `FAQPage` or `HowTo` markup), zero orphan guides (`>= 3` inbound article links each), heading hierarchy, `<th scope="col">`, SVG ARIA hygiene, `guides/search-index.json`, RFC 9309 `robots.txt`, and `sitemap.xml`. Read our [Editorial Policy](https://www.auditvane.org/editorial-policy/) for content review standards.
+Every build runs `scripts/verify.mjs`, executing forensic engine unit tests across all 108 rules (`AV-001`–`AV-108`) plus automated checks across all `546` HTML files for broken links, JSON-LD `@graph` validity (no retired `FAQPage` or `HowTo` markup), zero orphan guides (`>= 3` inbound article links each), heading hierarchy, `<th scope="col">`, SVG ARIA hygiene, `guides/search-index.json`, RFC 9309 `robots.txt`, and `sitemap.xml`. Read our [Editorial Policy](https://www.auditvane.org/editorial-policy/) for content review standards.
 
 ---
 
@@ -140,7 +140,7 @@ node _src/build.mjs
 # 2. Update the canonical domain across metadata, JSON-LD, robots.txt, llms.txt, 404.html & sitemap.xml
 node scripts/set-domain.mjs https://your-custom-domain.com
 
-# 3. Run unit tests (AV-001–AV-012, CSV sanitization, Markdown export) + full 546-page SEO/integrity audit
+# 3. Run unit tests (all 108 rules AV-001–AV-108, CSV safety, KQL/MD exports) + full 546-page SEO/integrity audit
 node scripts/verify.mjs
 ```
 
@@ -162,7 +162,7 @@ auditvane/
 │   ├── search-index.json        # Machine-readable index of all 525 guides
 │   ├── <pillar>/index.html      # 10 dedicated pillar hub pages
 │   └── <slug>/index.html        # 525 static, answer-first DFIR guide pages
-├── methodology/                 # AV-001–AV-012 detection rule reference & KQL
+├── methodology/                 # Searchable 108-rule catalog (AV-001–AV-108) & KQL
 ├── about/ · author/ · contact/ · editorial-policy/ · privacy-policy/ · terms-of-service/ · disclaimer/
 ├── assets/
 │   ├── css/styles.css           # Light / Dark SOC design system

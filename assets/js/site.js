@@ -5,17 +5,18 @@
   const root = document.documentElement;
 
   function applyTheme(theme) {
-    if (theme === 'dark') {
-      root.setAttribute('data-theme', 'dark');
+    const mode = theme === 'light' ? 'light' : 'dark';
+    if (mode === 'light') {
+      root.setAttribute('data-theme', 'light');
     } else {
       root.removeAttribute('data-theme');
     }
     const btn = document.getElementById('theme-toggle');
     if (btn) {
-      btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
-      btn.title = theme === 'dark' ? 'Switch to Light Mode' : 'Switch to SOC Dark Mode';
+      btn.setAttribute('aria-pressed', mode === 'light' ? 'true' : 'false');
+      btn.title = mode === 'light' ? 'Switch to Dark SOC Mode' : 'Switch to Light Brief Mode';
       const labelEl = btn.querySelector('.theme-label');
-      if (labelEl) labelEl.textContent = theme === 'dark' ? 'Light' : 'Dark SOC';
+      if (labelEl) labelEl.textContent = mode === 'light' ? 'Dark SOC' : 'Light';
     }
   }
 
@@ -28,9 +29,25 @@
       .replace(/'/g, '&#39;');
   }
 
-  let savedTheme = 'light';
+  function copyWithFeedback(text, btn) {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      btn.textContent = 'Select manually';
+      setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+      return;
+    }
+    const orig = btn.textContent;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = orig; }, 1400);
+    }).catch(function () {
+      btn.textContent = 'Select manually';
+      setTimeout(function () { btn.textContent = orig; }, 1600);
+    });
+  }
+
+  let savedTheme = 'dark';
   try {
-    savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+    savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
   } catch (_) {}
   applyTheme(savedTheme);
 
@@ -40,8 +57,8 @@
     const themeBtn = document.getElementById('theme-toggle');
     if (themeBtn) {
       themeBtn.addEventListener('click', function () {
-        const current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-        const next = current === 'dark' ? 'light' : 'dark';
+        const current = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        const next = current === 'light' ? 'dark' : 'light';
         applyTheme(next);
         try {
           localStorage.setItem(THEME_KEY, next);
@@ -73,22 +90,55 @@
       btn.textContent = 'Copy';
       btn.setAttribute('aria-label', 'Copy code snippet to clipboard');
       btn.addEventListener('click', function () {
-        const text = code.textContent || '';
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            btn.textContent = 'Copied';
-            setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
-          }).catch(function () {
-            btn.textContent = 'Select manually';
-            setTimeout(function () { btn.textContent = 'Copy'; }, 1800);
-          });
-        } else {
-          btn.textContent = 'Select manually';
-          setTimeout(function () { btn.textContent = 'Copy'; }, 1800);
-        }
+        copyWithFeedback(code.textContent || '', btn);
       });
       wrap.appendChild(btn);
     });
+
+    // Methodology page live filtering & KQL copy
+    const methSearch = document.getElementById('method-search');
+    const methSev = document.getElementById('method-severity');
+    const methPack = document.getElementById('method-pack');
+    const methSource = document.getElementById('method-source');
+    const methCount = document.getElementById('method-visible-count');
+    const methRows = document.querySelectorAll('#method-rules-tbody tr[data-rule-id]');
+
+    if (methRows.length > 0) {
+      function filterMethodRules() {
+        const q = methSearch ? methSearch.value.trim().toLowerCase() : '';
+        const sev = methSev ? methSev.value : 'all';
+        const pack = methPack ? methPack.value : 'all';
+        const src = methSource ? methSource.value : 'all';
+        let visible = 0;
+
+        methRows.forEach(function (row) {
+          const rSev = row.getAttribute('data-severity') || '';
+          const rPack = row.getAttribute('data-pack') || '';
+          const rSrc = row.getAttribute('data-sources') || '';
+          const rHay = row.getAttribute('data-search') || '';
+          const show =
+            (sev === 'all' || rSev === sev) &&
+            (pack === 'all' || rPack === pack) &&
+            (src === 'all' || rSrc.indexOf(src) !== -1) &&
+            (!q || rHay.indexOf(q) !== -1);
+          row.style.display = show ? '' : 'none';
+          if (show) visible++;
+        });
+
+        if (methCount) methCount.textContent = String(visible);
+      }
+
+      if (methSearch) methSearch.addEventListener('input', filterMethodRules);
+      if (methSev) methSev.addEventListener('change', filterMethodRules);
+      if (methPack) methPack.addEventListener('change', filterMethodRules);
+      if (methSource) methSource.addEventListener('change', filterMethodRules);
+
+      document.querySelectorAll('button[data-copy-kql]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          copyWithFeedback(btn.getAttribute('data-copy-kql') || '', btn);
+        });
+      });
+    }
 
     // Scaled Guides Hub live filter & search (supports 500+ guides cleanly via search-index.json + crawlable sections)
     const guideSearch = document.getElementById('guides-search-input');
@@ -232,7 +282,7 @@
 
         if (shouldScroll && tabsContainer) {
           setTimeout(function () {
-            const y = tabsContainer.getBoundingClientRect().top + window.pageYOffset - 92;
+            const y = tabsContainer.getBoundingClientRect().top + window.pageYOffset - 72;
             window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
           }, 15);
         }

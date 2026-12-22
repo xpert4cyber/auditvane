@@ -220,15 +220,15 @@ export const PILLARS = [
     accent: '#b45309',
     seoTitle: 'MITRE ATT&CK & M365 IR Playbooks',
     title: 'MITRE ATT&CK Cloud Techniques, AuditVane Rules & IR Playbooks',
-    description: 'Deep-dive guides for AuditVane rules AV-001 to AV-012, MITRE ATT&CK Microsoft 365 techniques, cyber insurance evidence packs, and executive breach briefings.',
-    directAnswer: 'Mapping Microsoft 365 and Entra ID detections directly to MITRE ATT&CK Enterprise Cloud techniques ensures repeatable incident response, accurate severity scoring, and clear stakeholder reporting. These playbooks document all 12 AuditVane browser rules (AV-001 through AV-012), core ATT&CK sub-techniques, and post-breach evidence workflows.',
+    description: 'Deep-dive guides for core baseline rules AV-001–AV-012 (of 108), MITRE ATT&CK M365 techniques, cyber insurance evidence packs, and IR briefings.',
+    directAnswer: 'Mapping Microsoft 365 and Entra ID detections directly to MITRE ATT&CK Enterprise Cloud techniques ensures repeatable incident response, accurate severity scoring, and clear stakeholder reporting. These playbooks document the 12 core baseline rules (AV-001 through AV-012) within the 108-rule AuditVane engine, ATT&CK sub-techniques, and post-breach evidence workflows.',
     keyPoints: [
-      ['AuditVane Rules AV-001–AV-012', 'Tune thresholds, understand false-positive edges, and pivot from local Web Worker alerts into Sentinel KQL hunts.'],
+      ['Core Rules AV-001–AV-012', 'Tune thresholds, understand false-positive edges, and pivot from local Web Worker alerts (108 rules total) into Sentinel KQL hunts.'],
       ['MITRE ATT&CK Cloud Matrix', 'Step-by-step detection and containment guides spanning T1078.004, T1098.*, T1110.*, T1114.*, T1528, T1550.001, T1562.008, and T1621.'],
       ['Reporting & Governance', 'Assemble tamper-evident evidence bundles for legal counsel, cyber insurers, and executive crisis briefings.']
     ],
     faqs: [
-      { q: 'How do AuditVane rules map to MITRE ATT&CK techniques?', a: 'Every rule from AV-001 (T1114.003 Stealth InboxRule) to AV-012 (T1562.008 Audit/eDiscovery Tampering) carries explicit ATT&CK tactic/technique metadata and matching Sentinel KQL logic.' },
+      { q: 'How do AuditVane rules map to MITRE ATT&CK techniques?', a: 'Every rule across the 108-rule catalog—including core baseline rules AV-001 (T1114.003 Stealth InboxRule) through AV-012 (T1562.008 Audit/eDiscovery Tampering)—carries explicit ATT&CK tactic/technique metadata and matching Sentinel/XDR KQL logic.' },
       { q: 'What evidence should be preserved for cyber insurance after M365 BEC?', a: 'Preserve unmodified raw Purview UAL CSV exports, Entra Interactive/Non-Interactive Sign-In JSONs, Directory Audit logs, Message Trace details, SHA-256 hashes, and timestamped containment verification outputs.' }
     ],
     references: [

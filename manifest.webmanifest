@@ -1,11 +1,11 @@
 {
-  "name": "AuditVane — M365 & Entra ID Incident Forensics",
+  "name": "AuditVane — M365 & Entra DFIR + SOC Workbench",
   "short_name": "AuditVane",
-  "description": "100% client-side Microsoft 365 Unified Audit Log (UAL) flattener, Entra ID Sign-In BEC/AiTM analyzer, and 500+ DFIR forensics guides.",
+  "description": "Zero-upload DFIR and SOC browser console normalizing 5 M365/Entra/XDR/Graph schemas with 108 ATT&CK rules across 9 packs and 525 guides.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0b1120",
-  "theme_color": "#0284c7",
+  "background_color": "#080c12",
+  "theme_color": "#080c12",
   "icons": [
     {
       "src": "assets/images/favicon.svg",
