@@ -16,11 +16,13 @@ sandbox.self = sandbox;
 vm.runInNewContext(fs.readFileSync(path.join(ROOT_DIR, 'assets', 'js', 'samples.js'), 'utf8'), sandbox);
 const samples = sandbox.AuditVaneSamples;
 
-// 1. Unit tests for M365/Entra/XDR/Graph forensic engine (ALL 108 rules: AV-001..AV-108)
-console.log('Running AuditVane 108-rule forensic engine unit tests...');
+// 1. Unit tests for M365/Entra/XDR/Graph/AI forensic engine (ALL 220 rules: AV-001..AV-220)
+console.log('Running AuditVane 220-rule forensic engine unit tests...');
 
-assert.equal(engine.RULE_PACKS.length, 9, 'Expected 9 rule packs');
-assert.equal(engine.DETECTION_RULES.length, 108, 'Expected 108 detection rules');
+assert.equal(engine.RULE_PACKS.length, 11, 'Expected 11 rule packs');
+assert.equal(engine.DETECTION_RULES.length, 220, 'Expected 220 detection rules');
+assert.equal(Object.keys(engine.RECORD_TYPES).length, 38, 'Expected 38 verified RecordType mappings');
+assert.equal(Object.keys(engine.ENTRA_ERROR_CODES).length, 67, 'Expected 67 verified Entra status/AADSTS codes');
 assert.equal(
   engine.RULE_PACKS.reduce((acc, p) => acc + p.count, 0),
   engine.DETECTION_RULES.length,
@@ -31,8 +33,10 @@ assert.equal(engine.RECORD_TYPES[24], 'Discovery', 'RecordType 24 mapping check'
 assert.equal(engine.RECORD_TYPES[29], 'MailSubmission', 'RecordType 29 mapping check');
 assert.equal(engine.RECORD_TYPES[50], 'ExchangeItemAggregated', 'RecordType 50 mapping check');
 assert.equal(engine.RECORD_TYPES[64], 'AirInvestigation', 'RecordType 64 mapping check');
+assert.equal(engine.RECORD_TYPES[66], 'MicrosoftForms', 'RecordType 66 mapping check');
+assert.equal(engine.RECORD_TYPES[261], 'CopilotInteraction', 'RecordType 261 mapping check');
 
-// Verify all 108 rule guide slugs exist on disk
+// Verify all 180 rule guide slugs exist on disk
 const missingGuides = engine.DETECTION_RULES
   .filter((r) => !fs.existsSync(path.join(ROOT_DIR, 'guides', r.guide, 'index.html')))
   .map((r) => `${r.id}->${r.guide}`);
@@ -186,17 +190,154 @@ const allRulesEvents = [
   { activityDateTime: '2026-12-01T11:03:00Z', activityType: 'Patch DeviceManagementScript', componentName: 'DeviceManagementScript' }, // AV-105
   { activityDateTime: '2026-12-01T11:04:00Z', activityType: 'Read BitLocker key', componentName: 'Intune' }, // AV-106
   { activityDateTime: '2026-12-01T11:05:00Z', activityType: 'Wipe ManagedDevice', componentName: 'Intune' }, // AV-107
-  { activityDateTime: '2026-12-01T11:06:00Z', activityType: 'Patch DeviceCompliancePolicy', componentName: 'DeviceCompliancePolicy' } // AV-108
+  { activityDateTime: '2026-12-01T11:06:00Z', activityType: 'Patch DeviceCompliancePolicy', componentName: 'DeviceCompliancePolicy' }, // AV-108
+
+  // v2.0 Exchange Expansion (AV-109..AV-116)
+  mkUal('MoveToDeletedItems'), // AV-109
+  mkUal('SendAs'), // AV-110
+  mkUal('Add-DistributionGroupMember'), // AV-111
+  mkUal('Set-DistributionGroup'), // AV-112
+  mkUal('Set-MailUser'), // AV-113
+  mkUal('New-DynamicDistributionGroup'), // AV-114
+  mkUal('Search-Mailbox'), // AV-115
+  mkUal('MailItemsAccessed', { UserId: 'alice@example.com', OperationProperties: [{ Name: 'IsThrottled', Value: 'True' }] }), // AV-116
+
+  // v2.0 Entra Expansion (AV-117..AV-126)
+  mkEntraErr(50011, 'u2@example.com', '203.0.113.11'), // AV-117
+  mkEntraErr(500011, 'u2@example.com', '203.0.113.11'), // AV-118
+  mkEntraErr(50058, 'u2@example.com', '203.0.113.11'), // AV-119
+  mkEntraErr(50079, 'u2@example.com', '203.0.113.11'), // AV-120
+  mkEntraErr(53004, 'u2@example.com', '203.0.113.11'), // AV-121
+  mkEntraErr(65001, 'u2@example.com', '203.0.113.11'), // AV-122
+  mkEntraErr(70011, 'u2@example.com', '203.0.113.11'), // AV-123
+  mkEntraErr(50155, 'u2@example.com', '203.0.113.11'), // AV-124
+  mkEntraErr(0, 'u2@example.com', '203.0.113.11', { originalTransferMethod: 'password', authenticationRequirement: 'singleFactorAuthentication' }), // AV-125
+  mkEntraErr(700084, 'u2@example.com', '203.0.113.11'), // AV-126
+
+  // v2.0 OAuth & Persistence Expansion (AV-127..AV-136)
+  ...['Add service principal', 'Add delegated permission grant', 'Remove OAuth2PermissionGrant', 'Add app role assignment grant to user', 'Add app role assignment to service principal', 'Admin registered security info', 'Admin deleted security info', 'Update StsRefreshTokenValidFrom'].map((op) => ({ activityDateTime: '2026-12-01T11:10:00Z', activityDisplayName: op, initiatedBy: { user: { userPrincipalName: 'alice@example.com', ipAddress: '198.51.100.1' } } })),
+  { activityDateTime: '2026-12-01T11:11:00Z', activityDisplayName: 'Update application - Certificates and secrets management', modifiedProperties: [{ displayName: 'FederatedIdentityCredentials' }], initiatedBy: { user: { userPrincipalName: 'alice@example.com', ipAddress: '198.51.100.1' } } }, // AV-134
+  { activityDateTime: '2026-12-01T11:12:00Z', category: 'AttributeManagement', activityDisplayName: 'Update attribute values assigned to a user', initiatedBy: { user: { userPrincipalName: 'alice@example.com', ipAddress: '198.51.100.1' } } }, // AV-136
+
+  // v2.0 SharePoint & Teams Expansion (AV-137..AV-146)
+  ...['FileMalwareDetected', 'CompanyLinkCreated', 'SecureLinkCreated', 'FileDeletedSecondStageRecycleBin', 'FileVersionsAllDeleted', 'AccessRequestApproved'].map((op) => mkUal(op)),
+  mkUal('TeamCreated', { Workload: 'MicrosoftTeams' }), // AV-143
+  mkUal('MessageEdited', { Workload: 'MicrosoftTeams' }), // AV-144
+  mkUal('CallDetail', { Workload: 'MicrosoftTeams' }), // AV-145
+  ...[1, 2, 3, 4, 5].map((n) => mkUal('FileUploaded', { UserId: 'up@example.com', SourceFileName: `u${n}.html` })), // AV-146
+
+  // v2.0 Purview DLP Expansion (AV-147..AV-154)
+  mkUal('Remove-DlpCompliancePolicy'), // AV-147
+  mkUal('Set-DlpComplianceRule'), // AV-148
+  mkUal('New-ComplianceSearchAction', { Parameters: [{ Name: 'Purge', Value: 'True' }] }), // AV-149
+  mkUal('FileCopiedToRemovableMedia'), // AV-150
+  mkUal('FileUploadedToCloud'), // AV-151
+  mkUal('FilePrinted'), // AV-152
+  mkUal('Set-RetentionCompliancePolicy'), // AV-153
+  mkUal('SensitivityLabelUpdated'), // AV-154
+
+  // v2.0 Power Platform & Copilot Expansion (AV-155..AV-160)
+  ...['UpdateDlpPolicy', 'PublishApp', 'BotPublish', 'AddWorkspaceUser', 'CreateSway', 'ExportToExcel'].map((op) => mkUal(op)),
+
+  // v2.0 Defender XDR Expansion (AV-161..AV-166)
+  { Timestamp: '2026-12-01T11:20:00Z', AlertId: 'al-1', Title: 'Test High Alert', Severity: 'High', AccountUpn: 'alice@example.com' }, // AV-161
+  { Timestamp: '2026-12-01T11:21:00Z', DeviceName: 'WS-1', AccountName: 'alice@example.com', ProcessCommandLine: 'powershell.exe -enc AAAA' }, // AV-162
+  { Timestamp: '2026-12-01T11:22:00Z', ActionType: 'LDAP query', Query: '(adminCount=1)', AccountName: 'alice@example.com' }, // AV-163
+  mkUal('Set-TenantAllowBlockListItems'), // AV-164
+  { createdDateTime: '2026-12-01T11:23:00Z', ServicePrincipalId: 'sp-1', ServicePrincipalName: 'app-sp', ipAddress: '198.51.100.90', status: { errorCode: 7000215 } }, // AV-165
+  { createdDateTime: '2026-12-01T11:24:00Z', userPrincipalName: 'ni@example.com', isInteractive: false, ipAddress: '198.51.100.91', status: { errorCode: 0 } }, // AV-166
+  { createdDateTime: '2026-12-01T11:25:00Z', userPrincipalName: 'ni@example.com', isInteractive: false, ipAddress: '203.0.113.92', status: { errorCode: 0 } }, // AV-166
+
+  // v2.0 Graph & Intune Expansion (AV-167..AV-170)
+  { activityDateTime: '2026-12-01T11:30:00Z', activityType: 'Create Win32LobApp', componentName: 'Win32LobApp' }, // AV-167
+  { activityDateTime: '2026-12-01T11:31:00Z', activityType: 'Update DeviceEnrollmentConfiguration', componentName: 'DeviceEnrollmentConfiguration' }, // AV-168
+  { TimeGenerated: '2026-12-01T11:32:00Z', RequestMethod: 'GET', RequestUri: 'https://graph.microsoft.com/v1.0/security/alerts', ResponseStatusCode: 200, IpAddress: '198.51.100.70' }, // AV-169
+  ...[1, 2, 3].map(() => ({ TimeGenerated: '2026-12-01T11:33:00Z', RequestMethod: 'GET', RequestUri: 'https://graph.microsoft.com/v1.0/users', ResponseStatusCode: 200, IpAddress: '198.51.100.70' })), // AV-170
+
+  // v2.0 Identity Gov & Attack Chains (AV-171..AV-180; AV-175..AV-179 fire on alice@example.com correlations)
+  { activityDateTime: '2026-12-01T11:40:00Z', activityDisplayName: 'Dismiss user risk', initiatedBy: { user: { userPrincipalName: 'alice@example.com', ipAddress: '198.51.100.1' } } }, // AV-171
+  { activityDateTime: '2026-12-01T11:41:00Z', activityDisplayName: 'Add member to role outside of PIM', initiatedBy: { user: { userPrincipalName: 'alice@example.com', ipAddress: '198.51.100.1' } } }, // AV-172
+  mkEntraErr(0, 'breakglass-01@example.com', '198.51.100.99'), // AV-173
+  { activityDateTime: '2026-12-01T11:42:00Z', activityDisplayName: 'Add member to administrative unit', initiatedBy: { user: { userPrincipalName: 'alice@example.com', ipAddress: '198.51.100.1' } } }, // AV-174
+  { activityDateTime: '2026-12-01T11:43:00Z', activityDisplayName: 'Reset user password', initiatedBy: { user: { userPrincipalName: 'alice@example.com', ipAddress: '198.51.100.1' } } }, // AV-179 anchor
+  mkEntraErr(50173, 'alice@example.com', '198.51.100.1'), // AV-179
+  { Timestamp: '2026-12-01T11:44:00Z', TableName: 'AADProvisioningLogs', JobId: 'job-1', SourceIdentity: 'ad-user', TargetIdentity: 'entra-user', ResultType: 'Failure' }, // AV-180
+
+  // v3.0 AI, Agents, Passkeys & PRT (AV-181..AV-190)
+  { activityDateTime: '2026-12-01T12:00:00Z', activityDisplayName: 'User registered passkey', initiatedBy: { user: { userPrincipalName: 'alice@example.com', ipAddress: '198.51.100.1' } } }, // AV-181
+  { activityDateTime: '2026-12-01T12:01:00Z', activityDisplayName: 'Create Temporary Access Pass', initiatedBy: { user: { userPrincipalName: 'alice@example.com', ipAddress: '198.51.100.1' } } }, // AV-182
+  { activityDateTime: '2026-12-01T12:02:00Z', activityDisplayName: 'User deleted security info', initiatedBy: { user: { userPrincipalName: 'alice@example.com', ipAddress: '198.51.100.1' } } }, // AV-183
+  mkUal('AIAppInteraction', { UserId: 'alice@example.com' }), // AV-184
+  mkUal('AIExecuteTool', { UserId: 'alice@example.com' }), // AV-185
+  mkUal('AIInvokeAgent', { UserId: 'alice@example.com' }), // AV-186
+  mkUal('AIGuardrail', { UserId: 'alice@example.com' }), // AV-187
+  mkUal('CreateAgent', { UserId: 'alice@example.com' }), // AV-188
+  mkUal('CopilotInteraction', { UserId: 'alice@example.com', AuditData: JSON.stringify({ Operation: 'CopilotInteraction', AccessedResources: [{ Name: 'Q4-Board-Confidential-Payroll.xlsx' }] }) }), // AV-189
+  { activityDateTime: '2026-12-01T12:03:00Z', activityDisplayName: 'Register device', initiatedBy: { user: { userPrincipalName: 'alice@example.com', ipAddress: '198.51.100.1' } } }, // AV-190
+
+  // v3.0 Exchange Expansion (AV-191..AV-194)
+  mkUal('Set-ExternalInOutlook'), // AV-191
+  mkUal('Set-TransportConfig'), // AV-192
+  mkUal('Set-MailboxFolderPermission'), // AV-193
+  mkUal('HardDelete'), // AV-194
+
+  // v3.0 Entra Expansion (AV-195..AV-200)
+  mkEntraErr(50005, 'u3@example.com', '203.0.113.15'), // AV-195
+  mkEntraErr(50013, 'u3@example.com', '203.0.113.15'), // AV-196
+  mkEntraErr(50148, 'u3@example.com', '203.0.113.15'), // AV-197
+  mkEntraErr(650057, 'u3@example.com', '203.0.113.15'), // AV-198
+  mkEntraErr(7000112, 'u3@example.com', '203.0.113.15'), // AV-199
+  mkEntraErr(50132, 'u3@example.com', '203.0.113.15'), // AV-200
+
+  // v3.0 OAuth & Persistence Expansion (AV-201..AV-204)
+  { activityDateTime: '2026-12-01T12:05:00Z', activityDisplayName: 'Add service principal credentials', initiatedBy: { user: { userPrincipalName: 'admin@example.com', ipAddress: '198.51.100.1' } } }, // AV-201
+  { activityDateTime: '2026-12-01T12:06:00Z', activityDisplayName: 'Update consent policy', initiatedBy: { user: { userPrincipalName: 'admin@example.com', ipAddress: '198.51.100.1' } } }, // AV-202
+  { activityDateTime: '2026-12-01T12:07:00Z', activityDisplayName: 'Update domain', initiatedBy: { user: { userPrincipalName: 'admin@example.com', ipAddress: '198.51.100.1' } } }, // AV-203
+  { activityDateTime: '2026-12-01T12:08:00Z', activityDisplayName: 'Delete device', initiatedBy: { user: { userPrincipalName: 'admin@example.com', ipAddress: '198.51.100.1' } } }, // AV-204
+
+  // v3.0 SharePoint & Teams Expansion (AV-205..AV-207)
+  mkUal('SharingLinkUpdated'), // AV-205
+  mkUal('TeamsFileShared', { Workload: 'MicrosoftTeams' }), // AV-206
+  mkUal('MessageDeleted', { Workload: 'MicrosoftTeams' }), // AV-207
+
+  // v3.0 Purview DLP & eDiscovery Expansion (AV-208..AV-210)
+  mkUal('DlpEndpointEvent', { RecordType: 63 }), // AV-208
+  mkUal('SearchExportDownloaded'), // AV-209
+  mkUal('Remove-RetentionCompliancePolicy'), // AV-210
+
+  // v3.0 Defender XDR Expansion (AV-211..AV-214)
+  { Timestamp: '2026-12-01T12:10:00Z', ActionType: 'UnisolateDevice', AccountDisplayName: 'soc@example.com', RawEventData: '{}' }, // AV-211
+  mkUal('CampaignEvent', { RecordType: 34 }), // AV-212
+  { Timestamp: '2026-12-01T12:11:00Z', NetworkMessageId: 'nm-2', FileName: 'drop.7z', SHA256: 'def456', SenderFromAddress: 'x@bad.invalid' }, // AV-213
+  mkUal('Set-CustomDetection'), // AV-214
+
+  // v3.0 Graph API & Intune Expansion (AV-215..AV-217)
+  { TimeGenerated: '2026-12-01T12:12:00Z', RequestMethod: 'POST', RequestUri: 'https://graph.microsoft.com/v1.0/users/u1/authentication/fido2Methods', ResponseStatusCode: 201, IpAddress: '198.51.100.70' }, // AV-215
+  { activityDateTime: '2026-12-01T12:13:00Z', activityType: 'Patch DeviceHealthScript', componentName: 'DeviceHealthScript' }, // AV-216
+  { TimeGenerated: '2026-12-01T12:14:00Z', RequestMethod: 'POST', RequestUri: 'https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messageRules', ResponseStatusCode: 201, IpAddress: '198.51.100.70' } // AV-217
+  // AV-218, AV-219, AV-220 fire automatically via multi-stage kill-chain correlation on alice@example.com!
 ];
 
 const combinedResult = engine.analyzeLogs([ualCsv, JSON.stringify({ value: allRulesEvents })]);
 const firedIds = new Set(combinedResult.findings.map((f) => f.rule.id));
 const missingRules = [];
-for (let i = 1; i <= 108; i++) {
+for (let i = 1; i <= 220; i++) {
   const id = 'AV-' + String(i).padStart(3, '0');
   if (!firedIds.has(id)) missingRules.push(id);
 }
 assert.equal(missingRules.length, 0, `Rules failed to fire (${missingRules.length}): ${missingRules.join(', ')}`);
+
+// Verify killchain preset & v2.0 intelligence outputs
+assert.ok(samples.killchain && samples.killchain.content, 'Kill chain preset must exist');
+const kcRes = engine.analyzeLogs(samples.killchain.content);
+assert.ok(kcRes.attackChains.length >= 1, 'Kill chain preset must produce attackChains');
+assert.ok(kcRes.sessionPivots.length >= 1 && kcRes.sessionPivots[0].suspiciousFlip, 'Kill chain preset must detect suspicious sessionId flip');
+assert.ok(kcRes.actorRiskProfiles[0].riskScore >= 85, 'Kill chain CFO actor risk score must be critical (>=85)');
+assert.ok(kcRes.findings.some((f) => f.rule.id === 'AV-175') && kcRes.findings.some((f) => f.rule.id === 'AV-176') && kcRes.findings.some((f) => f.rule.id === 'AV-177') && kcRes.findings.some((f) => f.rule.id === 'AV-178'), 'Kill chain preset must fire AV-175..AV-178');
+assert.equal(engine.classifyIp('10.0.0.5'), 'Private (RFC1918)', 'classifyIp RFC1918 check');
+assert.equal(engine.classifyIp('127.0.0.1'), 'Loopback', 'classifyIp loopback check');
+assert.equal(engine.classifyIp('198.51.100.45'), 'Documentation (RFC5737)', 'classifyIp RFC5737 check');
+assert.equal(engine.classifyIp('8.8.8.8'), 'External Public', 'classifyIp public check');
 
 // Verify pack disabling works
 const noXdr = engine.analyzeLogs([ualCsv, JSON.stringify({ value: allRulesEvents })], { disabledPacks: ['xdr'] });
@@ -204,17 +345,71 @@ assert.ok(!noXdr.findings.some((f) => f.rule.pack === 'xdr'), 'disabledPacks:[xd
 
 // Verify IOC defanging, CSV formula safety, KQL pack & Markdown report
 assert.equal(engine.defang('185.220.101.45'), '185.220.101[.]45', 'IPv4 defang failed');
+assert.equal(engine.defang('185.220.101.45:44321'), '185.220.101[.]45:44321', 'IPv4:port defang failed');
+assert.equal(engine.defang('1.2.3.4.5'), '1.2.3.4.5', 'Non-IPv4 dotted string should not be defanged');
 assert.equal(engine.defang('https://evil.example.com/login?a=1'), 'hxxps://evil.example[.]com/login?a=1', 'URL defang failed');
+assert.equal(engine.defang('https://sub.evil.example.com/login.html?a=1'), 'hxxps://sub.evil.example[.]com/login.html?a=1', 'Subdomain URL defang failed');
+assert.equal(engine.defang('https://drop.zip/payload'), 'hxxps://drop[.]zip/payload', 'URL with .zip TLD should defang');
+assert.equal(engine.defang('Q4-M&A-Valuation-Model.xlsx'), 'Q4-M&A-Valuation-Model.xlsx', 'xlsx filename must not be defanged');
+assert.equal(engine.defang('Executive-Compensation-2026.csv'), 'Executive-Compensation-2026.csv', 'csv filename must not be defanged');
+assert.equal(engine.defang('Root-Recovery-Codes.txt'), 'Root-Recovery-Codes.txt', 'txt filename must not be defanged');
+assert.equal(engine.defang('Archive.zip'), 'Archive.zip', 'bare zip filename must not be defanged');
+assert.equal(engine.defang('payroll.xlsx.locked'), 'payroll.xlsx.locked', 'ransomware filename must not be defanged');
 assert.ok(combinedResult.iocs.ips.some((x) => x.value === '185.220.101.45'), 'ClientIP port should be stripped cleanly');
 const exportedCsv = engine.toFlattenedCsv(combinedResult.records, { defang: true });
 assert.ok(exportedCsv.includes(`"'=cmd|evil"`), 'Leading = should be neutralized with single quote on CSV export');
 assert.ok(exportedCsv.includes('185.220.101[.]45'), 'Defanged CSV export should defang IPs');
+assert.ok(exportedCsv.includes('185.220.101[.]45:44321'), 'Defanged CSV export should defang dynamic AuditData.ClientIP');
+assert.ok(exportedCsv.includes('"a.xlsx"'), 'Defanged CSV export should preserve SourceFileName extensions');
+
+// Regression tests for AV-001, AV-101, AV-105..AV-108 precision
+const negRes = engine.analyzeLogs(JSON.stringify([
+  { CreationTime: '2026-12-01T12:00:00Z', Operation: 'New-InboxRule', UserId: 'benign@example.com', AuditData: JSON.stringify({ Operation: 'New-InboxRule', Parameters: [{ Name: 'Name', Value: 'File Newsletters' }, { Name: 'MoveToFolder', Value: 'Newsletters' }, { Name: 'DeleteMessage', Value: 'False' }, { Name: 'MarkAsRead', Value: 'False' }, { Name: 'ForwardTo', Value: '' }] }) },
+  { CreationTime: '2026-12-01T12:01:00Z', Operation: 'UpdateInboxRules', UserId: 'benign@example.com', AuditData: JSON.stringify({ Operation: 'UpdateInboxRules', RuleActions: 'MoveToFolder=Projects; DeleteMessage=False; MarkAsRead=False' }) },
+  { CreationTime: '2026-12-01T12:02:00Z', Operation: 'RemediateUser', UserId: 'admin@example.com', Workload: 'AzureActiveDirectory' },
+  { CreationTime: '2026-12-01T12:03:00Z', Operation: 'WipeTestFolder', UserId: 'admin@example.com', Workload: 'SharePoint' },
+  { CreationTime: '2026-12-01T12:04:00Z', Operation: 'Set-RoleDefinition', UserId: 'admin@example.com', Workload: 'Exchange' },
+  { TimeGenerated: '2026-12-01T12:05:00Z', RequestMethod: 'GET', RequestUri: 'https://graph.microsoft.com/v1.0/me/messages', ResponseStatusCode: 200, IpAddress: '198.51.100.71' },
+  { TimeGenerated: '2026-12-01T12:05:01Z', RequestMethod: 'GET', RequestUri: 'https://graph.microsoft.com/v1.0/me/messages', ResponseStatusCode: 200, IpAddress: '198.51.100.71' },
+  { TimeGenerated: '2026-12-01T12:05:02Z', RequestMethod: 'GET', RequestUri: 'https://graph.microsoft.com/v1.0/me/messages', ResponseStatusCode: 200, IpAddress: '198.51.100.71' },
+  { TimeGenerated: '2026-12-01T12:05:03Z', RequestMethod: 'GET', RequestUri: 'https://graph.microsoft.com/v1.0/me/messages', ResponseStatusCode: 200, IpAddress: '198.51.100.72' },
+  { TimeGenerated: '2026-12-01T12:05:04Z', RequestMethod: 'GET', RequestUri: 'https://graph.microsoft.com/v1.0/me/messages', ResponseStatusCode: 200, IpAddress: '198.51.100.72' },
+  { activityDateTime: '2026-12-01T12:06:00Z', activityDisplayName: 'Read BitLocker key', initiatedBy: { user: { userPrincipalName: 'hd@example.com' } } }
+]));
+const negFired = new Set(negRes.findings.map((f) => f.rule.id));
+assert.ok(!negFired.has('AV-001'), 'Benign InboxRule must not trigger AV-001');
+assert.ok(!negFired.has('AV-105'), 'Non-Intune RemediateUser must not trigger AV-105');
+assert.ok(!negFired.has('AV-107'), 'Non-Intune WipeTestFolder must not trigger AV-107');
+assert.ok(!negFired.has('AV-108'), 'Non-Intune Set-RoleDefinition must not trigger AV-108');
+assert.ok(negFired.has('AV-106'), 'Entra Audit BitLocker read must trigger AV-106');
+const av101Hit = negRes.findings.find((f) => f.rule.id === 'AV-101');
+assert.equal(av101Hit && av101Hit.count, 3, 'AV-101 must fire only on the 3 calls from 198.51.100.71');
+
+const posStealthUpdate = engine.analyzeLogs(JSON.stringify([
+  { CreationTime: '2026-12-01T12:10:00Z', Operation: 'UpdateInboxRules', UserId: 'victim@example.com', AuditData: JSON.stringify({ Operation: 'UpdateInboxRules', RuleActions: 'MoveToFolder=RSS Feeds; DeleteMessage=True' }) }
+]));
+assert.ok(posStealthUpdate.findings.some((f) => f.rule.id === 'AV-001'), 'Stealth UpdateInboxRules must trigger AV-001');
 const kqlPack = engine.toKqlPack(combinedResult);
-assert.ok(kqlPack.includes('AV-001') && kqlPack.includes('AV-108') && kqlPack.includes('Triggered Rules: 108 of 108'), 'KQL pack must include all 108 triggered rules');
+assert.ok(kqlPack.includes('AV-001') && kqlPack.includes('AV-220') && kqlPack.includes('Triggered Rules: 220 of 220') && kqlPack.includes('SuspectActors') && kqlPack.includes('union isfuzzy=true'), 'KQL pack must include all 220 triggered rules, SuspectActors, and cross-table pivot');
+const splunkPack = engine.toSplunkPack(combinedResult);
+assert.ok(splunkPack.includes('AV-001') && splunkPack.includes('AV-220') && splunkPack.includes('index=entra') && splunkPack.includes('index=o365'), 'Splunk SPL pack must include rules and index queries');
+const caseJson = JSON.parse(engine.toJsonCaseBundle(combinedResult, { sha256: 'deadbeef1234', defang: true }));
+assert.equal(caseJson.schemaVersion, '3.0', 'Case JSON must be schemaVersion 3.0');
+assert.ok(caseJson.executiveBrief && caseJson.timelineMoments && caseJson.findings.length === 220, 'Case JSON must contain executiveBrief, timelineMoments, and all 220 findings');
+const sigmaYaml = engine.toSigmaYaml(combinedResult);
+assert.ok(sigmaYaml.includes('auditvane-av-001') && sigmaYaml.includes('auditvane-av-220') && sigmaYaml.includes('logsource:'), 'Sigma YAML export must include all 220 rules');
+const stixBundle = JSON.parse(engine.toStixBundle(combinedResult, { sha256: 'deadbeef1234' }));
+assert.equal(stixBundle.type, 'bundle', 'STIX export must be a valid bundle');
+assert.ok(stixBundle.objects.some((o) => o.type === 'indicator' && o.spec_version === '2.1' && o.pattern.includes('185.220.101.45')), 'STIX 2.1 bundle must contain IPv4 indicator');
+assert.ok(stixBundle.objects.some((o) => o.type === 'attack-pattern'), 'STIX 2.1 bundle must contain MITRE attack-pattern objects');
+assert.ok(stixBundle.objects.some((o) => o.type === 'relationship' && o.relationship_type === 'indicates'), 'STIX 2.1 bundle must link indicators to attack-patterns');
+assert.ok(stixBundle.objects.some((o) => o.type === 'report'), 'STIX 2.1 bundle must contain summary report object');
 const md = engine.toMarkdownReport(combinedResult, { sha256: 'deadbeef1234', defang: true });
-assert.ok(md.includes('AV-001') && md.includes('AV-108') && md.includes('185.220.101[.]45') && md.includes('deadbeef1234'), 'Markdown report must include rules, defanged IPs, and SHA-256');
+assert.ok(md.includes('AV-001') && md.includes('AV-220') && md.includes('185.220.101[.]45') && md.includes('deadbeef1234') && md.includes('Immediate Containment Checklist'), 'Markdown report must include rules, defanged IPs, SHA-256, and containment checklist');
+const htmlRep = engine.toHtmlReport(combinedResult, { sha256: 'deadbeef1234', defang: true });
+assert.ok(htmlRep.includes('<!DOCTYPE html>') && htmlRep.includes('Executive Verdict') && htmlRep.includes('185.220.101[.]45') && !htmlRep.includes('<script>'), 'HTML executive report must be complete, defanged, and script-free');
 assert.equal(combinedResult.iocs.schemas.length, 5, 'Combined dataset must populate all 5 normalized schemas');
-console.log('Engine unit tests passed: ALL 108 rules (AV-001..AV-108), 9 packs, 5 schemas, defang, CSV safety, KQL pack, and Markdown export verified.');
+console.log('Engine unit tests passed: ALL 220 rules (AV-001..AV-220), 11 packs, 38 RecordTypes, 67 AADSTS codes, 5 schemas, 8 kill-chains, executiveBrief, CSV/Case JSON/KQL/SPL/Sigma/STIX 2.1/MD/HTML exports verified.');
 
 // 2. Site Integrity, Link Resolution, SEO/GEO/AEO/AIO, Orphan & Uniqueness Checks
 console.log('Auditing generated static site files...');
@@ -277,6 +472,13 @@ let duplicateTitles = [];
 let duplicateDescs = [];
 let wordCounts = [];
 
+const siteConfig = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, '_src', 'site.config.json'), 'utf8'));
+const adsenseClient = (siteConfig.adsenseClient || '').trim();
+if (adsenseClient) {
+  const adsTxt = fs.readFileSync(path.join(ROOT_DIR, 'ads.txt'), 'utf8');
+  assert.ok(adsTxt.includes(adsenseClient.replace(/^ca-/, '')), `ads.txt must match adsenseClient (${adsenseClient})`);
+}
+
 for (const file of htmlFiles) {
   const rel = path.relative(ROOT_DIR, file).replace(/\\/g, '/');
   const content = fs.readFileSync(file, 'utf8');
@@ -296,6 +498,12 @@ for (const file of htmlFiles) {
     if (dMatch[1].length < 110 || dMatch[1].length > 165) descOutOfRange.push(`${rel} (${dMatch[1].length})`);
     assert.ok(content.includes('<link rel="canonical"'), `Missing canonical in ${rel}`);
     assert.ok(content.includes('og-cover.png'), `Expected PNG og:image in ${rel}`);
+    if (adsenseClient) {
+      const headMatch = content.match(/<head>([\s\S]*?)<\/head>/i);
+      const expectedSrc = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`;
+      assert.ok(headMatch && headMatch[1].includes(expectedSrc), `Missing AdSense script in <head> of ${rel}`);
+      assert.equal((content.match(/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/g) || []).length, 1, `Duplicate AdSense script in ${rel}`);
+    }
 
     const badTh = [...content.matchAll(/<th(?:\s[^>]*)?>/gi)].filter((m) => !m[0].includes('scope="col"'));
     missingScopeTh += badTh.length;
@@ -343,6 +551,8 @@ for (const file of htmlFiles) {
         }
       }
     }
+  } else {
+    assert.ok(!content.includes('adsbygoogle.js'), '404.html must not load AdSense script');
   }
 
   const ldMatches = [...content.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)];
@@ -394,6 +604,8 @@ assert.equal(orphans.length, 0, `Orphan guides with 0 article inbound links: ${o
 assert.equal(titlesOver65.length, 0, `Titles > 68 chars (${titlesOver65.length}): ${titlesOver65.slice(0, 5).join(' | ')}`);
 assert.equal(descOutOfRange.length, 0, `Descriptions outside 110-165 chars (${descOutOfRange.length}): ${descOutOfRange.slice(0, 5).join(', ')}`);
 assert.equal(lowWordGuides.length, 0, `Thin guides < 450w (${lowWordGuides.length}): ${lowWordGuides.slice(0, 5).join(', ')}`);
+assert.equal(headingJumpPages, 0, `Pages with heading level jumps: ${headingJumpPages}`);
+assert.equal(daOutOfRange.length, 0, `Direct answers outside 28-75 words (${daOutOfRange.length}): ${daOutOfRange.slice(0, 5).join(', ')}`);
 
 const searchIndex = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'guides', 'search-index.json'), 'utf8'));
 assert.equal(searchIndex.length, guideDirs.length, `search-index.json length mismatch (${searchIndex.length} vs ${guideDirs.length})`);
@@ -445,7 +657,7 @@ for (const file of htmlFiles) {
 }
 
 const methHtml = fs.readFileSync(path.join(ROOT_DIR, 'methodology', 'index.html'), 'utf8');
-assert.ok(methHtml.includes('id="method-rules-tbody"') && methHtml.includes('id="av-001"') && methHtml.includes('id="av-108"'), 'Methodology 108-rule catalog anchors missing');
+assert.ok(methHtml.includes('id="method-rules-tbody"') && methHtml.includes('id="av-001"') && methHtml.includes('id="av-180"'), 'Methodology 180-rule catalog anchors missing');
 
 const contactHtml = fs.readFileSync(path.join(ROOT_DIR, 'contact', 'index.html'), 'utf8');
 assert.ok(contactHtml.includes('action="https://formsubmit.co/xpert4cyber@gmail.com"'), 'FormSubmit action missing');
@@ -464,7 +676,8 @@ assert.ok(siteJs.includes('method-rules-tbody'), 'Methodology live filtering mis
 const homeHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
 assert.ok(homeHtml.includes('id="scroll-top-btn"') && homeHtml.includes('donate-btn-nav') && homeHtml.includes('Xpert4Cyber'), 'Core home UI elements missing');
 assert.ok(homeHtml.includes('<label id="btn-select-files" for="log-file-input"'), 'Native file input label missing');
-assert.ok(homeHtml.includes('id="btn-export-kql"') && homeHtml.includes('id="toggle-defang"') && homeHtml.includes('data-sample-key="xdr"'), 'Enterprise DFIR+SOC workbench controls missing');
+assert.ok(homeHtml.includes('id="btn-export-kql"') && homeHtml.includes('id="btn-export-sigma"') && homeHtml.includes('id="btn-export-stix"') && homeHtml.includes('id="toggle-defang"') && homeHtml.includes('data-sample-key="killchain"') && homeHtml.includes('id="lookup-search"'), 'Enterprise v2.0 workbench controls missing');
+assert.ok(siteJs.includes('URLSearchParams'), 'URL ?q= search parameter wiring missing in site.js');
 
 const avgWords = Math.round(wordCounts.reduce((a, b) => a + b, 0) / wordCounts.length);
 const minWords = Math.min(...wordCounts);

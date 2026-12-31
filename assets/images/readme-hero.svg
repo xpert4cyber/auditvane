@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="hero-title hero-desc">
   <title id="hero-title">AuditVane — Enterprise Zero-Upload M365, Entra ID, Defender XDR &amp; Graph DFIR + SOC Console</title>
-  <desc id="hero-desc">Minimal enterprise banner showing 5 normalized Microsoft log schemas flowing through the local browser Web Worker engine with 108 deterministic MITRE ATT&amp;CK detection rules across 9 packs and 525 DFIR guides with zero server uploads.</desc>
+  <desc id="hero-desc">Minimal enterprise banner showing 5 normalized Microsoft log schemas flowing through the local browser Web Worker engine with 220 deterministic MITRE ATT&amp;CK detection rules across 11 packs and 525 DFIR guides with zero log uploads.</desc>
   <defs>
     <style>
       .flow { stroke-dasharray: 5 5; animation: dash 2.2s linear infinite; }
@@ -27,16 +27,16 @@
   <g transform="translate(44, 68)">
     <text x="0" y="42" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="52" font-weight="700" letter-spacing="-1.2" fill="#e6edf3">Audit<tspan fill="#0ea5e9">Vane</tspan></text>
     <text x="0" y="76" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="19" font-weight="600" fill="#cbd5e1">Microsoft 365 · Entra ID · Defender XDR · Graph / Intune</text>
-    <text x="0" y="102" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="12.5" fill="#94a3b8">Local Web Worker parsing · SHA-256 digest · Formula-safe CSV, IOC &amp; KQL exports</text>
+    <text x="0" y="102" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="12.5" fill="#94a3b8">Local Web Worker · SHA-256 digest · 8 exports: CSV, JSON, KQL, SPL, Sigma, STIX, MD, HTML</text>
 
     <g transform="translate(0, 128)" font-family="ui-monospace, Consolas, Menlo, monospace">
       <rect x="0" y="0" width="132" height="54" rx="4" fill="#0d131c" stroke="#2c3a4f"/>
       <text x="12" y="20" font-size="9.5" fill="#6b7e96" font-weight="700">RULES</text>
-      <text x="12" y="42" font-size="18" fill="#e6edf3" font-weight="700">108 Rules</text>
+      <text x="12" y="42" font-size="18" fill="#e6edf3" font-weight="700">220 Rules</text>
 
       <rect x="142" y="0" width="118" height="54" rx="4" fill="#0d131c" stroke="#2c3a4f"/>
       <text x="154" y="20" font-size="9.5" fill="#6b7e96" font-weight="700">PACKS</text>
-      <text x="154" y="42" font-size="18" fill="#0ea5e9" font-weight="700">9 Packs</text>
+      <text x="154" y="42" font-size="18" fill="#0ea5e9" font-weight="700">11 Packs</text>
 
       <rect x="270" y="0" width="128" height="54" rx="4" fill="#0d131c" stroke="#2c3a4f"/>
       <text x="282" y="20" font-size="9.5" fill="#6b7e96" font-weight="700">SCHEMAS</text>
@@ -46,7 +46,7 @@
       <text x="420" y="20" font-size="9.5" fill="#6b7e96" font-weight="700">PLAYBOOKS</text>
       <text x="420" y="42" font-size="18" fill="#e6edf3" font-weight="700">525 Guides</text>
     </g>
-    <text x="0" y="214" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="11.5" fill="#6b7e96">www.auditvane.org  ·  AV-001 to AV-108  ·  10 Knowledge Pillars  ·  Independent Open-Source</text>
+    <text x="0" y="214" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="11.5" fill="#6b7e96">www.auditvane.org  ·  v3.0  ·  AV-001 to AV-220  ·  10 Pillars  ·  Open-Source</text>
   </g>
 
   <!-- Right Structured Telemetry Topology -->
@@ -76,7 +76,7 @@
     <!-- Local Engine Node -->
     <rect x="226" y="62" width="110" height="92" rx="4" fill="#121a26" stroke="#3b82f6" stroke-width="1.8"/>
     <text x="281" y="94" text-anchor="middle" font-size="11" fill="#0ea5e9" font-weight="700">ENGINE</text>
-    <text x="281" y="114" text-anchor="middle" font-size="10.5" fill="#e6edf3" font-weight="700">108 RULES</text>
+    <text x="281" y="114" text-anchor="middle" font-size="10.5" fill="#e6edf3" font-weight="700">220 RULES</text>
     <text x="281" y="133" text-anchor="middle" font-size="9.5" fill="#10b981">LOCAL RAM</text>
 
     <!-- Outputs -->
@@ -90,6 +90,6 @@
 
     <rect x="368" y="142" width="112" height="40" rx="3" fill="#0d131c" stroke="#10b981"/>
     <text x="378" y="159" font-size="9.5" fill="#10b981" font-weight="700">EXPORTS</text>
-    <text x="378" y="174" font-size="9.5" fill="#cbd5e1">CSV·KQL·MD</text>
+    <text x="378" y="174" font-size="9.5" fill="#cbd5e1">8 Formats</text>
   </g>
 </svg>

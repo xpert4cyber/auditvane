@@ -211,12 +211,49 @@
     const activeEl = document.getElementById('active-rules-count');
     if (activeEl) activeEl.textContent = activeRuleCount + '/' + window.AuditVaneEngine.DETECTION_RULES.length;
 
+    const verdictEl = document.getElementById('exec-verdict-chip');
+    if (verdictEl && analysis.executiveBrief) {
+      const v = analysis.executiveBrief.verdict || 'LOW / BASELINE';
+      verdictEl.textContent = v;
+      verdictEl.title = 'Confidence: ' + (analysis.executiveBrief.confidence || 'N/A');
+      verdictEl.className = 'meta-chip exec-verdict-chip ' + (
+        v.indexOf('CRITICAL') !== -1 ? 'is-critical' :
+          (v.indexOf('HIGH') !== -1 ? 'is-high' : (v.indexOf('MODERATE') !== -1 ? 'is-medium' : 'is-low'))
+      );
+    }
+
     const detCount = document.getElementById('tab-count-detections');
     const evCount = document.getElementById('tab-count-events');
     const iocCount = document.getElementById('tab-count-iocs');
+    const chainCount = document.getElementById('tab-count-chains');
     if (detCount) detCount.textContent = String(analysis.findings.length);
     if (evCount) evCount.textContent = String(analysis.records.length);
     if (iocCount) iocCount.textContent = String(analysis.iocs.ips.length + analysis.iocs.actors.length + analysis.iocs.urls.length);
+    if (chainCount) chainCount.textContent = String((analysis.attackChains || []).length + (analysis.sessionPivots || []).length);
+    const peakRiskEl = document.getElementById('peak-risk-score');
+    if (peakRiskEl) peakRiskEl.textContent = String(analysis.summary.maxRiskScore || 0) + '/100';
+  }
+
+  function syncScrollCaps() {
+    const cap = window.AuditVaneApplyScrollCap;
+    if (!cap) return;
+    const findScroll = document.getElementById('findings-container');
+    if (findScroll) cap(findScroll.closest('.table-scroll'), '#findings-container tr[data-rule-id]');
+    const evScroll = document.getElementById('events-tbody');
+    if (evScroll) cap(evScroll.closest('.table-scroll'), '#events-tbody tr[data-rec-idx]');
+    const riskScroll = document.getElementById('actor-risk-tbody');
+    if (riskScroll) cap(riskScroll.closest('.table-scroll'), '#actor-risk-tbody tr');
+    const chainGrid = document.getElementById('attack-chains-grid');
+    if (chainGrid) cap(chainGrid, '.intel-card', { mode: 'grid', isTable: false });
+    document.querySelectorAll('#ioc-matrix-body .ioc-list').forEach(function (el) {
+      cap(el, '.ioc-line', { isTable: false });
+    });
+    const aadScroll = document.getElementById('lookup-aadsts-tbody');
+    if (aadScroll) cap(aadScroll.closest('.table-scroll'), '#lookup-aadsts-tbody tr');
+    const rtScroll = document.getElementById('lookup-rt-tbody');
+    if (rtScroll) cap(rtScroll.closest('.table-scroll'), '#lookup-rt-tbody tr');
+    const drawerTable = document.querySelector('#modal-body .compact-table');
+    if (drawerTable) cap(drawerTable.closest('.table-scroll'), 'tbody tr');
   }
 
   function renderFindings(findings) {
@@ -240,7 +277,7 @@
         '<td class="mono"><strong>' + escapeHtml(r.id) + '</strong></td>' +
         '<td><span class="sev-badge ' + escapeHtml(r.severity) + '">' + escapeHtml(r.severity) + '</span></td>' +
         '<td><strong>' + escapeHtml(r.title) + '</strong><div class="sub-line">' + escapeHtml(r.description) + '</div></td>' +
-        '<td class="mono">' + escapeHtml(r.mitre) + '<div class="sub-line">' + escapeHtml(r.tactic) + '</div></td>' +
+        '<td class="mono cell-mitre">' + escapeHtml(r.mitre) + '<div class="sub-line">' + escapeHtml(r.tactic) + '</div></td>' +
         '<td><span class="pack-chip">' + escapeHtml(r.pack) + '</span></td>' +
         '<td class="mono"><strong>' + entry.count + '</strong></td>' +
         '<td><a href="guides/' + escapeHtml(r.guide) + '/" class="row-link">Guide &rarr;</a></td>' +
@@ -266,6 +303,7 @@
         }
       });
     });
+    syncScrollCaps();
   }
 
   function renderPackFilterBar() {
@@ -282,6 +320,31 @@
         if (currentAnalysis) renderFindings(currentAnalysis.findings);
       });
     });
+  }
+
+  function formatRuleRanges(packRules) {
+    if (!packRules.length) return '';
+    const nums = packRules.map((r) => {
+      const m = /^AV-(\d+)$/.exec(r.id);
+      return m ? Number(m[1]) : NaN;
+    });
+    if (nums.some((n) => Number.isNaN(n))) {
+      return packRules[0].id + (packRules.length > 1 ? '–' + packRules[packRules.length - 1].id : '');
+    }
+    nums.sort((a, b) => a - b);
+    const fmt = (n) => 'AV-' + String(n).padStart(3, '0');
+    const ranges = [];
+    let start = nums[0];
+    let prev = nums[0];
+    for (let i = 1; i <= nums.length; i += 1) {
+      if (i < nums.length && nums[i] === prev + 1) {
+        prev = nums[i];
+        continue;
+      }
+      ranges.push(start === prev ? fmt(start) : fmt(start) + '–' + fmt(prev));
+      if (i < nums.length) { start = nums[i]; prev = nums[i]; }
+    }
+    return ranges.join(', ');
   }
 
   function renderRulePacksMatrix() {
@@ -306,7 +369,7 @@
         '<strong>' + escapeHtml(p.label) + '</strong>' +
         '<span class="mono pack-hits">' + hits + ' hit' + (hits === 1 ? '' : 's') + '</span>' +
         '</div>' +
-        '<div class="sub-line">' + packRules.length + ' rules · ' + escapeHtml(packRules.map((r) => r.id).slice(0, 2).join('–')) + '…' + escapeHtml(packRules[packRules.length - 1].id) + '</div>' +
+        '<div class="sub-line mono">' + packRules.length + ' rules · ' + escapeHtml(formatRuleRanges(packRules)) + '</div>' +
         '</label>'
       );
     }).join('');
@@ -326,12 +389,13 @@
   function renderIocs(iocs) {
     const host = document.getElementById('ioc-matrix-body');
     if (!host || !iocs) return;
+    const classify = window.AuditVaneEngine && window.AuditVaneEngine.classifyIp;
 
     const groups = [
-      { title: 'Source IP Addresses', items: iocs.ips.slice(0, 30).map((x) => ({ v: fmtIoc(x.value), c: x.count })) },
-      { title: 'Actors / UPNs / App IDs', items: iocs.actors.slice(0, 30).map((x) => ({ v: x.value, c: x.count })) },
-      { title: 'User-Agents & Clients', items: iocs.userAgents.slice(0, 20).map((x) => ({ v: x.value, c: x.count })) },
-      { title: 'Flagged Targets / URLs', items: iocs.suspiciousTargets.concat(iocs.urls).slice(0, 25).map((v) => ({ v: fmtIoc(v), c: 1 })) }
+      { title: 'Source IP Addresses', items: iocs.ips.slice(0, 30).map((x) => ({ v: fmtIoc(x.value), c: x.count, tag: classify ? classify(x.value) : '' })) },
+      { title: 'Actors / UPNs / App IDs', items: iocs.actors.slice(0, 30).map((x) => ({ v: x.value, c: x.count, tag: '' })) },
+      { title: 'User-Agents & Clients', items: iocs.userAgents.slice(0, 20).map((x) => ({ v: x.value, c: x.count, tag: '' })) },
+      { title: 'Flagged Targets / URLs', items: iocs.suspiciousTargets.concat(iocs.urls).slice(0, 25).map((v) => ({ v: fmtIoc(v), c: 1, tag: '' })) }
     ];
 
     host.innerHTML = groups.map(function (g) {
@@ -341,7 +405,7 @@
         '<div class="ioc-group-head"><strong>' + escapeHtml(g.title) + ' (' + g.items.length + ')</strong>' +
         '<button type="button" class="mini-btn" data-copy-list="' + escapeHtml(copyPayload) + '">Copy</button></div>' +
         '<div class="ioc-list">' + (g.items.length
-          ? g.items.map((i) => '<div class="ioc-line"><span class="mono">' + escapeHtml(i.v) + '</span><span class="ioc-cnt mono">' + i.c + '</span></div>').join('')
+          ? g.items.map((i) => '<div class="ioc-line"><span class="mono">' + escapeHtml(i.v) + (i.tag ? ' <span class="ip-class-tag">' + escapeHtml(i.tag.replace(' (RFC1918)', '').replace(' (RFC5737)', '')) + '</span>' : '') + '</span><span class="ioc-cnt mono">' + i.c + '</span></div>').join('')
           : '<div class="sub-line">None extracted.</div>') +
         '</div></div>'
       );
@@ -352,6 +416,88 @@
         copyText(b.getAttribute('data-copy-list') || '', b);
       });
     });
+    syncScrollCaps();
+  }
+
+  function renderRiskAndChains(analysis) {
+    const riskHost = document.getElementById('actor-risk-tbody');
+    if (riskHost) {
+      const profiles = (analysis && analysis.actorRiskProfiles) || [];
+      if (profiles.length === 0) {
+        riskHost.innerHTML = '<tr><td colspan="6" class="empty-cell">No actors scored yet.</td></tr>';
+      } else {
+        riskHost.innerHTML = profiles.slice(0, 30).map(function (p) {
+          const barCls = p.tier === 'critical' ? 'is-crit' : (p.tier === 'high' ? 'is-high' : (p.tier === 'medium' ? 'is-med' : ''));
+          return (
+            '<tr>' +
+            '<td class="mono"><strong>' + escapeHtml(p.actor) + '</strong><div class="sub-line">' + escapeHtml(p.schemas.join(', ')) + '</div></td>' +
+            '<td><div class="risk-meter-wrap"><span class="mono"><strong>' + p.riskScore + '</strong>/100</span><span class="risk-track"><span class="risk-fill ' + barCls + '" style="width:' + p.riskScore + '%"></span></span></div></td>' +
+            '<td><span class="sev-badge ' + escapeHtml(p.tier === 'low' ? 'clean' : p.tier) + '">' + escapeHtml(p.tier) + '</span></td>' +
+            '<td class="mono">' + p.rulesFired.length + ' (' + p.flaggedCount + ' ev)</td>' +
+            '<td>' + (p.stages.length ? '<div class="chain-stages">' + p.stages.map((s) => '<span class="stage-chip">' + escapeHtml(s) + '</span>').join('<span class="stage-arr">&rarr;</span>') + '</div>' : '<span class="sub-line">No attack stages</span>') + '</td>' +
+            '<td class="mono">' + p.ipCount + ' IP · ' + p.countryCount + ' geo · ' + p.durationMinutes + 'm</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+    }
+
+    const chainHost = document.getElementById('attack-chains-grid');
+    if (chainHost) {
+      const chains = (analysis && analysis.attackChains) || [];
+      const pivots = (analysis && analysis.sessionPivots) || [];
+      const cov = (analysis && analysis.mitreCoverage) || [];
+
+      const chainCards = chains.map(function (c) {
+        return (
+          '<div class="intel-card sev-left-' + escapeHtml(c.tier) + '">' +
+          '<div class="intel-card-head"><strong class="mono">' + escapeHtml(c.actor) + '</strong><span class="sev-badge ' + escapeHtml(c.tier) + '">Risk ' + c.riskScore + '/100</span></div>' +
+          '<div class="chain-stages">' + c.stages.map((s) => '<span class="stage-chip">' + escapeHtml(s) + '</span>').join('<span class="stage-arr">&rarr;</span>') + '</div>' +
+          '<div class="sub-line">' + escapeHtml(c.schemas.join(' + ')) + ' · ' + c.durationMinutes + ' min span' + (c.chainRules.length ? (' · Rules: ' + escapeHtml(c.chainRules.join(', '))) : '') + '</div>' +
+          '</div>'
+        );
+      });
+
+      const pivotCards = pivots.slice(0, 8).map(function (s) {
+        return (
+          '<div class="intel-card ' + (s.suspiciousFlip ? 'sev-left-critical' : 'sev-left-medium') + '">' +
+          '<div class="intel-card-head"><strong class="mono">Session: ' + escapeHtml(s.sessionId) + '</strong><span class="sev-badge ' + (s.suspiciousFlip ? 'critical' : 'medium') + '">' + (s.suspiciousFlip ? 'IP/OS Flip' : 'Multi-Hit') + '</span></div>' +
+          '<div class="sub-line"><strong>IPs:</strong> ' + escapeHtml(s.ips.map(fmtIoc).join(', ') || 'N/A') + ' · <strong>OS:</strong> ' + escapeHtml(s.oses.join(' → ') || 'N/A') + '</div>' +
+          '<div class="sub-line">' + s.eventCount + ' events (' + s.flaggedCount + ' flagged) · Actors: ' + escapeHtml(s.actors.join(', ')) + '</div>' +
+          '</div>'
+        );
+      });
+
+      const mitreHtml = cov.length
+        ? '<div class="intel-card" style="grid-column:1 / -1;"><div class="intel-card-head"><strong>MITRE ATT&amp;CK Techniques Triggered (' + cov.reduce((acc, x) => acc + x.techniques.length, 0) + ')</strong></div><div class="mitre-cov-list">' + cov.map((x) => '<div class="mitre-cov-item"><span class="stage-chip">' + escapeHtml(x.tactic) + '</span> <span class="mono">' + escapeHtml(x.techniques.join(', ')) + '</span></div>').join('') + '</div></div>'
+        : '';
+
+      chainHost.innerHTML = (chainCards.concat(pivotCards).join('') || '<div class="empty-cell">No multi-stage attack chains or session flips detected in this dataset.</div>') + mitreHtml;
+    }
+    syncScrollCaps();
+  }
+
+  function renderLookupTables(filterText) {
+    const q = String(filterText || '').trim().toLowerCase();
+    const aadHost = document.getElementById('lookup-aadsts-tbody');
+    const rtHost = document.getElementById('lookup-rt-tbody');
+    if (!window.AuditVaneEngine) return;
+
+    if (aadHost) {
+      const entries = Object.entries(window.AuditVaneEngine.ENTRA_ERROR_CODES)
+        .filter(([code, desc]) => !q || code.toLowerCase().indexOf(q) !== -1 || desc.toLowerCase().indexOf(q) !== -1 || ('aadsts' + code).indexOf(q) !== -1);
+      aadHost.innerHTML = entries.length
+        ? entries.map(([code, desc]) => '<tr><td class="mono"><strong>AADSTS' + escapeHtml(code) + '</strong></td><td>' + escapeHtml(desc) + '</td></tr>').join('')
+        : '<tr><td colspan="2" class="empty-cell">No matching AADSTS codes.</td></tr>';
+    }
+    if (rtHost) {
+      const entries = Object.entries(window.AuditVaneEngine.RECORD_TYPES)
+        .filter(([id, name]) => !q || id.indexOf(q) !== -1 || name.toLowerCase().indexOf(q) !== -1);
+      rtHost.innerHTML = entries.length
+        ? entries.map(([id, name]) => '<tr><td class="mono"><strong>' + escapeHtml(id) + '</strong></td><td class="mono">' + escapeHtml(name) + '</td></tr>').join('')
+        : '<tr><td colspan="2" class="empty-cell">No matching RecordTypes.</td></tr>';
+    }
+    syncScrollCaps();
   }
 
   function openInspectorDrawer(record) {
@@ -405,6 +551,7 @@
     }
 
     backdrop.classList.add('is-open');
+    syncScrollCaps();
   }
 
   function renderTable() {
@@ -441,13 +588,13 @@
     tbody.innerHTML = slice.map(function (r) {
       return (
         '<tr data-rec-idx="' + r.index + '" class="sev-row-' + escapeHtml(r.maxSeverity) + '">' +
-        '<td class="mono">' + escapeHtml((r.timestamp || '-').replace('T', ' ')) + '</td>' +
+        '<td class="mono cell-nowrap">' + escapeHtml((r.timestamp || '-').replace('T', ' ')) + '</td>' +
         '<td><span class="sev-badge ' + escapeHtml(r.maxSeverity) + '">' + escapeHtml(r.maxSeverity) + '</span></td>' +
-        '<td class="mono">' + escapeHtml(r.detections.length ? r.detections.join(', ') : '-') + '</td>' +
+        '<td class="mono cell-rules">' + escapeHtml(r.detections.length ? r.detections.join(', ') : '-') + '</td>' +
         '<td><span class="schema-tag">' + escapeHtml(r.sourceType) + '</span></td>' +
-        '<td><strong>' + escapeHtml(r.operation) + '</strong></td>' +
-        '<td class="mono">' + escapeHtml(r.actor) + '</td>' +
-        '<td class="mono">' + escapeHtml(fmtIoc(r.clientIp || '-')) + (r.location ? '<div class="sub-line">' + escapeHtml(r.location) + '</div>' : '') + '</td>' +
+        '<td class="cell-op"><strong>' + escapeHtml(r.operation) + '</strong></td>' +
+        '<td class="mono cell-actor">' + escapeHtml(r.actor) + '</td>' +
+        '<td class="mono cell-ip"><span class="cell-nowrap">' + escapeHtml(fmtIoc(r.clientIp || '-')) + '</span>' + (r.location ? '<div class="sub-line">' + escapeHtml(r.location) + '</div>' : '') + '</td>' +
         '<td class="mono">' + escapeHtml(fmtIoc((r.target || r.status || '-').slice(0, 88))) + '</td>' +
         '</tr>'
       );
@@ -464,6 +611,7 @@
         if (rec) openInspectorDrawer(rec);
       });
     });
+    syncScrollCaps();
   }
 
   function updateSummary(summary) {
@@ -489,6 +637,7 @@
     document.querySelectorAll('.wb-pane').forEach(function (p) {
       p.hidden = p.getAttribute('data-wb-pane') !== tabId;
     });
+    syncScrollCaps();
   }
 
   function renderAll(analysis) {
@@ -499,6 +648,7 @@
     renderTacticsAndIps(analysis);
     renderPackFilterBar();
     renderFindings(analysis.findings);
+    renderRiskAndChains(analysis);
     renderIocs(analysis.iocs);
     renderRulePacksMatrix();
     renderTable();
@@ -534,6 +684,7 @@
       }
       const resultsArea = document.getElementById('workbench-results');
       if (resultsArea) resultsArea.hidden = false;
+      syncScrollCaps();
     }).catch(function (err) {
       if (statusBanner) statusBanner.textContent = 'Parse error: ' + (err && err.message ? err.message : 'Invalid format');
     });
@@ -640,6 +791,7 @@
         defangEnabled = defangChk.checked;
         if (currentAnalysis) {
           renderTacticsAndIps(currentAnalysis);
+          renderRiskAndChains(currentAnalysis);
           renderIocs(currentAnalysis.iocs);
           renderTable();
         }
@@ -685,12 +837,26 @@
     const expCsv = document.getElementById('btn-export-csv');
     const expJson = document.getElementById('btn-export-json');
     const expKql = document.getElementById('btn-export-kql');
+    const expSplunk = document.getElementById('btn-export-splunk');
+    const expSigma = document.getElementById('btn-export-sigma');
+    const expStix = document.getElementById('btn-export-stix');
     const expMd = document.getElementById('btn-export-md');
+    const expHtml = document.getElementById('btn-export-html');
 
     if (expCsv) expCsv.addEventListener('click', () => currentAnalysis && downloadBlob('auditvane-flattened.csv', 'text/csv;charset=utf-8', window.AuditVaneEngine.toFlattenedCsv(currentAnalysis.records, { defang: defangEnabled })));
-    if (expJson) expJson.addEventListener('click', () => currentAnalysis && downloadBlob('auditvane-iocs.json', 'application/json', JSON.stringify({ sha256: lastSha256, summary: currentAnalysis.summary, iocs: currentAnalysis.iocs, findings: currentAnalysis.findings }, null, 2)));
+    if (expJson) expJson.addEventListener('click', () => currentAnalysis && downloadBlob('auditvane-case-bundle.json', 'application/json', window.AuditVaneEngine.toJsonCaseBundle(currentAnalysis, { sha256: lastSha256, defang: defangEnabled })));
     if (expKql) expKql.addEventListener('click', () => currentAnalysis && downloadBlob('auditvane-hunt-pack.kql', 'text/plain;charset=utf-8', window.AuditVaneEngine.toKqlPack(currentAnalysis)));
+    if (expSplunk) expSplunk.addEventListener('click', () => currentAnalysis && downloadBlob('auditvane-hunt-pack.spl', 'text/plain;charset=utf-8', window.AuditVaneEngine.toSplunkPack(currentAnalysis)));
+    if (expSigma) expSigma.addEventListener('click', () => currentAnalysis && downloadBlob('auditvane-sigma-rules.yml', 'application/x-yaml;charset=utf-8', window.AuditVaneEngine.toSigmaYaml(currentAnalysis)));
+    if (expStix) expStix.addEventListener('click', () => currentAnalysis && downloadBlob('auditvane-case.stix.json', 'application/json', window.AuditVaneEngine.toStixBundle(currentAnalysis, { sha256: lastSha256 })));
     if (expMd) expMd.addEventListener('click', () => currentAnalysis && downloadBlob('auditvane-incident-report.md', 'text/markdown;charset=utf-8', window.AuditVaneEngine.toMarkdownReport(currentAnalysis, { sha256: lastSha256, defang: defangEnabled })));
+    if (expHtml) expHtml.addEventListener('click', () => currentAnalysis && downloadBlob('auditvane-incident-report.html', 'text/html;charset=utf-8', window.AuditVaneEngine.toHtmlReport(currentAnalysis, { sha256: lastSha256, defang: defangEnabled })));
+
+    const lookupSearch = document.getElementById('lookup-search');
+    if (lookupSearch) {
+      lookupSearch.addEventListener('input', () => renderLookupTables(lookupSearch.value));
+    }
+    renderLookupTables('');
 
     const modal = document.getElementById('inspector-modal');
     const closeBtn = document.getElementById('modal-close-btn');
@@ -704,5 +870,44 @@
       setActiveSampleButton('bec');
       loadAndAnalyze(window.AuditVaneSamples.bec.content, window.AuditVaneSamples.bec.label);
     }
+
+    function applyHashTab(overrideHash) {
+      const hash = typeof overrideHash === 'string' ? overrideHash : (window.location.hash || '');
+      const m = /^#tab-(detections|chains|events|iocs|packs|lookups)$/.exec(hash);
+      if (m) {
+        const tabId = m[1];
+        switchTab(tabId);
+        const tabsEl = document.querySelector('.wb-tabs');
+        const target = tabId === 'iocs'
+          ? (document.getElementById('workbench-results') || tabsEl)
+          : (tabsEl || document.getElementById('workbench-results'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return true;
+      }
+      if (hash === '#workbench') {
+        const wb = document.getElementById('workbench');
+        if (wb) wb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return true;
+      }
+      return false;
+    }
+    applyHashTab();
+    window.addEventListener('hashchange', function () { applyHashTab(); });
+    document.querySelectorAll('a[href*="#tab-"], a[href="./#workbench"], a[href="#workbench"]').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        const href = link.getAttribute('href') || '';
+        const hIdx = href.indexOf('#');
+        if (hIdx === -1) return;
+        const hash = href.slice(hIdx);
+        if (hash === '#workbench' || /^#tab-(detections|chains|events|iocs|packs|lookups)$/.test(hash)) {
+          e.preventDefault();
+          try {
+            if (window.location.hash !== hash) history.pushState(null, '', hash);
+          } catch (_) {}
+          applyHashTab(hash);
+        }
+      });
+    });
+    window.addEventListener('resize', syncScrollCaps, { passive: true });
   });
 })();

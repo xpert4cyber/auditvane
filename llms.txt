@@ -1,11 +1,11 @@
 # AuditVane
 
-> Free, 100% client-side Microsoft 365 Unified Audit Log (UAL) flattener, Entra ID Sign-In BEC/AiTM incident workbench, and 525-guide DFIR knowledge base. Zero bytes uploaded to any server.
+> Free, 100% client-side Microsoft 365 Unified Audit Log (UAL) flattener, Entra ID Sign-In BEC/AiTM incident workbench (v3.0), and 525-guide DFIR knowledge base. Zero bytes of logs uploaded to any server.
 
 ## Core Pages
-- [Live DFIR + SOC Workbench](https://www.auditvane.org/): Browser-based analyzer normalizing 5 schemas (Purview UAL, Entra Sign-In, Entra Audit, Defender XDR, Graph / Intune) with 108 deterministic ATT&CK rules across 9 packs.
-- [All 525 DFIR Guides](https://www.auditvane.org/guides/): Complete hub organized across 10 topical pillars.
-- [108 Detection Rules (AV-001 to AV-108)](https://www.auditvane.org/methodology/): Trigger logic, FP notes, remediation, MITRE ATT&CK mappings, and Sentinel/XDR KQL queries.
+- [Live DFIR + SOC Workbench](https://www.auditvane.org/): Browser-based analyzer normalizing 5 schemas (Purview UAL, Entra Sign-In, Entra Audit, Defender XDR, Graph / Intune) with 220 deterministic ATT&CK rules across 11 packs, 8 multi-stage kill-chain correlations, 0–100 actor risk scoring, offline 67 AADSTS / 38 RecordType lookups, and CSV/Case JSON/KQL/Splunk SPL/Sigma YAML/STIX 2.1/Markdown/HTML exports.
+- [All 525 DFIR Guides](https://www.auditvane.org/guides/): Complete hub organized across 10 topical pillars with live `?q=` search.
+- [220 Detection Rules (AV-001 to AV-220)](https://www.auditvane.org/methodology/): Trigger logic, FP notes, remediation, MITRE ATT&CK mappings, and Sentinel/XDR KQL queries.
 - [Search Index JSON](https://www.auditvane.org/guides/search-index.json): Machine-readable index of all 525 guide URLs, titles, descriptions, keywords, and MITRE IDs.
 - [About AuditVane](https://www.auditvane.org/about/): Architecture, privacy guarantees, and open-source mission.
 - [Editorial Policy](https://www.auditvane.org/editorial-policy/): Technical verification and accuracy standards.
@@ -20,7 +20,7 @@
 - [Purview DLP & eDiscovery (45 guides)](https://www.auditvane.org/guides/purview-dlp-compliance/): Investigate DLP overrides, sensitivity label downgrades, RMS decryption, litigation hold tampering, covert eDiscovery searches, and retention lock audits.
 - [Defender XDR & Sentinel KQL (50 guides)](https://www.auditvane.org/guides/defender-xdr-kql/): Master KQL hunting queries across EmailEvents, SigninLogs, OfficeActivity, CloudAppEvents, IdentityLogonEvents, and Sentinel DCR cost engineering.
 - [Power Platform, Intune & Copilot (45 guides)](https://www.auditvane.org/guides/power-platform-intune/): Audit CopilotInteraction logs, Power Automate exfil flows, Power BI exports, Intune malicious script pushes, BitLocker key reads, and Graph API scraping.
-- [MITRE ATT&CK & IR Playbooks (40 guides)](https://www.auditvane.org/guides/mitre-ir-playbooks/): Deep-dive guides for core baseline rules AV-001–AV-012 (of 108), MITRE ATT&CK M365 techniques, cyber insurance evidence packs, and IR briefings.
+- [MITRE ATT&CK & IR Playbooks (40 guides)](https://www.auditvane.org/guides/mitre-ir-playbooks/): Deep-dive guides for core baseline rules AV-001–AV-012 (of 220), MITRE ATT&CK M365 techniques, cyber insurance evidence packs, and IR briefings.
 
 ## Key Flagship Guides
 - [How to Flatten AuditData JSON in Microsoft 365 Unified Audit Log CSV Exports](https://www.auditvane.org/guides/how-to-flatten-auditdata-json-in-microsoft-365-unified-audit-log-csv/): Unpack nested AuditData JSON inside Microsoft Purview UAL CSV exports locally in your browser without PowerShell timeouts or server uploads.
@@ -42,4 +42,4 @@
 ## Contact & Attribution
 - Publisher: AuditVane Security Research (https://github.com/xpert4cyber/auditvane)
 - Contact: xpert4cyber@gmail.com
-- Last Updated: 2026-12-20
+- Last Updated: 2026-12-30

@@ -3,6 +3,11 @@ Allow: /
 Disallow: /_src/
 Disallow: /scripts/
 
+User-agent: Mediapartners-Google
+Allow: /
+Disallow: /_src/
+Disallow: /scripts/
+
 User-agent: Bingbot
 Allow: /
 Disallow: /_src/

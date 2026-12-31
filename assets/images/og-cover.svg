@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="AuditVane Enterprise DFIR and SOC Console — 108 Detection Rules, 5 Log Schemas, 525 Playbooks">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="AuditVane v2.0 Enterprise DFIR and SOC Console — 180 Detection Rules, 10 Packs, 5 Log Schemas, 525 Playbooks">
   <rect width="1200" height="630" fill="#080c12"/>
   <g stroke="#1e293b" stroke-width="1" opacity="0.6">
     <line x1="0" y1="105" x2="1200" y2="105"/>
@@ -19,20 +19,20 @@
   <line x1="64" y1="108" x2="1136" y2="108" stroke="#1e293b" stroke-width="1.5"/>
   <text x="92" y="92" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700" fill="#0ea5e9" letter-spacing="1.2">AUDITVANE · DFIR + SOC CONSOLE</text>
   <circle cx="944" cy="86" r="5" fill="#10b981"/>
-  <text x="958" y="92" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700" fill="#10b981">0 BYTES UPLOADED</text>
+  <text x="958" y="92" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700" fill="#10b981">0 B LOGS UPLOADED</text>
 
   <text x="96" y="218" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="68" font-weight="700" letter-spacing="-1.5" fill="#e6edf3">Audit<tspan fill="#0ea5e9">Vane</tspan></text>
   <text x="96" y="274" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="30" font-weight="600" fill="#cbd5e1">M365 · Entra ID · Defender XDR · Graph Forensics</text>
-  <text x="96" y="318" font-family="ui-monospace, Consolas, monospace" font-size="18" fill="#94a3b8">Local Web Worker · SHA-256 Digest · Formula-Safe CSV &amp; KQL Exports</text>
+  <text x="96" y="318" font-family="ui-monospace, Consolas, monospace" font-size="18" fill="#94a3b8">Kill Chains · Risk Scoring · CSV, KQL, Sigma YAML, STIX 2.1 &amp; MD</text>
 
   <g transform="translate(96, 376)" font-family="ui-monospace, Consolas, monospace">
     <rect x="0" y="0" width="236" height="96" rx="4" fill="#080c12" stroke="#1e293b" stroke-width="1.5"/>
     <text x="20" y="34" font-size="13" fill="#6b7e96" font-weight="700">DETECTION RULES</text>
-    <text x="20" y="72" font-size="32" fill="#e6edf3" font-weight="700">108 Rules</text>
+    <text x="20" y="72" font-size="32" fill="#e6edf3" font-weight="700">180 Rules</text>
 
     <rect x="256" y="0" width="236" height="96" rx="4" fill="#080c12" stroke="#1e293b" stroke-width="1.5"/>
     <text x="276" y="34" font-size="13" fill="#6b7e96" font-weight="700">RULE PACKS</text>
-    <text x="276" y="72" font-size="32" fill="#0ea5e9" font-weight="700">9 Packs</text>
+    <text x="276" y="72" font-size="32" fill="#0ea5e9" font-weight="700">10 Packs</text>
 
     <rect x="512" y="0" width="236" height="96" rx="4" fill="#080c12" stroke="#1e293b" stroke-width="1.5"/>
     <text x="532" y="34" font-size="13" fill="#6b7e96" font-weight="700">LOG SCHEMAS</text>
@@ -43,5 +43,5 @@
     <text x="788" y="72" font-size="32" fill="#e6edf3" font-weight="700">525 Guides</text>
   </g>
 
-  <text x="96" y="530" font-family="ui-monospace, Consolas, monospace" font-size="15" fill="#6b7e96">www.auditvane.org  ·  AV-001 to AV-108  ·  Purview UAL · Entra Sign-In · Entra Audit · Defender XDR · Graph / Intune</text>
+  <text x="96" y="530" font-family="ui-monospace, Consolas, monospace" font-size="15" fill="#6b7e96">www.auditvane.org  ·  AV-001 to AV-180  ·  35 RecordTypes  ·  57 AADSTS Codes  ·  v2.0</text>
 </svg>

@@ -1,7 +1,7 @@
 {
   "name": "AuditVane — M365 & Entra DFIR + SOC Workbench",
   "short_name": "AuditVane",
-  "description": "Zero-upload DFIR and SOC browser console normalizing 5 M365/Entra/XDR/Graph schemas with 108 ATT&CK rules across 9 packs and 525 guides.",
+  "description": "Zero-upload DFIR and SOC browser console normalizing 5 M365/Entra/XDR/Graph schemas with 180 ATT&CK rules across 10 packs, kill-chain scoring, STIX 2.1, Sigma YAML, and 525 guides.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#080c12",

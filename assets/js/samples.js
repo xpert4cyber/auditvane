@@ -115,10 +115,31 @@
     { activityDateTime: '2026-12-04T11:10:00Z', componentName: 'DeviceManagementScript', activityType: 'Create DeviceManagementScript', activityResult: 'Success', actor: { userPrincipalName: 'admin.ops@contoso-demo.invalid', ipAddress: '198.51.100.77' }, resources: [{ displayName: 'Disable-Defender-Rollout.ps1' }] }
   ], null, 2);
 
+  const SAMPLE_KILLCHAIN = JSON.stringify([
+    { id: 'kc-01', createdDateTime: '2026-12-05T09:00:00Z', sessionId: 'sess-kc-900', userPrincipalName: 'cfo@contoso-demo.invalid', ipAddress: '198.51.100.88', clientAppUsed: 'Browser', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1)', conditionalAccessStatus: 'success', riskLevelDuringSignIn: 'none', location: { city: 'Chicago', countryOrRegion: 'US' }, status: { errorCode: 0 } },
+    { id: 'kc-02', createdDateTime: '2026-12-05T09:02:10Z', sessionId: 'sess-kc-900', userPrincipalName: 'cfo@contoso-demo.invalid', ipAddress: '203.0.113.99', clientAppUsed: 'Browser', userAgent: 'python-requests/2.32.3', conditionalAccessStatus: 'failure', riskLevelDuringSignIn: 'high', location: { city: 'Amsterdam', countryOrRegion: 'NL' }, status: { errorCode: 53004 } },
+    { id: 'kc-03', activityDateTime: '2026-12-05T09:04:00Z', activityDisplayName: 'Admin registered security info', resultReason: 'User registered temporary access pass method', initiatedBy: { user: { userPrincipalName: 'cfo@contoso-demo.invalid', ipAddress: '203.0.113.99' } } },
+    { id: 'kc-04', activityDateTime: '2026-12-05T09:05:15Z', activityDisplayName: 'Add member to role', initiatedBy: { user: { userPrincipalName: 'cfo@contoso-demo.invalid', ipAddress: '203.0.113.99' } }, targetResources: [{ displayName: 'Security Administrator' }] },
+    { id: 'kc-05', activityDateTime: '2026-12-05T09:06:00Z', activityDisplayName: 'Dismiss user risk', initiatedBy: { user: { userPrincipalName: 'cfo@contoso-demo.invalid', ipAddress: '203.0.113.99' } } },
+    { id: 'kc-06', CreationTime: '2026-12-05T09:07:30Z', RecordType: 50, Operation: 'MailItemsAccessed', UserId: 'cfo@contoso-demo.invalid', ClientIP: '203.0.113.99', OperationProperties: [{ Name: 'IsThrottled', Value: 'True' }] },
+    { id: 'kc-07', CreationTime: '2026-12-05T09:08:40Z', RecordType: 1, Operation: 'New-InboxRule', UserId: 'cfo@contoso-demo.invalid', ClientIP: '203.0.113.99', Parameters: [{ Name: 'Name', Value: '..' }, { Name: 'MoveToFolder', Value: 'RSS Feeds' }, { Name: 'MarkAsRead', Value: 'True' }] },
+    { id: 'kc-08', CreationTime: '2026-12-05T09:10:00Z', RecordType: 261, Operation: 'CopilotInteraction', UserId: 'cfo@contoso-demo.invalid', ClientIP: '203.0.113.99', Workload: 'Copilot', AppHost: 'Word' },
+    { id: 'kc-09', CreationTime: '2026-12-05T09:11:20Z', RecordType: 13, Operation: 'Remove-DlpCompliancePolicy', UserId: 'cfo@contoso-demo.invalid', ClientIP: '203.0.113.99', Workload: 'SecurityComplianceCenter' },
+    { id: 'kc-10', CreationTime: '2026-12-05T09:12:45Z', RecordType: 14, Operation: 'AnonymousLinkCreated', UserId: 'cfo@contoso-demo.invalid', ClientIP: '203.0.113.99', Workload: 'SharePoint', ObjectId: 'https://contoso.sharepoint.com/sites/Board/Q4-Board-Deck.pptx' },
+    { id: 'kc-11', Timestamp: '2026-12-05T09:13:10Z', AlertId: 'al-kc-01', Title: 'Suspicious OAuth / AiTM Activity', Severity: 'Critical', AccountUpn: 'cfo@contoso-demo.invalid', DeviceName: 'EXEC-LT-01' },
+    { id: 'kc-12', Timestamp: '2026-12-05T09:14:00Z', DeviceName: 'EXEC-LT-01', AccountName: 'cfo@contoso-demo.invalid', ProcessCommandLine: 'powershell.exe -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkA', InitiatingProcessFileName: 'winword.exe' },
+    { id: 'kc-13', CreationTime: '2026-12-05T09:15:30Z', RecordType: 18, Operation: 'New-TenantAllowBlockListItems', UserId: 'cfo@contoso-demo.invalid', ClientIP: '203.0.113.99', Parameters: [{ Name: 'ListType', Value: 'Url' }, { Name: 'Action', Value: 'Allow' }] },
+    { id: 'kc-14', timeGenerated: '2026-12-05T09:16:00Z', requestMethod: 'GET', requestUri: 'https://graph.microsoft.com/v1.0/users?$top=999', responseStatusCode: 200, ipAddress: '203.0.113.99', userAgent: 'python-requests/2.32.3', appId: 'app-kc-01' },
+    { id: 'kc-15', timeGenerated: '2026-12-05T09:16:05Z', requestMethod: 'GET', requestUri: 'https://graph.microsoft.com/v1.0/groups?$top=999', responseStatusCode: 200, ipAddress: '203.0.113.99', userAgent: 'python-requests/2.32.3', appId: 'app-kc-01' },
+    { id: 'kc-16', timeGenerated: '2026-12-05T09:16:10Z', requestMethod: 'GET', requestUri: 'https://graph.microsoft.com/v1.0/devices?$top=999', responseStatusCode: 200, ipAddress: '203.0.113.99', userAgent: 'python-requests/2.32.3', appId: 'app-kc-01' },
+    { id: 'kc-17', CreationTime: '2026-12-05T09:17:00Z', Operation: 'FileUploadedToCloud', UserId: 'cfo@contoso-demo.invalid', ClientIP: '203.0.113.99', SourceFileName: 'Q4-Board-Deck.pptx', TargetDomain: 'personal-cloud.invalid' }
+  ], null, 2);
+
   root.AuditVaneSamples = {
     bec: { label: 'BEC Inbox Rule (UAL CSV)', content: SAMPLE_BEC_CSV },
     aitm: { label: 'AiTM Session Flip + MFA (Entra JSON)', content: SAMPLE_AITM_ENTRA },
     exfil: { label: 'SharePoint Exfil + Audit Bypass', content: SAMPLE_EXFIL_CSV },
-    xdr: { label: 'Defender XDR + Graph + Intune', content: SAMPLE_XDR_GRAPH }
+    xdr: { label: 'Defender XDR + Graph + Intune', content: SAMPLE_XDR_GRAPH },
+    killchain: { label: 'Full Kill Chain + Copilot + DLP', content: SAMPLE_KILLCHAIN }
   };
 }(typeof self !== 'undefined' ? self : this));
