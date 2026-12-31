@@ -11,7 +11,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
   <link rel="manifest" href="../../manifest.webmanifest">
-  <meta name="theme-color" content="#080c12">
+  <meta name="theme-color" content="#0284c7">
+  <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="AuditVane">
   <meta property="og:locale" content="en_US">
@@ -28,6 +29,7 @@
   <meta name="twitter:description" content="Recognize stolen PRT and browser cookie replay attacks across deviceDetail, tokenIssuerType, sessionId, and cross-location Entra Sign-In events.">
   <meta name="twitter:image" content="https://www.auditvane.org/assets/images/og-cover.png">
   <link rel="stylesheet" href="../../assets/css/styles.css">
+  <style>:root{--av-cur:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAATGSURBVFhH7dZ9TFVlHAfwwwLuebkHpinp0LRbuRaba2G2NiuVctqczRiZrxkCwuQlCrzc93OvpqIJCkqBeIH0IggJFKBIEDJECVEREBFIL3IxQchr9z7n5TmXp0Fza+cPMwXWmp/t+eec3/P7nX3Ps7ODYf81OFOqkF6bMCPDPZhi5KHJ24v5+3tI74+/HeVTPY3FCDeeQIT2aD22Wv2ctGR8IeTmYSwe1v58HU7fVQIpg+WOx/rt86Rl44rcVnzPcuU3aGkf4uYerBAIwxEej9izDsMwN2ntuJBvL+lOa7SK5/pYLvuq3bkit14g9FmI+GJ/CoYtdJfWjznSVFT/VW2n2GV3CQWdTmdmq9255WQ7RxkOu8iEA2flK8N9pHvGlCfzfWHsqRax0y4K9bcF9lCL3Xmg5b5DeaYX+GzPgZQ61Uau3zp+50LGFKZ9cryB77rvEi4PunjTZcDFNLIwsgHA0DOD/MtJ+QKlSeGocP1a6d4x4WkoNAZk1XBXhkQhqQOK6kssiqq0ImWDHUXXDQ1vrr3LvpVRIZDqvYiKMSZhGPaMtMcTkTHHI/32l8E8qwg1zTxapk1H1KTZaOqLb6Ct5++h0HqHGFllA8ssDTyl3uOSx5tq6IANz0r7PDZPJv/jKTsK0eEuQdS1iGiW/9LRBxhZazJ+QlG/sK6wyj42uLwHLM9r5ibpkyCtNN2i1oS+Ju31WHB9/iLKmId+6OGhpsmBlihTR4e/+v5alHDBiTaddYibK/vAxvIesKrkBliW385OM6VBWsWw8pDIVdJ+/5qnLtdPZshFZ20OmNohQs0lHo0koWoCKPwcEDdV9XPhp3vBhlIrCCq+AZYXdIPFR6+xsxJzIZ2gHaYjP9/zROdCzpzwkRksqPqmXWgccPHp16FgbIXQ2MwJuobfQUx1HwiruAXWlVpBYNGv4IOCLrDQco19M7udVSSXC7RS5aJjY2vogJWPey6QG85Yhos7+mHbkChc7Idc3W2BO2Vl2ey2+8BQP+CIr7njiDjd6/y0rMcZeKIbLM3vBG8f6QCvH25jFclVvLdKC73iYnvkgav9pN0fCWW0DH13xQZbB0Xh4oDI1dp4ruwmy8ZXdwEvfQokNV8jSp2IKPUOJFdtQ3IVg2iVDtEJauSlVCIvZRzyVsYi77joP+gFAXOk/f8RbTrWmXy+C7YOicKFfsjV2gQuq83umLnTzFHK3VfJ0PgsMizOTIV9aaZCYsxUSLSZCtlipkMizHRwmJkODjHTwZ+Z6Y3rMwivF+ZT1Oxp0hkPJTda6piaq2LLIBQa70D+x5ss+DD3DE9q9kFiwYogknzenyBemkEQM3wfZWHYZC/pjIeSGY4URJU1jSZQd5vndp7vdZLaVBcRrt3njk9/hyB8Z0j3jCmZIedgUF4t33wXCkU3WIdi91GeSki+5k4pAmQy35F3Or6/a7g+h1mceZKrsfHshqJGjtQddOGLPlozEj2GKbyl9WNOps+OmJmYK3zbPOCU69NFPMp0aEKif4DQZwfiukw0N7WII1UpVvfJryyZkOgfwHXmdwldJiK06cPEe+siJyz6B2RMzhxcl4GI6F3HcPnMiYv+73DtN6GkYv68CY1e6q+PyBRaev2p/5U/AUjoeWHVuDVeAAAAAElFTkSuQmCC") 4 2,auto;--av-cur-ptr:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAATOSURBVFhH7ZZ7UBVVHMfP7r12wSsYk40zGhSI+Zi0csqmRCcMKHwkpNiUCVMpSuRMUpIBA+juvfISrqOWTl5NRFG08DGaPOW5u3d4yGN4SfcKgoC8JN5n95zdWpr+2ZlGEK7TH35mfv+c8/v9zvec+Z1zfgD876CK5ymHnhx6ZiFJsxIZdeswCDw+TTltfaJKnWQBah0rqaPySoB/4lyli3WJr9TKArbntmCHgyVIRRV3gcDTbko3q0LSLB9V1Y6PNIzy849VI5JmBBByORgAQCh9rYJax3aFlt7HxtZBlNSAofvFZkRQrESGZyYD710apf+UM03H1e8ovIdPdvRhQ6MA9bUIbs7sEqbpOUzuK6gCWw1OypgpRa3jCj7NMovGjoc41jwsfFXKCx+zPPLOGcBOp8xIpWd7QfA5T2XclEHQ7KU16Q04rrkfby0bFL+vEvC5u4KYbObFz4r68cIzFkxQDAJ7roTKJaOMnzQkzRxfnlovBJQPiclNUGrqF6Xs8kapqLZV4u4PSx/lP8Svp9QhgmZFIiIrHayPnq7MMSlIitEvPtOIQqpHRHnxPfuSJK3DS5Ldcy5SdoVF+ql+SFyb0YJWnjXxaprBZHR+HfjyhKsyz+NDcd86/lyHw2r+ETB/iduYANkMxjQpo2VU8sp4gDdd5qBHagHUxhQJJFU0AIJS1ypTPR40G2AbVyr5lw2LFZ1QCo85OrZ7Lx9/qbFXkIx3hkWvjDa0MZ2F69Ny4Hsp1+GshFxEUAwGe65GTr4uKGad/BruqBjAP9SMiJY/8VgdyHajeUTyze3GG35v4H1/K4LrLmRDzzPX4KqTl6Bj4jVE0IxIRORcB1ui7ZVpx89+09uygLg/evC2yiEceHtITLozIu683S965/XgjZkW3u9KCfT5tRCuSc2AHslXoZvxAlx+7DScl3iWV9GFiIjKt4BtRxcpU48PvellWYDuTjdKbOlDu+t6UUB5Dw4oaUfbuUZhy40K6HfFBD+8mAe9U29C91/S4YoT5+EbP56CrxqOQZfYI/AZKlsg9hcNga8v+CjTP5oDhQ6ygIjqB9jQ2ov0dztRWEMr2l1tEfyz66DjYdOwQwLb75BQPPBsXOHgzNiCIbuYWyMzDuSMavVZ0FaXyWvoDEHOQVCMBEIuhQAAVMpl/htJIgiKxSFl7fhQay/SmTvGBASbzPyi42UCQTOjRHRxGRGVf/uRFplXSQadj9TYL5Ov6fj7C5WO6wssbkOGlh6ks3SgvTUtwrrLtby8KxCZp7dZEbTSxsb5RVvbF+aO1wBwHf9HptJxlk+ym/Ch1h5Em9tQUHEzr43jeIJmy9Tvh7pr7BfNn9ixThC1jjVtuG7GhnvdKKyyXVhirBQIioVg52lf7WKf1wCYZaeMmVIIirm2Kq0Bx1u6kN/Nu7zcD4Dowhj1W1+4TZ/uOEfpP+WQFHvyFWO1EFLSydvFl0CCZquAx3fvajSucsdsvaP/F5Jm4mcmlMJlybUCQbMQ7ErZpF3wwVIAZmuVvtaB5vaSchsmV3147kH1m5+/o9U6z1a6WQ+aCxx7SKILasDqb1bb2CxwnvwnMxF0nCdBs4OqzXofrYvHEgDmTG3TMT5cNXazli6YMcP1eeXME8TK9/0pf/MX0QGj9lBcztEAAAAASUVORK5CYII=") 4 2,pointer}html,body{min-height:100vh;cursor:var(--av-cur) !important}html a,html a *,html button,html button *,html summary,html summary *,html label,html label *,html select,html option,html [role="button"],html [role="button"] *,html [role="tab"],html [role="tab"] *,html [role="menuitem"],html [role="menuitem"] *,html input[type="checkbox"],html input[type="radio"],html input[type="submit"],html input[type="button"],html input[type="file"],html .preset-card,html .preset-card *,html .dropzone,html .dropzone *,html .pack-card,html .pack-card *,html .data-table tbody tr,html .data-table tbody tr *,html .events-table tbody tr,html .events-table tbody tr *,html .faq-item summary,html .faq-item summary *,html .paste-panel summary,html .paste-panel summary *,html .defang-toggle,html .defang-toggle *,html .pillar-tab,html .pillar-nav-chip,html .code-copy-btn,html .scroll-top-btn,html .scroll-top-btn *,html .nav-top-link,html .nav-top-link *,html .nav-icon-btn,html .nav-icon-btn *,html .mobile-menu-btn,html .mobile-menu-btn *,html .ht-search-btn,html .av-footer-search-btn,html .av-footer-search-btn *{cursor:var(--av-cur-ptr) !important}html input[type="text"],html input[type="search"],html input[type="email"],html input[type="url"],html input[type="number"],html input[type="password"],html input:not([type]),html textarea,html [contenteditable="true"]{cursor:text !important}html button:disabled,html input:disabled,html select:disabled,html [aria-disabled="true"]{cursor:not-allowed !important}</style>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -56,6 +58,14 @@
       "inLanguage": "en",
       "publisher": {
         "@id": "https://www.auditvane.org/#org"
+      },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://www.auditvane.org/guides/?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
       }
     },
     {
@@ -135,49 +145,203 @@
   ]
 }
 </script>
-  
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8588411327340784"
+     crossorigin="anonymous"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
-  <header class="site-header">
+  <header class="site-header av-navbar">
     <div class="container header-inner">
       <a class="brand-link" href="../../" aria-label="AuditVane Home">
-        <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
-    <rect x="3" y="3" width="58" height="58" rx="10" fill="#0d131c" stroke="#2c3a4f" stroke-width="2.5"/>
-    <path d="M32 11L49 18.5V33C49 43.4 41.8 50.6 32 53.5C22.2 50.6 15 43.4 15 33V18.5L32 11Z" fill="#121a26" stroke="#3b82f6" stroke-width="2.6"/>
-    <path d="M23.5 40.5L32 21L40.5 40.5L32 35.5L23.5 40.5Z" fill="#e6edf3"/>
-    <circle cx="32" cy="31.5" r="2.3" fill="#0d131c" stroke="#3b82f6" stroke-width="1.6"/>
+        <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="av-lg-hdr" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0284c7"/>
+        <stop offset="100%" stop-color="#0f766e"/>
+      </linearGradient>
+      <linearGradient id="av-ln-hdr" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#38bdf8"/>
+        <stop offset="100%" stop-color="#ffffff"/>
+      </linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0b1120"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#av-lg-hdr)" fill-opacity="0.24" stroke="url(#av-lg-hdr)" stroke-width="2.6"/>
+    <circle cx="32" cy="32" r="12" fill="none" stroke="#38bdf8" stroke-opacity="0.38" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <path d="M23 41L31.5 20L40 41L32 36L23 41Z" fill="url(#av-ln-hdr)"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.5"/>
   </svg>
         <span class="brand-wordmark">
           <span class="brand-name">Audit<span>Vane</span></span>
-          <span class="brand-sub">DFIR · SOC Console</span>
+          <span class="brand-sub">Zero-Upload · DFIR Console</span>
         </span>
       </a>
       <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
-          <a href="../../">Workbench</a>
-          <a href="../../methodology/">Rules (108)</a>
-          <a href="../../guides/" aria-current="page">Guides (525)</a>
-          <a href="../../about/">About</a>
-          <a href="../../contact/">Contact</a>
-          <a class="donate-btn donate-btn-nav" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Support AuditVane via PayPal (opens in new tab)" title="Support open-source DFIR tooling via PayPal">
-          <svg class="donate-heart" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-          <span>Support</span>
-        </a>
+        <a class="nav-top-link" href="../../">Workbench</a>
+        <div class="nav-dropdown is-mega">
+          <a class="nav-top-link nav-drop-trigger" href="../../methodology/" aria-haspopup="true" aria-expanded="false">Rules <svg class="nav-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="mega-dropdown" role="menu">
+            <div class="container mega-inner">
+              <div class="mega-grid"><div class="mega-col">
+            <div class="mega-cat-title">Core, Exchange &amp; Entra</div>
+            <a class="mega-item" href="../../methodology/?pack=core"><span>Core BEC &amp; AiTM</span><span class="mega-item-cnt">12</span></a>
+            <a class="mega-item" href="../../methodology/?pack=exchange"><span>Exchange Online</span><span class="mega-item-cnt">30</span></a>
+            <a class="mega-item" href="../../methodology/?pack=entra"><span>Entra ID &amp; AADSTS</span><span class="mega-item-cnt">32</span></a>
+            <a class="mega-item" href="../../methodology/?pack=oauth"><span>OAuth &amp; Persistence</span><span class="mega-item-cnt">30</span></a>
+          </div>
+          <div class="mega-col">
+            <div class="mega-cat-title">Cloud, DLP &amp; Defender XDR</div>
+            <a class="mega-item" href="../../methodology/?pack=collab"><span>SharePoint &amp; Teams</span><span class="mega-item-cnt">26</span></a>
+            <a class="mega-item" href="../../methodology/?pack=purview"><span>DLP, Labels &amp; eDiscovery</span><span class="mega-item-cnt">20</span></a>
+            <a class="mega-item" href="../../methodology/?pack=power"><span>Power Platform &amp; Copilot</span><span class="mega-item-cnt">12</span></a>
+            <a class="mega-item" href="../../methodology/?pack=xdr"><span>Defender XDR</span><span class="mega-item-cnt">20</span></a>
+          </div>
+          <div class="mega-col">
+            <div class="mega-cat-title">Graph, Chains &amp; AI / Passkeys</div>
+            <a class="mega-item" href="../../methodology/?pack=graph"><span>Graph API &amp; Intune</span><span class="mega-item-cnt">15</span></a>
+            <a class="mega-item" href="../../methodology/?pack=identity_gov"><span>Identity Gov &amp; Chains</span><span class="mega-item-cnt">13</span></a>
+            <a class="mega-item" href="../../methodology/?pack=ai_agents"><span>AI, Agents &amp; Passkeys</span><span class="mega-item-cnt">10</span></a>
+          </div></div>
+              <div class="mega-foot">
+                <span class="mega-foot-note">All 220 deterministic ATT&amp;CK rules run locally in browser RAM with zero log uploads.</span>
+                <a class="mega-all-btn" href="../../methodology/">All 220 Detection Rules &rarr;</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="nav-dropdown is-mega">
+          <a class="nav-top-link nav-drop-trigger" href="../../guides/" aria-current="page" aria-haspopup="true" aria-expanded="false">Guides <svg class="nav-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="mega-dropdown" role="menu">
+            <div class="container mega-inner">
+              <div class="mega-grid"><div class="mega-col">
+            <div class="mega-cat-title">Telemetry &amp; Email BEC</div>
+            <a class="mega-item" href="../../guides/purview-ual/"><span>Purview UAL &amp; Parsing</span><span class="mega-item-cnt">50</span></a>
+            <a class="mega-item" href="../../guides/bec-exchange/"><span>BEC &amp; Exchange Forensics</span><span class="mega-item-cnt">60</span></a>
+            <a class="mega-item" href="../../guides/entra-aitm/"><span>Entra ID &amp; AiTM Detection</span><span class="mega-item-cnt">70</span></a>
+            <a class="mega-item" href="../../guides/oauth-identity/"><span>OAuth &amp; Identity Persistence</span><span class="mega-item-cnt">60</span></a>
+          </div>
+          <div class="mega-col">
+            <div class="mega-cat-title">Collaboration, Roles &amp; DLP</div>
+            <a class="mega-item" href="../../guides/sharepoint-soc/"><span>SharePoint, OneDrive &amp; Teams</span><span class="mega-item-cnt">60</span></a>
+            <a class="mega-item" href="../../guides/entra-roles-pim/"><span>Entra Roles &amp; Governance</span><span class="mega-item-cnt">45</span></a>
+            <a class="mega-item" href="../../guides/purview-dlp-compliance/"><span>Purview DLP &amp; eDiscovery</span><span class="mega-item-cnt">45</span></a>
+          </div>
+          <div class="mega-col">
+            <div class="mega-cat-title">XDR, AI &amp; IR Playbooks</div>
+            <a class="mega-item" href="../../guides/defender-xdr-kql/"><span>Defender XDR &amp; Sentinel KQL</span><span class="mega-item-cnt">50</span></a>
+            <a class="mega-item" href="../../guides/power-platform-intune/"><span>Power Platform, Intune &amp; Copilot</span><span class="mega-item-cnt">45</span></a>
+            <a class="mega-item" href="../../guides/mitre-ir-playbooks/"><span>MITRE ATT&amp;CK &amp; IR Playbooks</span><span class="mega-item-cnt">40</span></a>
+          </div></div>
+              <div class="mega-foot">
+                <span class="mega-foot-note">525 technical DFIR playbooks across 10 pillars covering Purview, Entra, XDR, and Copilot.</span>
+                <a class="mega-all-btn" href="../../guides/">All 525 DFIR Guides &rarr;</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button type="button" class="nav-top-link nav-drop-trigger" aria-haspopup="true" aria-expanded="false">Tools <svg class="nav-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="std-dropdown" role="menu">
+            <a href="../../#workbench">Log Flattener &amp; Parser</a>
+            <a href="../../#tab-chains">Kill-Chain &amp; Risk Scorer <span class="nav-pill-new">New</span></a>
+            <a href="../../#tab-events">Event Timeline &amp; Exports</a>
+            <a href="../../#tab-iocs">IOC Defanger &amp; Matrix</a>
+            <a href="../../#tab-packs">Rule Pack Toggles (220)</a>
+            <a href="../../#tab-lookups">AADSTS &amp; RecordType Lookup</a>
+          </div>
+        </div>
+        <a class="nav-top-link" href="../../about/">About</a>
+        <div class="nav-dropdown">
+          <button type="button" class="nav-top-link nav-drop-trigger" aria-haspopup="true" aria-expanded="false">Resources <svg class="nav-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="std-dropdown" role="menu">
+            <a href="../../author/">Research Team</a>
+            <a href="../../editorial-policy/">Editorial Policy</a>
+            <a href="../../privacy-policy/">Privacy Policy</a>
+            <a href="../../terms-of-service/">Terms of Service</a>
+            <a href="../../disclaimer/">Security Disclaimer</a>
+            <a href="../../sitemap.xml">XML Sitemap</a>
+            <a href="../../llms.txt">llms.txt Index</a>
+            <a href="https://github.com/xpert4cyber/auditvane" target="_blank" rel="noopener noreferrer">GitHub Source &#8599;</a>
+          </div>
+        </div>
       </nav>
       <div class="header-actions">
-        <span class="zero-pill" title="All CSV and JSON processing stays in browser memory">
-          <span class="zero-dot" aria-hidden="true"></span>0 B Uploaded
-        </span>
-        <button id="theme-toggle" class="btn-icon" type="button" aria-pressed="false" title="Switch to Light Brief Mode">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
-          <span class="theme-label">Light</span>
+        <button id="header-search-btn" class="nav-icon-btn" type="button" aria-label="Search Guides and Rules" title="Search Guides & Rules (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </button>
-        <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open Navigation Menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <a class="btn-nav-cyan donate-btn donate-btn-nav" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Support AuditVane via PayPal (opens in new tab)" title="Support open-source DFIR tooling via PayPal">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Support</span>
+        </a>
+        <a class="btn-nav-main" href="../../contact/">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.8-1.5 2-2 3-2s2.2.5 3 2M14 10h4M14 14h3"/></svg>
+          <span>Contact Us</span>
+        </a>
+        <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open Navigation Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
         </button>
       </div>
     </div>
   </header>
+
+  <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop" hidden></div>
+  <aside id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Navigation" hidden>
+    <div class="mobile-drawer-head">
+      <a class="brand-link" href="../../"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="av-lg-mob" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0284c7"/>
+        <stop offset="100%" stop-color="#0f766e"/>
+      </linearGradient>
+      <linearGradient id="av-ln-mob" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#38bdf8"/>
+        <stop offset="100%" stop-color="#ffffff"/>
+      </linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0b1120"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#av-lg-mob)" fill-opacity="0.24" stroke="url(#av-lg-mob)" stroke-width="2.6"/>
+    <circle cx="32" cy="32" r="12" fill="none" stroke="#38bdf8" stroke-opacity="0.38" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <path d="M23 41L31.5 20L40 41L32 36L23 41Z" fill="url(#av-ln-mob)"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.5"/>
+  </svg><span class="brand-wordmark"><span class="brand-name">Audit<span>Vane</span></span><span class="brand-sub">DFIR Console</span></span></a>
+      <button id="mobile-drawer-close" class="nav-icon-btn" type="button" aria-label="Close Menu">&times;</button>
+    </div>
+    <nav class="mobile-drawer-nav">
+      <a href="../../">Workbench</a>
+      <a href="../../methodology/">Detection Rules <span class="drawer-badge">220</span></a>
+      <a href="../../guides/">DFIR Guides <span class="drawer-badge drawer-badge-new">525</span></a>
+      <a href="../../#tab-chains">Kill-Chain &amp; Risk <span class="drawer-badge drawer-badge-hot">New</span></a>
+      <a href="../../#tab-lookups">AADSTS &amp; RecordType Lookup</a>
+      <a href="../../about/">About AuditVane</a>
+      <a href="../../author/">Research Team</a>
+      <a href="../../editorial-policy/">Editorial Policy</a>
+      <a href="../../privacy-policy/">Privacy Policy</a>
+      <a href="../../terms-of-service/">Terms of Service</a>
+    </nav>
+    <div class="mobile-drawer-foot">
+      <a class="btn-nav-cyan" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
+      <a class="btn-nav-main" href="../../contact/">Contact Us</a>
+    </div>
+  </aside>
+
+  <div id="quick-search-modal" class="quick-search-backdrop" role="dialog" aria-modal="true" aria-labelledby="quick-search-title" hidden>
+    <div class="quick-search-card">
+      <div class="quick-search-head">
+        <strong id="quick-search-title">Quick Search — AuditVane</strong>
+        <button id="quick-search-close" class="mini-btn" type="button">Esc</button>
+      </div>
+      <form class="quick-search-form" action="../../guides/" method="GET">
+        <input id="quick-search-input" type="search" name="q" placeholder="Search 525 guides, AADSTS50076, New-InboxRule, KQL..." autocomplete="off">
+        <button type="submit" class="av-footer-search-btn">Search</button>
+      </form>
+      <div class="quick-search-links">
+        <a href="../../methodology/?pack=identity_gov">Kill-Chain Rules</a>
+        <a href="../../guides/entra-aitm/">AiTM &amp; AADSTS</a>
+        <a href="../../guides/bec-exchange/">BEC Inbox Rules</a>
+        <a href="../../guides/defender-xdr-kql/">Defender KQL</a>
+        <a href="../../#tab-lookups">Offline Lookup Tables</a>
+      </div>
+    </div>
+  </div>
   <main id="main-content">
     
   <div class="container article-shell">
@@ -205,28 +369,31 @@
       <p>Because a stolen PRT already carries an MFA claim and device context, an attacker importing it on another machine bypasses passwords and MFA completely—unless defenders spot the endpoint-to-cloud telemetry mismatch or enforce Entra Token Protection.</p>
       <p>When analyzing Entra Sign-In JSON exports in AuditVane, inspect <code>deviceDetail</code> (<code>deviceId</code>, <code>operatingSystem</code>, <code>browser</code>, <code>isManaged</code>, <code>isCompliant</code>), <code>sessionId</code>, and <code>authenticationProcessingDetails</code> (<code>Is PRT Present</code>). A legitimate PRT sign-in originates from the corporate laptop’s IP and maintains consistent OS/Edge metadata.</p>
       <p>During cookie or PRT replay, you will frequently see the exact same <code>sessionId</code> jump from the employee’s corporate Windows laptop IP to a foreign VPS or residential proxy (<code>AV-009</code>), or see a <code>session</code> claiming a <code>Windows 10</code> device ID simultaneously operating alongside <code>python-requests</code> or unmanaged Chrome profiles (<code>isCompliant: false</code>).</p>
-      <figure style="margin:18px 0;background:#0d131c;border:1px solid #1e293b;border-radius:6px;padding:12px;">
-    <svg viewBox="0 0 720 140" width="720" height="140" role="img" aria-label="Primary Refresh Token (PRT) &amp; Session Cookie Replay Indicators in Entra Logs forensic pipeline diagram">
-      <rect width="720" height="140" rx="4" fill="#0d131c"/>
-      <line x1="194" y1="70" x2="262" y2="70" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 4"/>
-      <line x1="454" y1="70" x2="522" y2="70" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 4"/>
-      <rect x="18" y="26" width="176" height="88" rx="4" fill="#121a26" stroke="#2c3a4f"/>
-      <text x="32" y="50" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#fbbf24" font-weight="700">01 · TELEMETRY</text>
-      <text x="32" y="72" font-family="system-ui,sans-serif" font-size="12" fill="#e6edf3" font-weight="700">Entra &amp; AiTM</text>
-      <text x="32" y="94" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#94a3b8">T1550.004</text>
+      <figure style="margin:20px 0;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px;">
+    <svg viewBox="0 0 720 144" width="720" height="144" role="img" aria-label="Primary Refresh Token (PRT) &amp; Session Cookie Replay Indicators in Entra Logs forensic pipeline diagram">
+      <rect width="720" height="144" rx="6" fill="#f8fafc"/>
+      <line x1="194" y1="72" x2="258" y2="72" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="4 4"/>
+      <line x1="462" y1="72" x2="522" y2="72" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="4 4"/>
+      <rect x="16" y="24" width="178" height="96" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+      <rect x="16" y="24" width="178" height="3.5" rx="1.5" fill="#0369a1"/>
+      <text x="30" y="49" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#0369a1" font-weight="700">01 · TELEMETRY</text>
+      <text x="30" y="72" font-family="system-ui,sans-serif" font-size="12" fill="#0f172a" font-weight="700">Entra &amp; AiTM</text>
+      <text x="30" y="95" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#475569">T1550.004</text>
 
-      <rect x="262" y="22" width="192" height="96" rx="4" fill="#080c12" stroke="#d97706" stroke-width="1.5"/>
-      <text x="358" y="46" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#fbbf24" font-weight="700">02 · LOCAL ENGINE</text>
-      <text x="358" y="68" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="#e6edf3" font-weight="700">AuditVane Web Worker</text>
-      <text x="358" y="88" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#94a3b8">PRT replay indicators…</text>
-      <text x="358" y="105" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9" fill="#10b981">0 Bytes Uploaded · 108 Rules</text>
+      <rect x="258" y="18" width="204" height="108" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+      <text x="360" y="43" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#0369a1" font-weight="700">02 · LOCAL ENGINE</text>
+      <text x="360" y="66" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="#0b1120" font-weight="700">AuditVane v3.0 Engine</text>
+      <text x="360" y="87" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.2" fill="#334155">PRT replay indicators Entra…</text>
+      <text x="360" y="106" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9" fill="#0f766e" font-weight="700">0 B Uploaded · 220 Rules · 11 Packs</text>
 
-      <rect x="522" y="26" width="180" height="88" rx="4" fill="#121a26" stroke="#2c3a4f"/>
-      <text x="536" y="50" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#10b981" font-weight="700">03 · TRIAGE OUTPUT</text>
-      <text x="536" y="72" font-family="system-ui,sans-serif" font-size="12" fill="#e6edf3" font-weight="700">Scoped Containment</text>
-      <text x="536" y="94" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#94a3b8">CSV · IOCs · KQL · MD</text>
+      <rect x="522" y="24" width="182" height="96" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+      <rect x="522" y="24" width="182" height="3.5" rx="1.5" fill="#0f766e"/>
+      <text x="536" y="49" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#0f766e" font-weight="700">03 · 8 EXPORTS OUT</text>
+      <text x="536" y="71" font-family="system-ui,sans-serif" font-size="12" fill="#0f172a" font-weight="700">Scoped Containment</text>
+      <text x="536" y="91" font-family="ui-monospace,Consolas,monospace" font-size="8.6" fill="#475569">CSV · JSON · KQL · SPL</text>
+      <text x="536" y="105" font-family="ui-monospace,Consolas,monospace" font-size="8.6" fill="#475569">Sigma · STIX · MD · HTML</text>
     </svg>
-    <figcaption style="font-size:0.76rem;color:#94a3b8;text-align:center;margin-top:6px;font-family:ui-monospace,Consolas,monospace;">Local browser DFIR workflow for PRT replay indicators Entra sign-in logs (T1550.004)</figcaption>
+    <figcaption style="font-size:0.76rem;color:#475569;text-align:center;margin-top:6px;font-family:ui-monospace,Consolas,monospace;">Local browser DFIR workflow for PRT replay indicators Entra sign-in logs (T1550.004)</figcaption>
   </figure>
 
       <div class="ad-slot" data-ad-live="false" aria-label="In-Article Advertisement Slot">
@@ -388,7 +555,7 @@ dev-0091-windows                     DEVOPS-LAPTOP01 Windows         AzureAd</co
       <div class="cta-box">
         <h3>Analyze Logs Locally Now</h3>
         <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 12px;">
-          Drop your Purview UAL CSV, Entra ID JSON, Defender XDR, or Graph logs into AuditVane to flatten nested fields and run all 108 rules locally.
+          Drop your Purview UAL CSV, Entra ID JSON, Defender XDR, or Graph logs into AuditVane v3.0 to flatten fields, run all 220 rules &amp; kill chains, score risk, and export CSV, Case JSON, KQL, SPL, Sigma, STIX 2.1, MD, or HTML locally.
         </p>
         <a class="btn-primary" href="../../#workbench" style="width:100%;">Open AuditVane Workbench</a>
       </div>
@@ -418,82 +585,159 @@ dev-0091-windows                     DEVOPS-LAPTOP01 Windows         AzureAd</co
     </aside>
   </div>
   </main>
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <a class="brand-link" href="../../" style="margin-bottom:10px;">
-            <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
-    <rect x="3" y="3" width="58" height="58" rx="10" fill="#0d131c" stroke="#2c3a4f" stroke-width="2.5"/>
-    <path d="M32 11L49 18.5V33C49 43.4 41.8 50.6 32 53.5C22.2 50.6 15 43.4 15 33V18.5L32 11Z" fill="#121a26" stroke="#0ea5e9" stroke-width="2.6"/>
-    <path d="M23.5 40.5L32 21L40.5 40.5L32 35.5L23.5 40.5Z" fill="#e6edf3"/>
-    <circle cx="32" cy="31.5" r="2.3" fill="#0d131c" stroke="#0ea5e9" stroke-width="1.6"/>
+  <footer class="site-footer av-footer">
+    <div class="av-footer-cta">
+      <div class="container av-footer-cta-inner">
+        <div>
+          <div class="av-footer-cta-title">Investigate Faster with AuditVane</div>
+          <p class="av-footer-cta-sub">Search 525 Microsoft 365 &amp; Entra ID forensics guides, 67 AADSTS codes, 38 RecordTypes, and 220 ATT&amp;CK rules—zero logs ever leave your browser.</p>
+        </div>
+        <form class="av-footer-search-form" action="../../guides/" method="GET" role="search" aria-label="Search AuditVane guides">
+          <input type="search" name="q" placeholder="Search 525 guides, AADSTS codes, KQL..." aria-label="Search guides">
+          <button type="submit" class="av-footer-search-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Search</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="av-footer-main">
+      <div class="container av-footer-grid">
+        <div class="av-footer-brand-col">
+          <a class="av-footer-brand-card" href="../../" aria-label="AuditVane Home">
+            <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0">
+    <defs>
+      <linearGradient id="av-lg-ftr" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0284c7"/>
+        <stop offset="100%" stop-color="#0f766e"/>
+      </linearGradient>
+      <linearGradient id="av-ln-ftr" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#38bdf8"/>
+        <stop offset="100%" stop-color="#ffffff"/>
+      </linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#0b1120"/>
+    <path d="M32 10L50 18V33C50 44.2 42.3 51.8 32 55C21.7 51.8 14 44.2 14 33V18L32 10Z" fill="url(#av-lg-ftr)" fill-opacity="0.24" stroke="url(#av-lg-ftr)" stroke-width="2.6"/>
+    <circle cx="32" cy="32" r="12" fill="none" stroke="#38bdf8" stroke-opacity="0.38" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <path d="M23 41L31.5 20L40 41L32 36L23 41Z" fill="url(#av-ln-ftr)"/>
+    <circle cx="32" cy="32" r="2.6" fill="#0b1120" stroke="#38bdf8" stroke-width="1.5"/>
   </svg>
-            <span class="brand-wordmark">
-              <span class="brand-name" style="color:#e6edf3;">Audit<span>Vane</span></span>
-              <span class="brand-sub" style="color:#6b7e96;">Zero-Upload DFIR + SOC</span>
+            <span class="av-footer-card-words">
+              <span class="av-footer-card-name">Audit<span>Vane</span></span>
+              <span class="av-footer-card-sub">Zero-Upload DFIR + SOC</span>
             </span>
           </a>
-          <p style="font-size:0.82rem;color:#94a3b8;max-width:36ch;margin:8px 0 0;">
-            Client-side forensics console normalizing 5 Microsoft telemetry schemas with 108 deterministic ATT&amp;CK rules across 9 packs and 525 playbooks.
+          <p class="av-footer-desc">
+            Client-side forensics console normalizing 5 Microsoft telemetry schemas with 220 deterministic ATT&amp;CK rules across 11 packs, kill-chain correlation, and 525 technical playbooks.
           </p>
-          <div class="footer-donate-wrap">
-            <a class="donate-btn donate-btn-footer" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Support via PayPal AuditVane via PayPal (opens in new tab)" title="Support open-source DFIR tooling via PayPal">
-          <svg class="donate-heart" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-          <span>Support via PayPal</span>
-        </a>
+          <div class="av-footer-trust">
+            <div class="av-footer-trust-item"><span class="av-footer-trust-dot" aria-hidden="true"></span><span>100% Free &amp; Open-Source DFIR Tool</span></div>
+            <div class="av-footer-trust-item"><span class="av-footer-trust-dot" aria-hidden="true"></span><span>Client-Side Processing (0 B Log Upload)</span></div>
+            <div class="av-footer-trust-item"><span class="av-footer-trust-dot" aria-hidden="true"></span><span>220 ATT&amp;CK Rules · 5 Normalized Schemas</span></div>
+          </div>
+          <div class="av-footer-social-title">Connect &amp; Support</div>
+          <div class="av-footer-social-list">
+            <a class="av-social-btn" href="https://github.com/xpert4cyber/auditvane" target="_blank" rel="noopener noreferrer" aria-label="AuditVane GitHub Repository" title="GitHub Repository">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            </a>
+            <a class="av-social-btn" href="https://github.com/xpert4cyber" target="_blank" rel="noopener noreferrer" aria-label="Xpert4Cyber on GitHub" title="Developer Profile">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </a>
+            <a class="av-social-btn" href="mailto:xpert4cyber@gmail.com" aria-label="Email AuditVane" title="Email Security & Support">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
+            </a>
+            <a class="av-social-btn" href="https://www.paypal.com/ncp/payment/NC6X9GYLLUP7G" target="_blank" rel="noopener noreferrer" aria-label="Support AuditVane via PayPal" title="Support via PayPal">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </a>
           </div>
         </div>
-        <div class="footer-col">
-          <h4>Platform</h4>
+
+        <div class="av-footer-col">
+          <div class="av-footer-col-title">Detection Rules</div>
           <ul>
-            <li><a href="../../">DFIR + SOC Workbench</a></li>
-            <li><a href="../../methodology/">108 Detection Rules (AV-001–AV-108)</a></li>
-            <li><a href="../../guides/">525 DFIR Guides Hub</a></li>
-            <li><a href="../../author/">Research Team</a></li>
-            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
-            <li><a href="../../llms.txt">llms.txt Index</a></li>
+            <li><a href="../../methodology/" class="is-highlight-cyan">All 220 Rules Catalog</a></li>
+            <li><a href="../../methodology/?pack=core">Core BEC &amp; AiTM</a></li>
+            <li><a href="../../methodology/?pack=exchange">Exchange Online</a></li>
+            <li><a href="../../methodology/?pack=entra">Entra ID &amp; AADSTS</a></li>
+            <li><a href="../../methodology/?pack=oauth">OAuth &amp; Persistence</a></li>
+            <li><a href="../../methodology/?pack=collab">SharePoint &amp; Teams</a></li>
+            <li><a href="../../methodology/?pack=purview">DLP, Labels &amp; eDiscovery</a></li>
+            <li><a href="../../methodology/?pack=power">Power Platform &amp; Copilot</a></li>
+            <li><a href="../../methodology/?pack=xdr">Defender XDR</a></li>
+            <li><a href="../../methodology/?pack=graph">Graph API &amp; Intune</a></li>
+            <li><a href="../../methodology/?pack=identity_gov" class="is-highlight-purple">Identity Gov &amp; Chains</a> <span class="av-new-badge">New</span></li>
+            <li><a href="../../methodology/?pack=ai_agents">AI, Agents &amp; Passkeys</a></li>
           </ul>
         </div>
-        <div class="footer-col">
-          <h4>Guide Pillars</h4>
+
+        <div class="av-footer-col">
+          <div class="av-footer-col-title">DFIR Tools &amp; Exports</div>
           <ul>
-            <li><a href="../../guides/purview-ual/">Purview UAL &amp; Parsing</a></li>
-            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange Forensics</a></li>
-            <li><a href="../../guides/entra-aitm/">Entra ID &amp; AiTM Detection</a></li>
-            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity Persistence</a></li>
-            <li><a href="../../guides/sharepoint-soc/">SharePoint, OneDrive &amp; Teams</a></li>
-            <li><a href="../../guides/entra-roles-pim/">Entra Roles &amp; Governance</a></li>
-            <li><a href="../../guides/purview-dlp-compliance/">Purview DLP &amp; eDiscovery</a></li>
-            <li><a href="../../guides/defender-xdr-kql/">Defender XDR &amp; Sentinel KQL</a></li>
-            <li><a href="../../guides/power-platform-intune/">Power Platform, Intune &amp; Copilot</a></li>
-            <li><a href="../../guides/mitre-ir-playbooks/">MITRE ATT&amp;CK &amp; IR Playbooks</a></li>
+            <li><a href="../../#workbench">Purview UAL Flattener</a></li>
+            <li><a href="../../#tab-chains">Kill-Chain &amp; Risk Scorer</a></li>
+            <li><a href="../../#tab-events">Event Timeline &amp; Filters</a></li>
+            <li><a href="../../#tab-iocs">IOC Defanger &amp; Matrix</a></li>
+            <li><a href="../../#tab-packs">Rule Pack Toggles</a></li>
+            <li><a href="../../#tab-lookups">AADSTS &amp; RecordTypes</a></li>
+            <li><a href="../../#tab-events">Sigma YAML &amp; STIX 2.1</a></li>
+            <li><a href="../../#tab-events">Sentinel / XDR KQL Pack</a></li>
           </ul>
         </div>
-        <div class="footer-col">
-          <h4>Trust &amp; Legal</h4>
+
+        <div class="av-footer-col">
+          <div class="av-footer-col-title">Guides &amp; Learn</div>
+          <ul>
+            <li><a href="../../guides/" class="is-strong-white">525 Guides Hub</a> <span class="av-new-badge">Hub</span></li>
+            <li><a href="../../guides/purview-ual/">Purview UAL</a></li>
+            <li><a href="../../guides/bec-exchange/">BEC &amp; Exchange</a></li>
+            <li><a href="../../guides/entra-aitm/">Entra &amp; AiTM</a></li>
+            <li><a href="../../guides/oauth-identity/">OAuth &amp; Identity</a></li>
+            <li><a href="../../guides/sharepoint-soc/">SharePoint &amp; Teams</a></li>
+            <li><a href="../../guides/entra-roles-pim/">Roles &amp; PIM</a></li>
+            <li><a href="../../guides/purview-dlp-compliance/">DLP &amp; eDiscovery</a></li>
+            <li><a href="../../guides/defender-xdr-kql/">Defender &amp; KQL</a></li>
+            <li><a href="../../guides/power-platform-intune/">Power Platform &amp; Intune</a></li>
+            <li><a href="../../guides/mitre-ir-playbooks/">MITRE &amp; Playbooks</a></li>
+          </ul>
+        </div>
+
+        <div class="av-footer-col">
+          <div class="av-footer-col-title">Project &amp; Legal</div>
           <ul>
             <li><a href="../../about/">About AuditVane</a></li>
+            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+            <li><a href="../../author/">Research Team</a></li>
             <li><a href="../../editorial-policy/">Editorial Policy</a></li>
             <li><a href="../../privacy-policy/">Privacy Policy</a></li>
             <li><a href="../../terms-of-service/">Terms of Service</a></li>
             <li><a href="../../disclaimer/">Security Disclaimer</a></li>
-            <li><a href="../../contact/">Contact &amp; Disclosure</a></li>
+            <li><a href="../../sitemap.xml">XML Sitemap</a></li>
+            <li><a href="../../llms.txt">llms.txt Index</a></li>
           </ul>
         </div>
       </div>
-      <div class="footer-bottom">
-        <span>&copy; 2026 AuditVane Security Research. Independent open-source project; not affiliated with Microsoft Corporation.</span>
-        <span>All log parsing runs 100% locally in browser memory.</span>
-      </div>
-      <div class="footer-credit">
-        <span class="footer-credit-inner">
-          <span>Developed by</span>
+    </div>
+
+    <div class="av-footer-bottom">
+      <div class="container av-footer-bottom-inner">
+        <div class="av-footer-copy">
+          <span>&copy; 2027 AuditVane Security Research. Not affiliated with Microsoft.</span>
           <a class="dev-badge-link" href="https://github.com/xpert4cyber" target="_blank" rel="noopener noreferrer" aria-label="Developed by Xpert4Cyber on GitHub (opens in new tab)" title="Visit Xpert4Cyber on GitHub">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.96 10.96 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
             <span>Xpert4Cyber</span>
           </a>
-        </span>
+        </div>
+        <div class="av-footer-status-wrap">
+          <span class="av-footer-status"><span class="av-footer-status-dot" aria-hidden="true"></span>Zero-Upload Engine Ready</span>
+        </div>
+        <div class="av-footer-legal-links">
+          <a href="../../terms-of-service/">Terms</a>
+          <a href="../../privacy-policy/">Privacy</a>
+          <a href="../../disclaimer/">Disclaimer</a>
+          <a href="../../about/">About</a>
+          <a href="../../contact/">Contact</a>
+        </div>
       </div>
     </div>
   </footer>
