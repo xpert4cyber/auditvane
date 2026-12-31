@@ -1,1 +1,6 @@
-
+include:
+  - .well-known
+exclude:
+  - _src
+  - scripts
+  - README.md
